@@ -37,24 +37,24 @@
     heroTitle: "Paper-to-Engineering",
     heroSub: "面向电力工程问题的算法优选多智能体框架",
     heroLead: "描述一个电力工程问题，平台依据目标与约束从文献库中检索候选算法，展示各算法在原论文算例上的复现依据和迁移到目标系统后的同工况比较，给出推荐方案、选用依据与适用条件；也可上传一篇潮流计算论文，复现其主要结论。",
-    composerPh: "上传论文 PDF（可附算例数据、代码或压缩包），并写明要复现的内容。例如：复现表 3 的潮流结果，与论文中的对比方法比较迭代次数，再在 IES134 上与该类问题的基准方法对比。",
-    composerHint: "可拖入论文 PDF、Markdown / TeX / Word，以及算例数据、代码或压缩包；PDF 由 MinerU 转为文本",
+    composerPh: "请上传论文 PDF（可附算例数据、代码等），说明要复现的内容和扩展应用需求。",
+    composerHint: "支持论文 PDF、Markdown / TeX / Word 与算例数据、代码或压缩包",
     sendKey: "发送",
     suggestTitle: "快捷提问", suggestNote: "点击填入输入框，可修改后发送",
     modeTabs: [["solve", "工程问题求解", "从工程问题出发检索、比较并推荐算法"], ["repro", "学术论文复现", "上传论文，复现其主要结论并迁移到目标系统"]],
     suggest: [
-      ["复现潮流结果", "复现论文潮流结果（节点电压、管道流量、节点温度等），与论文中的对比方法比较迭代次数和计算时间，再在 IES134 上与该类问题的基准方法对比。", "按论文算例复现潮流结果，并与基准方法比较"],
-      ["提取算例数据", "提取论文算例的网络拓扑、线路与管道参数、负荷和运行数据，整理为结构化文件（csv / json），便于其他实验直接使用。", "将论文算例整理为可复用数据文件"],
-      ["检查缺失条件", "逐项列出复现所需但论文未给出的参数、初值或方程，并说明各项对结果的影响。", "列出论文未给出、复现时须补充的条件"],
-      ["迁移适用性", "逐项对照该方法对网络类型、设备、耦合关系与边界条件的假设，判断能否迁移到含 CCHP 与 P2G 的电–气–热–冷综合能源系统；如需修改算例，请说明修改内容与原因。", "判断方法能否迁移到目标系统"],
-      ["孤岛微网潮流", "某孤岛运行的低压交流微网约 30 个节点、辐射状，几台逆变器电源采用 P–f / Q–V 下垂控制，没有平衡节点。常规牛顿法潮流必须人为指定平衡节点，算出的频率和出力分配与下垂特性不符。希望找到能把下垂特性和系统频率直接作为变量、收敛稳定的潮流算法。", "描述实际潮流问题，从已复现的方法库、文献与联网检索中找出最可行的解决方案", "solve"],
-      ["气网动态校核", "研究对象：中压配气管网（约 40 个节点，含 1 座调压站）。\n场景与需求：燃气轮机启动时下游负荷在数分钟内骤升，需要评估管存变化和末端压力是否越限。\n目标：推荐一种气网动态（暂态）计算方法，说明时间步长、收敛条件与适用范围。", "按“研究对象 / 场景与需求 / 目标”描述，检索并比较气网动态计算方法", "solve"],
-      ["电–气–热耦合能流", "研究对象：园区综合能源系统（33 节点配电网、20 节点配气网、30 节点供热网，经 CHP、燃气锅炉、电锅炉与 P2G 耦合）。\n场景与需求：冬季高峰电、气、热负荷同时上升，需要计算多能流稳态分布，并校核节点电压、气压与供水温度。\n目标：推荐收敛稳健、能处理耦合元件约束的多能流计算方法，并说明统一求解与分解求解的取舍。", "多能流 · 统一 / 分解求解选型", "solve"],
-      ["热网水力热力", "研究对象：低温区域供热管网（环状，约 60 个节点，含多个分布式热源）。\n场景与需求：热源出力变化后部分管段出现反向流，常规稳态水力计算难以收敛。\n目标：推荐能处理流向变化的水力–热力联合计算方法，并说明温度时延的处理方式。", "检索能处理反向流的热网水力–热力计算方法", "solve"],
+      ["复现潮流结果", "复现所提潮流计算方法，与原文对比方法比较计算性能，并在其他测试系统上验证可扩展性。", "复现原文算例并比较计算性能"],
+      ["提取算例数据", "提取论文算例的网络拓扑、线路与管道参数、负荷和运行数据，整理为结构化文件（csv / json），便于其他实验直接使用。", "整理为可复用的结构化数据"],
+      ["补全缺失参数", "逐项列出复现所需但论文未给出的参数、初值或方程，给出补充取值及依据，并说明各项对结果的影响。", "列出原文未给出的参数及依据"],
+      ["方法可扩展性", "分析该方法对网络类型、设备、耦合关系与边界条件的假设，判断能否扩展到其他测试系统（如电–气–热综合能源系统）；如需修改算例，请说明修改内容与原因。", "判断能否用于其他测试系统"],
+      ["孤岛微网潮流", "研究对象：孤岛运行的低压交流微网（约 30 个节点，辐射状），逆变器电源采用 P–f / Q–V 下垂控制，没有平衡节点。\n场景需求：常规牛顿法须人为指定平衡节点，算出的频率和出力分配与下垂特性不符。\n研究目标：推荐把下垂特性和系统频率直接作为变量、收敛稳定的潮流计算方法。", "无平衡节点的下垂控制潮流", "solve"],
+      ["气网动态校核", "研究对象：中压配气管网（约 40 个节点，含 1 座调压站）。\n场景需求：燃气轮机启动时下游负荷在数分钟内骤升，需要评估管存变化和末端压力是否越限。\n研究目标：推荐一种气网动态计算方法，说明时间步长、收敛条件与适用范围。", "负荷骤升下的管存与压力", "solve"],
+      ["综合能源潮流", "研究对象：园区综合能源系统（33 节点配电网、20 节点配气网、30 节点供热网，经 CHP、燃气锅炉、电锅炉与 P2G 耦合）。\n场景需求：冬季高峰电、气、热负荷同时上升，需要计算多能流稳态分布，并校核节点电压、气压与供水温度。\n研究目标：推荐收敛稳健、能处理耦合元件约束的多能流计算方法，并说明统一求解与分解求解的取舍。", "电–气–热多能流稳态计算", "solve"],
+      ["热网水力热力", "研究对象：低温区域供热管网（环状，约 60 个节点，含多个分布式热源）。\n场景需求：热源出力变化后部分管段出现反向流，常规稳态水力计算难以收敛。\n研究目标：推荐能处理流向变化的水力–热力联合计算方法，并说明温度时延的处理方式。", "含反向流的水力–热力计算", "solve"],
     ],
     solveTitle: "方法检索与求解",
-    solvePh: "描述要解决的潮流 / 能流问题：系统组成与规模、已知条件、遇到的困难（如不收敛、无平衡节点、管道时延、不确定性）、对精度与速度的要求。可附上算例数据或相关论文。",
-    solveHint: "先检索已复现的方法库与本地文献库，按需联网检索并请你补充论文全文，最后给出推荐方案、选用依据与适用条件",
+    solvePh: "请提出您的问题，包括研究对象、运行场景、求解需求等，可附算例数据或论文。",
+    solveHint: "可附算例数据（csv / xlsx / mat / json）或相关论文",
     solveScope: [["auto", "自动", "本地方法库优先，找不到对口方法时联网检索"], ["local", "仅本地方法库", "只在已复现论文与本地文献库中检索"], ["online", "本地 + 联网", "无论本地结果如何都联网检索补充"], ["novel", "寻找新思路", "除已有方法外，组合或改进多篇论文的方法"]],
     kpiDisplay: "纳入统计", kpiRepro: "复现成功", kpiPartial: "部分复现", kpiFailed: "未复现", kpiIes: "完成 IES134 对比",
     unitPaper: "篇",
@@ -961,7 +961,6 @@
     view.innerHTML = `
       <section class="hero"><div class="hero-in fade-in">
         <h1>${esc(UI.heroTitle)}<span class="sub">${esc(UI.heroSub)}</span></h1>
-        <p class="lead">${esc(UI.heroLead)}</p>
         <div class="mode-tabs" id="mode-tabs" role="tablist">${UI.modeTabs.map(([id, lab, tip]) => `<button type="button" role="tab" data-mode="${id}" data-tip="${esc(tip)}">${icon(id === "solve" ? "target" : "fileText", "sm")}<b>${esc(lab)}</b></button>`).join("")}</div>
         <form class="composer" id="composer" autocomplete="off">
           <div class="drop-overlay"><div class="in">${icon("cloud")}<span>松开即可添加论文与数据文件</span><small>论文 PDF（先由 MinerU 转为文本）· Markdown / TeX / Word · 数据（csv / xlsx / mat / json…）· 代码（.m / .py…）· 压缩包 · 文件夹</small></div></div>
@@ -979,11 +978,11 @@
           </div>
         </form>
         <div class="composer-hint"><span id="composer-hint-text">${esc(UI.composerHint)}</span><span class="nowrap"><kbd class="mono">⌘/Ctrl</kbd> + <kbd class="mono">Enter</kbd> ${UI.sendKey}</span></div>
-        <div class="suggest-h"><b>${esc(UI.suggestTitle)}</b><span>${esc(UI.suggestNote)}</span></div>
-        <div class="suggest">${SUGGEST.map((s, i) => `<button type="button" data-s="${i}" data-tip="${esc(s[2])}" class="${s[3] === "solve" ? "solve-q" : ""}"><b>${esc(s[0])}</b><small>${esc(s[2])}</small></button>`).join("")}</div>
+        <div class="suggest-h"><b>${esc(UI.suggestTitle)}</b></div>
+        <div class="suggest">${SUGGEST.map((s, i) => `<button type="button" data-s="${i}" class="${s[3] === "solve" ? "solve-q" : ""}"><b>${esc(s[0])}</b><small>${esc(s[2])}</small></button>`).join("")}</div>
       </div></section>
-      <section class="home-sec"><div class="sec-head"><h2>工程问题求解案例</h2><p>按研究对象排列：电网 → 气网 → 热网 / 冷网 → 多能流耦合。标签为工程检索路径（本地文献检索 / 本地＋联网检索 / 多文献综合方案），每个案例可回放完整求解过程并下载资料</p></div><div id="solve-cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
-      <section class="home-sec"><div class="sec-head"><h2>${esc(UI.casesTitle)}</h2><p>${esc(UI.casesSub)}</p></div><div id="cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
+      <section class="home-sec"><div class="sec-head"><h2>工程问题求解案例</h2></div><div id="solve-cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
+      <section class="home-sec"><div class="sec-head"><h2>${esc(UI.casesTitle)}</h2></div><div id="cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
       <section class="home-sec">${mcpLink()}</section>`;
     wireComposer();
     try {
@@ -2593,7 +2592,7 @@
       <p class="faint" style="margin:10px 0 0;font-size:12px">补充文件随论文一并提供给文献智能体与复现智能体；含论文结果的文件在盲复现层暂不提供。${sup.n_skipped ? `另有 ${sup.n_skipped} 个不支持或不安全的条目未解压。` : ""}</p></div>`;
   }
   async function pageJobs(_, g) {
-    view.innerHTML = `<div class="page-head"><div><h1>任务</h1><p>在工作台提交的方法检索与论文复现任务。</p></div><a class="btn primary" href="#/">${icon("cloud")}新建任务</a></div>
+    view.innerHTML = `<div class="page-head"><div><h1>任务</h1><p>在工作台提交的方法检索与论文复现任务。</p></div><a class="btn primary" href="#/">${icon("cloud")}前往工作台</a></div>
       <div class="sec-head left"><h2>方法检索与求解</h2></div><div class="card" id="solve-list"><div class="skel" style="height:80px"></div></div>
       <div class="sec-head left" style="margin-top:28px"><h2>论文复现</h2></div><div class="card" id="job-list"><div class="skel" style="height:120px"></div></div>`;
     try {
@@ -3268,7 +3267,7 @@
     const p = PATHS[c.path] || ["", "", "spark"], k = c.counts || {};
     const net = (CASE_NET.find(([kk]) => kk === caseNet(c)) || ["", ""])[1];
     return `<a class="case-card card fade-in" href="#/case/${encodeURIComponent(c.id)}">
-      <div class="cc-top"><span class="chip outline">${esc(net)}</span><span class="path-tag p${esc(c.path)}" data-tip="工程检索路径：${esc(p[1])}">${icon(p[2], "sm")}${esc(p[0])}</span><span class="faint cc-path">${esc(c.path_zh || p[1])}</span></div>
+      <div class="cc-top"><span class="chip outline">${esc(net)}</span><span class="path-tag p${esc(c.path)}" data-tip="工程检索路径：${esc(p[1])}">${icon(p[2], "sm")}${esc(p[0])}</span></div>
       <h3>${esc(c.title)}</h3><p class="cc-q">${esc(c.tagline || c.problem || "")}</p>
       ${arr(c.highlights).length ? `<ul class="cc-hl">${c.highlights.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       <div class="cc-stats"><span data-tip="联网检索式条数">${icon("search", "sm")}${k.queries || 0}</span><span data-tip="阅读的论文全文">${icon("book", "sm")}${k.papers_read || 0}</span><span data-tip="运行代码 / 仿真次数">${icon("play", "sm")}${k.run || 0}</span><span data-tip="用户追问轮数">${icon("msg", "sm")}${c.turns || 0}</span><span class="spacer"></span><span class="faint" data-tip="智能体实际用时；回放时压缩了思考与检索等待">实际 ${fmtMin(c.real_s)}</span></div>
@@ -3342,10 +3341,10 @@
       default: { const a = ACT[e.kind] || ["操作", "bot"]; return head(a[0], a[1]) + (arr(e.files).length ? `<div class="rk-tags" style="margin-bottom:8px">${e.files.map((f) => `<span class="chip outline mono">${esc(f)}</span>`).join("")}</div>` : "") + (e.code ? `<pre class="ws-code">${esc(e.code)}</pre>` : "") + (e.out ? `<div class="sub-h" style="margin-top:8px">输出</div><pre class="ws-code out">${esc(e.out)}</pre>` : ""); }
     }
   }
-  // engineering question in three points (研究对象 / 场景与需求 / 目标), the recorded wording kept under 原始提问
+  // engineering question in three points (研究对象 / 场景需求 / 研究目标), the recorded wording kept under 原始提问
   function pointsHtml(pt, raw) {
     const row = (k, t) => (pt[k] ? `<li><b>${t}</b>${esc(pt[k])}</li>` : "");
-    return `<ul class="q-points">${row("object", "研究对象")}${row("scene", "场景与需求")}${row("goal", "目标")}</ul>${raw ? `<details class="q-raw"><summary>原始提问</summary><div>${esc(raw)}</div></details>` : ""}`;
+    return `<ul class="q-points">${row("object", "研究对象")}${row("scene", "场景需求")}${row("goal", "研究目标")}</ul>${raw ? `<details class="q-raw"><summary>原始提问</summary><div>${esc(raw)}</div></details>` : ""}`;
   }
   // a file the user handed in; PDFs open in the browser's viewer for every visitor
   const pdfChip = (name, url) => url
@@ -3371,7 +3370,7 @@
     const THINK = 2400;  // a visible "thinking" pause before each major step (scaled by the playback speed)
     const total = evs.reduce((s, e) => s + evDelay(e) + (e.kind === "phase" ? THINK : 0), 0);
     view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解案例</span></div>
-      <div class="case-head card fade-in"><div class="cc-top"><span class="path-tag p${esc(c.path)}">${icon(p[2], "sm")}${esc(p[0])}</span><span class="faint">${esc(c.path_zh || p[1])}</span><span class="spacer"></span><span class="chip" data-tip="本案例调用的模型">${icon("cpu", "sm")}${esc(engineLabel(c.engine))}</span>${pkgBtn(c.package, "下载案例资料", PKG_TIP_CASE)}</div>
+      <div class="case-head card fade-in"><div class="cc-top"><span class="path-tag p${esc(c.path)}">${icon(p[2], "sm")}${esc(p[0])}</span><span class="spacer"></span><span class="chip" data-tip="本案例调用的模型">${icon("cpu", "sm")}${esc(engineLabel(c.engine))}</span>${pkgBtn(c.package, "下载案例资料", PKG_TIP_CASE)}</div>
         <h1>${esc(c.title)}</h1>
         <div class="cc-stats"><span>${icon("search", "sm")}联网检索式 ${k.queries || 0} 条</span><span>${icon("db", "sm")}方法库检索 ${k.search_lib || 0} 次</span><span>${icon("book", "sm")}阅读全文 ${k.papers_read || 0} 篇</span><span>${icon("play", "sm")}运行代码 ${k.run || 0} 次</span><span>${icon("msg", "sm")}追问 ${c.turns || 0} 轮</span><span class="spacer"></span><span class="faint">智能体实际用时 ${fmtMin(c.real_s)} · 默认速度回放约 ${fmtMin(total / 1000 / (evs.length > 250 ? 4 : 2))}（压缩了思考与检索等待，流程完整保留）</span></div>
         ${c.note ? `<p class="faint" style="font-size:12.5px;margin:8px 0 0">${icon("info", "sm")} ${esc(c.note)}</p>` : ""}</div>
@@ -3596,25 +3595,26 @@
     ["plug", "MCP 接入", "只把方法库、类别基准与 IES134 算例和计算引擎接入自己的智能体（Claude Code、Cursor、Codex 等）。", ["一个服务包，pip / uv 安装", "无需网页与计算服务器", "返回带单位、适用性与核验"]],
   ];
   const DEPLOY_STEPS = [
-    ["获取代码", "从 GitHub 克隆本项目（也可在仓库页面 Code → Download ZIP 下载后解压）。", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering"],
-    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy"],
-    ["安装智能体命令行工具（任选其一或都装）", "Codex CLI 用本机已登录的 OpenAI 账号；Claude Code 通过各厂商的 Anthropic 兼容接口调用 Kimi、DeepSeek、通义千问、智谱 GLM 与 Claude（填写自己的 API Key）。", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code"],
-    ["放入 IES134 算例包", "复现完成后迁移到 IES134 需要算例包（算例、工况、参考解与 iescore 引擎），它随 MCP 服务包发布：在「MCP 接入」页或 MCP 仓库的 Releases 下载 p2e-mcp.zip，解压后复制到数据目录。", "unzip p2e-mcp.zip -d ./_p2e_mcp\nmkdir -p p2e_data/kit\ncp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/"],
-    ["填写配置", "复制示例配置。compute.mode 设为 local（任务在本机运行），mineru.mode 设为 api（自己的 MinerU Key）或 local（本机安装的 MinerU，见 env/mineru）。配置文件里不要写任何密钥：密钥在网页上填写，只保存在服务器内存中。", "cp studio/web/config.example.json studio/web/config.json\n# 编辑 studio/web/config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }"],
-    ["启动网页服务", "在本机启动后用浏览器打开。只在本机（127.0.0.1）访问时才提供 Codex CLI 与本地 MinerU；局域网或公网访问的用户仍需填写自己的 Key。", "python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/"],
+    ["获取代码", "从 GitHub 克隆本项目（也可在仓库页面 Code → Download ZIP 下载后解压）。", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering"],
+    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy", "py -3.11 -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy"],
+    ["安装智能体命令行工具（任选其一或都装）", "Codex CLI 用本机已登录的 OpenAI 账号；Claude Code 通过各厂商的 Anthropic 兼容接口调用 Kimi、DeepSeek、通义千问、智谱 GLM 与 Claude（填写自己的 API Key）。", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code", "# 先安装 Git for Windows（自带 Git Bash，智能体命令行经它运行）与 Node.js\nwinget install Git.Git OpenJS.NodeJS.LTS\n\n# Codex CLI\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code"],
+    ["放入 IES134 算例包", "复现完成后迁移到 IES134 需要算例包（算例、工况、参考解与 iescore 引擎），它随 MCP 服务包发布：在「MCP 接入」页或 MCP 仓库的 Releases 下载 p2e-mcp.zip，解压后复制到数据目录。", "unzip p2e-mcp.zip -d ./_p2e_mcp\nmkdir -p p2e_data/kit\ncp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/", "Expand-Archive p2e-mcp.zip -DestinationPath .\\_p2e_mcp\nNew-Item -ItemType Directory -Force p2e_data\\kit | Out-Null\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\kit\\ies134 p2e_data\\kit\\"],
+    ["填写配置", "复制示例配置。compute.mode 设为 local（任务在本机运行），mineru.mode 设为 api（自己的 MinerU Key）或 local（本机安装的 MinerU，见 env/mineru）。配置文件里不要写任何密钥：密钥在网页上填写，只保存在服务器内存中。", "cp studio/web/config.example.json studio/web/config.json\n# 编辑 studio/web/config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }", "Copy-Item studio\\web\\config.example.json studio\\web\\config.json\n# 用记事本编辑 studio\\web\\config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }"],
+    ["启动网页服务", "在本机启动后用浏览器打开。只在本机（127.0.0.1）访问时才提供 Codex CLI 与本地 MinerU；局域网或公网访问的用户仍需填写自己的 Key。", "python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/", "python -m studio.web.server --root .\\p2e_data --port 8780 --config studio\\web\\config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/"],
   ];
   const DEPLOY_FAQ = [
-    ["Windows 能用吗？", "网页服务可以；复现任务的编排脚本按 macOS / Linux 编写，Windows 请在 WSL 2（Ubuntu）中部署。"],
+    ["Windows 能用吗？", "可以（待测试）：在上方切换到「Windows」查看 PowerShell 命令。需先安装 Git for Windows，智能体命令行经其自带的 Git Bash 运行；文件锁与进程管理已按 Windows 适配。也可在 WSL 2（Ubuntu）中按 macOS / Linux 步骤部署。遇到问题请在 GitHub 提交 Issue。"],
     ["密钥存在哪里？", "模型 API Key 与 MinerU Key 在网页上随任务提交，只保存在服务进程内存与该任务的运行环境中，不写入配置文件与磁盘；勾选「在本浏览器记住」时只存在你自己的浏览器里。"],
     ["没有 GPU 能解析 PDF 吗？", "可以：选「MinerU（填写自己的 API Key）」走云端解析；也可直接上传 Markdown / LaTeX / Word，跳过 PDF 解析。"],
-    ["能放到服务器上给课题组成员用吗？", "可以：把 compute.mode 设为 ssh 并填写计算服务器，网页服务放在一台机器上，任务派发到计算服务器运行。经反向代理访问时，访客一律按网页版处理（需自己的 Key）。"],
+    ["能部署到服务器上供多人使用吗？", "可以：把 compute.mode 设为 ssh 并填写计算服务器，网页服务放在一台机器上，任务派发到计算服务器运行。经反向代理访问时，访客一律按网页版处理（需自己的 Key）。"],
   ];
   async function pageDeploy(_, g) {
     view.innerHTML = `${pageHead("本地部署", "下载本项目，在自己的电脑或服务器上运行 Paper-to-Engineering：论文复现、工程问题求解都在本机完成，可使用本机已登录的 Codex CLI 与本地 MinerU。")}
       <div class="dep-modes">${DEPLOY_MODES.map(([ic, t, d, pts], i) => `<div class="card dep-mode fade-in${i === 1 ? " on" : ""}"><h3>${icon(ic)}${esc(t)}</h3><p class="mcp-p">${esc(d)}</p><ul>${pts.map((x) => `<li>${icon("check", "sm")}${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>
 
       <div class="sec-head left" style="margin-top:32px"><h2>部署步骤</h2></div>
-      <ol class="dep-steps">${DEPLOY_STEPS.map(([t, d, c], i) => `<li class="card fade-in"><div class="dep-n">${i + 1}</div><div class="dep-b"><h3>${esc(t)}</h3><p class="mcp-p">${esc(d)}</p>${codeBlock(c)}</div></li>`).join("")}</ol>
+      <div class="dep-os" role="tablist"><button type="button" class="on" data-os="posix">macOS / Linux</button><button type="button" data-os="win">Windows<small>待测试</small></button></div>
+      <ol class="dep-steps" data-os="posix">${DEPLOY_STEPS.map(([t, d, c, w], i) => `<li class="card fade-in"><div class="dep-n">${i + 1}</div><div class="dep-b"><h3>${esc(t)}</h3><p class="mcp-p">${esc(d)}</p><div class="os-posix">${codeBlock(c)}</div><div class="os-win">${codeBlock(w || c)}</div></div></li>`).join("")}</ol>
 
       <div class="sec-head left" style="margin-top:32px"><h2>部署后检查</h2></div>
       <div class="card fade-in"><ul class="dep-check">
@@ -3631,6 +3631,10 @@
       ${ghCards()}
       ${citeBlock()}`;
     if (!live(g)) return;
+    $$(".dep-os button").forEach((b) => b.addEventListener("click", () => {
+      $$(".dep-os button").forEach((x) => x.classList.toggle("on", x === b));
+      $(".dep-steps").dataset.os = b.dataset.os;
+    }));
   }
 
   async function pageAlgorithms(_, g) {
@@ -3682,7 +3686,6 @@
   const sideOpen = (on) => document.documentElement.classList.toggle("side-open", on);
   $$("#nav-links a[data-ico]").forEach((a) => a.insertAdjacentHTML("afterbegin", icon(a.dataset.ico)));
   $("#side-hide").innerHTML = icon("panel"); $("#side-show").innerHTML = icon("panel");
-  $("#side-new").innerHTML = `${icon("plus", "sm")}<span>新建任务</span>`;
   $$(".side-gh").forEach((a) => a.insertAdjacentHTML("afterbegin", GH_SVG));
   $("#side-hide").addEventListener("click", () => (narrow() ? sideOpen(false) : setSide("hidden")));
   $("#side-show").addEventListener("click", () => (narrow() ? sideOpen(true) : setSide("pinned")));

@@ -115,10 +115,10 @@ def place_md(out: Path, dst: Path) -> bool:
 
 def locked_mutate(root, sid, fn):
     """Read-modify-write job.json under an exclusive file lock (runner and web API both write it)."""
-    import fcntl
+    from studio import compat
     d = solve_dir(root, sid)
     with open(d / ".job.lock", "w") as lk:
-        fcntl.flock(lk, fcntl.LOCK_EX)
+        compat.lock(lk)
         j = load(root, sid)
         fn(j)
         j["updated"] = common.now()
@@ -211,11 +211,11 @@ def sync_library(job: SolveJob):
     if sc["mode"] == "local":
         return str(lib)
     host = sc["host"]
-    import fcntl
+    from studio import compat
     stamp = job.root / "solver" / f".synced_{host}"
     ver = str(max(p.stat().st_mtime_ns for p in lib.glob("*.json*")))
     with open(job.root / "solver" / f".sync_{host}.lock", "w") as lk:  # one sync per host at a time
-        fcntl.flock(lk, fcntl.LOCK_EX)
+        compat.lock(lk)
         if stamp.is_file() and stamp.read_text().strip() == ver:
             return f"{rroot(sc)}/library"
         rc, _, err = jobrunner.ssh(host, f"mkdir -p {common.rq(rroot(sc))}/library {common.rq(rroot(sc))}/jobs", 60)
@@ -308,21 +308,19 @@ def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, ou
         wd = job.dir
         lib = job.root / "solver" / "library"
         if not (wd / "library").exists():
-            os.symlink(lib, wd / "library")
+            from studio import compat
+            compat.link_dir(lib, wd / "library")
         if keyed:
             kf = wd / logrel / ".k"
             fd = os.open(str(kf), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as fh:
                 fh.write(job.agent_key)
-        p = subprocess.Popen(["bash", "-lc", inner.replace("~/", str(Path.home()) + "/")], cwd=str(wd), start_new_session=True)
+        from studio import compat
+        p = subprocess.Popen([compat.bash(), "-lc", compat.home_path(inner)], cwd=str(wd), **compat.group_kwargs())
         while p.poll() is None and time.time() - t0 < timeout:
             time.sleep(5)
         if p.poll() is None:
-            import signal
-            try:
-                os.killpg(p.pid, signal.SIGKILL)  # start_new_session: the bash wrapper leads codex's process group
-            except ProcessLookupError:
-                pass
+            compat.kill_tree(p.pid)  # the bash wrapper leads codex's process group / tree
             p.wait()
             raise StepError(f"{agent}超时（{timeout // 60} 分钟）", "点击「从此步重试」")
     else:

@@ -1,0 +1,15 @@
+{
+ "_about": "工程问题案例标题，2026-11-29 按黄雨佳意见统一为“研究对象/场景：计算方法”格式；只改标题，案例记录与原始提问不变。",
+ "case_islanded_microgrid_droop_kimi": "孤岛微网无平衡节点：计及下垂特性的微网潮流计算",
+ "case_cooling_net_kimi": "区域供冷小温差管网：计及管道吸热与水泵特性的电冷联合能流计算",
+ "case_heat_state_estimation_ds": "稀疏量测园区热网：电热联合鲁棒状态估计",
+ "case_lv_four_wire_ds": "园区低压配电网：含中性线与接地线阻抗的三相不平衡潮流计算",
+ "case_heat_ring_kimi": "环状供热管网断管：计及流向反转的电热联合能流计算",
+ "case_heat_net_flow_reversal_kimi": "低温热网频繁反向流：计及温度时延的热网动态潮流计算",
+ "case_gas_net_dynamic_kimi": "中压配气管网：燃气发电机负荷突变的气网动态潮流计算",
+ "case_mef_gnn_transfer_kimi": "配电网开关重构：基于图神经网络迁移的多能流计算",
+ "case_pem_hydrogen_gas_kimi": "PEM 制氢掺入中压气网：计及变热值的电–气–热能流计算",
+ "case_h2_gas": "多气源配气网：多气源混合的变组分气网潮流计算",
+ "case_gas_compressor": "含压缩机与调压站的配气网：计及多模式控制切换的气网潮流计算",
+ "case_dyn_mef": "电–气–热综合能源系统：大步长无数值振荡的动态能流计算"
+}

@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import fcntl
 import json
 import math
 import os
@@ -38,6 +37,9 @@ import threading
 import time
 import traceback
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from studio import compat  # noqa: E402  (POSIX / Windows locks and process trees)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -266,14 +268,14 @@ def claude_once(workdir: Path, prompt: str, logdir: Path, effort: str, timeout_s
     timed_out = False
     with open(logdir / "codex.jsonl", "wb") as out, open(logdir / "codex.stderr", "wb") as err:
         p = subprocess.Popen(cmd, cwd=str(workdir), stdout=out, stderr=err, stdin=subprocess.DEVNULL, env=env,
-                             start_new_session=True)
+                             **compat.group_kwargs())
         while p.poll() is None:
             if time.time() - t0 > timeout_s or _stop.is_set():
                 timed_out = True
                 try:
-                    os.killpg(p.pid, signal.SIGTERM)
+                    compat.kill_tree(p.pid, hard=False)
                     time.sleep(5)
-                    os.killpg(p.pid, signal.SIGKILL)
+                    compat.kill_tree(p.pid, hard=True)
                 except Exception:
                     pass
                 break
@@ -339,15 +341,15 @@ def codex_once(workdir: Path, prompt: str, logdir: Path, effort: str, timeout_s:
     env.setdefault("MKL_NUM_THREADS", "2")
     t0 = time.time()
     with open(logdir / "codex.jsonl", "wb") as out, open(logdir / "codex.stderr", "wb") as err:
-        p = subprocess.Popen(cmd, stdout=out, stderr=err, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+        p = subprocess.Popen(cmd, stdout=out, stderr=err, stdin=subprocess.DEVNULL, env=env, **compat.group_kwargs())
         timed_out = False
         while p.poll() is None:
             if time.time() - t0 > timeout_s or _stop.is_set():
                 timed_out = True
                 try:
-                    os.killpg(p.pid, signal.SIGTERM)
+                    compat.kill_tree(p.pid, hard=False)
                     time.sleep(5)
-                    os.killpg(p.pid, signal.SIGKILL)
+                    compat.kill_tree(p.pid, hard=True)
                 except Exception:
                     pass
                 break
@@ -447,10 +449,7 @@ def link_stdcases(pp: "Paper", dst: Path) -> bool:
     link = dst / "stdcases"
     if link.is_symlink() or link.exists():
         return True
-    try:
-        os.symlink(std, link, target_is_directory=True)
-    except OSError:
-        shutil.copytree(std, link)
+    compat.link_dir(std, link)
     return True
 
 
@@ -1191,7 +1190,7 @@ def main():
         return
     lockf = open(root / (".lock_" + (a.key if a.cmd == "run-one" else "batch")), "w")
     try:
-        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        compat.lock(lockf, blocking=False)
     except OSError:
         print("another orchestrator holds the lock", file=sys.stderr)
         sys.exit(3)

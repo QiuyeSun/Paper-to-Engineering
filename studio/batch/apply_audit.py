@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import orchestrator as O  # noqa: E402
 import scorer  # noqa: E402
+from ladder import pick_best  # noqa: E402
 
 root, sealed, audit_p = (Path(a).expanduser() for a in sys.argv[1:4])
 apply = "--apply" in sys.argv
@@ -56,7 +57,7 @@ for key, excl in audit.items():
     hist = st.get("history") or []
     if not hist:
         continue
-    best = None
+    scored = []
     for h in hist:
         rd = pp.rounds / h["tag"]
         if not (rd / "results.json").exists():
@@ -68,8 +69,8 @@ for key, excl in audit.items():
                 sc[k] = old[k]
         O.jdump(rd / "score.json", sc)
         h.update(verdict=sc["verdict"], score=sc["score"], n_ok=sc["n_ok"], n=sc["n_targets"])
-        if best is None or sc["score"] > best["score"] or (sc["score"] == best["score"] and sc["verdict"] == "reproduced" and best["verdict"] != "reproduced"):  # ties: earliest (blindest) round
-            best = {"tag": h["tag"], "tier": h["tier"], "score": sc["score"], "verdict": sc["verdict"], "n_ok": sc["n_ok"], "n": sc["n_targets"]}
+        scored.append((h, sc))
+    best = pick_best(scored)
     upd = {"history": hist, "best": best}
     if st.get("stage") == "done":
         if counted < 3:

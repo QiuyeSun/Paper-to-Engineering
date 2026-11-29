@@ -229,10 +229,19 @@ def newest_points(repo: Path):
     return (pc.jload(files[-1], {}) or {}) if files else {}
 
 
+def newest_titles(repo: Path):
+    """Standardised case titles (研究对象/场景：计算方法), the same file the web API uses."""
+    files = sorted((repo / "studio" / "solve" / "curation").glob("case_titles_*.json"))
+    return (pc.jload(files[-1], {}) or {}) if files else {}
+
+
 def build_case_local(batch: Path, out: Path, cid: str, points_all: dict, secrets, license_text: str, vers_cache):
     case = pc.jload(batch / "solver" / "cases" / f"{cid}.json")
     if not isinstance(case, dict) or not case.get("job"):
         raise RuntimeError(f"case {cid}: no case json or no job")
+    title = newest_titles(Path(__file__).resolve().parents[3]).get(cid)
+    if title:
+        case = dict(case, title=title)
     job = batch / "solve" / case["job"]
     if not job.is_dir():
         raise RuntimeError(f"case {cid}: solve job {case['job']} not found locally")

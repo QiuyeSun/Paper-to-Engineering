@@ -404,6 +404,12 @@ def _problem_points():
     return (common.jload(files[-1]) or {}) if files else {}
 
 
+def _case_titles():
+    """Standardised case titles (研究对象/场景：计算方法), newest curation file wins; the case records keep their own."""
+    files = sorted((common.REPO / "studio" / "solve" / "curation").glob("case_titles_*.json"))
+    return (common.jload(files[-1]) or {}) if files else {}
+
+
 def cases(store):
     """Featured engineering cases for the home page (solver/cases/featured.json lists ids in order)."""
     cdir = Path(store.root) / "solver" / "cases"
@@ -414,6 +420,7 @@ def cases(store):
         if c:
             row = {k: c.get(k) for k in ("id", "job", "title", "path", "path_zh", "problem", "engine", "answer_type", "real_s", "counts", "turns", "tagline", "highlights")}
             row["engine"] = engine_label(row.get("engine"))
+            row["title"] = _case_titles().get(str(cid)) or row.get("title")
             pts = _problem_points().get(str(cid))
             if isinstance(pts, dict):
                 row["problem_points"] = pts
@@ -434,6 +441,7 @@ def case(store, cid):
     if isinstance(pts, dict):
         c["problem_points"] = pts
     c["engine"] = engine_label(c.get("engine"))
+    c["title"] = _case_titles().get(cid) or c.get("title")
     c["pdfs"] = pdf_index(Path(store.root) / "solve" / str(c["job"]), True) if SID_RE.fullmatch(str(c["job"])) else []
     c["package"] = case_package(store, cid)
     return c

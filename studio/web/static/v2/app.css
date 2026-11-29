@@ -1847,3 +1847,44 @@ aside.side .brand > span { font-size: 13.5px; white-space: nowrap; letter-spacin
 /* 复现方法库 in the framework diagrams: deep blue with white text */
 :root { --lib-fill: #1F4FA8; }
 :root[data-theme="dark"] { --lib-fill: #2F62C4; }
+
+/* 2026-11-29-2 workbench: one content width, fixed-size controls, nothing moves when switching modes */
+:root { --home-w: 1000px; }
+.hero { padding-top: 84px; padding-bottom: 44px; }
+.hero h1 { margin-bottom: 4px; }
+.hero h1 .sub { margin-top: 12px; }
+.hero .mode-tabs { margin-top: 30px; }
+.hero-in { max-width: var(--home-w); }
+.hero .composer, .composer-hint, .suggest-h, .suggest, .home-sec { max-width: var(--home-w); width: 100%; margin-left: auto; margin-right: auto; }
+.composer textarea { min-height: 76px; }
+.composer-bar { flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding-right: 54px; }
+.composer-bar .cbtn.lab { width: 218px; flex: none; justify-content: flex-start; }
+.composer-bar .cbtn.lab .cv { flex: 1; min-width: 0; max-width: none; text-align: left; white-space: nowrap; }
+.composer-bar .cbtn.lab .caret { margin-left: auto; flex: none; }
+.composer-bar #model-label { min-width: 0; max-width: none; }
+.composer-hint { padding: 0 4px; }
+.composer-hint > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* every option menu opens downward under its own button */
+#scope-menu { bottom: auto; top: calc(100% + 8px); left: auto; right: 0; min-width: 360px; }
+.suggest-h { padding: 0 2px; }
+.suggest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; justify-content: stretch; }
+.suggest button { max-width: none; width: 100%; min-width: 0; height: 64px; justify-content: center; padding: 10px 16px; }
+.suggest button b, .suggest button small { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-head { margin-bottom: 20px; }
+/* the composer keeps its size when the window narrows; phones get the stacked layout */
+@media (min-width: 641px) {
+  .hero-in, .home-sec { min-width: var(--home-w); }
+  .container { overflow-x: auto; }
+}
+@media (max-width: 640px) {
+  .composer-bar { flex-wrap: wrap; }
+  .composer-bar .cbtn.lab { width: auto; flex: 1 1 calc(50% - 8px); }
+  .suggest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 本地部署: macOS / Linux | Windows command switch */
+.dep-os { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.dep-os button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
+.dep-os button small { font-size: 11px; color: var(--warn); }
+.dep-os button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+.dep-steps[data-os="posix"] .os-win, .dep-steps[data-os="win"] .os-posix { display: none; }

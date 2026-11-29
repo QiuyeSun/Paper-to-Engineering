@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent  # worktree root (contains studio/)
+if str(REPO) not in __import__('sys').path:
+    __import__('sys').path.insert(1, str(REPO))  # for `from studio import compat`
 
 DEFAULT_CONFIG = {
     "compute": {
@@ -272,12 +274,12 @@ def platform_quota_take(root, cfg, what):
     """Count one job run on a platform key; returns None when allowed, else a Chinese reason.  Per-day cap over all
     visitors (config platform_quota.per_day, default 10), kept in <batch root>/platform_key_usage.json."""
     import datetime
-    import fcntl
+    from studio import compat
     cap = int(((cfg or {}).get("platform_quota") or {}).get("per_day", 10))
     f = Path(root) / "platform_key_usage.json"
     day = datetime.date.today().isoformat()
     with open(str(f) + ".lock", "w") as lk:
-        fcntl.flock(lk, fcntl.LOCK_EX)
+        compat.lock(lk)
         st = jload(f) or {}
         used = st.get(day, {}) if isinstance(st.get(day), dict) else {}
         n = sum(int(v) for v in used.values())
@@ -294,11 +296,11 @@ def platform_quota_take(root, cfg, what):
 def platform_quota_refund(root, what):
     """Give back one unit taken by platform_quota_take for a request that failed before any agent ran."""
     import datetime
-    import fcntl
+    from studio import compat
     f = Path(root) / "platform_key_usage.json"
     day = datetime.date.today().isoformat()
     with open(str(f) + ".lock", "w") as lk:
-        fcntl.flock(lk, fcntl.LOCK_EX)
+        compat.lock(lk)
         st = jload(f) or {}
         used = st.get(day) if isinstance(st.get(day), dict) else {}
         if int(used.get(what, 0)) > 0:

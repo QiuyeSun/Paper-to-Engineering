@@ -35,6 +35,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+if str(HERE.parents[1]) not in sys.path:
+    sys.path.insert(1, str(HERE.parents[1]))
+from studio import compat as _compat  # noqa: E402
 try:
     from . import common  # type: ignore
     from . import mineru_api  # type: ignore
@@ -316,7 +319,8 @@ def _mineru_server(job: Job, pdf: Path, out: Path, rdir: str, mode: str):
         if not cmdt:
             raise StepError("未配置本地解析命令 mineru.command", "在 config.json 中设置 mineru.command，或上传 Markdown")
         cmd = cmdt.replace("{pdf}", shlex.quote(str(pdf))).replace("{outdir}", shlex.quote(str(out)))
-        rc, so, err = sh(["bash", "-lc", cmd], int(mc.get("timeout_s", 1800)))
+        from studio import compat
+        rc, so, err = sh([compat.bash(), "-lc", cmd], int(mc.get("timeout_s", 1800)))
         if rc != 0:
             raise StepError(f"本地解析失败（rc={rc}）：{(err or so).strip()[-300:]}", "上传 Markdown 或检查本地 MinerU 环境")
         mds = sorted(out.rglob("markdown.md")) or sorted(p for p in out.rglob("*.md") if p.name != "markdown.md")
@@ -521,8 +525,6 @@ def step_dispatch(job: Job):
         return f"已在 {host} 启动编排器（PID {pid}，模型 {env.get('AI4R_MODEL', '默认')}，推理强度 {EFFORT_ZH.get(env['AI4R_EFFORT_CODE'], env['AI4R_EFFORT_CODE'])}）"
     if mode == "local":
         orch = common.REPO / "studio" / "batch" / "orchestrator.py"
-        if os.name == "nt":
-            raise StepError("批处理编排器依赖 POSIX（fcntl），不能在 Windows 本机运行", "把 compute.mode 设为 ssh，使用 Linux 计算服务器")
         if env.get("AI4R_AGENT") in ("claude", "codex_api"):
             if not _AGENT_KEY["v"]:
                 raise StepError("缺少所选模型的 API Key（服务器重启后内存中的密钥会丢失）", "重新上传并填写 API Key")
@@ -534,7 +536,7 @@ def step_dispatch(job: Job):
         logf = open(job.dir / "orchestrator.log", "ab")
         p = subprocess.Popen([cc.get("local_python") or sys.executable, str(orch), "--root", str(job.root), "run-one", "--key", key],
                              stdout=logf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             env={**os.environ, **env, "PYTHONIOENCODING": "utf-8"}, start_new_session=True)
+                             env={**os.environ, **env, "PYTHONIOENCODING": "utf-8"}, **_compat.group_kwargs())
         logf.close()
         _LOCAL_PROCS[key] = p
         job.mutate(lambda x: x.update(local_pid=p.pid))

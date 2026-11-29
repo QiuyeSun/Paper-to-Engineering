@@ -48,7 +48,7 @@ python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/c
 
 - 在本机（127.0.0.1）访问时可选「Codex CLI（本地部署）」与本地 MinerU；局域网或经反向代理访问的用户按网页版处理，需填写自己的 Key。
 - 配置文件里不写任何密钥：模型 API Key 与 MinerU Key 在网页上随任务提交，只保存在服务进程内存中。
-- 复现编排脚本按 macOS / Linux 编写，Windows 请在 WSL 2 中部署。
+- Windows（待测试）：先安装 Git for Windows（智能体命令行经其自带的 Git Bash 运行）与 Python 3.10+，在 PowerShell 中执行上面对应的命令（`.venv\Scripts\Activate.ps1`、`Expand-Archive`、`Copy-Item`），详见网页「本地部署」页的 Windows 选项卡；也可在 WSL 2 中按上述 macOS / Linux 步骤部署。
 - 更详细的说明见网页「本地部署」页（`#/deploy`）与 [`studio/web/README.md`](studio/web/README.md)。
 
 ## 目录

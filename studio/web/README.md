@@ -110,7 +110,7 @@ manifest.json
 ```
 
 rsync 带 `--no-links --max-size=25m`：符号链接不复制，单个文件不超过 25 MB。缺少 rsync/ssh 时写入失败状态而不是崩溃，`--loop` 会在下一轮继续。
-Windows 上 ssh/rsync 与 `bash -lc`（mineru.mode=local）需要 WSL。
+Windows（待测试）：本机模式下文件锁、进程树与目录链接经 `studio/compat.py` 适配；`bash -lc`（智能体命令行、mineru.mode=local）使用 Git for Windows 自带的 Git Bash；compute.mode=ssh 需要 OpenSSH 与 rsync（可用 WSL 2）。
 
 上传任务的 `track` 步骤对单篇论文使用同一套规则（`common.PAPER_INCLUDES`）。`sync.py --print-cmd` 可查看完整命令，`--dry-run` 只预览。
 

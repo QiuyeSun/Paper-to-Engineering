@@ -41,6 +41,7 @@ except ImportError:  # pragma: no cover
     import uploads  # type: ignore
     import v2data  # type: ignore
     import solveapi  # type: ignore
+from studio import compat as _compat  # noqa: E402  (common puts the repo root on sys.path)
 
 
 def _finite(x):
@@ -1540,7 +1541,7 @@ class StudioServer(ThreadingHTTPServer):
             cmd += ["--from-step", from_step]
         log = open(self.store.uploads / jid / "runner.log", "ab")
         p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             cwd=str(common.REPO), start_new_session=True, env=env)
+                             cwd=str(common.REPO), env=env, **_compat.group_kwargs())
         log.close()
         self.procs = {k: v for k, v in self.procs.items() if v.poll() is None}
         self.procs[jid] = p
@@ -1582,7 +1583,7 @@ class StudioServer(ThreadingHTTPServer):
             cmd += ["--config", str(self.config_path)]
         log = open(Path(self.store.root) / "solve" / sid / "runner.log", "ab")
         p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             cwd=str(common.REPO), start_new_session=True, env=env)
+                             cwd=str(common.REPO), env=env, **_compat.group_kwargs())
         log.close()
         self.procs = {k: v for k, v in self.procs.items() if v.poll() is None}
         self.procs["solve:" + sid] = p
@@ -1596,7 +1597,7 @@ class StudioServer(ThreadingHTTPServer):
             cmd += ["--from-step", from_step]
         log = open(Path(self.store.root) / "solve" / sid / "runner.log", "ab")
         p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                             cwd=str(common.REPO), start_new_session=True, env=env)
+                             cwd=str(common.REPO), env=env, **_compat.group_kwargs())
         log.close()
         self.procs = {k: v for k, v in self.procs.items() if v.poll() is None}
         self.procs["solve:" + sid] = p

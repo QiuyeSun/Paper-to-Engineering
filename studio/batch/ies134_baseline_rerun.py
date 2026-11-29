@@ -120,7 +120,11 @@ def rerun(root: Path, sealed: Path, key: str, plan: dict, effort: str, timeout_s
             shutil.copytree(prev / "figures", ies / "figures")
         rec["restored_previous"] = True
     try:
-        O.build_summary(O.Paper(root, sealed, key))
+        pp = O.Paper(root, sealed, key)
+        cur = O.jload(ies / "ies134_results.json", {}) or {}
+        if cur.get("verdict") or cur.get("applicable"):  # keep status.json in step with the result file the page shows
+            pp.update(ies_verdict=cur.get("verdict"), ies_applicable=cur.get("applicable"))
+        O.build_summary(pp)
     except Exception as e:  # noqa: BLE001
         rec["summary_error"] = repr(e)
     (ies / "baseline_run.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str))

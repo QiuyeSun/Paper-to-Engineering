@@ -126,7 +126,7 @@ AUTHOR_DIR_RE = re.compile(r"(?i)^(?:vendor[_-]?)?authors?[_-]?(?:toolbox|toolbo
 IDENT_LINE = re.compile(r"(?i)(?:copyright|\(c\)|©)[^\n]*\b(?:19|20)\d\d\b|\bauthors?\s*[:：]\s*\S|@author\s+\S|"
                         r"\bcreated by\s+[A-Z]")
 COPYRIGHT_LINE = re.compile(r"(?i)(?:copyright|\(c\)\s*(?:19|20)\d\d|©)")
-PLATFORM_HOLDER = re.compile(r"(?i)AI4R|孙秋野|IES134 contributors")
+PLATFORM_HOLDER = re.compile(r"(?i)AI4R|Paper-to-Engineering|孙秋野|IES134 contributors")
 LICENCE_TEXT = re.compile(r"(?i)Permission is hereby granted, free of charge|Redistribution and use in source and binary forms|"
                           r"Licensed under the Apache License|SPDX-License-Identifier:\s*(?:MIT|BSD|Apache|ISC|CC0|Unlicense|Zlib)")
 HEADER_EXT = CODE_EXT | {".c", ".h", ".cpp", ".hpp", ".f", ".f90", ".gms", ".mod", ".r", ".sh", ".jl"}
@@ -695,7 +695,7 @@ def paper_readme(cfg: dict, info: dict) -> str:
     L = []
     L.append(f"# {label} 复现资料包（{key}）")
     L.append("")
-    L.append("> **平台复现实现，非作者源代码。** 这是 AI4R Studio 平台智能体编写的复现实现，不是论文作者的源代码；代码、假设与结果均由平台"
+    L.append("> **平台复现实现，非作者源代码。** 这是 Paper-to-Engineering 平台智能体编写的复现实现，不是论文作者的源代码；代码、假设与结果均由平台"
              "根据论文公开内容独立实现和运行得到；论文全文、出版社图片和作者代码都不在包内。")
     L.append("")
     L.append("## 论文")
@@ -973,7 +973,7 @@ def paper_readme(cfg: dict, info: dict) -> str:
                  "platform verdict scores only the audited hidden targets (score.json)."
                  if st and st.lower() not in STATUS_OK and verdict in ("reproduced", "partial")
                  and not (verdict == "partial" and st.lower() == "partial") else "")
-    L.append(f"Download package of the AI4R Studio reproduction of: {cite_line(meta)}. "
+    L.append(f"Download package of the Paper-to-Engineering reproduction of: {cite_line(meta)}. "
              "**This is the platform's own reproduction code, not the authors' source code.** "
              f"Verdict: {verdict} (information tier {best.get('tier') or '-'}, {score} hidden targets within tolerance, "
              f"best round {best.get('tag') or '-'}"
@@ -1019,8 +1019,8 @@ def _stdcase_notice(info: dict, files: dict):
 def paper_notice(cfg: dict, info: dict, files=None) -> str:
     meta = cfg.get("meta") or {}
     files = files or {}
-    L = [f"AI4R Studio reproduction package {cfg['key']} (platform reproduction, not the authors' source code)",
-         "Copyright 2026 the AI4R-IES134 contributors (孙秋野课题组).",
+    L = [f"Paper-to-Engineering reproduction package {cfg['key']} (platform reproduction, not the authors' source code)",
+         "Copyright 2026 the Paper-to-Engineering contributors (孙秋野课题组).",
          "",
          "Platform code, reports, assumptions, scores and generated figures: Apache License 2.0 (see LICENSE).",
          f"Reproduced paper: {cite_line(meta)}. The paper itself is not included.",
@@ -1066,7 +1066,7 @@ def paper_notice(cfg: dict, info: dict, files=None) -> str:
         if info.get("ies134_data_shipped"):
             L.append(f"- IES134 data (ies134/kit/case_ies134_abc1.json, conditions/, reference/, the scenario and "
                      "baseline data used, and the modified IES134 case files of this paper): from "
-                     f"{IES134_CITE_EN}. Provided with the AI4R Studio platform packages for academic research; "
+                     f"{IES134_CITE_EN}. Provided with the Paper-to-Engineering platform packages for academic research; "
                      "cite that paper when you use it.")
             L.append(f"  IES134 数据来自 {IES134_CITE_ZH}；随平台资料包提供，供学术研究使用，使用时请引用该文。")
         else:
@@ -2853,8 +2853,8 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
     users = sorted([e for e in case.get("events") or [] if e.get("kind") == "user"], key=lambda e: e.get("turn") or 0)
     q = [f"# {title}", ""]
     if points:
-        q += ["## 题目（三点式）", f"- **研究对象**：{points.get('object', '')}", f"- **场景与需求**：{points.get('scene', '')}",
-              f"- **目标**：{points.get('goal', '')}", ""]
+        q += ["## 题目（三点式）", f"- **研究对象**：{points.get('object', '')}", f"- **场景需求**：{points.get('scene', '')}",
+              f"- **研究目标**：{points.get('goal', '')}", ""]
     q += ["## 原始提问", case.get("problem") or (users[0].get("text") if users else ""), ""]
     follow = [e for e in users if (e.get("turn") or 0) > 0]
     if follow:
@@ -3023,12 +3023,12 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
         (["the bibliographic records of the references it cites"] if has_refs else []) + \
         (["its figures and data files"] if figs else []) + (["the case's own simulation code"] if code else [])
     L = [f"# {title}（案例资料包 {cid}）", "",
-         "> AI4R Studio 工程问题求解案例：" + "、".join(have) + "。回答由平台智能体生成"
+         "> Paper-to-Engineering 工程问题求解案例：" + "、".join(have) + "。回答由平台智能体生成"
          + ("，代码在计算服务器上实际运行" if code else "，所依据的计算在计算服务器上运行（本包不含仿真代码）")
          + "；文献全文与 PDF 不在包内。", "",
          "## 题目"]
     if pts:
-        L += [f"- 研究对象：{pts.get('object', '')}", f"- 场景与需求：{pts.get('scene', '')}", f"- 目标：{pts.get('goal', '')}"]
+        L += [f"- 研究对象：{pts.get('object', '')}", f"- 场景需求：{pts.get('scene', '')}", f"- 研究目标：{pts.get('goal', '')}"]
     else:
         L.append((case.get("problem") or "")[:600])
     L += ["", "## 求解", f"- 模型：{engine_label(case.get('engine')) or '—'}", f"- 对话轮数：首轮 + {info.get('n_turns', 0)} 轮追问"]
@@ -3064,7 +3064,7 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
         L += ["", "回答中提到的求解工作目录文件（" + "、".join(f"`{x}`" for x in info["answer_work_refs"][:8])
               + ("等" if len(info["answer_work_refs"]) > 8 else "") + "）未随包分发，answer.md 末尾有同样的说明。"]
     L += ["", "## English",
-          f"AI4R Studio solve case {cid}: " + ", ".join(have_en) + ". "
+          f"Paper-to-Engineering solve case {cid}: " + ", ".join(have_en) + ". "
           + ("Code of other papers' platform reproductions that the solve called is not included. " if info.get("staged")
              else "")
           + ("The answer and code were generated by the platform's agents and run on the platform's compute server; "
@@ -3080,9 +3080,9 @@ def case_notice(case: dict, info: dict, files=None) -> str:
     files = files or {}
     made = ["Answer text"] + [x for x, pre in (("figures", "figures/"), ("simulation code", "code/"))
                               if any(r.startswith(pre) for r in files)]
-    L = [f"AI4R Studio solve case {case.get('id')} (agent-written answer"
+    L = [f"Paper-to-Engineering solve case {case.get('id')} (agent-written answer"
          + (" and code)" if any(r.startswith("code/") for r in files) else ")"),
-         "Copyright 2026 the AI4R-IES134 contributors (孙秋野课题组).", "",
+         "Copyright 2026 the Paper-to-Engineering contributors (孙秋野课题组).", "",
          (made[0] if len(made) == 1 else ", ".join(made[:-1]) + " and " + made[-1])
          + " generated by the platform: Apache License 2.0 (see LICENSE).",
          "references.bib / references.ris: bibliographic records (facts) of the cited works; the works themselves are "
@@ -3109,7 +3109,7 @@ def case_notice(case: dict, info: dict, files=None) -> str:
                  "code and data are NOT included in this package (see each paper's own download package):")
         for k in info["staged"]:
             m = info["stage_meta"].get(k) or {}
-            L.append(f"- {k}: {cite_line(m) if m else 'see the AI4R Studio paper page'}")
+            L.append(f"- {k}: {cite_line(m) if m else 'see the Paper-to-Engineering paper page'}")
         L.append("")
     return "\n".join(L)
 
