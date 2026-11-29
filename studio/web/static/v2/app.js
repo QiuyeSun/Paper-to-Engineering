@@ -1437,7 +1437,7 @@
         <div class="card fade-in"><h3>${icon("layers")}${UI.dLadder}</h3><p class="card-sub">${UI.dLadderSub}</p>
           <div class="ladder-bar">${k.n ? ladderSegs.filter((s) => s.value).map((s) => `<div data-tip="${esc(s.tip)}" style="width:${(s.value / k.n) * 100}%;background:${s.color}">${s.value}</div>`).join("") : ""}</div>
           <div class="legend" style="margin-top:12px">${ladderSegs.map((s) => `<span data-tip="${esc(s.tip)}"><i style="background:${s.color}"></i>${esc(s.label)} <b>${s.value}</b></span>`).join("")}</div>
-          <div class="cum-grid">${[["A", "盲复现", cum(tiers.A)], ["B", "开放原文结果", cum(tiers.A + tiers.B)], ["C", "补充算例条件", cum(c.reproduced)]].map(([t, l, v]) => `<div data-tip="${esc(`${l}后的累计复现率 = 截至该层复现成功的论文 / 纳入统计的 ${k.n} 篇`)}"><div class="row" style="gap:6px">${tierTag(t)}<span class="faint" style="font-size:11.5px">${l}</span></div><div class="cv num">${pct(v)}</div><div class="faint" style="font-size:11px">${UI.dLadderCum}</div></div>`).join("")}</div>
+          <div class="cum-grid">${[["A", "盲复现", cum(tiers.A)], ["B", "开放原文结果", cum(tiers.A + tiers.B)], ["C", "补充算例条件", cum(c.reproduced)]].map(([t, l, v]) => `<div data-tip="${esc(`${l}后的累计复现率 = 截至该层复现成功的论文 / 纳入统计的 ${k.n} 篇`)}"><div class="row" style="gap:6px">${tierTag(t)}</div><div class="cv num">${pct(v)}</div><div class="faint" style="font-size:11px">${UI.dLadderCum}</div></div>`).join("")}</div>
         </div>
       </div>
       <div class="grid g-2-1 dash-ies-row" style="margin-top:16px">
