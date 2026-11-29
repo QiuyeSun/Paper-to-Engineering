@@ -1,0 +1,418 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "ies-results/v1/package.schema.json",
+ "title": "IES-Results v1 package manifest (package.json)",
+ "description": "Manifest of an IES-Results v1 result package (schema_version 1.1): one directory per run with tidy long-format CSV tables (meta, nodes, branches, devices, networks, inputs, results_nodes, results_branches, results_devices, system, convergence, convergence_history, dictionary) and an optional results.xlsx. The table columns are fixed by iesresults/spec.py (TABLES); the validator (python -m iesresults validate DIR) checks the content, including the completeness of every step against 'coverage'.",
+ "type": "object",
+ "required": [
+  "schema",
+  "schema_name",
+  "schema_version",
+  "generator",
+  "run",
+  "time",
+  "encoding",
+  "tables",
+  "files",
+  "coverage"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ies-results/v1"
+  },
+  "schema_name": {
+   "const": "IES-Results"
+  },
+  "schema_version": {
+   "type": "string",
+   "pattern": "^1\\.[0-9]+$"
+  },
+  "generator": {
+   "type": "object",
+   "required": [
+    "name",
+    "version"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    }
+   }
+  },
+  "run": {
+   "type": "object",
+   "required": [
+    "run_id",
+    "engine",
+    "case_name"
+   ],
+   "properties": {
+    "run_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "engine": {
+     "type": "string"
+    },
+    "engine_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "case_name": {
+     "type": "string"
+    },
+    "case_identity": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "profile": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "adapter": {
+     "type": "string"
+    },
+    "label": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "created_utc": {
+     "type": "string"
+    },
+    "environment": {
+     "type": "object"
+    },
+    "solve_options": {
+     "type": [
+      "object",
+      "null"
+     ]
+    }
+   }
+  },
+  "time": {
+   "type": "object",
+   "required": [
+    "kind",
+    "n_steps",
+    "failed_steps"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "single",
+      "series",
+      "scenario"
+     ]
+    },
+    "n_steps": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "time_index": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "timestamps": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "failed_steps": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "axis": {
+     "type": "object",
+     "required": [
+      "name",
+      "unit"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unit": {
+       "type": "string"
+      },
+      "description": {
+       "type": "string"
+      },
+      "values": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "encoding": {
+   "type": "object",
+   "required": [
+    "csv",
+    "newline",
+    "float_format"
+   ],
+   "properties": {
+    "csv": {
+     "const": "utf-8-sig"
+    },
+    "newline": {
+     "const": "CRLF"
+    },
+    "float_format": {
+     "const": "repr"
+    }
+   }
+  },
+  "limits": {
+   "type": "object"
+  },
+  "subset": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "quantities"
+   ],
+   "properties": {
+    "quantities": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    }
+   }
+  },
+  "adapter": {
+   "type": "object"
+  },
+  "tables": {
+   "type": "object",
+   "required": [
+    "meta",
+    "nodes",
+    "branches",
+    "devices",
+    "networks",
+    "inputs",
+    "results_nodes",
+    "results_branches",
+    "results_devices",
+    "system",
+    "convergence",
+    "convergence_history",
+    "dictionary"
+   ],
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "kind",
+     "rows",
+     "files",
+     "columns"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "meta",
+       "topology",
+       "long",
+       "history",
+       "dictionary"
+      ]
+     },
+     "rows": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "empty_reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "table",
+     "path",
+     "rows",
+     "bytes",
+     "sha256"
+    ],
+    "properties": {
+     "table": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string",
+      "pattern": "^[a-z0-9_][a-z0-9_./-]*$"
+     },
+     "rows": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "bytes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "compression": {
+      "enum": [
+       null,
+       "gzip"
+      ]
+     }
+    }
+   }
+  },
+  "xlsx": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "path",
+    "sha256",
+    "bytes",
+    "complete",
+    "sheets"
+   ],
+   "properties": {
+    "path": {
+     "const": "results.xlsx"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "bytes": {
+     "type": "integer"
+    },
+    "complete": {
+     "type": "boolean"
+    },
+    "max_rows_per_sheet": {
+     "type": "integer",
+     "maximum": 1048575
+    },
+    "sheets": {
+     "type": "object"
+    },
+    "max_sheets_per_table": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "coverage": {
+   "type": "object",
+   "required": [
+    "tables",
+    "gaps",
+    "n_gaps"
+   ],
+   "properties": {
+    "basis": {
+     "type": "string"
+    },
+    "tables": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "enum": [
+          "all",
+          "system"
+         ]
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "gaps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "time_index",
+       "table",
+       "key"
+      ]
+     }
+    },
+    "n_gaps": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "history": {
+   "type": "object",
+   "required": [
+    "captured"
+   ],
+   "properties": {
+    "captured": {
+     "type": "boolean"
+    },
+    "rows": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

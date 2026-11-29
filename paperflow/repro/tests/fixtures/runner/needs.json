@@ -1,0 +1,5 @@
+[
+ {"need_id": "N1", "key": "coupling[chp1].efficiency", "unit": null, "class": "case_data"},
+ {"need_id": "N2", "key": "solver.tolerance", "unit": null, "class": "algorithmic"},
+ {"need_id": "N3", "key": "heat.pipe[7].roughness", "unit": "mm", "class": "case_data"}
+]

@@ -1,0 +1,28 @@
+{
+  "schema": "p2e-na-cause-overrides/1",
+  "reviewed_utc": "2026-11-24",
+  "note_zh": "na_cause.py 的文本规则对少数记录判不准时，由人工阅读 ies134.summary_zh、weaknesses_zh、ies134_results.json 与 ADAPTATION.md / REPORT_IES134.md 后在此改判。只覆盖列出的字段；不改动数据根目录中的任何记录。",
+  "overrides": {
+    "5399VUWE": {
+      "steady_adaptation_ran": false,
+      "reason_zh": "摘要中“都收敛”指同边界的牛顿–拉夫逊法，论文方法的 60 s 冷启动积分与三组 300 s 延长观察都没有达到稳态门限，且只在删去 4 条闭环管道的树网变体上运行；原因仍为方法假设不符（论文正则 ODE 构造限定树网），对稳态问题同样成立。"
+    },
+    "B8L3WTMR": {
+      "cause": "capability_missing",
+      "steady_adaptation_ran": true,
+      "steady_performance": "disadvantage",
+      "evidence_zh": [
+        "现有实现未支持D2多热源环网及反流边界。",
+        "论文流量优化目标与D2指定取水的动态仿真任务不同"
+      ],
+      "reason_zh": "文本规则未找到收敛表述而判为“无运行”；摘要记录 DO.2 在原始 9 节点冷网的基准、0.8 倍、1.2 倍冷负荷下实际运行并与牛顿–拉夫逊法比较（求解更慢、部分成立）。D2 未运行的原因是现有实现不支持多热源环网与反流边界，属于实现能力缺失；优化目标与指定取水仿真不同作为条件写入理由。"
+    },
+    "58K68ZF8": {
+      "steady_carriers": [
+        "heat",
+        "cold"
+      ],
+      "reason_zh": "方法记录的能流为气网，但 IES134 上唯一的稳态适配运行是把论文的多层传热式取稳态极限用于供热和供冷水网（ies134.summary_zh），没有在气网上运行；稳态气网问题不能沿用这次运行的结论。"
+    }
+  }
+}

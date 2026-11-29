@@ -1,0 +1,225 @@
+harden_runner, round 2 (2026-10-26), answering the review round-4 findings on the round-3 (harden round 1) code.
+Nothing is committed or pushed; the parent commits. The real RQ-A study was not started.
+
+0. OUTCOME
+All 4 findings are fixed: 1 high, 2 medium, 1 low. Each has a regression test, and the high and both mediums were
+also checked end to end on the real servers.
+- Tests:
+  - Mac, `python3 -m pytest -q` at the repository root: 590 passed, 47 skipped.
+  - compute-host, full suite on the synced tree with the default TMPDIR (/tmp, i.e. pytest's basetemp in /tmp): 615 passed,
+    17 skipped, 136 s. This covers the two runner tests that used to fail under /tmp, the bubblewrap tests and the
+    real-conda test.
+- Real Codex dry run on the final code: research/dryrun_r4_20261026 (gpt-6.1-sol, effort low, 15-minute budget,
+  Mac -> compute-host).
+  - Result: COMPLETED | PASS | SUPPORTED. Every protocol check was ok and the agent's claim matched the evaluation.
+  - Preflight: 3.06 s, including a 78-check `codex sandbox` probe. The new checks passed: /private/var/tmp is
+    unreadable and unwritable, and `ssh 127.0.0.1` is refused.
+  - Agent: 77.3 s, 9 commands, 0 nonzero exits.
+  - Tokens: 342,059 total; 340,384 input (311,424 cached), 1,675 output, 51 reasoning. The plan window stayed at
+    4% (plan prolite, 10,080-minute window).
+  - Final evaluation 6.29 s (reevaluate on compute-host 4.13 s, now under `env -i` with the absolute env prefix). Report
+    0.54 s. Total 1.79 of 15 minutes.
+  - Final tree: 78 files; 128 candidate files were not shipped.
+  - Warnings: 3 watched-repository changes (NOTICE, README.md, RELEASE_LICENSING.yaml, all at 06:31:28 during the
+    session). These are another track's edits under policy warn. The agent's sandbox cannot write the repository,
+    and the probe checks that.
+  - The run directory was pruned and redacted (488 KB).
+- Mock-agent RQ-A run, end to end, on the 40-timestamp mini split on both servers:
+  runs/harden2_mock_rqa40b_20261026.
+  - Result: COMPLETED | PASS | NO_ADVANTAGE; every protocol check ok.
+  - Timings: preflight 47.8 s (content-hash baselines gpu-host 5.7 s, 211,542 entries / 7.83 GB, and compute-host 3.6 s,
+    92,333 entries / 3.57 GB; leak scans in parallel, gpu-host 331,651 files / 19.8 GB in 28.5 s and compute-host
+    157,924 files / 8.05 GB in 12.8 s); agent 8.9 s; final evaluation 26.9 s (evaluator gpu-host 8.1 s, phases
+    1.4 / 5.2 / 0.9 / 0.1 s; compute-host 11.5 s, phases 2.0 / 7.5 / 1.3 / 0.1 s); report 13.1 s.
+  - Evidence that the final evaluation ran in the new environment: metrics.json records
+    environment.executable = <conda root>/envs/ai4r-ies-core/bin/python, isolated = True, and env_var_names
+    holding only the harness's own variables plus those of the env's activate.d scripts (OCTAVE_HOME,
+    GSETTINGS_SCHEMA_DIR, XML_CATALOG_FILES). There is no CONDARC, no SSH_*, nothing else from the login shell.
+  - Octave M0/M1 ran normally under it. The 200 rows per host are identical in all 26 non-timing columns to round
+    3's run (`conda activate`).
+  - The candidate's sandbox probes are unchanged: `jobrun=denied30 engine=denied30 home=ro M2chunks=0 agent_out=0
+    split_bytes=0 pids=2 net=no`.
+  - Leak scans: on each server they skipped 21 permission errors on other users' entries and found no unreadable
+    entry owned by the user.
+- Negative run: runs/harden2_neg_unreadable_20261026. A mode-000 file, owned by ef and holding the mini split's
+  test salt, sat in the compute-host home. Preflight failed with "leak scan, server compute-host: unverifiable: 1 entries owned
+  by this user ... could not be read". Round 3 reported this host clean.
+
+1. FINDINGS -> FIXES
+
+HIGH: the final evaluation could run under an interpreter the agent chose, through conda's configuration.
+- Fix (ies134/research/servers.py): run_script(final=True) no longer activates the env by name.
+  - final_wrap: the whole job script runs as `exec /usr/bin/env -i HOME USER LOGNAME LANG=C.UTF-8 LC_ALL=C.UTF-8
+    PATH=<env prefix>/bin:/usr/bin:/bin [AI4R_SLOT_DIR AI4R_MAX_JOBS if set] /bin/bash --noprofile --norc -c
+    <script>`. CONDARC, CONDA_*, PYTHON*, LD_* and any PATH an rc file set are all gone.
+  - final_env_lines: P = the env's absolute prefix (env_prefix_path: servers.<name>.env_prefix, or env when it is
+    a path, else <conda root>/envs/<env> with the root taken from conda_sh). It sets CONDA_PREFIX and sources only
+    the env's own etc/conda/activate.d/*.sh, which sit inside the watched prefix (Octave needs OCTAVE_HOME). Then
+    `cd <final_repo> || exit 70`, then the MATPOWER probe with "$P/bin/python" -I.
+  - jobrun and the no-jobrun wrapper use /bin/bash in final mode.
+  - No conda code and no conda configuration file is read. The agent's own jobs still activate by name; that does
+    not matter for trust.
+  - validate_spec refuses a server used by final_eval whose env prefix cannot be derived.
+- Watch lists:
+  - Both servers' entries in research/templates/spec_rqa_heat_methods.yaml now also watch <root>/.condarc,
+    <root>/condarc, <root>/condarc.d, ~/.condarc, ~/.conda/.condarc, ~/.conda/condarc, ~/.conda/condarc.d and
+    ~/.config/conda, besides <root>/envs/ai4r-ies-core (with its own .condarc), <root>/bin, lib, etc and condabin.
+  - Not watched, on purpose:
+    - the other envs and <root>/envs as a whole (31 GB on compute-host, 117 GB on gpu-host): activation by name is no
+      longer used;
+    - ~/.conda/environments.txt: other sessions create envs during a run. It changed within the last day on both
+      hosts, and it is not consulted by activation.
+  - Checked: no symlink in either server's ai4r-ies-core env points outside the prefix, so the prefix's content
+    hashes cover everything the final interpreter loads from the conda tree.
+  - The spec comments now describe what the watch list covers accurately.
+- Tests (ies134/research/tests/test_protocol.py):
+  - test_final_evaluation_ignores_conda_configuration (Mac and Linux):
+    - The test uses a stand-in conda.sh that, like conda, honours envs_dirs from $CONDARC, ~/.condarc,
+      ~/.conda/.condarc and ~/.config/conda/.condarc.
+    - With a planted ~/.condarc and CONDARC, name activation picks the planted env, so the attack is real in the
+      test.
+    - run_script(final=True) runs the genuine env, with OCTAVE_HOME from its activate.d and an empty CONDARC.
+    - scope_check reports "~/.condarc (created)".
+  - test_final_evaluation_with_real_conda_ignores_a_planted_condarc (passed on compute-host):
+    - It uses the real conda with a temporary HOME, so the user's ~/.condarc is never touched.
+    - A ~/.condarc with envs_dirs makes `conda activate ai4r-ies-core` resolve python to the planted env (the
+      reviewer's reproduction).
+    - The final script resolves to ~/miniforge3/envs/ai4r-ies-core/bin/python, with sys.prefix the genuine env.
+  - test_rqa_spec_watches_conda_configuration.
+  - Updated: test_run_script_final_tree_and_caps (env -i, absolute prefix, no conda) and
+    test_matpower_probe_never_imports_from_the_session_cwd (the final script is executed and does not import a
+    planted matpower.py).
+
+MEDIUM (secrecy.py): the leak scan passed when it could not read an entry the user owns.
+- Fix, ies134/research/hostscan.py (leaks):
+  - Every unreadable entry is recorded with its owner uid: "unreadable" [{path, errno, uid}] plus counters
+    n_unreadable_own, n_unreadable_other and n_vanished. For an entry whose stat failed, the uid is that of the
+    directory that blocked it.
+  - The cases covered: a root that cannot be read, a directory that cannot be listed, an entry that cannot be
+    stat'ed (directory without x), and a file that cannot be opened. That last one includes a .gz/.zip that
+    cannot be opened: before, the archive branch swallowed that error as an "unscannable" note.
+  - Also new: a file with an archive suffix that does not decompress is scanned raw. Before, a plain file named
+    x.gz could hide the salt.
+- Fix, ies134/research/secrecy.py (judge): ok is False on a hit. It is None (unverifiable, which fails the
+  preflight) when any entry the scanning uid owns, or any non-permission error, could not be read. Permission
+  errors on entries other users own are skipped. A result without owner information counts every error as
+  unverifiable.
+- cli._leak_detail says which entries and what to do.
+- Test: test_leak_scan_fails_closed_on_unreadable_entries_the_user_owns.
+  - Setup: a mode-000 file, a mode-000 directory and a mode-600 directory (no search permission), each holding a
+    fake salt, plus a plain-text packed.gz.
+  - packed.gz is a salt hit. The three locked entries make the result unverifiable, locally and through the
+    server path (system interpreter, servers.leak_scan).
+  - Synthetic results: other users' permission errors pass; an own entry and the old format are unverifiable.
+- End to end: the negative run above.
+
+MEDIUM (scan/rqa_final_eval.py): bwrap's fresh /tmp hid every tree under /tmp.
+- Fix:
+  - sandbox_trees(): the trees an untrusted job reads, namely this script's directory, the frozen repository, the
+    candidate repository, the legacy Demo, and the interpreter (sys.prefix, base_prefix, exec_prefix, and the
+    executable's directory, real and as given).
+  - bwrap_argv re-binds those that lie under /tmp read-only, right after `--tmpfs /tmp` and before the hidden paths'
+    tmpfs, so a hidden path always wins over a re-bind.
+  - sandbox_problem() refuses, before phase 0, with an explicit SystemExit when a needed tree lies inside a hidden
+    path (the evaluation's outputs, the agent's outputs or repository copy). The run can no longer end silently as
+    NO_CANDIDATE.
+  - sandbox_hide() factors out the hidden-path list.
+- Tests:
+  - test_sandbox_rebinds_trees_under_tmp_and_refuses_hidden_ones (every platform; SANDBOX_TMP stands in for /tmp).
+  - test_candidate_sandbox_is_read_only_and_hides_the_trusted_results:
+    - now TMPDIR-independent;
+    - also checks that a candidate inside a hidden path is refused with the explicit error;
+    - also checks that the host's jobrun.sh is unchanged. A write to it, when it lies under /tmp, lands in the
+      job's private /tmp.
+  - test_run_phases_isolation_and_integrity passes unchanged.
+  - All of these pass on compute-host with TMPDIR unset.
+- Also: metrics.json `environment` now records executable, isolated and env_var_names (names only), as evidence of
+  the final environment.
+
+LOW (providers/adapters.py): /private/var/tmp, CODEX_HOME and localhost.
+- Confirmed first, with `codex sandbox` and the profile the harness builds: /private/var/tmp (= /var/tmp) was
+  readable and writable. The per-user $TMPDIR and cache under /var/folders, <HOME>, /Library/Caches and
+  /private/var/folders were already denied.
+- Fix:
+  - CodexBackend.SYSTEM_TMP = (/var/tmp, /private/var/tmp, /dev/shm): the existing ones are deny entries in both
+    profiles.
+  - secrecy.codex_probe places a canary in each system temp directory, which must be unreadable, and checks that
+    nothing can be written there. It also checks that `ssh -o BatchMode=yes 127.0.0.1 true` fails: network is on,
+    and a local sshd accepting the key would be an unsandboxed shell.
+  - The probe cleans up its canaries. Its timeout is now 180 s.
+  - Real probe on this Mac: all 78 checks ok, with /private/var/tmp read and write denied and ssh to 127.0.0.1
+    denied.
+- CODEX_HOME:
+  - secrecy.codex_inputs() adds to the local leak scan what the Codex process itself reads into the model's
+    context:
+    - CODEX_HOME minus its transcript and app-state stores (sessions, archived_sessions, history, logs/state/
+      thread_history/queue/goals sqlite, session_index, shell_snapshots, attachments, the app's global state, and
+      sqlite/codex-dev and thread-summaries);
+    - the project's AGENTS.md and AGENTS.override.md from the git root down to candidate/ (there are none today).
+  - This covers the global AGENTS.md, memories (directory and sqlite), rules, skills and plugins.
+  - I chose this over a private CODEX_HOME. ChatGPT-plan refresh tokens rotate: a private copy of auth.json that
+    refreshed would invalidate the user's main login, and keyring-mode credentials are keyed by the CODEX_HOME path.
+- The localhost exposure is documented in research/README.md (network limit) and providers/README.md. The Mac's
+  sshd listens on 127.0.0.1:22 and refuses key login; the probe re-checks this at every preflight. Other local
+  services that run as the user would bypass the allow-list; this cannot be probed generically.
+- Tests:
+  - test_codex_read_allowlist_profile: the deny entries.
+  - test_codex_sandbox_probe_denies_transcripts_protocol_and_repository: real codex sandbox; system temp read and
+    write denied, ssh refused, no canary left behind.
+  - test_codex_model_inputs_are_leak_scanned: salt in CODEX_HOME/AGENTS.md, memories/ and the project AGENTS.md is
+    found. The same salt in sessions/, thread_history and thread summaries is not scanned, and neither is an
+    AGENTS.md above the git root.
+
+2. FOR THE PARENT
+- Before the real RQ-A run, run `init` and `preflight` with research/templates/spec_rqa_heat_methods.yaml, then
+  read logs/leak_scan.json and logs/sandbox_probe.json.
+  - The real server scans include ~/.claude and ~/.codex (server_exclude []). My test runs excluded them.
+  - The local scan now also reads CODEX_HOME's non-transcript files whose ctime is after `since` (for example
+    memories_1.sqlite and models_cache.json).
+  - An entry the user owns that cannot be read now fails the preflight. None exist on either server today: the
+    mock run's scans were clean, apart from 21 skipped entries owned by other users per host.
+- Final-evaluation environment: the slot variables AI4R_SLOT_DIR and AI4R_MAX_JOBS are passed through when the
+  login environment sets them. Nothing else from the login environment is, IES134_DEMO_DIR included: the final tree
+  carries legacy/demo_mef. A host whose env is not at <conda root>/envs/<env> needs servers.<name>.env_prefix.
+- Open, unchanged: the same-user limit on the servers (rc-file tampering is detectable, not impossible); the Codex
+  allow-list is verified on macOS only; /dev/shm deny on a Linux Codex host is untested (the probe decides).
+- Not in this track: methods/vsi2019 Mendeley guard, AI4R_SLOT_HELD inheritance in ies134/refv1.py, integration and
+  iescore items.
+
+3. FILES
+Changed this round:
+- <ROOT>/ai4r-ies134/ies134/research/servers.py
+- <ROOT>/ai4r-ies134/ies134/research/spec.py
+- <ROOT>/ai4r-ies134/ies134/research/hostscan.py
+- <ROOT>/ai4r-ies134/ies134/research/secrecy.py
+- <ROOT>/ai4r-ies134/ies134/research/cli.py
+- <ROOT>/ai4r-ies134/ies134/research/tests/test_protocol.py
+- <ROOT>/ai4r-ies134/ies134/research/tests/test_rqa.py
+- <ROOT>/ai4r-ies134/providers/adapters.py
+- <ROOT>/ai4r-ies134/providers/tests/test_providers.py
+- <ROOT>/ai4r-ies134/providers/README.md
+- <ROOT>/ai4r-ies134/research/README.md
+- <ROOT>/ai4r-ies134/research/rqa/README.md
+- <ROOT>/ai4r-ies134/research/templates/spec_rqa_heat_methods.yaml
+- <ROOT>/ai4r-ies134/research/templates/spec_template.yaml
+- <ROOT>/ai4r-ies134/scan/rqa_final_eval.py
+New: <ROOT>/ai4r-ies134/research/dryrun_r4_20261026/ (a commit candidate,
+pruned and redacted).
+Evidence, in <ROOT>/design_claude_2026-10-25/experiments/harden_runner/:
+- runs/harden2_mock_rqa40b_20261026 and runs/harden2_neg_unreadable_20261026 (pruned, redacted);
+- make_mock_spec.py (now drops the design_* deny entry that would contain the run's own candidate) and the
+  regenerated spec_mock_rqa_mini40.yaml;
+- sync_server_r2.sh;
+- code_freeze_sha256_r2.txt (sha256 of the 15 changed files as delivered).
+
+4. HYGIENE
+- compute-host: ~/code/ai4r-ies134/work/harden2 (synced test copy) deleted. The planted mode-000 test file was removed.
+  work/research is empty on both hosts (every run used --cleanup-remote).
+- Neither host has rqa_*, ai4r_pyc.* or ai4r_final_* in /tmp, and no leftover sleep processes. No
+  split_D-H2000.json exists under ~/code/ai4r-ies134 on either host; the sync excludes it.
+- Local:
+  - deleted: harden_runner/probe_scratch, the aborted run harden2_mock_rqa40_20261026 (its preflight refused a
+    deny entry from the spec generator; server directories cleaned) and the scratchpad probe script;
+  - nothing left in /private/var/tmp.
+- Left in place: pytest's own /tmp/pytest-of-ef on compute-host (rotated by pytest and possibly shared with other
+  sessions). It holds only random test salts.

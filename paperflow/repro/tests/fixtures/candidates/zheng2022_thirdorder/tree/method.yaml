@@ -1,0 +1,13 @@
+schema: ai4r-method/1
+paper_id: zheng2022_thirdorder
+card_sha256: 8b3b28b15ddef3896f60cf5f3cc60e82991dfc0ea06cf7caa73785ad6ae83783
+components:
+  - id: cnrm
+    kind: iteration_scheme
+    entry: tocnr.schemes:CNRM
+  - id: tocnr1
+    kind: iteration_scheme
+    entry: tocnr.schemes:ToCNR1
+  - id: tocnr2
+    kind: iteration_scheme
+    entry: tocnr.schemes:ToCNR2

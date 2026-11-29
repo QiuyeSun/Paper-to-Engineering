@@ -1,0 +1,167 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 stage status",
+ "description": "result/status.json, written by every CLI command (S12 reads it).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "run_id",
+  "stage",
+  "state",
+  "blockers",
+  "artifacts",
+  "usage"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-repro-status/1"
+  },
+  "run_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+  },
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{2,63}$"
+  },
+  "stage": {
+   "enum": [
+    "build",
+    "probe",
+    "card",
+    "fills",
+    "impl",
+    "repair",
+    "approve",
+    "freeze",
+    "evaluate",
+    "select",
+    "reveal",
+    "transfer",
+    "export",
+    "report"
+   ]
+  },
+  "state": {
+   "enum": [
+    "pending",
+    "running",
+    "passed",
+    "failed",
+    "blocked"
+   ]
+  },
+  "blockers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 96
+     },
+     "kind": {
+      "enum": [
+       "card_review",
+       "ledger_approval",
+       "figure_sheet",
+       "source_request",
+       "g4_decision",
+       "environment",
+       "integrity",
+       "other"
+      ]
+     },
+     "message": {
+      "type": "string",
+      "maxLength": 600
+     },
+     "command": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind",
+     "message"
+    ]
+   }
+  },
+  "artifacts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "sha256": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "path"
+    ]
+   }
+  },
+  "usage": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object"
+    }
+   ]
+  },
+  "updated": {
+   "type": "string",
+   "maxLength": 40
+  },
+  "message": {
+   "type": "string",
+   "maxLength": 600
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "maxLength": 600
+   },
+   "maxItems": 20
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "state": {
+      "const": "blocked"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "blockers": {
+      "minItems": 1
+     }
+    }
+   }
+  }
+ ]
+}

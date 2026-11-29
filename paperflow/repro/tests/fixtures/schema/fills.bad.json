@@ -1,0 +1,108 @@
+[
+ {
+  "id": "filled_source_without_source",
+  "ops": [
+   [
+    "set",
+    [
+     0,
+     "source"
+    ],
+    null
+   ]
+  ],
+  "expect": "expected object"
+ },
+ {
+  "id": "assumption_without_range",
+  "ops": [
+   [
+    "set",
+    [
+     1,
+     "range"
+    ],
+    null
+   ]
+  ],
+  "expect": "expected array"
+ },
+ {
+  "id": "missing_with_value",
+  "ops": [
+   [
+    "set",
+    [
+     2,
+     "value"
+    ],
+    3.0
+   ]
+  ],
+  "expect": "expected null"
+ },
+ {
+  "id": "unknown_decision",
+  "ops": [
+   [
+    "set",
+    [
+     0,
+     "decision"
+    ],
+    "guess"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "extra_property",
+  "ops": [
+   [
+    "set",
+    [
+     0,
+     "confidence"
+    ],
+    0.9
+   ]
+  ],
+  "expect": "unexpected property"
+ },
+ {
+  "id": "assumption_with_source",
+  "ops": [
+   [
+    "set",
+    [
+     1,
+     "source"
+    ],
+    {
+     "source_id": "x",
+     "page": 1,
+     "locator": "y",
+     "quote": "a quote of a source"
+    }
+   ]
+  ],
+  "expect": "expected null"
+ },
+ {
+  "id": "categorical_duplicate_alternatives",
+  "ops": [
+   [
+    "set",
+    [
+     1,
+     "range"
+    ],
+    [
+     "a",
+     "a"
+    ]
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ }
+]

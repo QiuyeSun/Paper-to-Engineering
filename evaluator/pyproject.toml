@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ies134eval"
+version = "0.1.0"
+description = "Clean-room residual evaluator for IES-134 multi-energy flow solutions"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+cross = ["pandapower>=2.13"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["ies134eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

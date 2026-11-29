@@ -1,0 +1,31 @@
+{
+ "schema": "paperflow-plot-units/v1",
+ "version": "1.0.0",
+ "description": "The units a figure spec may name and the only conversions the plot templates apply: value_out = value_in * factor + offset. Every IES-Results unit converts to itself (factor 1, offset 0); any other pair needs an entry here. Conversions are exact definitions, written with the expression they come from.",
+ "units": ["-", "p.u.", "%", "deg", "rad", "MW", "kW", "W", "Mvar", "kvar", "MVA", "kVA", "m3/h", "m3/s", "kPa", "Pa", "MPa", "bar", "t/h", "kg/s", "degC", "K", "s", "ms", "min", "kWh/m3", "kJ/(kg K)", "kg/m3", "m2/s", "mm", "m", "km", "W/(m2 K)", "Pa/(kg/s)2", "kPa2/(m3/h)2", "m/s"],
+ "conversions": [
+  {"from": "MW", "to": "kW", "factor": 1000.0, "offset": 0.0, "expr": "1e3"},
+  {"from": "kW", "to": "MW", "factor": 0.001, "offset": 0.0, "expr": "1e-3"},
+  {"from": "MW", "to": "W", "factor": 1000000.0, "offset": 0.0, "expr": "1e6"},
+  {"from": "Mvar", "to": "kvar", "factor": 1000.0, "offset": 0.0, "expr": "1e3"},
+  {"from": "MVA", "to": "kVA", "factor": 1000.0, "offset": 0.0, "expr": "1e3"},
+  {"from": "p.u.", "to": "%", "factor": 100.0, "offset": 0.0, "expr": "1e2 (percent of the base)"},
+  {"from": "deg", "to": "rad", "factor": 0.017453292519943295, "offset": 0.0, "expr": "pi/180"},
+  {"from": "rad", "to": "deg", "factor": 57.29577951308232, "offset": 0.0, "expr": "180/pi"},
+  {"from": "m3/h", "to": "m3/s", "factor": 0.0002777777777777778, "offset": 0.0, "expr": "1/3600"},
+  {"from": "kPa", "to": "Pa", "factor": 1000.0, "offset": 0.0, "expr": "1e3"},
+  {"from": "Pa", "to": "kPa", "factor": 0.001, "offset": 0.0, "expr": "1e-3"},
+  {"from": "kPa", "to": "MPa", "factor": 0.001, "offset": 0.0, "expr": "1e-3"},
+  {"from": "Pa", "to": "MPa", "factor": 1e-06, "offset": 0.0, "expr": "1e-6"},
+  {"from": "kPa", "to": "bar", "factor": 0.01, "offset": 0.0, "expr": "1e-2"},
+  {"from": "Pa", "to": "bar", "factor": 1e-05, "offset": 0.0, "expr": "1e-5"},
+  {"from": "t/h", "to": "kg/s", "factor": 0.2777777777777778, "offset": 0.0, "expr": "1/3.6"},
+  {"from": "kg/s", "to": "t/h", "factor": 3.6, "offset": 0.0, "expr": "3.6"},
+  {"from": "degC", "to": "K", "factor": 1.0, "offset": 273.15, "expr": "+273.15"},
+  {"from": "K", "to": "degC", "factor": 1.0, "offset": -273.15, "expr": "-273.15"},
+  {"from": "s", "to": "ms", "factor": 1000.0, "offset": 0.0, "expr": "1e3"},
+  {"from": "s", "to": "min", "factor": 0.016666666666666666, "offset": 0.0, "expr": "1/60"},
+  {"from": "m", "to": "km", "factor": 0.001, "offset": 0.0, "expr": "1e-3"}
+ ],
+ "notes": "A temperature DIFFERENCE in K equals the difference in degC; dT_inf (K) is a difference and is never offset. An axis unit 'K' on a temperature concept (degC) applies the +273.15 offset; on a difference concept (unit K) it is the identity."
+}

@@ -1,0 +1,1331 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://ai4r-ies134.invalid/cases/s6/policy.schema.json",
+ "title": "AI4R-IES134 S6 acceptance policy (cases/s6/policy_v<N>.yaml)",
+ "description": "Structure of the registered S6 acceptance policy: rules, scouting disclosure, run settings with their lineage, tiers, stages, registered samples, per-case conventions and gates, sign-off items. Closed objects; integers and booleans are typed so that the two schema engines agree (the built-in engine would otherwise accept true for 1). Cross-file rules that JSON Schema cannot express (tolerance keys equal the gate's quantities, Tier C rule arithmetic, run settings versus tiers (same-algorithm iterate settings and round-off floors included), derived samples, lineage of the sign-off gates, negative-control margins, friction-sensitive gating, independent loops, informed_gates equals the gates flagged informed_by_scouting, informed aspects, conventions equal the case files, sign-off gate ids exist) are checked by cases/s6/s6_policy.py check_policy / check_case_file and cases/tests/test_s6_policy.py. Uses only the keywords that cases/validate_cases.py mini_validate implements.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "policy",
+  "policy_version",
+  "registered_date",
+  "status",
+  "supersedes",
+  "registered_against",
+  "files",
+  "rules",
+  "evidence_classes",
+  "scouting_disclosure",
+  "definitions",
+  "run_settings",
+  "tiers",
+  "stages",
+  "samples",
+  "lineage",
+  "cases",
+  "signoff"
+ ],
+ "properties": {
+  "policy": {
+   "const": "ai4r-s6-acceptance"
+  },
+  "policy_version": {
+   "type": "string",
+   "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+  },
+  "registered_date": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  },
+  "status": {
+   "enum": [
+    "registered",
+    "superseded"
+   ]
+  },
+  "supersedes": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/supersedes"
+    }
+   ]
+  },
+  "registered_against": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "repo_commit",
+    "repo_commit_note",
+    "engine",
+    "scouting_record",
+    "scouting_record_sha256",
+    "plan_reference"
+   ],
+   "properties": {
+    "repo_commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "repo_commit_note": {
+     "$ref": "#/$defs/text"
+    },
+    "engine": {
+     "$ref": "#/$defs/text"
+    },
+    "scouting_record": {
+     "$ref": "#/$defs/text"
+    },
+    "scouting_record_sha256": {
+     "$ref": "#/$defs/sha256"
+    },
+    "plan_reference": {
+     "$ref": "#/$defs/text"
+    }
+   }
+  },
+  "files": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "policy_schema",
+    "benchmark_case_schema",
+    "hash_file",
+    "helper",
+    "converter"
+   ],
+   "properties": {
+    "policy_schema": {
+     "$ref": "#/$defs/repo_path"
+    },
+    "benchmark_case_schema": {
+     "$ref": "#/$defs/repo_path"
+    },
+    "hash_file": {
+     "$ref": "#/$defs/repo_path"
+    },
+    "helper": {
+     "$ref": "#/$defs/repo_path"
+    },
+    "converter": {
+     "$ref": "#/$defs/repo_path"
+    }
+   }
+  },
+  "rules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "rule"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^R[0-9]+-[a-z0-9-]+$"
+     },
+     "rule": {
+      "$ref": "#/$defs/text"
+     }
+    }
+   }
+  },
+  "evidence_classes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "F",
+    "R",
+    "S",
+    "W"
+   ],
+   "properties": {
+    "F": {
+     "$ref": "#/$defs/text"
+    },
+    "R": {
+     "$ref": "#/$defs/text"
+    },
+    "S": {
+     "$ref": "#/$defs/text"
+    },
+    "W": {
+     "$ref": "#/$defs/text"
+    }
+   }
+  },
+  "scouting_disclosure": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "statement",
+    "seen_before_registration",
+    "informed_gates",
+    "not_informed_note"
+   ],
+   "properties": {
+    "statement": {
+     "$ref": "#/$defs/text"
+    },
+    "seen_before_registration": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "informed_gates": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/gate_id"
+     }
+    },
+    "not_informed_note": {
+     "$ref": "#/$defs/text"
+    }
+   }
+  },
+  "definitions": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "metric",
+    "independent_loops",
+    "slack_power",
+    "slack_conventions",
+    "record_labels",
+    "quantities"
+   ],
+   "properties": {
+    "metric": {
+     "$ref": "#/$defs/text"
+    },
+    "independent_loops": {
+     "$ref": "#/$defs/text"
+    },
+    "slack_power": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "nodal",
+      "enthalpy_exact"
+     ],
+     "properties": {
+      "nodal": {
+       "$ref": "#/$defs/text"
+      },
+      "enthalpy_exact": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "slack_conventions": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pin",
+      "mix",
+      "no_supply_inflow"
+     ],
+     "properties": {
+      "pin": {
+       "$ref": "#/$defs/text"
+      },
+      "mix": {
+       "$ref": "#/$defs/text"
+      },
+      "no_supply_inflow": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "record_labels": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "code_vs_code_public",
+      "vs_published",
+      "vs_exact_resolve",
+      "same_model_private",
+      "same_model_family",
+      "code_vs_code_private"
+     ],
+     "properties": {
+      "code_vs_code_public": {
+       "$ref": "#/$defs/text"
+      },
+      "vs_published": {
+       "$ref": "#/$defs/text"
+      },
+      "vs_exact_resolve": {
+       "$ref": "#/$defs/text"
+      },
+      "same_model_private": {
+       "$ref": "#/$defs/text"
+      },
+      "same_model_family": {
+       "$ref": "#/$defs/text"
+      },
+      "code_vs_code_private": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "quantities": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/text"
+     }
+    }
+   }
+  },
+  "run_settings": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "lineage",
+     "what",
+     "source"
+    ],
+    "properties": {
+     "lineage": {
+      "enum": [
+       "engine",
+       "modifier",
+       "external_independent",
+       "external_gu_group",
+       "external_matpower_derived"
+      ]
+     },
+     "carrier": {
+      "enum": [
+       "heat",
+       "gas",
+       "electric"
+      ]
+     },
+     "purpose": {
+      "description": "rule R9: same_algorithm_iterate marks an engine setting that reproduces the iterate a reference solution stopped at with the same algorithm (never a tier setting; named only through run_setting_exception; cases/s6/s6_policy.py)",
+      "enum": [
+       "same_algorithm_iterate"
+      ]
+     },
+     "floor_of": {
+      "description": "rule R9 (policy_v3): the tier setting this setting is a round-off floor of (the same solve with its stop raised to tol_eff = max(1e-12, c * eps * S)); it counts as that base wherever a tier lists the base, has the base's lineage and carrier, and is never named together with it; only iescore_electric_tight and external_tight have floors, and the floor's text states the formula (cases/s6/s6_policy.py FLOOR_BASES, FLOOR_FRAGMENTS)",
+      "type": "string",
+      "enum": [
+       "iescore_electric_tight",
+       "external_tight"
+      ]
+     },
+     "what": {
+      "$ref": "#/$defs/text"
+     },
+     "source": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "if": {
+     "properties": {
+      "lineage": {
+       "const": "engine"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "carrier"
+     ]
+    },
+    "else": {
+     "not": {
+      "required": [
+       "carrier"
+      ]
+     }
+    }
+   }
+  },
+  "tiers": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "A",
+    "B",
+    "C"
+   ],
+   "properties": {
+    "A": {
+     "$ref": "#/$defs/tier_numeric"
+    },
+    "B": {
+     "$ref": "#/$defs/tier_numeric"
+    },
+    "C": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "rule",
+      "run_settings",
+      "note"
+     ],
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/text"
+      },
+      "rule": {
+       "$ref": "#/$defs/text"
+      },
+      "run_settings": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/text"
+       }
+      },
+      "note": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    }
+   }
+  },
+  "stages": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "S6a",
+    "S6b"
+   ],
+   "properties": {
+    "S6a": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "scope"
+     ],
+     "properties": {
+      "scope": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "S6b": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "scope"
+     ],
+     "properties": {
+      "scope": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    }
+   }
+  },
+  "samples": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "sha256",
+     "count",
+     "report_only",
+     "composition",
+     "converged",
+     "deviation_rule"
+    ],
+    "properties": {
+     "file": {
+      "$ref": "#/$defs/repo_path"
+     },
+     "sha256": {
+      "$ref": "#/$defs/sha256"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "report_only": {
+      "type": "boolean"
+     },
+     "derived_from": {
+      "description": "rule R13 (policy_v3): the registered sample this one is, without the times listed under removed (count = its count - len(removed), same report_only; cases/s6/s6_policy.py)",
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "removed": {
+      "description": "the times of derived_from that this sample drops, each with its reason (the earlier sample's deviation rule, from legacy-side data) and its legacy-side source (a text holding the sha256 of the census file or legacy run output that decides it; cases/s6/s6_policy.py checks it)",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "state",
+        "reason",
+        "source"
+       ],
+       "properties": {
+        "state": {
+         "type": "string",
+         "minLength": 1
+        },
+        "reason": {
+         "$ref": "#/$defs/text"
+        },
+        "source": {
+         "$ref": "#/$defs/text"
+        }
+       }
+      }
+     },
+     "composition": {
+      "$ref": "#/$defs/text"
+     },
+     "converged": {
+      "$ref": "#/$defs/text"
+     },
+     "deviation_rule": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "if": {
+     "anyOf": [
+      {
+       "required": [
+        "derived_from"
+       ]
+      },
+      {
+       "required": [
+        "removed"
+       ]
+      }
+     ]
+    },
+    "then": {
+     "required": [
+      "derived_from",
+      "removed"
+     ]
+    }
+   }
+  },
+  "lineage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "gu_group",
+    "independent_of_gu_group",
+    "not_independent"
+   ],
+   "properties": {
+    "gu_group": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "independent_of_gu_group": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "not_independent": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    }
+   }
+  },
+  "cases": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/case"
+   }
+  },
+  "signoff": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "items"
+   ],
+   "properties": {
+    "rule": {
+     "$ref": "#/$defs/text"
+    },
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "requirement"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^SO-[0-9]+$"
+       },
+       "requirement": {
+        "$ref": "#/$defs/text"
+       },
+       "any_of": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/gate_id"
+        }
+       },
+       "all_of": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/gate_id"
+        }
+       },
+       "checks": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/text"
+        }
+       }
+      },
+      "oneOf": [
+       {
+        "required": [
+         "any_of"
+        ]
+       },
+       {
+        "required": [
+         "all_of"
+        ]
+       },
+       {
+        "required": [
+         "checks"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "notes": {
+   "description": "policy_v3 on: numbered notes on decisions that bear on how the rules apply (not part of any gate's registration)",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "note"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^N[0-9]+-[A-Za-z0-9-]+$"
+     },
+     "note": {
+      "$ref": "#/$defs/text"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "text": {
+   "type": "string",
+   "minLength": 1
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "repo_path": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+  },
+  "gate_id": {
+   "type": "string",
+   "pattern": "^[A-Z0-9][A-Z0-9-]*[A-Z0-9]$"
+  },
+  "supersedes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "policy_version",
+    "sha256",
+    "reason",
+    "changed_gates"
+   ],
+   "properties": {
+    "policy_version": {
+     "$ref": "#/$defs/text"
+    },
+    "sha256": {
+     "$ref": "#/$defs/sha256"
+    },
+    "reason": {
+     "$ref": "#/$defs/text"
+    },
+    "changed_gates": {
+     "description": "rule R13: every gate of the superseded version that this version changes or drops, each with its reason; an unchanged gate is not listed (it keeps its execution history) and a new gate is not a change (cases/s6/s6_policy.py check_supersession)",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "gate_id",
+       "reason"
+      ],
+      "properties": {
+       "gate_id": {
+        "$ref": "#/$defs/gate_id"
+       },
+       "reason": {
+        "$ref": "#/$defs/text"
+       }
+      }
+     }
+    }
+   }
+  },
+  "tolerance": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "abs": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rel_floor": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rel": {
+     "type": "number",
+     "minimum": 0
+    },
+    "exact": {
+     "type": "boolean",
+     "const": true
+    },
+    "min_abs": {
+     "type": "number",
+     "minimum": 0
+    },
+    "half_unit_last_digit": {
+     "type": "number",
+     "minimum": 0
+    },
+    "authors_eps": {
+     "type": "number",
+     "minimum": 0
+    },
+    "note": {
+     "$ref": "#/$defs/text"
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "abs"
+     ]
+    },
+    {
+     "required": [
+      "rel"
+     ]
+    },
+    {
+     "required": [
+      "exact"
+     ]
+    },
+    {
+     "required": [
+      "min_abs"
+     ]
+    }
+   ]
+  },
+  "tolerance_map": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/tolerance"
+   }
+  },
+  "tier_numeric": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "applies_when",
+    "run_settings",
+    "tolerances",
+    "note"
+   ],
+   "properties": {
+    "title": {
+     "$ref": "#/$defs/text"
+    },
+    "applies_when": {
+     "$ref": "#/$defs/text"
+    },
+    "run_settings": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "tolerances": {
+     "$ref": "#/$defs/tolerance_map"
+    },
+    "note": {
+     "$ref": "#/$defs/text"
+    }
+   }
+  },
+  "conventions": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "units"
+   ],
+   "properties": {
+    "friction_law": {
+     "enum": [
+      "colebrook_white_clamond",
+      "colebrook_white",
+      "shifrinson_rough",
+      "not_published",
+      "not_used_prescribed_flows",
+      "constant_darcy"
+     ]
+    },
+    "slack_convention": {
+     "enum": [
+      "pin",
+      "mix",
+      "no_supply_inflow"
+     ]
+    },
+    "slack_power_definition": {
+     "enum": [
+      "nodal",
+      "enthalpy_exact"
+     ]
+    },
+    "load_return": {
+     "enum": [
+      "mix",
+      "fixed_To",
+      "computed_from_prescribed_flow"
+     ]
+    },
+    "regulation": {
+     "enum": [
+      "hydraulic_solve",
+      "quality_prescribed_pipe_flows",
+      "quality_prescribed_node_withdrawals"
+     ]
+    },
+    "Ta_C": {
+     "type": "number"
+    },
+    "cp_J_kgK": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rho_kg_m3": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "pipe_law": {
+     "$ref": "#/$defs/text"
+    },
+    "formulation": {
+     "$ref": "#/$defs/text"
+    },
+    "units": {
+     "$ref": "#/$defs/text"
+    },
+    "constants_source": {
+     "enum": [
+      "case_file"
+     ]
+    }
+   }
+  },
+  "inferred_constant": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "value",
+    "evidence"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "value": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "evidence": {
+     "type": "string",
+     "pattern": "^\\[(F|R|S|W)\\] "
+    }
+   }
+  },
+  "gate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "gate_id",
+    "tier",
+    "stage",
+    "kind",
+    "label",
+    "report_only",
+    "compared",
+    "states",
+    "quantities",
+    "informed_by_scouting"
+   ],
+   "properties": {
+    "gate_id": {
+     "$ref": "#/$defs/gate_id"
+    },
+    "tier": {
+     "enum": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    "stage": {
+     "enum": [
+      "S6a",
+      "S6b"
+     ]
+    },
+    "kind": {
+     "enum": [
+      "vs_published",
+      "vs_reference_solution",
+      "vs_exact_resolve",
+      "code_vs_code",
+      "negative_control",
+      "consistency"
+     ]
+    },
+    "label": {
+     "enum": [
+      "code_vs_code_public",
+      "vs_published",
+      "vs_exact_resolve",
+      "same_model_private",
+      "same_model_family",
+      "code_vs_code_private"
+     ]
+    },
+    "report_only": {
+     "type": "boolean"
+    },
+    "signoff_eligible": {
+     "type": "boolean"
+    },
+    "signoff_note": {
+     "$ref": "#/$defs/text"
+    },
+    "scope": {
+     "enum": [
+      "core",
+      "optional_step9",
+      "out_of_scope"
+     ]
+    },
+    "compared": {
+     "$ref": "#/$defs/text"
+    },
+    "states": {
+     "oneOf": [
+      {
+       "const": "all"
+      },
+      {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       }
+      }
+     ]
+    },
+    "sample": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "quantities": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9_]*$"
+     }
+    },
+    "elements": {
+     "enum": [
+      "all",
+      "non_loop_pipes",
+      "loop_pipes"
+     ]
+    },
+    "tolerances": {
+     "$ref": "#/$defs/tolerance_map"
+    },
+    "tolerance_rule": {
+     "$ref": "#/$defs/text"
+    },
+    "fallback": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "condition",
+      "tolerances",
+      "counts_as_tier"
+     ],
+     "properties": {
+      "condition": {
+       "$ref": "#/$defs/text"
+      },
+      "tolerances": {
+       "$ref": "#/$defs/tolerance_map"
+      },
+      "counts_as_tier": {
+       "enum": [
+        "none",
+        "B"
+       ]
+      }
+     }
+    },
+    "run_settings": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "run_setting_exception": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "setting",
+      "reason"
+     ],
+     "properties": {
+      "setting": {
+       "$ref": "#/$defs/text"
+      },
+      "reason": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "tier_rule_exception": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "direction",
+      "reason"
+     ],
+     "properties": {
+      "direction": {
+       "enum": [
+        "stricter",
+        "looser",
+        "mixed"
+       ]
+      },
+      "reason": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
+    "informed_by_scouting": {
+     "type": "boolean"
+    },
+    "informed_aspects": {
+     "description": "what was chosen with the scouting results in view (absent: all of them; 'sample' from policy_v3: a sample derived by removal, rule R13); only a gate whose tolerances were is loosened with the results in view when it is looser or mixed (cases/s6/s6_policy.py check_policy), and a changed gate keeps the entries of an aspect it omits (check_supersession)",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "enum": [
+       "tolerances",
+       "report_only",
+       "run_setting",
+       "sample"
+      ]
+     }
+    },
+    "scouting_seen": {
+     "$ref": "#/$defs/text"
+    },
+    "note": {
+     "$ref": "#/$defs/text"
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "tolerances"
+     ]
+    },
+    {
+     "required": [
+      "tolerance_rule"
+     ]
+    }
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "informed_by_scouting": {
+        "type": "boolean",
+        "const": true
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "scouting_seen"
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "informed_aspects"
+      ]
+     },
+     "then": {
+      "properties": {
+       "informed_by_scouting": {
+        "type": "boolean",
+        "const": true
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "signoff_eligible": {
+        "type": "boolean",
+        "const": false
+       }
+      },
+      "required": [
+       "signoff_eligible"
+      ]
+     },
+     "then": {
+      "required": [
+       "signoff_note"
+      ]
+     }
+    }
+   ]
+  },
+  "case": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "case_id",
+    "file",
+    "data_status",
+    "public",
+    "counts_for_public_crosscheck",
+    "label",
+    "carriers",
+    "independent_loops",
+    "conventions",
+    "inferred_constants",
+    "friction_insensitive",
+    "friction_sensitive",
+    "gates"
+   ],
+   "properties": {
+    "case_id": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$"
+    },
+    "file": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/repo_path"
+      }
+     ]
+    },
+    "data_status": {
+     "enum": [
+      "in_repo",
+      "in_repo_elsewhere",
+      "external_package",
+      "to_be_imported"
+     ]
+    },
+    "data_source": {
+     "$ref": "#/$defs/text"
+    },
+    "public": {
+     "type": "boolean"
+    },
+    "counts_for_public_crosscheck": {
+     "type": "boolean"
+    },
+    "label": {
+     "enum": [
+      "code_vs_code_public",
+      "vs_published",
+      "vs_exact_resolve",
+      "same_model_private",
+      "same_model_family",
+      "code_vs_code_private"
+     ]
+    },
+    "carriers": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "enum": [
+       "heat",
+       "gas",
+       "electric"
+      ]
+     }
+    },
+    "independent_loops": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "independent_loops_min": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "conventions": {
+     "$ref": "#/$defs/conventions"
+    },
+    "inferred_constants": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/inferred_constant"
+     }
+    },
+    "friction_insensitive": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "friction_sensitive": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "friction_sensitive_quantities": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "quantity",
+       "elements"
+      ],
+      "properties": {
+       "quantity": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9_]*$"
+       },
+       "elements": {
+        "enum": [
+         "all",
+         "loop_pipes"
+        ]
+       }
+      }
+     }
+    },
+    "gates": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/gate"
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "data_status": {
+      "const": "in_repo"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "^cases/"
+     }
+    }
+   },
+   "else": {
+    "required": [
+     "data_source"
+    ]
+   }
+  }
+ }
+}

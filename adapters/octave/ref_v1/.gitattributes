@@ -1,0 +1,7 @@
+# ref-v1 sources are hashed into every result (ref_meta.engine_sha256; the engine also normalises CRLF before
+# hashing): keep LF line endings on every platform, including Windows checkouts with core.autocrlf=true.
+# The engine reads the original Demo data from legacy/demo_mef (see legacy/MANIFEST.yaml); no copies live here.
+*.m    text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
+*.py   text eol=lf

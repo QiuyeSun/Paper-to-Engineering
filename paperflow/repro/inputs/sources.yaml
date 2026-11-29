@@ -1,0 +1,96 @@
+# S9 registered open sources (search order step 4) and the S6 inferred constants (step 5).
+# Read by paperflow/repro/inputs/search.py (registered_source, load_sources); validate_fills checks a fill's
+# source_id against this file (or the literature pack manifest) and its sha256.
+#
+# status:   registered        usable; the file's sha256 is pinned here and checked before every use
+#           pending_user_ok   declared but not copied or used until the user's OK (recorded in source_requests.json)
+#           report_only       a cross-check that is never staged into a sandbox (its result tables would leak)
+# kind:     open_repo         structured data in the repository or a vendored file (provenance: snapshot_id = source_id,
+#                             path, sha256, locator)
+#           inferred_constants  constants registered by the S6 policy, with their evidence class
+# papers:   the paper ids the source may serve; [] = registered for the record only
+# Never a source: web search, the network, model memory, AI-digitised figure values, values back-solved from
+# a printed result, and cases/benchmarks/zhu2021_pcmp (sealed until the S8b blind test releases it).
+schema: ai4r-s9-sources/1
+excluded_paths:
+  - cases/benchmarks/zhu2021_pcmp
+sources:
+  - source_id: "matpower81:case24_ieee_rts"
+    kind: open_repo
+    status: pending_user_ok
+    papers: [zheng2022_thirdorder]
+    path: paperflow/repro/vendor/matpower81/case24_ieee_rts.m
+    origin: "matpower 8.1.0.2.3.0 wheel, env ai4r-ies-core on gpu-host: site-packages/matpower/data/case24_ieee_rts.m (8576 bytes)"
+    sha256: a383a9001fd03ab54b2bc590364a71119fd07e82ab814adfd824ce08f9eb26ce
+    licence: "LicenseRef-MATPOWER-case-data"
+    licence_note: "MATPOWER's LICENSE (sha256 5d14c09b...e1750): the MATPOWER code is BSD-3-Clause, but 'the MATPOWER case files distributed with MATPOWER are not covered by the BSD license'; the data were included with permission or converted from public sources (IEEE Reliability Test System, RTS Task Force 1979). Not BSD as the S9 design states; to be confirmed with the user before copying."
+    provides: "Zheng 2022 original case E: mpc.baseMVA, mpc.bus, mpc.gen, mpc.branch, mpc.gencost"
+    note: "the paper used MATPOWER 7.1; 8.1 data assumed unchanged (ledger assumption, repo provenance)"
+  - source_id: "matpower81:case300"
+    kind: open_repo
+    status: pending_user_ok
+    papers: [zheng2022_thirdorder]
+    path: paperflow/repro/vendor/matpower81/case300.m
+    origin: "matpower 8.1.0.2.3.0 wheel, env ai4r-ies-core on gpu-host: site-packages/matpower/data/case300.m (66034 bytes)"
+    sha256: 69a90280e999ef533d94656e0fbc08311f1347c962dd2753ff2005ff5e3f9ac5
+    licence: "LicenseRef-MATPOWER-case-data"
+    licence_note: "as case24_ieee_rts: MATPOWER case data are outside the BSD licence of the code (IEEE 300-bus test case, public data)."
+    provides: "Zheng 2022 original case F: mpc.baseMVA, mpc.bus, mpc.gen, mpc.branch, mpc.gencost"
+    note: "the paper used MATPOWER 7.1; 8.1 data assumed unchanged (ledger assumption, repo provenance)"
+  - source_id: "matpower81:LICENSE"
+    kind: licence
+    status: pending_user_ok
+    papers: []
+    path: paperflow/repro/vendor/matpower81/LICENSE
+    origin: "matpower 8.1.0.2.3.0 wheel, env ai4r-ies-core on gpu-host: site-packages/matpower/LICENSE"
+    sha256: 5d14c09b3e4f2adf62c0373e6320163697aa4603186f8925c07c6b84201e1750
+    licence: "BSD-3-Clause (code); case data excluded"
+  - source_id: "benchmark:barry_liu2016"
+    kind: open_repo
+    status: registered
+    papers: [liu2016_barry]
+    path: cases/benchmarks/barry_liu2016/barry_liu2016_paper.json
+    sha256: 31a846b49dcceb9ef7e517d57e1b7d67a8f1530cb68bb679d502448941e12cce
+    licence: CC-BY-4.0
+    notice: cases/benchmarks/barry_liu2016/NOTICE.txt
+    use: "transcribed items the curators found in the text, a table or an equation (direct fills by canonical key) and the model conventions of the paper's equations; figure readings only through a figure sheet; curator inferences only as S6 inferred constants; never the states' expected answers"
+  - source_id: "benchmark:wgu101"
+    kind: open_repo
+    status: registered
+    papers: []
+    path: cases/benchmarks/wgu101
+    files:
+      wgu101_hs1.json: 08bdbedeaa2a2255658922436f4c6ae352f3e1d5d786a53957c3a77a6276447b
+      wgu101_hs2.json: be5440c8d11af178a96d6b347ff54306ce7f20cce0d2758c35ec1643a7c45330
+      wgu101_hs3.json: 84929892696da8dd88ac324a1da929c10b28b2d222e787728a1648f3d9635c88
+      wgu101_gs1.json: f53d0ae2bb2d097a32e941d061e2f5af24e720876c1f2747d12cb55f2a8672d5
+      wgu101_gs2.json: 82d67d60367fd0ac8cefcfbc506de076000a819d7b3e884322c65beb2af64ef8
+      wgu101_gs3.json: a8b558fe9450c4ffcb7056376511b1b734f4c95dafbaa38f1499856f143df8be
+      wgu101_ps118.json: f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748
+    licence: "MIT AND CC-BY-4.0 (HS1), see cases/benchmarks/wgu101/NOTICE.txt"
+    use: "registered for the record only: HS1 is a re-dimensioned Barry Island (lengths x2.2, diameters x1.23-5, loads x12.6), so its values are not Liu's inputs"
+  - source_id: "pandapower:bundled_json"
+    kind: open_repo
+    status: report_only
+    papers: [zheng2022_thirdorder]
+    path: null
+    sha256: null
+    licence: BSD-3-Clause
+    use: "a report-only cross-check of the MATPOWER cases; its res_* result tables are stripped and the file is never staged into a sandbox"
+  - source_id: "s6:inferred_constants"
+    kind: inferred_constants
+    status: registered
+    papers: [liu2016_barry]
+    path: cases/s6/policy_v3.yaml
+    sha256: a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed
+    licence: Apache-2.0
+    case_map:
+      liu2016_barry: ["barry_liu2016/paper"]
+    keys:
+      Ta_C: {key: heat.ambient_temperature, unit: "°C"}
+      rho_kg_m3: {key: heat.density, unit: kg/m3}
+      nu_m2_s: {key: heat.kinematic_viscosity, unit: m2/s}
+      local_loss_alpha_dimless: {key: heat.local_loss_factor, unit: "1"}
+      pump_power_MW: {key: heat.pump_power, unit: MW}
+      transformer_z_pu: {key: "electric.transformer[#1].z_pu", unit: pu}
+    use: "candidate values for assumption or calibrated entries of class global_physical, each with its evidence class; never filled_source"

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.17, pytest-9.1.1, pluggy-1.7.0
+rootdir: /home/user/code/ai4r-ies134-s6/elec_v3/iescore
+configfile: pyproject.toml
+plugins: typeguard-4.6.0
+collected 9 items / 8 deselected / 1 selected
+
+iescore/tests/test_iescore_electric.py .                                 [100%]
+
+=============================== warnings summary ===============================
+tests/test_iescore_electric.py::test_pandapower_cross_check_case9
+  /home/user/miniforge3/envs/ai4r-ies-core/lib/python3.11/site-packages/pandapower/converter/pypower/from_ppc.py:330: FutureWarning: Setting an item of incompatible dtype is deprecated and will raise an error in a future version of pandas. Value '[]' has dtype incompatible with int64, please explicitly cast to a compatible dtype first.
+    branch_lookup.loc[is_trafo, "element"] = idx_trafo
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+______________________ test_pandapower_cross_check_case9 _______________________
+------------------------------ Captured log call -------------------------------
+WARNING  pandapower.auxiliary:auxiliary.py:97 numba cannot be imported and numba functions are disabled.
+Probably the execution is slow.
+Please install numba to gain a massive speedup.
+(or if you prefer slow execution, set the flag numba=False to avoid this warning!)
+=========================== short test summary info ============================
+PASSED iescore/tests/test_iescore_electric.py::test_pandapower_cross_check_case9
+================== 1 passed, 8 deselected, 1 warning in 1.97s ==================
+
+--- stderr ---

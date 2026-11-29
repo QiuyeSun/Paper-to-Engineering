@@ -1,0 +1,389 @@
+{
+ "version": "2026-11-21",
+ "note": "Class-specific baselines (meeting 2026-11-19 task 2). Chosen from the comparison methods the papers of each class actually use (full-text grep of the batch), bibliographic details verified by an independent reviewer (DOI via Crossref, metadata via OpenAlex). Well-established, widely cited reference methods preferred; the group's own related work (Huang Yujia, Sun Qiuye et al.) is included where relevant. Evidence: planning/solver_20261121/wf1_result.json. Status 2026-11-27: the nine classes once marked to_build now have validated packages under kit_baselines_20261121/baselines (status=built, field package); in_place = provided by the platform reference engine iescore.",
+ "classes": [
+  {
+   "id": "power_flow.transmission",
+   "class": "power_flow",
+   "class_zh": "电力潮流 · 输电网数值方法与设备建模",
+   "newton": "yes",
+   "baseline_zh": "牛顿–拉夫逊法（与 MATPOWER runpf 等效的实现）",
+   "why_zh": "本类论文均以牛顿–拉夫逊法、MATPOWER 或快速分解法为对比，牛顿–拉夫逊法是稳态潮流计算的行业共识基准。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "MATPOWER: Steady-state operations, planning, and analysis tools for power systems research and education",
+     "authors": "R. D. Zimmerman, C. E. Murillo-Sánchez, R. J. Thomas",
+     "year": 2011,
+     "venue": "IEEE Trans. Power Syst.",
+     "doi": "10.1109/TPWRS.2010.2051168",
+     "local": "iescore"
+    }
+   ],
+   "status": "in_place"
+  },
+  {
+   "id": "power_flow.distribution",
+   "class": "power_flow",
+   "class_zh": "电力潮流 · 配电网与并网微网",
+   "newton": "partly",
+   "baseline_zh": "补偿法前推回代（Cheng–Shirmohammadi）",
+   "why_zh": "针对辐射状或弱环、R/X 较高的配电网，本类中有 4 篇论文引用前推回代法并以其为对比方法；IES134 电网为 10 kV 配电网（111 节点、1 个环、R/X 中位数 1.54），仅以牛顿–拉夫逊法为基准难以体现此类方法免雅可比、对高 R/X 网络稳健的特点，故牛顿–拉夫逊法解保留为精度参照。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "A three-phase power flow method for real-time distribution system analysis",
+     "authors": "C. S. Cheng, D. Shirmohammadi",
+     "year": 1995,
+     "venue": "IEEE Trans. Power Syst. 10(2)",
+     "doi": "10.1109/59.387902",
+     "local": null
+    },
+    {
+     "role": "secondary",
+     "title": "Distribution system power flow analysis—a rigid approach",
+     "authors": "T.-H. Chen, M.-S. Chen, K.-J. Hwang, P. Kotas, E. A. Chebli",
+     "year": 1991,
+     "venue": "IEEE Trans. Power Del. 6(3)",
+     "doi": "10.1109/61.85860",
+     "local": null
+    }
+   ],
+   "accuracy_reference_zh": "牛顿–拉夫逊法解（稳态解唯一）",
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/power_flow.distribution"
+  },
+  {
+   "id": "power_flow.islanded",
+   "class": "power_flow",
+   "class_zh": "电力潮流 · 孤岛下垂控制微网",
+   "newton": "no",
+   "baseline_zh": "牛顿信赖域法孤岛微网潮流（Abdelaziz 等）",
+   "why_zh": "孤岛下垂微网没有平衡节点，频率是状态量，常规 NR 与前推回代不能直接使用；该文是此方向的公认参考，后续改进 NR、孤岛前推回代均以其为对比。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "A novel and generalized three-phase power flow algorithm for islanded microgrids using a Newton trust region method",
+     "authors": "M. M. A. Abdelaziz, H. E. Farag, E. F. El-Saadany, Y. A.-R. I. Mohamed",
+     "year": 2013,
+     "venue": "IEEE Trans. Power Syst. 28(1)",
+     "doi": "10.1109/TPWRS.2012.2195785",
+     "local": null
+    },
+    {
+     "role": "secondary",
+     "title": "A modified backward/forward sweep load flow method for islanded radial microgrids",
+     "authors": "F. Hameed, M. Al Hosani, H. H. Zeineldin",
+     "year": 2019,
+     "venue": "IEEE Trans. Smart Grid",
+     "doi": "10.1109/TSG.2017.2754551",
+     "local": null
+    }
+   ],
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/power_flow.islanded"
+  },
+  {
+   "id": "mef_steady",
+   "class": "mef_steady",
+   "class_zh": "稳态多能流",
+   "newton": "yes",
+   "baseline_zh": "分解牛顿法（Liu 等）与统一牛顿法（Shabanpour-Haghighi 等）",
+   "why_zh": "电–气–热稳态能流是代数方程组，牛顿类方法是该领域标准；平台参考求解器即采用分解牛顿法，两篇基准均已复现。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Combined analysis of electricity and heat networks",
+     "authors": "X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius",
+     "year": 2016,
+     "venue": "Applied Energy 162",
+     "doi": "10.1016/j.apenergy.2015.01.102",
+     "local": "liu2016_barry"
+    },
+    {
+     "role": "secondary",
+     "title": "An integrated steady-state operation assessment of electrical, natural gas, and district heating networks",
+     "authors": "A. Shabanpour-Haghighi, A. R. Seifi",
+     "year": 2016,
+     "venue": "IEEE Trans. Power Syst. 31(5)",
+     "doi": "10.1109/TPWRS.2015.2486819",
+     "local": "JTZTDV3I"
+    }
+   ],
+   "status": "in_place"
+  },
+  {
+   "id": "mef_dynamic",
+   "class": "mef_dynamic",
+   "class_zh": "动态多能流",
+   "newton": "no",
+   "baseline_zh": "多速率动态能流法（黄雨佳等）与 SAInt 准动态耦合模型（Pambour 等）",
+   "why_zh": "动态能流需对计及管存与热传输时延的偏微分方程进行时域求解；稳态牛顿法不含时间维度，仅能提供初始稳态。本类论文的精度参照是细网格特征线 / 有限差分参考解。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "A multi-rate dynamic energy flow analysis method for integrated electricity-gas-heat system with different time-scale",
+     "authors": "Y. Huang, Q. Sun, Y. Li, W. Gao, D. W. Gao",
+     "year": 2023,
+     "venue": "IEEE Trans. Power Del. 38(1)",
+     "doi": "10.1109/TPWRD.2022.3186762",
+     "team": true,
+     "local": "FSXR5IQM"
+    },
+    {
+     "role": "secondary",
+     "title": "SAInt – A novel quasi-dynamic model for assessing security of supply in coupled gas and electricity transmission networks",
+     "authors": "K. A. Pambour, B. Cakir Erdener, R. Bolado-Lavin, G. P. J. Dijkema",
+     "year": 2017,
+     "venue": "Applied Energy 203",
+     "doi": "10.1016/j.apenergy.2017.05.142",
+     "local": "N7FRDBEI"
+    }
+   ],
+   "accuracy_reference_zh": "细网格特征线 / 隐式有限差分参考解",
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/mef_dynamic"
+  },
+  {
+   "id": "gas_net.steady",
+   "class": "gas_net",
+   "mode": "steady",
+   "class_zh": "天然气管网潮流 · 稳态",
+   "newton": "yes",
+   "baseline_zh": "节点牛顿法（Abeysekera 等）",
+   "why_zh": "稳态气网潮流为代数非线性方程组，本类论文普遍以牛顿节点法或商业软件为对照。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Steady state analysis of gas networks with distributed injection of alternative gas",
+     "authors": "M. Abeysekera, J. Wu, N. Jenkins, M. Rees",
+     "year": 2016,
+     "venue": "Applied Energy 164",
+     "doi": "10.1016/j.apenergy.2015.05.099",
+     "local": "FBI2RMCD"
+    }
+   ],
+   "status": "in_place"
+  },
+  {
+   "id": "gas_net.dynamic",
+   "class": "gas_net",
+   "mode": "dynamic",
+   "class_zh": "天然气管网潮流 · 暂态",
+   "newton": "no",
+   "baseline_zh": "隐式有限差分暂态气网模型（Kiuchi；Pambour 等的集成暂态模型）",
+   "why_zh": "暂态气网需对一维欧拉方程进行时域求解（计及压力波传播与管存），本类 14 篇论文以 Kiuchi 隐式格式为对比方法；牛顿法稳态解仅用作 t=0 时刻的初值。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "An implicit method for transient gas flows in pipe networks",
+     "authors": "T. Kiuchi",
+     "year": 1994,
+     "venue": "Int. J. Heat Fluid Flow 15(5)",
+     "doi": "10.1016/0142-727X(94)90051-5",
+     "local": null
+    },
+    {
+     "role": "secondary",
+     "title": "An integrated transient model for simulating the operation of natural gas transport systems",
+     "authors": "K. A. Pambour, R. Bolado-Lavin, G. P. J. Dijkema",
+     "year": 2016,
+     "venue": "J. Nat. Gas Sci. Eng. 28",
+     "doi": "10.1016/j.jngse.2015.11.036",
+     "local": "Z3F4HUIT"
+    },
+    {
+     "role": "accuracy_reference",
+     "title": "An explicit staggered-grid method for numerical simulation of large-scale natural gas pipeline networks",
+     "authors": "V. Gyrya, A. Zlotnik",
+     "year": 2019,
+     "venue": "Applied Mathematical Modelling 65",
+     "doi": "10.1016/j.apm.2018.07.051",
+     "local": "BQGXR9UV"
+    }
+   ],
+   "accuracy_reference_zh": "细网格显式交错网格解（Gyrya–Zlotnik，已复现）",
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/gas_net.dynamic"
+  },
+  {
+   "id": "heat_net.steady",
+   "class": "heat_net",
+   "mode": "steady",
+   "class_zh": "热力管网潮流 · 稳态",
+   "newton": "yes",
+   "baseline_zh": "水力–热力分解牛顿法（Liu 等）",
+   "why_zh": "稳态热网水力–热力计算为代数方程组，Liu 2016 是本类引用最多的稳态基准。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Combined analysis of electricity and heat networks",
+     "authors": "X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius",
+     "year": 2016,
+     "venue": "Applied Energy 162",
+     "doi": "10.1016/j.apenergy.2015.01.102",
+     "local": "liu2016_barry"
+    }
+   ],
+   "status": "in_place"
+  },
+  {
+   "id": "heat_net.quasi_dynamic",
+   "class": "heat_net",
+   "mode": "quasi_dynamic",
+   "class_zh": "热力管网潮流 · 准动态",
+   "newton": "partly",
+   "baseline_zh": "改进准稳态热网潮流（Dancker–Wolter，节点法时延 + 耦合牛顿）",
+   "why_zh": "准动态方法以节点法处理温度时延、水力按准稳态求解；Dancker 2021 是该类研究中被引用最多的代表性方法之一，本平台已复现。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Improved quasi-steady-state power flow calculation for district heating systems: A coupled Newton-Raphson approach",
+     "authors": "J. Dancker, M. Wolter",
+     "year": 2021,
+     "venue": "Applied Energy 295",
+     "doi": "10.1016/j.apenergy.2021.116930",
+     "local": "35ETB9JJ"
+    }
+   ],
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/heat_net.quasi_dynamic"
+  },
+  {
+   "id": "heat_net.dynamic",
+   "class": "heat_net",
+   "mode": "dynamic",
+   "class_zh": "热力管网潮流 · 动态",
+   "newton": "no",
+   "baseline_zh": "动态热–水力管道模型（van der Heijde 等）",
+   "why_zh": "动态热网求解温度传输偏微分方程，本类 27 篇中 14 篇引用 van der Heijde 2017，为该类问题公认的基准（节点法 Benonysson 1995 为其特例），已复现。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Dynamic equation-based thermo-hydraulic pipe model for district heating and cooling systems",
+     "authors": "B. van der Heijde, M. Fuchs, C. Ribas Tugores, et al.",
+     "year": 2017,
+     "venue": "Energy Convers. Manag. 151",
+     "doi": "10.1016/j.enconman.2017.08.072",
+     "local": "6GQGJAEZ"
+    },
+    {
+     "role": "secondary",
+     "title": "A multi-rate dynamic energy flow analysis method for integrated electricity-gas-heat system with different time-scale",
+     "authors": "Y. Huang, Q. Sun, Y. Li, W. Gao, D. W. Gao",
+     "year": 2023,
+     "venue": "IEEE Trans. Power Del. 38(1)",
+     "doi": "10.1109/TPWRD.2022.3186762",
+     "team": true,
+     "local": "FSXR5IQM"
+    }
+   ],
+   "accuracy_reference_zh": "细网格特征线解",
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/heat_net.dynamic"
+  },
+  {
+   "id": "probabilistic",
+   "class": "probabilistic",
+   "class_zh": "概率能流",
+   "newton": "partly",
+   "baseline_zh": "半不变量 + Gram–Charlier 展开（Zhang–Lee）；蒙特卡洛模拟为精度参照",
+   "why_zh": "概率能流输出分布、矩或区间，单次牛顿解与之不可比；本类论文以大样本蒙特卡洛（牛顿法为单样本内核）为精度参照，以半不变量法、点估计法为解析对比方法。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Probabilistic load flow computation using the method of combined cumulants and Gram-Charlier expansion",
+     "authors": "P. Zhang, S. T. Lee",
+     "year": 2004,
+     "venue": "IEEE Trans. Power Syst. 19(1)",
+     "doi": "10.1109/TPWRS.2003.818743",
+     "local": null
+    },
+    {
+     "role": "secondary",
+     "title": "Point estimate schemes to solve the probabilistic power flow",
+     "authors": "J. M. Morales, J. Pérez-Ruiz",
+     "year": 2007,
+     "venue": "IEEE Trans. Power Syst. 22(4)",
+     "doi": "10.1109/TPWRS.2007.907515",
+     "local": null
+    }
+   ],
+   "accuracy_reference_zh": "大样本拉丁超立方蒙特卡洛模拟",
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/probabilistic"
+  },
+  {
+   "id": "other.stability",
+   "class": "other",
+   "class_zh": "其他 · 静态电压稳定与负荷裕度",
+   "newton": "partly",
+   "baseline_zh": "连续潮流法（Ajjarapu–Christy）与综合能源系统静态电压稳定分析方法（黄雨佳等）",
+   "why_zh": "静态电压稳定需追踪 PV 曲线至鼻点，常规 NR 在鼻点附近雅可比奇异；连续潮流是行业标准。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "The continuation power flow: a tool for steady state voltage stability analysis",
+     "authors": "V. Ajjarapu, C. Christy",
+     "year": 1992,
+     "venue": "IEEE Trans. Power Syst. 7(1)",
+     "doi": "10.1109/59.141737",
+     "local": null
+    },
+    {
+     "role": "secondary",
+     "title": "面向综合能源系统的静态电压稳定性分析",
+     "authors": "黄雨佳, 孙秋野, 王睿, 黄博南",
+     "year": 2019,
+     "venue": "中国电机工程学报",
+     "doi": "10.13334/j.0258-8013.pcsee.190894",
+     "team": true,
+     "local": "huang2019_vsi"
+    }
+   ],
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/other.stability"
+  },
+  {
+   "id": "other.state_estimation",
+   "class": "other",
+   "class_zh": "其他 · 状态估计",
+   "newton": "partly",
+   "baseline_zh": "加权最小二乘状态估计（Gauss–Newton，Schweppe / Abur）",
+   "why_zh": "状态估计的对比基准是 WLS；牛顿潮流只用于生成真值。动态状态估计的真值轨迹由动态能流基准生成。",
+   "refs": [
+    {
+     "role": "primary",
+     "title": "Power system static-state estimation, Part I: Exact model",
+     "authors": "F. C. Schweppe, J. Wildes",
+     "year": 1970,
+     "venue": "IEEE Trans. PAS 89(1)",
+     "doi": "10.1109/TPAS.1970.292678",
+     "local": null
+    }
+   ],
+   "status": "built",
+   "package": "kit_baselines_20261121/baselines/other.state_estimation"
+  },
+  {
+   "id": "other.general",
+   "class": "other",
+   "class_zh": "其他 · 灵敏度、安全域、碳流等",
+   "newton": "yes",
+   "baseline_zh": "牛顿–拉夫逊法（全局灵敏度另以蒙特卡洛–Sobol 为精度参照）",
+   "why_zh": "此类计算以潮流解为基础，牛顿–拉夫逊法既是计算内核，也是精度基准。",
+   "refs": [
+    {
+     "role": "accuracy_reference",
+     "title": "Making best use of model evaluations to compute sensitivity indices",
+     "authors": "A. Saltelli",
+     "year": 2002,
+     "venue": "Comput. Phys. Commun. 145(2)",
+     "doi": "10.1016/S0010-4655(02)00280-1",
+     "local": null
+    }
+   ],
+   "status": "in_place"
+  }
+ ]
+}

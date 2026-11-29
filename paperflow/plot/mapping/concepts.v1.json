@@ -1,0 +1,2713 @@
+{
+ "schema": "paperflow-plot-mapping/v1",
+ "version": "1.2.0",
+ "iesresults_schema": "ies-results/v1",
+ "description": "Figure-spec concepts -> IES-Results v1 quantities.  Each concept names, per carrier, ordered alternatives; an alternative is one quantity or a declared combination (sum, sign -1 for a sign convention), each term (table, quantity, unit) with a phrase that must occur in the iesresults dictionary description of that quantity (core catalog, or the dictionary of the named adapter: its EXTRA_DICTIONARY or extra_dictionary()); a term naming an adapter binds a package only when the package's own dictionary table describes that quantity with the term's phrase (two adapters may give one quantity name different meanings).  resolve 'first_complete': the first alternative that covers the whole selection is used; 'per_element': each element takes the first alternative that has it (as-solved rows at device ports, case values elsewhere).  Unit conversion only through units.v1.json.  'refused' names carriers where the concept would invert a sign convention.  A term with 'difference': true is a temperature DIFFERENCE or change (unit K, e.g. dT_inf): it converts to degC with factor 1 and no offset; every term in K must carry it.",
+ "axis_concepts": {
+  "element": "categories: the selected elements in selection order (ids or topology order)",
+  "route_position": "positions along an ordered route of nodes (node series at the nodes, branch series between them)",
+  "time": "the step timestamps of the package (ISO 8601)",
+  "time_index": "the step index 0..n-1 of the package",
+  "scenario_parameter": "the parameter axis of a scenario package (package.json time.axis)",
+  "iteration": "the iteration number of convergence_history (stages concatenated, or one stage)",
+  "series": "one category per series (bar of totals, box plots)"
+ },
+ "concepts": {
+  "voltage_magnitude": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Voltage magnitude",
+   "label_zh": "电压幅值",
+   "synonyms": [
+    "bus voltage",
+    "voltage profile",
+    "|V|",
+    "nodal voltage"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Vm",
+         "unit": "p.u.",
+         "phrase": "bus voltage magnitude"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "voltage_angle": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Voltage angle",
+   "label_zh": "电压相角",
+   "synonyms": [
+    "phase angle",
+    "theta"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Va",
+         "unit": "deg",
+         "phrase": "bus voltage angle"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "bus_active_generation": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Active generation at the bus",
+   "label_zh": "母线有功注入",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Pg",
+         "unit": "MW",
+         "phrase": "active generation at the bus"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "bus_reactive_generation": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Reactive generation at the bus",
+   "label_zh": "母线无功注入",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Qg",
+         "unit": "Mvar",
+         "phrase": "reactive generation at the bus"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "bus_active_load": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Active load (as solved)",
+   "label_zh": "母线有功负荷（求解时）",
+   "synonyms": [
+    "electric load",
+    "bus load"
+   ],
+   "resolve": "per_element",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Pd",
+         "unit": "MW",
+         "phrase": "active load as solved at a device port bus"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "Pd",
+         "unit": "MW",
+         "phrase": "bus active load as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "load > 0; at device port buses the as-solved value (with the device input), elsewhere the case value (the two are equal there)"
+  },
+  "bus_active_load_input": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Active load (as given)",
+   "label_zh": "母线有功负荷（给定）",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "Pd",
+         "unit": "MW",
+         "phrase": "bus active load as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "bus_reactive_load": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Reactive load",
+   "label_zh": "母线无功负荷",
+   "synonyms": [],
+   "resolve": "per_element",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Qd",
+         "unit": "Mvar",
+         "phrase": "bus reactive load as solved"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "Qd",
+         "unit": "Mvar",
+         "phrase": "bus reactive load as solved"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "branch_active_power_from": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Active power flow (from end)",
+   "label_zh": "支路首端有功",
+   "synonyms": [
+    "line flow",
+    "power flow"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Pf",
+         "unit": "MW",
+         "phrase": "active power injected at the from end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "positive = power entering the branch at its from end (data orientation)"
+  },
+  "branch_active_power_to": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Active power flow (to end)",
+   "label_zh": "支路末端有功",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Pt",
+         "unit": "MW",
+         "phrase": "active power injected at the to end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "branch_reactive_power_from": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Reactive power flow (from end)",
+   "label_zh": "支路首端无功",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Qf",
+         "unit": "Mvar",
+         "phrase": "reactive power injected at the from end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "branch_active_loss": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Branch active loss",
+   "label_zh": "支路有功损耗",
+   "synonyms": [
+    "line loss"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Ploss",
+         "unit": "MW",
+         "phrase": "branch active loss Pf + Pt"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "branch_apparent_power": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Branch apparent power",
+   "label_zh": "支路视在功率",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "S_max",
+         "unit": "MVA",
+         "phrase": "larger apparent power of the two ends"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "generator_active_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Generator active output",
+   "label_zh": "发电机有功出力",
+   "synonyms": [
+    "generation",
+    "unit output"
+   ],
+   "resolve": "per_element",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "Pg",
+         "unit": "MW",
+         "phrase": "generator active output"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "Pg",
+         "unit": "MW",
+         "phrase": "generator active set point as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "solved (slack) or coupling-derived output where present, else the given set point"
+  },
+  "generator_reactive_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Generator reactive output",
+   "label_zh": "发电机无功出力",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "Qg",
+         "unit": "Mvar",
+         "phrase": "generator reactive output"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "device_electric_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Device electric power",
+   "label_zh": "设备电功率",
+   "synonyms": [
+    "CHP electrical output",
+    "electric boiler input"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "E",
+         "unit": "MW",
+         "phrase": "electric power of the device"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "a magnitude by device type: output of a CHP / CCHP unit, input of EB / EC / P2G (see the dictionary)"
+  },
+  "device_heat_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Device heat power",
+   "label_zh": "设备热功率",
+   "synonyms": [
+    "CHP heat output",
+    "heat supplied by a source"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "H",
+         "unit": "MW",
+         "phrase": "heat power of the device"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "heat output > 0; storage discharge > 0"
+  },
+  "device_gas_flow": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Device gas flow",
+   "label_zh": "设备燃气流量",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "G",
+         "unit": "m3/h",
+         "phrase": "gas flow of the device"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "CCHP / gas boiler: fuel input; P2G: gas output (a magnitude by device type)"
+  },
+  "device_cold_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Device cooling power",
+   "label_zh": "设备冷功率",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "C",
+         "unit": "MW",
+         "phrase": "cold power of the device"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "unit_power": {
+   "kind": "quantity",
+   "element_type": "device",
+   "label_en": "Unit electric power (WT / PV / ES)",
+   "label_zh": "风光储单元功率",
+   "synonyms": [],
+   "resolve": "per_element",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_devices",
+         "quantity": "P",
+         "unit": "MW",
+         "phrase": "electric power of one unit"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "P",
+         "unit": "MW",
+         "phrase": "electric power of one unit"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "output > 0; storage discharge > 0, charge < 0"
+  },
+  "electric_slack_power": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Electric slack active power",
+   "label_zh": "电网平衡机有功",
+   "synonyms": [
+    "slack bus power",
+    "grid supply"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "DS_P",
+         "unit": "MW",
+         "phrase": "slack generator (distribution supply) active output"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "electric_slack_reactive_power": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Electric slack reactive power",
+   "label_zh": "电网平衡机无功",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "DS_Q",
+         "unit": "Mvar",
+         "phrase": "slack generator (distribution supply) reactive output"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "electric_loss_total": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total active loss",
+   "label_zh": "电网有功损耗",
+   "synonyms": [
+    "network loss"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "loss_P",
+         "unit": "MW",
+         "phrase": "total active loss"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "voltage_min": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Lowest bus voltage",
+   "label_zh": "最低母线电压",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "V_min",
+         "unit": "p.u.",
+         "phrase": "lowest bus voltage"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "voltage_max": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Highest bus voltage",
+   "label_zh": "最高母线电压",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "V_max",
+         "unit": "p.u.",
+         "phrase": "highest bus voltage"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "electric_load_total": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total active load",
+   "label_zh": "有功负荷合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "load_P_total",
+         "unit": "MW",
+         "phrase": "total active load as solved"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "electric_generation_total": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total active generation",
+   "label_zh": "有功出力合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "gen_P_total",
+         "unit": "MW",
+         "phrase": "total active output of in-service generators"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "jacobian_smin": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Smallest singular value of J",
+   "label_zh": "雅可比最小奇异值",
+   "synonyms": [
+    "sigma_min(J)",
+    "voltage stability index"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "smin_J",
+         "unit": "-",
+         "phrase": "smallest singular value of the power-flow Jacobian J"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "reduced_jacobian_smin": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Smallest singular value of Jr",
+   "label_zh": "降阶雅可比最小奇异值",
+   "synonyms": [
+    "sigma_min(Jr)"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "smin_Jr",
+         "unit": "-",
+         "phrase": "smallest singular value of the reduced QV Jacobian"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "jacobian_condition": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Condition number of J",
+   "label_zh": "雅可比条件数",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "cond_J",
+         "unit": "-",
+         "phrase": "condition number of the power-flow Jacobian J"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_pressure": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Nodal gas pressure (gauge)",
+   "label_zh": "燃气节点压力（表压）",
+   "synonyms": [
+    "nodal pressure",
+    "gas pressure"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "P_gauge",
+         "unit": "kPa",
+         "phrase": "node pressure (gauge)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_node_load": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Gas demand (as solved)",
+   "label_zh": "节点用气负荷（求解时）",
+   "synonyms": [],
+   "resolve": "per_element",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "load",
+         "unit": "m3/h",
+         "phrase": "gas demand as solved at a device port node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "load",
+         "unit": "m3/h",
+         "phrase": "node gas demand as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_node_supply": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Gas supply (as solved)",
+   "label_zh": "节点供气（求解时）",
+   "synonyms": [],
+   "resolve": "per_element",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "supply",
+         "unit": "m3/h",
+         "phrase": "supply as solved"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "supply",
+         "unit": "m3/h",
+         "phrase": "given supply of a non-slack node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_pipe_flow": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Gas pipe flow",
+   "label_zh": "燃气管道流量",
+   "synonyms": [
+    "gas flow"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "f",
+         "unit": "m3/h",
+         "phrase": "pipe flow at standard state, signed in the data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "signed in the data orientation (from -> to)"
+  },
+  "gas_slack_supply": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Gas slack supply",
+   "label_zh": "平衡气源供气",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "GS1",
+         "unit": "m3/h",
+         "phrase": "slack gas source supply"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_pressure_min": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Lowest gas pressure",
+   "label_zh": "最低燃气压力",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "P_gauge_min",
+         "unit": "kPa",
+         "phrase": "lowest node pressure (gauge)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "gas_pressure_max": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Highest gas pressure",
+   "label_zh": "最高燃气压力",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "P_gauge_max",
+         "unit": "kPa",
+         "phrase": "highest node pressure (gauge)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "supply_temperature": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Supply temperature",
+   "label_zh": "供水温度",
+   "synonyms": [
+    "Ts",
+    "supply water temperature",
+    "node supply temperature"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Ts",
+         "unit": "degC",
+         "phrase": "supply node temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Ts",
+         "unit": "degC",
+         "phrase": "supply node temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "return_temperature": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Return temperature",
+   "label_zh": "回水温度",
+   "synonyms": [
+    "Tr",
+    "return water temperature"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Tr",
+         "unit": "degC",
+         "phrase": "return node temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "Tr",
+         "unit": "degC",
+         "phrase": "return node temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "heat_node_pressure": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Pressure relative to the slack node",
+   "label_zh": "相对平衡节点压力",
+   "synonyms": [
+    "nodal pressure (water)"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "p",
+         "unit": "Pa",
+         "phrase": "pressure relative to the slack node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "p",
+         "unit": "Pa",
+         "phrase": "pressure relative to the slack node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "node_heat_power": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Node heat (cold) power",
+   "label_zh": "节点热（冷）功率",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "power",
+         "unit": "MW",
+         "phrase": "a magnitude by role"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "power",
+         "unit": "MW",
+         "phrase": "a magnitude by role"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "a magnitude by role: consumption at loads, supplied power at sources and the slack (both positive)"
+  },
+  "node_mass_withdrawal": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Node mass withdrawal",
+   "label_zh": "节点取水流量",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "q",
+         "unit": "kg/s",
+         "phrase": "node mass withdrawal"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "q",
+         "unit": "kg/s",
+         "phrase": "node mass withdrawal"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "withdrawal > 0, injection < 0"
+  },
+  "node_net_demand": {
+   "kind": "quantity",
+   "element_type": "node",
+   "label_en": "Node net demand",
+   "label_zh": "节点净需求",
+   "synonyms": [
+    "heat load",
+    "phi"
+   ],
+   "resolve": "per_element",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "phi",
+         "unit": "MW",
+         "phrase": "net demand as solved at a device port node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "phi",
+         "unit": "MW",
+         "phrase": "node net demand as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_nodes",
+         "quantity": "phi",
+         "unit": "MW",
+         "phrase": "net demand as solved at a device port node"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "inputs",
+         "quantity": "phi",
+         "unit": "MW",
+         "phrase": "node net demand as given in the case"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "load > 0, source < 0, slack 0 (as solved at device ports)"
+  },
+  "mass_flow": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Pipe mass flow",
+   "label_zh": "管道质量流量",
+   "synonyms": [
+    "mass flow rate",
+    "pipe flow"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "m_kgs",
+         "unit": "kg/s",
+         "phrase": "pipe mass flow, signed in the data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "m",
+         "unit": "t/h",
+         "phrase": "pipe mass flow, signed in the data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "m_kgs",
+         "unit": "kg/s",
+         "phrase": "pipe mass flow, signed in the data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "m",
+         "unit": "t/h",
+         "phrase": "pipe mass flow, signed in the data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "signed in the data orientation (from -> to); a spec may ask for 'along_route' or 'magnitude'"
+  },
+  "pipe_heat_loss": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Pipe heat loss (supply + return)",
+   "label_zh": "管道热损失（供水+回水）",
+   "synonyms": [
+    "heat loss",
+    "pipe loss"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_supply",
+         "unit": "MW",
+         "phrase": "heat lost to ambient by the supply pipe"
+        },
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_return",
+         "unit": "MW",
+         "phrase": "heat lost to ambient by the return pipe"
+        }
+       ],
+       "combine": "sum",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "heat flow water -> ambient, positive = heat lost",
+   "refused": {
+    "cold": "in a cold network heat_loss_supply / heat_loss_return are the heat flow water -> ambient, i.e. cooling GAINED when positive: use pipe_cooling_loss"
+   }
+  },
+  "pipe_heat_loss_supply": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Supply pipe heat loss",
+   "label_zh": "供水管热损失",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_supply",
+         "unit": "MW",
+         "phrase": "heat lost to ambient by the supply pipe"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "refused": {
+    "cold": "cold networks: use pipe_cooling_loss (signed cooling loss)"
+   }
+  },
+  "pipe_heat_loss_return": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Return pipe heat loss",
+   "label_zh": "回水管热损失",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_return",
+         "unit": "MW",
+         "phrase": "heat lost to ambient by the return pipe"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "refused": {
+    "cold": "cold networks: use pipe_cooling_loss (signed cooling loss)"
+   }
+  },
+  "pipe_cooling_loss": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Pipe cooling loss (supply + return)",
+   "label_zh": "管道冷量损失（供水+回水）",
+   "synonyms": [
+    "cooling loss",
+    "cold loss"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_supply",
+         "unit": "MW",
+         "phrase": "in a cold network a positive value is cooling gained"
+        },
+        {
+         "table": "results_branches",
+         "quantity": "heat_loss_return",
+         "unit": "MW",
+         "phrase": "in a cold network a positive value is cooling gained"
+        }
+       ],
+       "combine": "sum",
+       "sign": -1
+      }
+     ]
+    }
+   },
+   "sign": "-(heat_loss_supply + heat_loss_return): positive = cooling lost, negative = cooling gained (as system cooling_loss_total)",
+   "refused": {
+    "heat": "heat networks: use pipe_heat_loss"
+   }
+  },
+  "pipe_supply_end_temperature": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Supply temperature at the pipe end",
+   "label_zh": "管道末端供水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Ts_end",
+         "unit": "degC",
+         "phrase": "supply water temperature arriving at the downstream end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Ts_end",
+         "unit": "degC",
+         "phrase": "supply water temperature arriving at the downstream end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "pipe_return_end_temperature": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Return temperature at the pipe end",
+   "label_zh": "管道末端回水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Tr_end",
+         "unit": "degC",
+         "phrase": "return water temperature arriving at the downstream (return) end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Tr_end",
+         "unit": "degC",
+         "phrase": "return water temperature arriving at the downstream (return) end"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "pipe_reynolds": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Reynolds number",
+   "label_zh": "雷诺数",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Re",
+         "unit": "-",
+         "phrase": "Reynolds number"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "Re",
+         "unit": "-",
+         "phrase": "Reynolds number"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "pipe_friction_factor": {
+   "kind": "quantity",
+   "element_type": "branch",
+   "label_en": "Darcy friction factor",
+   "label_zh": "Darcy 摩擦系数",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "darcy_f",
+         "unit": "-",
+         "phrase": "Darcy friction factor"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "results_branches",
+         "quantity": "darcy_f",
+         "unit": "-",
+         "phrase": "Darcy friction factor"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "heat_slack_power": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Heat slack power",
+   "label_zh": "热网平衡热源出力",
+   "synonyms": [
+    "slack heat",
+    "heat supplied at the slack node"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "HS1",
+         "unit": "MW",
+         "phrase": "heat slack output (enthalpy-exact)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "refused": {
+    "cold": "cold networks: use cold_slack_power"
+   }
+  },
+  "cold_slack_power": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Cold slack power",
+   "label_zh": "冷网平衡量",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "CCHP_C_cold_slack",
+         "unit": "MW",
+         "phrase": "cold slack output"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "refused": {
+    "heat": "heat networks: use heat_slack_power"
+   }
+  },
+  "heat_fixed_sources": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Fixed heat sources (total)",
+   "label_zh": "固定热源出力合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "HS2",
+         "unit": "MW",
+         "phrase": "total output of the fixed heat sources"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "network_heat_loss": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total pipe heat loss",
+   "label_zh": "管网热损失合计",
+   "synonyms": [
+    "total heat loss"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "loss_ambient_total",
+         "unit": "MW",
+         "phrase": "total pipe loss to ambient, supply + return (physical)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "heat flow water -> ambient, positive = lost",
+   "refused": {
+    "cold": "cold networks: use network_cooling_loss (system cooling_loss_total, signed)"
+   }
+  },
+  "network_cooling_loss": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total cooling loss",
+   "label_zh": "冷网冷量损失合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "cooling_loss_total",
+         "unit": "MW",
+         "phrase": "-(loss_ambient_supply + loss_ambient_return)"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   },
+   "sign": "positive = cooling lost, negative = gained",
+   "refused": {
+    "heat": "heat networks: use network_heat_loss"
+   }
+  },
+  "thermal_load_total": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total load power",
+   "label_zh": "负荷功率合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "load_total",
+         "unit": "MW",
+         "phrase": "total power of the load nodes"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "load_total",
+         "unit": "MW",
+         "phrase": "total power of the load nodes"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "thermal_source_total": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Total source power",
+   "label_zh": "热源功率合计",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "source_total",
+         "unit": "MW",
+         "phrase": "total power of the source and slack nodes"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "source_total",
+         "unit": "MW",
+         "phrase": "total power of the source and slack nodes"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "supply_temperature_min": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Lowest supply temperature",
+   "label_zh": "最低供水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Ts_min",
+         "unit": "degC",
+         "phrase": "lowest supply temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Ts_min",
+         "unit": "degC",
+         "phrase": "lowest supply temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "supply_temperature_max": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Highest supply temperature",
+   "label_zh": "最高供水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Ts_max",
+         "unit": "degC",
+         "phrase": "highest supply temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Ts_max",
+         "unit": "degC",
+         "phrase": "highest supply temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "return_temperature_min": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Lowest return temperature",
+   "label_zh": "最低回水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Tr_min",
+         "unit": "degC",
+         "phrase": "lowest return temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Tr_min",
+         "unit": "degC",
+         "phrase": "lowest return temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "return_temperature_max": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Highest return temperature",
+   "label_zh": "最高回水温度",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Tr_max",
+         "unit": "degC",
+         "phrase": "highest return temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "Tr_max",
+         "unit": "degC",
+         "phrase": "highest return temperature"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "reversed_pipe_count": {
+   "kind": "quantity",
+   "element_type": "system",
+   "label_en": "Number of reversed pipes",
+   "label_zh": "反向流动管道数",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "n_reversed_pipes",
+         "unit": "-",
+         "phrase": "number of pipes flowing against their data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "system",
+         "quantity": "n_reversed_pipes",
+         "unit": "-",
+         "phrase": "number of pipes flowing against their data orientation"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "iterations": {
+   "kind": "convergence",
+   "element_type": "system",
+   "label_en": "Iterations",
+   "label_zh": "迭代次数",
+   "synonyms": [
+    "iteration count",
+    "number of iterations"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "iterations",
+         "unit": "-",
+         "phrase": "solver iterations"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "iterations",
+         "unit": "-",
+         "phrase": "solver iterations"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "outer_iterations",
+         "unit": "-",
+         "phrase": "outer iterations"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "outer_iterations",
+         "unit": "-",
+         "phrase": "outer iterations"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "outer_iterations",
+         "unit": "-",
+         "phrase": "outer iterations"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "final_residual": {
+   "kind": "convergence",
+   "element_type": "system",
+   "label_en": "Final residual",
+   "label_zh": "最终残差",
+   "synonyms": [
+    "final mismatch"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "max_mismatch",
+         "unit": "p.u.",
+         "phrase": "final power mismatch, infinity norm"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "residual_balance_max",
+         "unit": "m3/h",
+         "phrase": "largest node balance residual"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "residual_continuity_max",
+         "unit": "kg/s",
+         "phrase": "largest node continuity residual"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "residual_continuity_max",
+         "unit": "kg/s",
+         "phrase": "largest node continuity residual"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "coupling_mismatch",
+         "unit": "MW",
+         "phrase": "final residual of the electric-heat coupling outer loop",
+         "adapter": "barry-liu2016"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "solve_wall_time": {
+   "kind": "convergence",
+   "element_type": "system",
+   "label_en": "Solve wall time",
+   "label_zh": "求解耗时",
+   "synonyms": [
+    "computation time",
+    "CPU time"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "wall_time_s",
+         "unit": "s",
+         "phrase": "solve wall time"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "wall_time_s",
+         "unit": "s",
+         "phrase": "solve wall time"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "wall_time_s",
+         "unit": "s",
+         "phrase": "solve wall time"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "wall_time_s",
+         "unit": "s",
+         "phrase": "solve wall time"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence",
+         "quantity": "wall_time_s",
+         "unit": "s",
+         "phrase": "solve wall time"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "residual_per_iteration": {
+   "kind": "history",
+   "element_type": "system",
+   "label_en": "Residual per iteration",
+   "label_zh": "逐次迭代残差",
+   "synonyms": [
+    "convergence characteristic",
+    "mismatch per iteration",
+    "max |dF|"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "mismatch_inf",
+         "unit": "p.u.",
+         "phrase": "power mismatch infinity norm after the iteration"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "residual_norm",
+         "unit": "-",
+         "phrase": "merit norm"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "dq_inf",
+         "unit": "kg/s",
+         "phrase": "fixed-point residual of the outer iteration"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "dq_inf",
+         "unit": "kg/s",
+         "phrase": "fixed-point residual of the outer iteration"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "coupling_mismatch",
+         "unit": "MW",
+         "phrase": "coupling residual of the outer iteration",
+         "adapter": "barry-liu2016"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "max_power_mismatch_MW",
+         "unit": "MW",
+         "phrase": "largest trusted power mismatch at the iterate",
+         "adapter": "s9-repro"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      },
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "coupling_mismatch",
+         "unit": "MW",
+         "phrase": "decomposed: max |x_k - G(x_k)| over the trusted outer map",
+         "adapter": "s9-repro"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "update_per_iteration": {
+   "kind": "history",
+   "element_type": "system",
+   "label_en": "Largest update per iteration",
+   "label_zh": "逐次迭代最大修正量",
+   "synonyms": [
+    "step size"
+   ],
+   "resolve": "first_complete",
+   "carriers": {
+    "electric": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "dV_inf",
+         "unit": "p.u.",
+         "phrase": "largest change of a complex bus voltage in the iteration"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "gas": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "df_inf",
+         "unit": "m3/h",
+         "phrase": "largest change of a pipe flow in the iteration"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "heat": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "dT_inf",
+         "unit": "K",
+         "phrase": "largest change of a supply / return node temperature",
+         "difference": true
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    },
+    "cold": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "dT_inf",
+         "unit": "K",
+         "phrase": "largest change of a supply / return node temperature",
+         "difference": true
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "electric_slack_iterate": {
+   "kind": "history",
+   "element_type": "system",
+   "label_en": "Electric slack power per outer iteration",
+   "label_zh": "逐次外层迭代平衡机有功",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "P_slack_iterate",
+         "unit": "MW",
+         "phrase": "electric slack (Source 1) active power after the outer iteration",
+         "adapter": "barry-liu2016"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  },
+  "heat_slack_iterate": {
+   "kind": "history",
+   "element_type": "system",
+   "label_en": "Heat slack power per outer iteration",
+   "label_zh": "逐次外层迭代热平衡节点功率",
+   "synonyms": [],
+   "resolve": "first_complete",
+   "carriers": {
+    "system": {
+     "alternatives": [
+      {
+       "terms": [
+        {
+         "table": "convergence_history",
+         "quantity": "Phi_slack_iterate",
+         "unit": "MW",
+         "phrase": "heat slack (Source 2) heat power after the outer iteration",
+         "adapter": "barry-liu2016"
+        }
+       ],
+       "combine": "single",
+       "sign": 1
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,72 @@
+# Root configuration for the AI4R-IES134 workspace.
+# Sub-packages keep their own pyproject.toml (evaluator/, postprocess/, methods/vsi2019/, iescore/); this file
+# lets `python -m pytest -q` run every package's tests from the repository root without `pip install -e`, and (T6,
+# [project] below) installs the web interface: `pip install .[ui]` gives the `ai4r-ui` command (paperflow.app only;
+# the interface drives the pipeline commands of this checkout, found by --repo, $AI4R_REPO or an editable install;
+# docs/安装与使用_界面.md).
+# Default (prepend) import mode: test files must have unique basenames across all testpaths (checked by
+# cases/tests/test_repo_layout.py). --import-mode=importlib is not used: with pytest >= 8 it registers the bare
+# iescore/ directory as the `iescore` module and hides the package iescore/iescore.
+# `from conftest import ...` (methods/vsi2019/tests; iescore/tests and the ref-v1 tests use uniquely named helper
+# modules instead) would resolve to the conftest.py pytest loaded last; cases/tests/conftest.py routes it to the test
+# module's own conftest.py during the root run.
+# pythonpath "iescore" makes the package iescore/iescore importable without installing it.
+# Tests that need GNU Octave + MATPOWER, the legacy Demo files (legacy/) or the CC BY-NC Mendeley data must skip when
+# those are absent (cases/tests/test_repo_layout.py checks this; open items: registry E-Q5 policy_status).
+# Pip-only (numpy scipy pyyaml pytest): the whole suite collects; postprocess/tests skip without matplotlib and
+# methods/vsi2019/tests without openpyxl or the Mendeley data (see README.md).
+# Public-release check: python cases/public_release_sim.py (RELEASE_LICENSING.yaml).
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai4r-ies134"
+version = "0.1.0"
+description = "AI4R-IES134 paper-reproduction platform: web interface (Streamlit) and job worker"
+readme = "docs/安装与使用_界面.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+# the pipeline commands the worker runs need numpy, scipy and pyyaml (.github/ci-requirements.txt)
+dependencies = ["numpy>=1.22", "scipy", "pyyaml"]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.50", "pandas", "altair", "matplotlib"]
+test = ["pytest"]
+
+[project.scripts]
+ai4r-ui = "paperflow.app.launcher:main"
+
+[tool.setuptools]
+packages = ["paperflow", "paperflow.app"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+"paperflow.app" = ["examples/*/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "evaluator", "postprocess", "methods/vsi2019", "cases", "iescore"]
+testpaths = [
+    "evaluator/tests",
+    "ies134/tests",
+    "ies134/research/tests",
+    "postprocess/tests",
+    "cases/tests",
+    "iescore/tests",
+    "providers/tests",
+    "paperflow/read/tests",
+    "paperflow/plot/tests",
+    "paperflow/repro/tests",
+    "paperflow/app/tests",
+    "adapters/octave/ref_v1/tests",
+    "methods/vsi2019/tests",
+    "methods/rqa_m3/tests",
+    "iesresults/tests",
+    "env/mineru/tests",
+]
+# CI (.github/workflows/ci.yml) deselects `slow` and `server`; the Octave job selects `octave`.
+markers = [
+    "octave: needs GNU Octave + MATPOWER (server test)",
+    "slow: takes more than about a minute; deselected in CI",
+    "server: needs a compute server's data or tools (year datasets, holdout files, flock/setsid); deselected in CI",
+]

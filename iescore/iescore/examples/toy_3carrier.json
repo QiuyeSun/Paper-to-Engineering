@@ -1,0 +1,456 @@
+{
+ "format": "iescore-case",
+ "version": 1,
+ "name": "toy_3carrier",
+ "meta": {
+  "description": "small illustrative electricity-gas-heat-cold case with one CCHP, one P2G and one electric boiler; networks with loops (electric, gas, heat), loads at non-leaf heat nodes"
+ },
+ "electric": {
+  "baseMVA": 100,
+  "bus": [
+   [
+    1,
+    3,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    10,
+    1,
+    1.05,
+    0.95
+   ],
+   [
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    10,
+    1,
+    1.05,
+    0.95
+   ],
+   [
+    3,
+    1,
+    3.0,
+    1.0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    10,
+    1,
+    1.05,
+    0.95
+   ],
+   [
+    4,
+    1,
+    2.0,
+    0.6,
+    0,
+    0,
+    1,
+    1,
+    0,
+    10,
+    1,
+    1.05,
+    0.95
+   ]
+  ],
+  "gen": [
+   [
+    1,
+    0,
+    0,
+    20,
+    -20,
+    1.0,
+    100,
+    1,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    0,
+    5,
+    -5,
+    1.0,
+    100,
+    1,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "branch": [
+   [
+    1,
+    2,
+    0.02,
+    0.03,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    -360,
+    360
+   ],
+   [
+    2,
+    3,
+    0.03,
+    0.045,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    -360,
+    360
+   ],
+   [
+    3,
+    4,
+    0.025,
+    0.04,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    -360,
+    360
+   ],
+   [
+    1,
+    4,
+    0.04,
+    0.06,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    -360,
+    360
+   ]
+  ],
+  "bus_labels": [
+   "E1",
+   "E2",
+   "E3",
+   "E4"
+  ],
+  "branch_labels": [
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "gen_labels": [
+   "GRID",
+   "CCHP"
+  ]
+ },
+ "gas": {
+  "slack": "GS",
+  "P_slack_kPa": 300,
+  "rho": 0.71465,
+  "nu": 1.5e-05,
+  "rough_mm": 0.15,
+  "T": 285.15,
+  "T0": 273.15,
+  "nodes": [
+   {
+    "label": "GS",
+    "load": 0,
+    "supply": 0
+   },
+   {
+    "label": "g1",
+    "load": 0,
+    "supply": 0
+   },
+   {
+    "label": "g2",
+    "load": 50,
+    "supply": 0
+   },
+   {
+    "label": "g3",
+    "load": 80,
+    "supply": 0
+   },
+   {
+    "label": "gCCHP",
+    "load": 0,
+    "supply": 0
+   }
+  ],
+  "pipes": [
+   {
+    "label": "P1",
+    "from": "GS",
+    "to": "g1",
+    "L_m": 800,
+    "D_mm": 200
+   },
+   {
+    "label": "P2",
+    "from": "g1",
+    "to": "g2",
+    "L_m": 600,
+    "D_mm": 150
+   },
+   {
+    "label": "P3",
+    "from": "g2",
+    "to": "g3",
+    "L_m": 700,
+    "D_mm": 150
+   },
+   {
+    "label": "P4",
+    "from": "g3",
+    "to": "g1",
+    "L_m": 900,
+    "D_mm": 150
+   },
+   {
+    "label": "P5",
+    "from": "g2",
+    "to": "gCCHP",
+    "L_m": 500,
+    "D_mm": 150
+   }
+  ]
+ },
+ "heat": {
+  "mode": "heat",
+  "slack": "HS",
+  "Ts_set": 120,
+  "To": 70,
+  "Ta": -5,
+  "cp": 4.186,
+  "rho": 943,
+  "rough_mm": 0.5,
+  "alpha": 0.3,
+  "nodes": [
+   {
+    "label": "HS",
+    "phi_MW": 0
+   },
+   {
+    "label": "h1",
+    "phi_MW": 0
+   },
+   {
+    "label": "h2",
+    "phi_MW": 1.5
+   },
+   {
+    "label": "h3",
+    "phi_MW": 1.0
+   },
+   {
+    "label": "h4",
+    "phi_MW": 0
+   },
+   {
+    "label": "hCCHP",
+    "phi_MW": 0
+   },
+   {
+    "label": "h5",
+    "phi_MW": 0.8
+   }
+  ],
+  "pipes": [
+   {
+    "label": "H1",
+    "from": "HS",
+    "to": "h1",
+    "L_m": 400,
+    "D_mm": 200,
+    "U": 0.12
+   },
+   {
+    "label": "H2",
+    "from": "h1",
+    "to": "h2",
+    "L_m": 600,
+    "D_mm": 150,
+    "U": 0.15
+   },
+   {
+    "label": "H3",
+    "from": "h2",
+    "to": "h3",
+    "L_m": 500,
+    "D_mm": 125,
+    "U": 0.2
+   },
+   {
+    "label": "H4",
+    "from": "h1",
+    "to": "h4",
+    "L_m": 700,
+    "D_mm": 150,
+    "U": 0.15
+   },
+   {
+    "label": "H5",
+    "from": "h4",
+    "to": "h3",
+    "L_m": 450,
+    "D_mm": 125,
+    "U": 0.2
+   },
+   {
+    "label": "H6",
+    "from": "hCCHP",
+    "to": "h1",
+    "L_m": 300,
+    "D_mm": 150,
+    "U": 0.15
+   },
+   {
+    "label": "H7",
+    "from": "h4",
+    "to": "h5",
+    "L_m": 250,
+    "D_mm": 100,
+    "U": 0.25
+   }
+  ]
+ },
+ "cold": {
+  "mode": "cool",
+  "slack": "CS",
+  "Ts_set": 7,
+  "To": 12,
+  "Ta": -5,
+  "cp": 4.186,
+  "rho": 1000,
+  "rough_mm": 0.5,
+  "alpha": 0.3,
+  "nodes": [
+   {
+    "label": "CS",
+    "phi_MW": 0
+   },
+   {
+    "label": "c1",
+    "phi_MW": 0
+   },
+   {
+    "label": "c2",
+    "phi_MW": 0.8
+   },
+   {
+    "label": "c3",
+    "phi_MW": 0.6
+   }
+  ],
+  "pipes": [
+   {
+    "label": "C1",
+    "from": "CS",
+    "to": "c1",
+    "L_m": 500,
+    "D_mm": 200,
+    "U": 0.12
+   },
+   {
+    "label": "C2",
+    "from": "c1",
+    "to": "c2",
+    "L_m": 300,
+    "D_mm": 150,
+    "U": 0.15
+   },
+   {
+    "label": "C3",
+    "from": "c1",
+    "to": "c3",
+    "L_m": 350,
+    "D_mm": 150,
+    "U": 0.15
+   }
+  ]
+ },
+ "devices": {
+  "cchp": [
+   {
+    "gen_row": 1,
+    "gas_node": "gCCHP",
+    "heat_node": "hCCHP",
+    "heat_MW": 2.0,
+    "cold_slack": true
+   }
+  ],
+  "p2g": [
+   {
+    "bus": 4,
+    "gas_node": "g1",
+    "P_MW": 0.5
+   }
+  ],
+  "eb": [
+   {
+    "heat_node": "h3",
+    "bus": 3,
+    "H_MW": 0.2,
+    "E_MW": 0.21,
+    "cap_E_MW": 0.5
+   }
+  ]
+ },
+ "control": {
+  "mode": "demo"
+ }
+}

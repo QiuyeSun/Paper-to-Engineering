@@ -1,0 +1,79 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "check",
+ "execution_id": "20261029T223405Z-ip2021181359-89e52a4e",
+ "item": "SO-6",
+ "check": "cases/public_release_sim.py",
+ "command": "python3 cases/public_release_sim.py --workdir /private/tmp/claude-501/-Users-efan/131034d2-69ab-4ca4-840a-0f952d17d22c/scratchpad/prsim_work_v3 --json /private/tmp/claude-501/-Users-efan/131034d2-69ab-4ca4-840a-0f952d17d22c/scratchpad/prsim_report_v3.json",
+ "returncode": 0,
+ "passed": true,
+ "invalid": null,
+ "started_utc": "2026-10-29T22:32:16.071533Z",
+ "ended_utc": "2026-10-29T22:34:05.575667Z",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "host": {
+  "hostname": "IP-202-118-13-59.neu.edu.cn",
+  "alias": "IP-202-118-13-59.neu.edu.cn",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 8
+ },
+ "repo": {
+  "source": "git",
+  "commit": "d8adbed63b1330ff67458640da366e8e491a29e8",
+  "commit_short": "d8adbed",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ]
+ },
+ "env": {
+  "conda_env": "base",
+  "prefix": "/Users/efan/opt/anaconda3",
+  "python": "3.9.12",
+  "executable": "/Users/efan/opt/anaconda3/bin/python3",
+  "CONDA_DEFAULT_ENV": "base",
+  "conda_list_explicit_sha256": "dbc31068df4aae9f1c7c6a33d0b4dd875a4f5be646bf1aa2260ab99ce5852759",
+  "conda_list_explicit_lines": 351,
+  "conda_exe": "/Users/efan/opt/anaconda3/bin/conda",
+  "pip_freeze_sha256": "0480136a419addfa4904d4c03645c25ae8dbdfe540bf387521f6ce37c4c31e2f",
+  "pip_freeze_lines": 292,
+  "pip_freeze_command": "/Users/efan/opt/anaconda3/bin/python3 -m pip freeze",
+  "fingerprint": {
+   "sha256": "892cb75865f266c719ccffcfbb14aabcf1304408234931d5df75dbcebb17efd7",
+   "n_conda": 347,
+   "n_pypi": 32,
+   "prefix": "/Users/efan/opt/anaconda3",
+   "matches_lock": null,
+   "lock_sha256": {},
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.0.2",
+   "scipy": "1.13.1",
+   "PyYAML": "6.0",
+   "pytest": "7.1.1",
+   "pandapower": "3.2.2",
+   "pandas": "2.3.3",
+   "networkx": "3.2.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "base",
+   "CONDA_PREFIX": "/Users/efan/opt/anaconda3"
+  }
+ },
+ "output_file": "records/_checks/20261029T223405Z-ip2021181359-89e52a4e.out.txt"
+}

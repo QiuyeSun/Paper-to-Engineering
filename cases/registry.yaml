@@ -1,0 +1,1796 @@
+# AI4R-IES134 case registry v2.1.4 (2026-10-26)
+# v2.1.4 (final release round): reports harden_runner_r2 and final_release with redacted repository copies (the
+#   mirror script docs/evidence/copy_reports.py also copies final_* and --check reports missing or stale copies);
+#   the RQ-A protocol file is ignored by the root .gitignore (the nested research/.gitignore is gone).
+# v2.1.3 (release round 2): --check-paths reports a missing repo: path inside a removable item as removed only in
+#   the explicit public-release mode (RELEASE_LICENSING.yaml `release_tree: public`, $AI4R_PUBLIC_RELEASE=1 or
+#   --public-release); in this private repository it is an error. Reports harden_runner, xval_dataset and
+#   release_hygiene_r2 with redacted repository copies; the manifest covers research/dryrun_r3_20261026/ and
+#   docs/dataset/.
+# v2.1.2 (release round 1): release_licensing points to the single manifest repo:RELEASE_LICENSING.yaml (checked by
+#   validate_cases.check_release_manifest); E-Q5 policy achieved (public-release simulation); the derived/legacy-inject
+#   instance template is the iescore 0.3.0 identity format; --check-paths treats repo: evidence inside a removable
+#   item as removed for the public release (warning).
+# v2.1.1 (integration round 2): iescore cards name package 0.3.0 and the version each result came from (checked
+#   against iescore/iescore/__init__.py by validate_cases.py); E-Q5 policy stated as REQUIRED with a measured
+#   policy_status; release_licensing lists the files whose licence is undecided; `root` is a neutral $AI4R_ROOT.
+# v2.1 (integration round 1): the ref-v1 and iescore engine families carry their verification results (status
+#   diagnostic) and the ref-v1 patch ID per edit (checked against adapters/octave/ref_v1/ref_v1_patches.m); RQ-A
+#   acceptance A1-A5 is marked NOT strictly preregistered (written after the 503-sample results, B file §S5) while the
+#   D-H2000 holdout criterion is; repo-internal paths use the `repo:` prefix; external data (Mendeley, CC BY-NC) has a
+#   path policy; derived/cfg2026-cfgtopo lists every T3 limit gate; gates_v1.yaml 1.1.0 is convention-aware.
+# v2 = case-card schema v2 (per-edit change_class, status `planned`, `limits` with source/source_disputed, assumption IDs
+#   such as A-IES-M1 / A0′-W2N4, engine-profile cards ref-v1/* and iescore/*, research cards research/*), the user
+#   decisions of 2026-10-25 (`user_questions`, final E-file numbering E-Q1..E-Q5) and the canonical D31 paper scoring
+#   (experiments/paper_target; ies134/papertarget.py) in every `matches` field. v1 (44 cards): experiments/registry.
+# Answers critic CF-11 / CF-12 and supersedes design_claude_2026-10-25/audit/case/case_registry_draft.yaml (v0.1).
+# Every entry under `cases:` is a case card. It validates against schema/case_card.schema.json:
+#   python cases/validate_cases.py registry          (from the repository root; `all` adds gates and run records)
+# Evidence classes: [F] file:line or workbook cell, [U] user, [P] paper (PDF page), [S] static inference,
+#   [R] our run (run dir given), [W] web.
+# Agreement between runs of the same implementation is not independent truth. That includes Octave vs the
+# authors' MATLAB, and R1 vs anything else built on MAIN.m.
+# Path conventions in `evidence[].path`, `reports` and `legacy_code.path`:
+#   repo:<path> is relative to the repository root, whatever the clone is called (AI4R-IES134, ai4r-ies134, ...);
+#   other relative paths are relative to `root` ($AI4R_ROOT, default the directory above the repository: the design
+#   machine's evidence tree; checked by --check-paths, a tree that is absent here is one "not checked" warning);
+#   host:path entries (compute-host:..., gpu-host:...) are server-side and are not checked locally.
+# User boundaries [U]: E112 is normally open (not modelled; r=x=2 kept). The deferred CCHP non-convergence issue
+#   is never "fixed" by changing given powers. Every modified run is a labelled derived case.
+
+registry_version: 2.1.4
+schema: schema/case_card.schema.json
+date: "2026-10-26"
+root: "$AI4R_ROOT"                # default: the directory above the repository (the design machine's evidence tree); see validate_cases.ROOT
+supersedes: design_claude_2026-10-25/audit/case/case_registry_draft.yaml
+gates: gates_v1.yaml
+
+# User questions in the final numbering of docs/design/E_待用户确认的最少问题.md, all answered on 2026-10-25 [U].
+# Cards cite them as E-Q<n>. The critic-era labels used in registry v1 map as: old E1 (E108/E109, paper case vs baseline)
+# -> E-Q3; old E2 (dispatch outside the heating season) -> E-Q4; old E3 (adopt DC-EBM-cap) -> E-Q1; old E5 (Table B1
+# ratings as limits) -> resolved default, listed under the E file's "不再询问": informational only.
+user_questions:
+  E-Q1:
+    topic: "IES134 migration route: accept a labelled derived control case (DC-EBM-cap)?"
+    status: answered
+    answer: "route (b), no control change: the IES134 part of the 2019 method closes as DEGENERATE (abc=1 [R]; other stamps [S]); the first 240-min research run is RQ-A, heat-network flow-method comparison (research/RQ-A)"
+  E-Q2:
+    topic: "client-side model channels and budget"
+    status: answered
+    answer: "Codex/OpenAI, Claude, Kimi, GLM, DeepSeek and Qwen; clients have no network restriction; the project is released publicly worldwide"
+  E-Q3:
+    topic: "canonical E107/E108/E109 endpoints of the 2026 config cases"
+    status: answered
+    answer: "default accepted: config cases use the config table, CFG = E107 N22-N131, E108 N20-N132, E109 N21-N133 (derived/cfg2026-cfgtopo); legacy cases keep DEMO and paper cases keep HYBRID"
+  E-Q4:
+    topic: "dispatch outside the heating season (April-October)"
+    status: answered
+    answer: "default accepted: heating season first (heat load >= 20.001 MW and no zero-demand heat node: 14,381 stamps of 2019, 76 more with only N108 at zero flagged separately); summer stamps under the fixed Demo dispatch are INPUT_INVALID and are not repaired"
+  E-Q5:
+    topic: "open source and licensing"
+    status: answered
+    answer: "default accepted: this project's own code is Apache-2.0; the legacy Demo, the Honglin code, the IES134 data and papers and the CC BY-NC 3.0 Mendeley data keep their own terms and stay out of the public repository; private GitHub push authorized"
+    policy: "REQUIRED (achieved, see policy_status): every item of repo:RELEASE_LICENSING.yaml with removable_for_public_release true (legacy/, data/external/mendeley_rs6gw95g9y_v1/, the IES-134 fixture rows and Table B1 transcriptions, the legacy-output snapshots, the MATPOWER case-9 data, the dry-run records) can be deleted without breaking code: engines read the Demo from $IES134_DEMO_DIR or repo:legacy/demo_mef (no copies elsewhere in the Apache tree); Mendeley data per external_data below; every test that needs a removed item skips with a clear message"
+    policy_status: "2026-10-26 (release round 1): achieved. The vsi2019 Mendeley/openpyxl skip guard and the postprocess matplotlib guard are applied; R1-dependent validator tests use an invented stand-in snapshot when R1 is removed; T3-L-LINE degrades to not evaluated without Table B1; registry --check-paths reports removed repo: evidence as a warning. Verified by the public-release simulation (cases/public_release_sim.py, also a CI job): a copy of the git tree without every removable item runs the whole suite with 0 failures and 0 errors (only skips). Guarded by cases/tests/test_repo_layout.py (static scan of legacy and Mendeley readers in tests, manifest checks, opt-in full simulation AI4R_LAYOUT_TEST=1) Release round 2: a missing removable item (or a repo: path inside one) is a warning only in the public tree (release_tree: public, written by the simulation into its copy) and an error in this private repository; research/dryrun_r3_20261026/ and docs/dataset/ are covered (cases/tests/test_repo_layout.py: every research record directory and docs/dataset/ need a manifest item)"
+    licence_status: "UNDECIDED for the items with decision undecided in repo:RELEASE_LICENSING.yaml (user decision before the public release; then record it there and in NOTICE)"
+user_decisions:                   # [U] top block of the E file, 2026-10-25
+- "open-source runtime only, no MATLAB; everything must run on Linux and Windows"
+- "where the legacy Demo or the paper is wrong, use the correct version; the corrected engines are labelled profiles (ref-v1/corrected, iescore/corrected), never the legacy case"
+- "fix all small bugs and non-convergence (DI-17/17b, zero-flow handling MH1) without changing any given power or set point"
+- "E112 stays normally open; same-implementation agreement is not independent truth"
+- "never change a GIVEN power and keep the same case identity; every derived case is labelled"
+- "global public release later: Apache-2.0 for this project's code; legacy/ and the CC BY-NC Mendeley data keep their own terms and must be removable without breaking code"
+- "client models: Codex/OpenAI, Claude, Kimi, GLM, DeepSeek, Qwen (Codex quota allowed: gpt-6.1-sol, reasoning effort low)"
+
+external_data:                    # third-party data used by methods; path policy (user decision 2026-10-25)
+  mendeley_rs6gw95g9y_v1:
+    citation: "Yu J, Guo L, Song X, Li W, Ma M (2018), Data for: Risk assessment of integrated electrical, natural gas and district heating systems considering solar thermal CHP plants and electric boilers, Mendeley Data v1"
+    doi: 10.17632/rs6gw95g9y.1
+    licence: CC BY-NC 3.0 (non-commercial; attribution)
+    files_sha256: {Data_IEEE9-NGS6-DHS7.xlsx: 151ccbaf6799392af54cecde50ef2f9f85b18330b017ebbab8c0a736212071d3}
+    lookup: ["$AI4R_MENDELEY_DIR", "repo:data/external/mendeley_rs6gw95g9y_v1", "absent: skip (tests) or raise a clear error naming AI4R_MENDELEY_DIR and the DOI"]
+    public_release: "removed from the public tree (or an explicit licence decision recorded); code and tests must still import and skip"
+    used_by_cases: [paper_2019/case1/A0p, derived/case1/A1_gascal, derived/case1/A2-A12]
+
+release_licensing:                # single source: repo:RELEASE_LICENSING.yaml (release round 1, 2026-10-26)
+  manifest: repo:RELEASE_LICENSING.yaml
+  note: "every item that is not plainly this project's Apache-2.0 code (legacy/, the CC BY-NC Mendeley data, IES-134 data rows and Table B1 transcriptions, legacy-output reference snapshots, MATPOWER case-9 data, ref_v1_engine.m, the dry-run records), with terms, decision (remove / undecided / keep_notice), removable_for_public_release and what changes when removed; checked by validate_cases.check_release_manifest and by the public-release simulation (cases/public_release_sim.py: 0 failures, 0 errors, removals only skip tests). Undecided licences are for the user before the public release (E-Q5); NOTICE lists the same items"
+  options: "(a) keep an item under Apache-2.0 after its owners agree; (b) ship it under its own terms with a NOTICE entry; (c) remove it from the public tree (every item except ref_v1_engine.m is removable without breaking code)"
+
+reports:
+  critic: design_claude_2026-10-25/audit/critic/critic.md
+  case_identity: design_claude_2026-10-25/audit/case/case_identity.md
+  registry_draft: design_claude_2026-10-25/audit/case/case_registry_draft.yaml
+  demo_audit: design_claude_2026-10-25/audit/demo/demo_static_audit.md
+  demo_verification: design_claude_2026-10-25/audit/demo/demo_audit_verification.md
+  pro_audit: design_claude_2026-10-25/audit/pro/pro_recommendations.md
+  honglin: design_claude_2026-10-25/audit/honglin/honglin_audit.md
+  spec2019: design_claude_2026-10-25/audit/paper2019/paper2019_reproduction_spec.md
+  R1_note: design_claude_2026-10-25/experiments/R1_abc1_octave/RUN_NOTE.md
+  evaluator: design_claude_2026-10-25/experiments/evaluator/evaluator_report.md
+  outputs: design_claude_2026-10-25/experiments/outputs/legacy_outputs_report.md
+  ts_scan: design_claude_2026-10-25/experiments/ts_scan/report.md
+  ies134_vsi: design_claude_2026-10-25/experiments/ies134_vsi/report.md
+  case1_2019: design_claude_2026-10-25/experiments/paper2019_case1/report.md
+  env_cli: design_claude_2026-10-25/experiments/env_cli/report.md
+  oss_ies: design_claude_2026-10-25/research/oss_ies/oss_ies_survey.md
+  A_review: design_claude_2026-10-25/A_Pro方案复审报告.md
+  paper_target: design_claude_2026-10-25/experiments/paper_target/report.md
+  heat_failures: design_claude_2026-10-25/experiments/heat_failures/report.md
+  env_split: design_claude_2026-10-25/experiments/env_split/report.md
+  registry_v1: design_claude_2026-10-25/experiments/registry/report.md
+  B_plan: repo:docs/design/B_最终整体方案.md
+  C_design: repo:docs/design/C_整体执行设计.md
+  D_tasks: repo:docs/design/D_首批实施任务.md
+  E_questions: repo:docs/design/E_待用户确认的最少问题.md
+  vsi2019_benchmark: repo:methods/vsi2019/BENCHMARK.txt
+  build_octave_ref: design_claude_2026-10-25/experiments/build_octave_ref/report.md
+  build_python_engine: design_claude_2026-10-25/experiments/build_python_engine/report.md
+  build_runner: design_claude_2026-10-25/experiments/build_runner/report.md
+  build_registry_2019: design_claude_2026-10-25/experiments/build_registry_2019/report.md
+  fix_integration: design_claude_2026-10-25/experiments/fix_integration/fix_integration.report.txt
+  fix_integration_r2: design_claude_2026-10-25/experiments/fix_integration/fix_integration_r2.report.txt
+  release_hygiene: design_claude_2026-10-25/experiments/release_hygiene/release_hygiene.report.txt
+  fix_iescore: design_claude_2026-10-25/experiments/fix_iescore/fix_iescore.report.txt
+  fix_iescore_r2b: design_claude_2026-10-25/experiments/fix_iescore/fix_iescore_r2b.report.txt
+  fix_runner: design_claude_2026-10-25/experiments/fix_runner/fix_runner.report.txt
+  fix_octave_ref: design_claude_2026-10-25/experiments/fix_octave_ref/fix_octave_ref.report.txt
+  fix_runner_r2: design_claude_2026-10-25/experiments/fix_runner/fix_runner_r2.report.txt
+  fix_octave: design_claude_2026-10-25/experiments/fix_octave/report_r1.md
+  ref_v1_patches: repo:adapters/octave/ref_v1/PATCHES.txt
+  iescore_readme: repo:iescore/README.md
+  gates_v1: repo:cases/gates_v1.yaml
+  research_templates: repo:research/templates/spec_rqa_heat_methods.yaml
+  harden_runner: design_claude_2026-10-25/experiments/harden_runner/harden_runner.report.txt
+  xval_dataset: design_claude_2026-10-25/experiments/xval_dataset/xval_dataset.report.txt
+  release_hygiene_r2: design_claude_2026-10-25/experiments/release_hygiene/release_hygiene_r2.report.txt
+  harden_runner_r2: design_claude_2026-10-25/experiments/harden_runner/harden_runner_r2.report.txt
+  final_release: design_claude_2026-10-25/experiments/final_release/final_release.report.txt
+
+report_mirrors:                   # byte-identical copies inside the repository: --check-paths accepts either location (a clone
+                                  # without the design evidence tree still resolves these); a differing copy is a warning
+  critic: repo:docs/evidence/audit/critic/critic.md
+  case_identity: repo:docs/evidence/audit/case/case_identity.md
+  demo_audit: repo:docs/evidence/audit/demo/demo_static_audit.md
+  demo_verification: repo:docs/evidence/audit/demo/demo_audit_verification.md
+  pro_audit: repo:docs/evidence/audit/pro/pro_recommendations.md
+  honglin: repo:docs/evidence/audit/honglin/honglin_audit.md
+  spec2019: repo:docs/evidence/audit/paper2019/paper2019_reproduction_spec.md
+  R1_note: repo:docs/evidence/experiments/R1_abc1_octave/RUN_NOTE.md
+  evaluator: repo:docs/evidence/experiments/evaluator/evaluator_report.md
+  outputs: repo:docs/evidence/experiments/outputs/legacy_outputs_report.md
+  ts_scan: repo:docs/evidence/experiments/ts_scan/report.md
+  ies134_vsi: repo:docs/evidence/experiments/ies134_vsi/report.md
+  case1_2019: repo:docs/evidence/experiments/paper2019_case1/report.md
+  env_cli: repo:docs/evidence/experiments/env_cli/report.md
+  oss_ies: repo:docs/evidence/research/oss_ies/oss_ies_survey.md
+  paper_target: repo:docs/evidence/experiments/paper_target/report.md
+  heat_failures: repo:docs/evidence/experiments/heat_failures/report.md
+  env_split: repo:docs/evidence/experiments/env_split/report.md
+  registry_v1: repo:docs/evidence/experiments/registry/report.md
+  A_review: repo:docs/design/A_Pro方案复审报告.md
+  # release round 1: copies with absolute local paths redacted (docs/evidence/copy_reports.py); a redacted copy
+  # matches its original (validate_cases.same_report_copy)
+  build_octave_ref: repo:docs/evidence/experiments/build_octave_ref/report.md
+  build_python_engine: repo:docs/evidence/experiments/build_python_engine/report.md
+  build_runner: repo:docs/evidence/experiments/build_runner/report.md
+  build_registry_2019: repo:docs/evidence/experiments/build_registry_2019/report.md
+  fix_integration: repo:docs/evidence/experiments/fix_integration/fix_integration.report.txt
+  fix_integration_r2: repo:docs/evidence/experiments/fix_integration/fix_integration_r2.report.txt
+  fix_iescore: repo:docs/evidence/experiments/fix_iescore/fix_iescore.report.txt
+  fix_iescore_r2b: repo:docs/evidence/experiments/fix_iescore/fix_iescore_r2b.report.txt
+  fix_runner: repo:docs/evidence/experiments/fix_runner/fix_runner.report.txt
+  fix_runner_r2: repo:docs/evidence/experiments/fix_runner/fix_runner_r2.report.txt
+  fix_octave_ref: repo:docs/evidence/experiments/fix_octave_ref/fix_octave_ref.report.txt
+  fix_octave: repo:docs/evidence/experiments/fix_octave/report_r1.md
+  release_hygiene: repo:docs/evidence/experiments/release_hygiene/release_hygiene.report.txt
+  # release round 2
+  harden_runner: repo:docs/evidence/experiments/harden_runner/harden_runner.report.txt
+  xval_dataset: repo:docs/evidence/experiments/xval_dataset/xval_dataset.report.txt
+  release_hygiene_r2: repo:docs/evidence/experiments/release_hygiene/release_hygiene_r2.report.txt
+  # final release round
+  harden_runner_r2: repo:docs/evidence/experiments/harden_runner/harden_runner_r2.report.txt
+  final_release: repo:docs/evidence/experiments/final_release/final_release.report.txt
+evidence_mirrors:                 # local evidence paths: a missing ROOT path is accepted when the same file exists under the mirror prefix
+- {from: design_claude_2026-10-25/, to: repo:docs/evidence/}
+
+legacy_code:
+  path: repo:legacy/demo_mef      # 11 .m files, byte-identical to the original Demo/多能流计算 (root-relative, never edited) and to ~/code/ai4r-ies134/legacy/demo_mef on both servers
+  original_path: Demo/多能流计算
+  files_sha256:                   # [F] identical to cases/legacy_abc1.yaml (checked by validate_cases.py)
+    Cdata.m: 32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d
+    EB_GB_TS_EC.m: 1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4
+    Edata.m: 0c7c2557c132c5da087a4743529532de9df04bef171bd0722b44cd2cb23f5922
+    Gdata.m: f1a8aa9adda4c28b2f332ed1505ee2a50956048a1f4169f6e39566a335a9b2a6
+    Hdata.m: d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a
+    MAIN.m: feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80
+    WT_PV_ES_P2G.m: 1fe83da41b24b5ea878e274b746d1d92818e7e93ed2ed79c4763ae8d9141ae9c
+    c_text.m: 7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4
+    e_text.m: f3db082d146d2fd1cbb43de520b2122297c3193e7ecc42577c25ccf6861b61cd
+    g_text.m: d4c3cf302355cadc6899d097907d8659ab03c509fd69862128eb877d9711bfdc
+    h_text.m: 69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5
+  runners:                        # critic C-09: pin the runner hash in every run record
+    c3a9af44a053f07d63d4d89d110600b1624aa01f55ec1911b9f4db01cb72da9d: "R1 runner; fixed tempdir/ai4r_ctx.mat (parallel runs need their own TMPDIR) [F experiments/R1_abc1_octave/run_legacy_demo.m:10,23]"
+    1b023e4540d7e2f518c83b60f94d5167b68bd8cea8508b9e953ab6492157bdd6: "current runner (since ~07:43); context file next to out_mat, so out_mat must be absolute [F adapters/octave/run_legacy_demo.m:11-13,25]; bitwise-equal results to c3a9af44 [R outputs §6.2]"
+  runner_text_changes: ["MAIN.m:3 `clear all` commented out", "source cut at '%% plot and bar' (Octave lacks yyaxis)", "MAIN.m:5 `abc=1;` -> `abc=N;` only when N != 1"]
+  row_selector: "MAIN.m:5 abc=1;"
+  row_consumers:                  # [F] MAIN.m line numbers; a derived case that comments one out switches to the static table
+    cold:   "MAIN.m:18  nodeC(6:9,3)=time_cload(abc,:)'   (static: Cdata.m:10-13 [0.230,1.990,2.780,2.980])"
+    heat:   "MAIN.m:123 nodeH(52:103,3)=time_hload(abc,:)'"
+    wt:     "MAIN.m:435 WT(:,2)=Time_WT(abc,:)'           (static: WT_PV_ES_P2G.m:4-10, 2 dp: 26.20/0.44/0.41/0.54/1.03)"
+    pv:     "MAIN.m:436 PV(:,2)=Time_PV(abc,:)'           (static PV == row 1)"
+    elec_P: "MAIN.m:437 E_data.bus(52:109,3)=E_data.timeloadP(abc,:)'   (static Pd == row 1, sum 48.857)"
+    elec_Q: "MAIN.m:438 E_data.bus(52:109,4)=E_data.timeloadQ(abc,:)'   (static Qd: Edata.m:64-121, sum 18.271; row 1 sum 18.140)"
+    gas:    "MAIN.m:485 nodeG(49:98,2)=time_gload(abc,:)'"
+  embedded_rows: {timeloadP: "Edata.m:274-278", timeloadQ: "Edata.m:279-283", time_hload: "Hdata.m:219-223", time_gload: "Gdata.m:213-217", time_cload: "Cdata.m:27-31", Time_WT: "WT_PV_ES_P2G.m:11-15", Time_PV: "WT_PV_ES_P2G.m:35-39"}
+  electric_branch_lines:          # [F] Edata.m; from-bus is the compressed local index (local 1..31 == N; local 55 == N79)
+    E107: "Edata.m:266  55 107  (N79->N131; config/Table B1/Figure B1/cold corridor say N22->N131) [DI-01]"
+    E108: "Edata.m:267  21 108  (N21->N132; Table B1/Excel say N20->N132) [DI-02]"
+    E109: "Edata.m:268  20 109  (N20->N133; Table B1/Excel say N21->N133) [DI-02]"
+    E112: "absent (config row 114 N37-N35, r=x=2, normally open [U]) [DI-03]"
+  gen_limits_note: "Edata.m:129-154 Pmax=10/Pmin=0 for all 26 gens are placeholders; runpf ignores them [DI-25]"
+
+data_versions:
+  v2025_08_08:
+    dir: IES-134数据资料_2025-8-8
+    load: {file: 负荷全年15分钟级数据.xlsx, sha256: 175f485844ac776c7b3d2a4ac2c6279998bc35c40d5523a114d0ec6cd351dbe7}
+    pv:   {file: 光伏全年15分钟级数据.xlsx, sha256: b860da526011d4a36148a50f2f3485a5cc06da25e6edf2d311775fe7c374fea4}
+    wt:   {file: 风机全年15分钟级数据.xlsx, sha256: bba99102b6181adb79473e2e7f4c62381ec1ae4ee9c841d69383f08cd185117d}
+    config: {file: IES134系统节点、管线配置数据.xlsx, sha256: 90b53e42c339f2817830685a5f2765c790676044e0bd03c38377c679d6fc4211}
+    anomaly: {file: 异常数据集.xlsx, sha256: fbea08b24eba7288de68b3cbef3cfea8ef3502572158399dcd1dc0614c33f015}
+  v2026_10_10:
+    dir: IES-134数据资料_2026-10-10
+    load: {file: 负荷全年数据.xlsx, sha256: ea6837a2117fa53fa7bfb63c5298758273a4af4a27828d1b9ceb018b48b5c54c}
+    pv:   {file: 光伏全年数据.xlsx, sha256: df5a9ca6f3f5ab502df0694d80c0b636bafa3ce57a29a8581930c89499094bb7}
+    wt:   {file: 风机全年数据.xlsx, sha256: c9aff95ac9eee0e00fa4271b2a11f9928e7fba9444ebfdea05ea4fa3306e6dfe}
+    config: {file: IES134系统节点、管线配置数据.xlsx, sha256: 73ab88783cf2e539244991c86b0ebcb0e5886eb4dfa7327778d452de6b35ca4b}
+    anomaly: {file: 异常数据.xlsx, sha256: 02930a1d43b84f8352436e4c12dd48f60095aeb091bed5395944c2bc4ed50750}
+  delta: "load P/H/G/C cell-identical (35040x164); WT v2026 = 1.6 x v2025; PV x1.6 (PV1 5/3, PV12 2.6, PV13 1.625); no Q in either version [F case_identity §5]"
+  time_axis: "2019-01-01 00:00 .. 2019-12-31 23:45, 15 min, 35040 naive stamps; data row r (0-based) = Excel row r+2"
+
+fixed_dispatch_demo:              # [F] only in Demo files; no dataset carries it (case_identity §9.2)
+  CCHP_heat_MW: 10                # Hdata.m nodeH row 104 col 4 (heat-led)
+  HS2_heat_MW: 10.001             # Hdata.m:55 (nodeH row 51)
+  GS2_gas_m3h: 2000               # Gdata.m nodeG row 45
+  P2G_elec_MW: 3                  # WT_PV_ES_P2G.m:53, bus 110 = N134
+  ES_MW: [1, 0.5, 0, 0, 0, 0, -3] # WT_PV_ES_P2G.m:41-49 (ES1 N84, ES2 N131, ES7 N19)
+  EB_GB_TS_EC: 0                  # EB_GB_TS_EC.m:4-26
+  ambient_C: -5                   # MAIN.m:25, reused for heat (MAIN.m:130)
+
+# Enumerations used by the case cards. Values must match schema/case_card.schema.json (checked by the validator).
+topology_labels:
+  DEMO: "E107 N79-N131, E108 N21-N132, E109 N20-N133 (Edata.m:266-268 as received)"
+  HYBRID: "E107 N79-N131 (Demo) + E108 N20-N132, E109 N21-N133 (Table B1/Excel); the paper's computed electric case [R critic C-02, P5]"
+  CFG: "E107 N22-N131, E108 N20-N132, E109 N21-N133 (config workbook / Table B1)"
+  E107CFG: "E107 N22-N131 + Demo E108/E109"
+  NA: "not an IES134 electric case, or a data identity that carries no topology"
+  UNDETERMINED: "cannot be determined from the available evidence"
+q_rules:
+  demo_timeloadQ_row: "MAIN.m:438 active: Q = timeloadQ(abc,:) (row 1 sum 18.140 Mvar); origin unknown"
+  static_Qd: "MAIN.m:438 disabled: Edata static Qd (Edata.m:64-121, sum 18.271 Mvar)"
+  qs: "assumption A-Q qs: Q_j = P_j * Qd_j / Pd_j (static ratios 0.323-0.417); N108 Q = 0 [ts_scan §1]"
+  q1: "assumption A-Q q1: Q_j = P_j * timeloadQ(1,j) / timeloadP(1,j); N108 Q = 0"
+  scaled_row1_const_pf: "timeloadQ(1,:) scaled with timeloadP(1,:) (constant power factor) [ies134_vsi §1.3]"
+  parameterized: "chosen per instance; see `parameters`"
+  not_applicable: "no electric Q in this case"
+  undetermined: "not identifiable from the evidence"
+cold_rules:
+  demo_time_cload_row: "MAIN.m:18 active: cold = time_cload(abc,:) (row 1 = workbook 14:00 at 3 dp; rows 2-4 not from any dataset)"
+  static_Cdata: "MAIN.m:18 disabled: Cdata static [0.230, 1.990, 2.780, 2.980] (sum 7.98)"
+  workbook_full_precision: "cold from the load workbook at full precision (identical in v2025/v2026)"
+  scaled_row1: "time_cload(1,:) x k"
+  parameterized: "chosen per instance"
+  not_applicable: "no cold network"
+  undetermined: "not identifiable from the evidence"
+wtpv_versions:
+  demo_row_v2025_3dp: "Time_WT/Time_PV(abc,:) = v2025 workbook rounded half-up to 3 dp"
+  demo_static_WT_2dp: "MAIN.m:435 disabled: static WT 26.20/0.44/0.41/0.54/1.03 (2 dp); PV = Time_PV row 1 (equal to static PV)"
+  v2025_full: "v2025 workbook, full precision"
+  v2026_full: "v2026 workbook, full precision (WT x1.6, PV x1.6-2.6 vs v2025)"
+  parameterized: "chosen per instance"
+  not_applicable: "no WT/PV"
+  undetermined: "not identifiable from the evidence"
+dispatch_rules:
+  demo_fixed: "fixed_dispatch_demo above (CCHP heat-led 10 MW, HS2 10.001, GS2 2000, P2G 3, ES 1/0.5/0/0/0/0/-3, EB/GB/EC/TS 0)"
+  demo_fixed_plus_setpoints: "demo_fixed plus labelled non-zero device set points (see input_differences)"
+  dc_ebm: "derived control DC-EBM: EB1/EB2 supply marginal heat, HS1 frozen at base; uncapped"
+  dc_ebm_cap: "DC-EBM capped at the configured EB capacity 2.8 + 1.4 MW electric"
+  case_specific: "dispatch defined by the case's own assumption set (non-IES134 system)"
+  parameterized: "chosen per instance"
+  not_applicable: "data identity; no dispatch in any dataset"
+  undetermined: "not identifiable from the evidence"
+control_modes:
+  legacy_one_pass: "MAIN.m: cold (CCHP cold slack) -> heat (HS1 slack, CCHP heat-led) -> electric runpf (DS slack, no Q limits) -> gas (GS1 slack); no outer loop [DI-28]"
+  dc_ebm: "legacy engine, two-pass emulation of DC-EBM [ies134_vsi §2.6]"
+  dc_ebm_cap: "as dc_ebm with EB saturation"
+  unified_newton_2019: "vsi2019 unified electric-gas-heat Newton with PV->PQ outer loop [case1_2019]"
+  honglin_sequential: "Honglin main.m: heat NR, then electric NR -> gas NR outer loop"
+  independent_solve: "evaluator's own Newton/linear solves of the stated equations"
+  pandapipes_demo_law: "pandapower 3.3.3 + pandapipes 0.16 with the demo-law plug-in [oss_ies §7.2]"
+  electric_cpf: "MATPOWER runcpf on the electric part only (eigs shim) [ies134_vsi §4.1]"
+  not_applicable: "data identity"
+  undetermined: "not identifiable from the evidence"
+change_classes:                   # schema v2 edit.change_class; decision D2: engine fixes are committed one class at a time
+  reporting: "output and derived quantities only; the solved state is unchanged (DI-07..DI-11, HF8)"
+  assembly: "how given inputs enter the solve (DI-12 GB node order, DI-13 GB gas in the gas vector); no effect while the device is 0"
+  numerical: "solver path only; the fixed point is kept (tolerances, N04/N17B reversal updates, ZG zero-flow guard (never active at the last iteration [R ref-v1 review]), stopping rules, relaxation, iteration caps with flags); compare with tight-tolerance fixed points, not T1-EXACT"
+  model_handling: "well-posedness treatment of degenerate states (MH1 removal of source-less zero-flow sub-networks, MHZ sink conventions for nodes without inflow)"
+  model: "changes the modelled system or its equations (gas Re = v d / nu, absolute-pressure gas law, exact 1/3.6, CFG topology): a new labelled case, never the legacy case"
+
+# ts_scan outcome taxonomy (primary class, first match wins) [F repo:scan/summarize_one.py:7-26; ts_scan §4].
+outcome_taxonomy:
+  CRASH: "non-zero Octave exit (not a timeout) or no workspace saved"
+  TIMEOUT: "killed by the out-of-process wall-clock limit (gas loop is an uncapped while-loop, DI-18)"
+  NAN: "any NaN/Inf/complex value in the solved state"
+  MATPOWER_FAIL: "runpf success == 0"
+  SILENT_ITER_CAP: "cold or heat loop stopped at 100 iterations with the increment above tolerance (legacy code does not report it)"
+  SILENT_BAD_STATE: "all legacy stopping rules met and all values finite, but a T3 plausibility screen fails (gates_v1.yaml T3-P*)"
+  OK_WITH_LIMIT_VIOLATIONS: "solved; a source-declared T3 limit is violated (Table B1 ratings are source-disputed)"
+  OK: "none of the above"
+outcome_overlays:
+  DEFERRED_CCHP_CASE: "failure class whose origin is the cold network or the CCHP coupling; 0 occurrences in 1553 runs [R ts_scan §7]"
+  candidate_deferred_cchp: "descriptive flag: heat-loop failure while CCHP heat 10 MW + HS2 exceed demand; not attributable (zero-demand nodes co-occur in 306/309) [S]"
+outcome_pooling:
+  HEAT_LOOP_FAIL: [NAN, SILENT_ITER_CAP, SILENT_BAD_STATE]   # pool across hosts/BLAS: sub-class flipped in 53/200 cross-host pairs [R ts_scan §9]
+failure_mechanisms: [HEAT_SURPLUS+ZERO_LOAD_NODES, HEAT_ZERO_LOAD_NODE, HEAT_SURPLUS_ONLY, HEAT_OTHER]   # runs.csv failure_mechanism (descriptive, co-occurrence only; critic O-07)
+data_condition_tags: [ZERO_DEMAND_NODE, FIXED_HEAT_SURPLUS]   # proposed by ts_scan §11.3; conditional failure rates, not identities (critic CF-14)
+
+cases:
+
+# ================================================================ legacy (unmodified code)
+- id: legacy/asis/abc1
+  aliases: [CASE-LEGACY-ABC1, IES134-LEGACY-DEMO-abc1, legacy_demo/as_received/abc1, R1, V00_legacy_abc1]
+  kind: case
+  family: legacy
+  role: baseline
+  title: "Unmodified Demo MAIN.m, abc=1 (2019-02-06 14:00)"
+  base: null
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28; Octave 10.3.0 + MATPOWER 8.1 (pip 8.1.0.2.3.0)"}
+  timestamp: "2019-02-06T14:00 (data row 3512, Excel row 3514)"
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131 (Edata.m:266)", E108: "N21-N132 (Edata.m:267)", E109: "N20-N133 (Edata.m:268)", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row, detail: "timeloadQ row 1, sum 18.140 Mvar (paper prints 18.271) [DI-04]"}
+  cold_rule: {id: demo_time_cload_row, detail: "[1.803, 1.739, 1.530, 2.907] = workbook 14:00 at 3 dp [DI-05]"}
+  wtpv_version: {id: demo_row_v2025_3dp, detail: "WT 26.196/0.438/0.409/0.537/1.033; PV sum 3.176 MW"}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 20/1/1/9; D21 11/1/1/8 [R paper_target]"
+  key_results: {DS_P_MW: 8.53459, DS_Q_Mvar: 19.85042, CCHP_P_MW: 14.17727, CCHP_Q_Mvar: -5.68438, N19_Q_Mvar: 5.45755, loss_P_MW: 1.14386, iterations_C_H_G: [18, 19, 23], runpf_iterations: 3, V_pu: [0.97625, 1.0], gas_kPa: [275.616, 319.803]}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/R1_abc1_octave, host: local, class: "[R]", note: "R1, compute-host default OpenBLAS threads, runner c3a9af44; workspace sha256 c6d363f4"}
+  - {path: design_claude_2026-10-25/audit/case/runs/abc1, host: local, class: "[R]", note: "bitwise R1 in 215 variables"}
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V00_legacy_abc1, host: local, class: "[R]", note: "bitwise R1"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/legacy_outputs/det", host: compute-host, class: "[R]", note: "19 workspaces over 2 hosts x 2 BLAS settings x 2 runners; bitwise within each class; <=1.2e-12 rel across classes"}
+  - {path: design_claude_2026-10-25/experiments/env_cli/runs, host: local, class: "[R]", note: "9 run.json: compute-host 47/47 bitwise R1; gpu-host 27/47 bitwise, max 3.556e-9 m3/h (gas pipe 87)"}
+  - {path: design_claude_2026-10-25/experiments/ts_scan/aux/verify_R1, host: local, class: "[R]", note: "DERIVED-LEGACY-INJECT V0 = R1 bitwise (235/235 leaves)"}
+  status: verified
+  status_basis: "unmodified 11 files (sha256), bitwise-reproducible within each (host, BLAS-thread) class over 28+ runs and 2 runner versions [R]. Same-implementation result only. It reproduces legacy abc=1, NOT the paper case (critic CF-08)"
+  used_by: [case_identity, demo_audit, R1_note, evaluator, outputs, ts_scan, ies134_vsi, env_cli, critic, paper_target]
+
+- id: legacy/asis/abc2
+  aliases: [CASE-LEGACY-ABC2, IES134-LEGACY-DEMO-abc2, A02_legacy_abc2]
+  kind: case
+  family: legacy
+  role: baseline
+  title: "Unmodified Demo, abc=2 (2019-02-06 14:15)"
+  base: null
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28"}
+  timestamp: "2019-02-06T14:15 (data row 3513, Excel row 3515)"
+  row_selector: "abc=2 (runner text change of MAIN.m:5)"
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row, detail: "row 2, sum 17.797; no data source"}
+  cold_rule: {id: demo_time_cload_row, detail: "row 2 [0.230, 1.990, 2.871, 3.070] (Cdata.m:28) is NOT from any dataset; N84/N131 are the Cdata static defaults"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 10/0/0/21; D21 5/0/0/16 [R paper_target]"
+  key_results: {DS_P_MW: 14.874, DS_Q_Mvar: 14.428, iterations_C_H_G: [19, 19, 23], V_pu: [0.97601, 1.0]}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/abc2, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/A02_legacy_abc2, host: local, class: "[R]"}
+  status: verified
+  status_basis: "unmodified code, two launches converge to the same iteration counts [R]; inputs only partly traceable (cold rows 2-4 and Q have no data source) [F]"
+  used_by: [case_identity, demo_audit, critic, paper_target]
+
+- id: legacy/asis/abc3
+  aliases: [CASE-LEGACY-ABC3, IES134-LEGACY-DEMO-abc3, A03_legacy_abc3]
+  kind: case
+  family: legacy
+  role: baseline
+  title: "Unmodified Demo, abc=3 (2019-02-06 14:30)"
+  base: null
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28"}
+  timestamp: "2019-02-06T14:30 (data row 3514, Excel row 3516)"
+  row_selector: "abc=3"
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row, detail: "row 3, sum 18.652; no data source"}
+  cold_rule: {id: demo_time_cload_row, detail: "row 3 [0.230, 1.990, 3.150, 3.271] NOT from any dataset"}
+  wtpv_version: {id: demo_row_v2025_3dp, detail: "half-up rounding (N83 4.8985 -> 4.899; gas N87 37.625 -> 37.63)"}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 9/0/0/22; D21 4/0/0/17 [R paper_target]"
+  key_results: {DS_P_MW: 12.702, DS_Q_Mvar: 16.421, iterations_C_H_G: [19, 19, 23], V_pu: [0.97595, 1.0]}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/abc3, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/A03_legacy_abc3, host: local, class: "[R]"}
+  status: verified
+  status_basis: "unmodified code, two launches converge to the same iteration counts [R]; cold row 3 and Q have no data source [F]"
+  used_by: [case_identity, demo_audit, paper_target]
+
+- id: legacy/asis/abc4
+  aliases: [CASE-LEGACY-ABC4, IES134-LEGACY-DEMO-abc4, A04_legacy_abc4]
+  kind: case
+  family: legacy
+  role: baseline
+  title: "Unmodified Demo, abc=4 (2019-02-06 14:45)"
+  base: null
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28"}
+  timestamp: "2019-02-06T14:45 (data row 3515, Excel row 3517)"
+  row_selector: "abc=4"
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row, detail: "row 4, sum 18.857; no data source"}
+  cold_rule: {id: demo_time_cload_row, detail: "row 4 [0.230, 1.990, 3.501, 3.479] NOT from any dataset"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 8/1/0/22; D21 3/1/0/17 [R paper_target]"
+  key_results: {DS_P_MW: 22.090, DS_Q_Mvar: 10.374, WT1_bus_P_MW: 11.460, iterations_C_H_G: [19, 19, 23], V_pu: [0.97438, 1.0]}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/abc4, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/A04_legacy_abc4, host: local, class: "[R]"}
+  status: verified
+  status_basis: "as abc2; DS 22.09 MW exceeds the Pmax=10 placeholder silently (runpf ignores limits) [DI-25]"
+  used_by: [case_identity, demo_audit, paper_target]
+
+- id: legacy/honglin/D1-asis
+  aliases: [H0_orig_bytes]
+  kind: case
+  family: legacy
+  role: baseline
+  title: "Honglin_Wu main.m, district 1 (E37G1H37data.m) as received; a different code base and system (modified IEEE 33-bus)"
+  base: null
+  engine: {id: honglin-main.m, version: "main.m 3006bb71..; E37G1H37data.m 169d5c57.."}
+  input_differences: []
+  topology: {label: NA, detail: "38-bus/42-branch electric, 58-node heat, 1-node gas placeholder"}
+  q_rule: {id: not_applicable, detail: "all Q loads 0 in the data"}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: case_specific}
+  control_mode: {id: honglin_sequential}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/honglin/experiments/honglin_audit/H0_orig_bytes, host: local, class: "[R]", note: "runs in Octave 10.3 in 0.61 s; heat residuals ~1e-14; V/theta match MATPOWER to 5.1e-6 p.u. (loose Tol 1e-3)"}
+  status: verified
+  status_basis: "unmodified run reproducible (H1_utf8 byte-identical outputs) [R]; electric output file wrong (j overwritten, main.m:813) [F][R]"
+  used_by: [honglin]
+  notes: ["Not usable for the IES134 baseline; reference implementation for heat NR formulae only (honglin §11)."]
+
+# ================================================================ paper 2026 (IES134 system paper)
+- id: paper_2026/reported_5.1
+  aliases: [CASE-PAPER-5.1, paper_2026/feb06_1400_reported]
+  kind: target
+  family: paper
+  role: reference-target
+  title: "Values printed in the 2026 IES134 paper §5.1 (p.9-10) and Table E1 (p.32)"
+  base: null
+  timestamp: "stated: 2月6日 14:00 of the conventional dataset [P p.9]"
+  input_differences: []
+  topology: {label: UNDETERMINED, detail: "electric numbers were computed with HYBRID (see paper_2026/fig_case)"}
+  q_rule: {id: undetermined, detail: "printed Q total 18.271 = static Qd [P p.9]"}
+  cold_rule: {id: undetermined, detail: "§5.1 text and Fig. E1(d) follow static_Cdata; Fig. E2(d) follows the abc=1 row"}
+  wtpv_version: {id: undetermined, detail: "Table E1 WT = static 2-dp matrix"}
+  dispatch: {id: demo_fixed, detail: "Table E1 set points equal the Demo files (input echo, 38/38; critic O-02)"}
+  control_mode: {id: undetermined}
+  reported:
+    # value, printed decimals, page; FC-02 scores these with '=' |d|<=0.5 ulp, '~' <=1 ulp, 'x' otherwise
+    P_load_MW: [48.857, 3, 9]
+    Q_load_Mvar: [18.271, 3, 9]
+    gas_load_m3h: [2538.3, 1, 9]
+    heat_load_MW: [38.58, 2, 9]
+    cold_load_MW: [7.98, 2, 9]
+    V_min_pu: [0.976, 3, 9]
+    V_max_pu: [1.0, 1, 9]
+    gas_P_min_kPa: [275.6, 1, 9]
+    gas_P_max_kPa: [319.8, 1, 9]
+    heat_Ts_min_C: [117.39, 2, 9]
+    heat_Ts_max_C: [120, 0, 9]
+    heat_Tr_min_C: [69.06, 2, 9]
+    heat_Tr_max_C: [70, 0, 9]
+    cold_Ts_min_C: [6.89, 2, 10]
+    cold_Ts_max_C: [7, 0, 10]
+    cold_Tr_min_C: [11.98, 2, 10]
+    cold_Tr_max_C: [12, 0, 10]
+    DS_P_MW: [8.9276, 4, 10]
+    DS_Q_Mvar: [19.6364, 4, 10]
+    CCHP_P_MW: [14.178, 3, 10]
+    CCHP_Q_absorbed_Mvar: [5.701, 3, 10]
+    WT1_Q_Mvar: [5.82, 2, 10]
+    loss_P_MW: [1.145, 3, 10]
+    loss_Q_Mvar: [1.48, 2, 10]
+    GS1_m3h: [3925, 0, 10]
+    P2G_gas_m3h: [168.5, 1, 10]
+    CCHP_gas_m3h: [3555.2, 1, 10]
+    HS1_MW: [19.506, 3, 10]
+    heat_loss_MW: [1.242, 3, 10]
+    heat_loss_pct: [3.144, 3, 10]
+    CCHP_cold_MW: [7.934, 3, 10]
+  reported_excluded: {loss_pct: "3.151 % (definition not identified; 17 candidate definitions tried) [case_identity §7.2; paper_target §1]"}
+  matches: "scoring rule: u = unit of the last printed digit; '=' |d| <= 0.5u, '=t' equal after truncation, '~' |d| <= 1u, 'x' otherwise; denominators D31 (all scoreable items) and D21 (results only); the 38 Table E1 values are input echoes outside every denominator [R paper_target §2]"
+  reported_known_issues:
+  - "DS_P 8.9276 is very likely a misprint of 8.5276 [S outputs §5.4; critic C-01]; use only as a secondary check (critic O-12)"
+  - "heat_loss 1.242 MW / 3.144 % is the faulty MAIN.m:624 formula output; physical 0.94594 MW / 2.39 % (exact 1/3.6) or 0.9452 (0.278 factor) [DI-09, critic C-11]"
+  - "mixed rounding and truncation: CCHP Q -5.70099 -> 5.701 and loss 1.14460 -> 1.145 round; HS1 19.50653 -> 19.506 and lossQ 1.48516 -> 1.48 look truncated [critic C-03]"
+  - "the appendix mixes runs: Fig. E1(d) = static cold, Fig. E2(d) = abc=1 cold [outputs §5.2]"
+  evidence:
+  - {path: planning/round2_2026-10-25/2026_IES134_system.pdf, host: local, class: "[P]", note: "p.9-10, Table E1 p.32 (text cites 表D1)"}
+  status: verified
+  status_basis: "transcription cross-checked in case_identity §7.1 and demo_audit §6 [P]; the values themselves carry the issues listed"
+  used_by: [case_identity, demo_audit, evaluator, outputs, critic, A_review, paper_target]
+
+- id: paper_2026/fig_case
+  aliases: [P2_QCWT_E108cfg, "~P2"]
+  kind: case
+  family: paper
+  role: paper-reconstruction
+  title: "Best reconstruction of the paper's computed case behind §5.1 text, Fig. E1(a-d), E2(a-c)"
+  base: legacy/asis/abc1
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28 (4 lines edited in the scratch copy)"}
+  input_differences:
+  - {file: MAIN.m, lines: "18", action: comment_out, detail: "cold -> Cdata static [0.230,1.990,2.780,2.980]"}
+  - {file: MAIN.m, lines: "435", action: comment_out, detail: "WT -> static 2-dp WT matrix (WT_PV_ES_P2G.m:4-10)"}
+  - {file: MAIN.m, lines: "438", action: comment_out, detail: "Q -> Edata static Qd, sum 18.271"}
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109' (E108 N20->N132, E109 N21->N133 per Table B1/Excel)"}
+  topology: {label: HYBRID, E107: "N79-N131 (Demo)", E108: "N20-N132 (Table B1)", E109: "N21-N133 (Table B1)", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_static_WT_2dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  key_results: {DS_P_MW: 8.52762, DS_Q_Mvar: 19.63636, CCHP_Q_Mvar: -5.70099, N19_Q_Mvar: 5.81990, loss_P_MW: 1.14460}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 29/1/0/1 (=t: HS1; x: DS_P); D21 19/1/0/1; the only input set that hits all 10 discriminating items; R1 = legacy/asis/abc1 scores 20/1/1/9 [R paper_target]. Figures: E1(a) V <= 5.2e-6 p.u.; E2(a) P <= 1.1e-3 MW, Q <= 6.4e-4 Mvar; E1(d) <= 3e-6 degC [R outputs §5.4]. Same 31 statuses on gpu-host (1-thread and default BLAS) [R paper_target §5]"
+  residuals:
+  - "N64 gas pressure -0.0845 kPa (single node; all others <= 7.3e-4) and voltage angles offset by +0.0036 deg mean, 0.014 deg max; tight tolerances move them by 3.5e-5 kPa / 4.4e-6 deg, so they are not stopping-rule noise (FC-10 closed) [R paper_target §6]"
+  - "DS_P 8.52762 vs printed 8.9276 (x); scored against 8.5276 it is '=' (+0.22u), which only the P2 family achieves (misprint inference [S])"
+  - "HS1 19.50653 matches 19.506 only by truncation (0.027u past the rounding bound); every other hit is explained by rounding [R+S paper_target §4]"
+  - "does not reproduce Fig. E2(d) (271 t/h off): that panel is paper_2026/E2d_run"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/outputs/derived_probes/P2_QCWT_E108cfg, host: local, class: "[R]", note: "MOD_NOTE.txt, legacy_ws.mat"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/legacy_outputs/probes/P2_QCWT_E108cfg", host: compute-host, class: "[R]"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/critic/P5_QCWT_E108cfg_E107N22", host: compute-host, class: "[R]", note: "counter-probe: moving E107 to N22 breaks the match (DS_Q 19.35665)"}
+  - {path: design_claude_2026-10-25/experiments/paper_target/scores.csv, host: local, class: "[R]", note: "canonical D31/D21 scores of 30 workspaces (ies134/papertarget.py)"}
+  status: diagnostic
+  status_basis: "derived what-if that matches printed values; evidence of the paper's provenance only, not the IES134 baseline; paper cases keep this HYBRID topology (E-Q3) [R][S]"
+  used_by: [outputs, critic, paper_target]
+
+- id: paper_2026/E2d_run
+  aliases: [paper_E2d_run]
+  kind: case
+  family: paper
+  role: paper-reconstruction
+  title: "The run behind the paper's Fig. E2(d) (cold pipe flows), which used the abc=1 cold row"
+  base: legacy/asis/abc1
+  engine: {id: legacy-MAIN.m, version: "MAIN.m feee9a28"}
+  input_differences: []
+  topology: {label: UNDETERMINED, detail: "cold flows do not depend on the electric network (DI-28)"}
+  q_rule: {id: undetermined}
+  cold_rule: {id: demo_time_cload_row, detail: "abc=1 row: C1/C5 carry 309.28 t/h as in R1; static allocation gives 38.72 t/h"}
+  wtpv_version: {id: undetermined}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  consistent_realizations: [legacy/asis/abc1, derived/probe/P3_Q_E108cfg, derived/probe/P4_QWT_E108cfg]
+  matches: "R1 vs paper E2(d): flow <= 9.7e-3 t/h, 'loss' <= 1.8e-7 MW [R outputs §5.2]"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/outputs/comparison, host: local, class: "[R]", note: "digitized_vs_runs_summary.csv"}
+  status: diagnostic
+  status_basis: "only the cold carrier is identified; the paper appendix mixes at least two runs [P+R+S]"
+  used_by: [outputs, critic]
+
+# ================================================================ dataset identities
+- id: dataset/2019-02-06T14:00
+  aliases: [dataset/2019-02-06T14:00-full-precision, data_row_3512]
+  kind: data
+  family: dataset
+  role: data-identity
+  title: "Conventional dataset row 2019-02-06 14:00 at full precision"
+  base: null
+  timestamp: "2019-02-06T14:00 (data row 3512 0-based, Excel row 3514)"
+  input_differences: []
+  topology: {label: NA, detail: "the consuming case declares the topology"}
+  q_rule: {id: undetermined, detail: "no Q in any dataset; the consuming case declares A-Q"}
+  cold_rule: {id: workbook_full_precision, detail: "[1.803, 1.739, 1.53033333333333, 2.9074532360614036]"}
+  wtpv_version: {id: parameterized, detail: "v2025 WT 26.196.. / PV sum 3.176; v2026 WT 41.914.. / PV sum 5.253"}
+  dispatch: {id: not_applicable, detail: "no dataset carries dispatch; Demo fixed values are the only source"}
+  control_mode: {id: not_applicable}
+  data:
+    load: "P/H/G/C identical in v2025_08_08 and v2026_10_10; P sum 48.857, H 38.58, G 2538.3 m3/h"
+    demo_row_relation: "Demo row 1 = half-up rounding to 3 dp (gas 2 dp) in all 58+52+50+4+5+15 columns [R ts_scan §1]"
+  realizations: ["derived/legacy-inject (sets A25/B26/A25q1 at 14:00)", "derived/cfg2026 instance T1400"]
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/analysis/match_rows_out.txt, host: local, class: "[F]", note: "unique match: P 58/58, H 52/52, G 50/50, C 4/4, WT 5/5, PV 15/15"}
+  status: verified
+  status_basis: "file-level identity, whole-table comparison, no sampling [F][R]"
+  used_by: [case_identity, demo_audit, ts_scan, critic]
+
+- id: dataset/anomaly-fault-sheets
+  aliases: [异常数据集 fault sheets]
+  kind: data
+  family: dataset
+  role: regression-reference
+  title: "Five fault/superposed-fault sheets of the anomaly dataset: outputs of the legacy program (MATLAB platform)"
+  base: legacy/asis/abc1
+  input_differences: []
+  topology: {label: DEMO}
+  q_rule: {id: demo_timeloadQ_row, detail: "Q_load equals timeloadQ rows (sum 18.14 at 14:00)"}
+  cold_rule: {id: parameterized, detail: "寒潮+电网断路 14:00 block uses static_Cdata; other blocks use Demo rows k"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: parameterized, detail: "per fault (CCHP stop adds EC load 0.4975/0.0575 MW at bus 107/60)"}
+  control_mode: {id: legacy_one_pass}
+  data:
+    layout: "4 blocks (14:00/14:15/14:30/14:45) x 111 rows x 44 columns = MAIN.m:570-646 Results_* matrices"
+    known_errors: ["寒潮+电网断路 14:45 block duplicates the 14:00 block", "管线故障 14:30 cold part abnormal (Ts all 0, cold 38.72 MW)"]
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/analysis/anomaly_blocks_out.txt, host: local, class: "[F]+[R]", note: "cold/CCHP part matches Octave runs to 1e-14 (CCHP cold 7.93362669926 = V02/var_coldstatic)"}
+  status: verified
+  status_basis: "file identity and cross-platform agreement on the cold/CCHP columns [F][R]; usable as a same-implementation MATLAB-platform regression reference after dropping the 2 bad blocks (FC-08 extends to all 44 columns)"
+  used_by: [case_identity]
+
+# ================================================================ derived: dataset injection family
+- id: derived/legacy-inject
+  aliases: [DERIVED-LEGACY-INJECT]
+  family_label: DERIVED-LEGACY-INJECT
+  kind: family
+  family: derived
+  role: scan
+  title: "Legacy engine with workbook rows injected into row 1 of the 7 embedded matrices (fixed Demo dispatch)"
+  base: legacy/asis/abc1
+  data_ref: "dataset/<ts> (any of 35040 stamps)"
+  engine: {id: legacy-MAIN.m, version: "MAIN.m byte-identical (feee9a28); builder repo:scan/demo_io.py sha256 cce2cf97"}
+  input_differences:
+  - {file: Edata.m, lines: "274-278 (row 1)", action: inject_row1, detail: "timeloadP(1,:) = workbook P(t) at N76..N133"}
+  - {file: Edata.m, lines: "279-283 (row 1)", action: inject_row1, detail: "timeloadQ(1,:) = A-Q rule (qs | q1)"}
+  - {file: Hdata.m, lines: "219-223 (row 1)", action: inject_row1, detail: "time_hload(1,:) = workbook heat(t)"}
+  - {file: Gdata.m, lines: "213-217 (row 1)", action: inject_row1, detail: "time_gload(1,:) = workbook gas(t)"}
+  - {file: Cdata.m, lines: "27-31 (row 1)", action: inject_row1, detail: "time_cload(1,:) = workbook cold(t) at N84/N131/N132/N133"}
+  - {file: WT_PV_ES_P2G.m, lines: "11-15 / 35-39 (row 1)", action: inject_row1, detail: "Time_WT(1,:), Time_PV(1,:) = workbook v2025 | v2026"}
+  injection_rule: "values written with Python repr; build_entry() asserts row 1 holds the intended doubles, rows 2-4 and all other files unchanged (sha256), only row-1 lines differ, MAIN.m hash unchanged; recorded in entry_manifest.json [F ts_scan §1]"
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: parameterized, detail: "qs (default) | q1 (sensitivity); N108 gets Q=0 though P(N108)>0 in 26022 rows"}
+  cold_rule: {id: workbook_full_precision}
+  wtpv_version: {id: parameterized, detail: "v2025_full | v2026_full"}
+  dispatch: {id: demo_fixed, detail: "valid only in the heating season (ts_scan F3, critic C-07); E-Q4: heating season first, summer stamps are INPUT_INVALID"}
+  control_mode: {id: legacy_one_pass}
+  parameters:
+    ts: "2019 timestamp on the 15-min grid, ISO minute form 2019-MM-DDTHH:MM"
+    wtpv: [v2025, v2026]          # full-precision workbook WT/PV columns (written v2025_full / v2026_full in the instances below)
+    q_rule: [qs, q1, q-custom]    # q-custom: a Q row that does not equal P x ratio(declared rule) bit for bit
+    rows_sha12: "first 12 hex of sha256 over the seven canonical float64 input rows P,Q,H,G,C,WT,PV (iescore.ies134.rows_sha)"
+  instance_id_template: "derived/legacy-inject/{ts}/{wtpv}/{q_rule}@{rows_sha12}"
+  instances:
+  - {set: A25, ts: "2019-02-06 all 96", wtpv: v2025_full, q_rule: qs, n: 96, host: compute-host, outcomes: {OK_WITH_LIMIT_VIOLATIONS: 95, SILENT_BAD_STATE: 1}}
+  - {set: B26, ts: "2019-02-06 all 96", wtpv: v2026_full, q_rule: qs, n: 96, host: compute-host, outcomes: {OK_WITH_LIMIT_VIOLATIONS: 95, SILENT_BAD_STATE: 1}}
+  - {set: A25q1, ts: "2019-02-06 all 96", wtpv: v2025_full, q_rule: q1, n: 96, host: compute-host, outcomes: {OK_WITH_LIMIT_VIOLATIONS: 95, SILENT_BAD_STATE: 1}}
+  - {set: C25, ts: "stratified 494 (432 grid + 48 random seed 20261025 + 14 extremes)", wtpv: v2025_full, q_rule: qs, n: 494, host: gpu-host, outcomes: {OK_WITH_LIMIT_VIOLATIONS: 204, SILENT_BAD_STATE: 17, SILENT_ITER_CAP: 39, NAN: 234}}
+  - {set: C26, ts: "same 494", wtpv: v2026_full, q_rule: qs, n: 494, host: "gpu-host 294 / compute-host 200", outcomes: {OK_WITH_LIMIT_VIOLATIONS: 204, SILENT_BAD_STATE: 9, SILENT_ITER_CAP: 48, NAN: 233}}
+  - {set: D25, ts: "all 277 stamps with 4 < H < 23 MW", wtpv: v2025_full, q_rule: qs, n: 277, host: gpu-host, outcomes: {OK_WITH_LIMIT_VIOLATIONS: 207, SILENT_BAD_STATE: 2, SILENT_ITER_CAP: 15, NAN: 53}}
+  outcome_enum: outcome_taxonomy
+  verification: "V0 (Demo's own row 1 re-injected) = R1 bitwise in 235/235 leaves under default BLAS threads; under 1-thread BLAS = unmodified Demo bitwise, <= 4.3e-12 normwise vs R1 [R ts_scan §2]"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/ts_scan/runs.csv, host: local, class: "[R]", note: "1553 runs, primary_class / failure_mechanism / candidate_deferred_cchp"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/ts_scan", host: compute-host, class: "[R]"}
+  - {path: "gpu-host:~/code/ai4r-ies134/runs/ts_scan", host: gpu-host, class: "[R]"}
+  status: diagnostic
+  status_basis: "builder exactness verified [R]; instances are diagnostic because A-Q and the fixed dispatch are assumptions [S]. Heat-loop failure sub-classes must be pooled across hosts"
+  used_by: [ts_scan, critic]
+  notes:
+  - "Instance identity = the format iescore >= 0.3.0 computes from the row content (iescore/iescore/ies134.py inject_base_identity; e.g. derived/legacy-inject/2019-03-29T00:15/v2025/qs@b04ee0831de8), with +<hash> appended for any further change (CFG topology: +<hash> of electric.branch). The MAIN.m scan records of 2026-10-25 (sets A25..D25, ts_scan) name their runs {wtpv}_full-{q_rule}/{ts} without a row digest; they map one to one onto this template (same rows, digest computable from inputs.json). Checked by cases/tests/test_validate_cases.py against iescore."
+  - "A25 14:00 (qs) gives Q = 18.271 = paper by construction of qs (critic O-11), DS 8.532/19.637"
+  - "C25: all 284 samples with H < 20.001 MW failed; 6/210 above failed (critic CF-14)"
+
+- id: derived/cfg2026
+  aliases: [CASE-2026-CONFIG-0206T14xx, c26_T1400, c26_T1415, c26_T1430, c26_T1445]
+  kind: family
+  family: derived
+  role: derived-probe
+  title: "2026-config candidates: full-precision loads + v2026 WT/PV + Demo Q row k + Demo fixed dispatch, 2019-02-06 14:00-14:45"
+  base: legacy/asis/abc1
+  data_ref: "dataset rows 3512-3515 (dataset/2019-02-06T14:00 for T1400)"
+  engine: {id: legacy-MAIN.m, version: "MAIN.m scratch copy with assignments inserted"}
+  input_differences:
+  - {file: MAIN.m, lines: "5", action: replace_text, detail: "abc=k (k=1..4) so MAIN.m:438 takes timeloadQ(k,:)"}
+  - {file: MAIN.m, lines: "after 18, 123, 435, 436, 437, 485", action: insert_after, detail: "nodeC(6:9,3), nodeH(52:103,3), WT(:,2), PV(:,2), E_data.bus(52:109,3), nodeG(49:98,2) = workbook full precision / v2026 values"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row, detail: "Demo row k (assumption; no Q in any dataset)"}
+  cold_rule: {id: workbook_full_precision}
+  wtpv_version: {id: v2026_full}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  instances:
+  - {id: T1400, data_row: 3512, DS_P_MW: -8.592, DS_Q_Mvar: 33.409, N19_Q_Mvar: -4.314, loss_P_MW: 3.265, V_min: 0.97736}
+  - {id: T1415, data_row: 3513, DS_P_MW: 0.361, DS_Q_Mvar: 24.838, N19_Q_Mvar: 1.542, loss_P_MW: 1.766, V_min: 0.97757}
+  - {id: T1430, data_row: 3514, DS_P_MW: -3.138, DS_Q_Mvar: 27.894, N19_Q_Mvar: 0.352, loss_P_MW: 2.205, V_min: 0.97747}
+  - {id: T1445, data_row: 3515, DS_P_MW: 10.800, DS_Q_Mvar: 17.769, N19_Q_Mvar: 8.305, loss_P_MW: 1.074, V_min: 0.97612}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/c26_T1400, host: local, class: "[R]", note: "MAIN.diff; T1415/T1430/T1445 alongside"}
+  - {path: design_claude_2026-10-25/audit/case/analysis/c26_manifest.json, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "diagnostic runs only (DEMO topology, Demo Q row k). E-Q3 fixed the config topology to CFG, so the canonical config family is derived/cfg2026-cfgtopo; E-Q4: heating season first [U][R]"
+  used_by: [case_identity, critic]
+  open_questions: ["Q rule outside the 4 embedded rows (assumption A-Q; qs is the default)", "fixed dispatch while WT x1.6 reverses the DS flow: kept and flagged under E-Q4, not repaired"]
+  notes: ["The third v1 open question (canonical E107/E108/E109) is answered by E-Q3: CFG."]
+
+# ================================================================ derived: paper-provenance probes (MAIN.m/Edata.m line edits)
+- id: derived/probe/V01_Qinit
+  aliases: [var_qstatic, VQ]
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with MAIN.m:438 disabled (static Qd)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "438", action: comment_out, detail: "Q -> static Qd (18.271)"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 21/2/1/7; D21 11/2/1/7 [R paper_target]"
+  key_results: {DS_Q_Mvar: 19.635, N19_Q_Mvar: 5.803, CCHP_Q_Mvar: -5.682}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V01_Qinit, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/case/runs/var_qstatic, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/pro/diag_paper_case_R, host: local, class: "[R]", note: "VQ"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, case_identity, pro_audit, paper_target]
+
+- id: derived/probe/V02_Cinit
+  aliases: [var_coldstatic, VC]
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with MAIN.m:18 disabled (static cold allocation)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "18", action: comment_out, detail: "cold -> Cdata static"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 24/1/0/6; D21 15/1/0/5 [R paper_target]"
+  key_results: {CCHP_C_MW: 7.9336, cold_Ts_min_C: 6.892, CCHP_gas_m3h: 3555.16}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V02_Cinit, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/case/runs/var_coldstatic, host: local, class: "[R]", note: "equals anomaly sheet 寒潮+电网断路 14:00 cold/CCHP to 12 digits"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, case_identity, pro_audit, paper_target]
+
+- id: derived/probe/V03_QCinit
+  aliases: [var_coldq_static, CASE-PAPER-5.1-RECON, VQC, VPQC]
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with MAIN.m:18 and :438 disabled (superseded as best paper reconstruction by paper_2026/fig_case)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "18", action: comment_out, detail: "cold -> static"}
+  - {file: MAIN.m, lines: "438", action: comment_out, detail: "Q -> static Qd"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 25/2/0/4; D21 15/2/0/4 [R paper_target]"
+  key_results: {DS_P_MW: 8.535, DS_Q_Mvar: 19.6358, N19_Q_Mvar: 5.803}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V03_QCinit, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/audit/case/runs/var_coldq_static, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case; VPQC additionally disables MAIN.m:437 (static Pd == row 1, identical numbers) [R pro/diag_paper_case_R/summary.txt]"
+  used_by: [demo_audit, case_identity, pro_audit, critic, paper_target]
+
+- id: derived/probe/V04_QCWTinit
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "V03 + MAIN.m:435 disabled (static 2-dp WT)"
+  base: derived/probe/V03_QCinit
+  input_differences:
+  - {file: MAIN.m, lines: "435", action: comment_out, detail: "WT -> static 2-dp"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_static_WT_2dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 25/2/0/4; D21 15/2/0/4 [R paper_target]"
+  key_results: {DS_P_MW: 8.52833, DS_Q_Mvar: 19.64064, CCHP_Q_Mvar: -5.68234, N19_Q_Mvar: 5.79829, loss_P_MW: 1.14530}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V04_QCWTinit, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, critic, paper_target]
+
+- id: derived/probe/V05_E107_N22
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with E107 moved to N22"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: Edata.m, lines: "266", action: replace_text, detail: "'55 107' -> '22 107'"}
+  topology: {label: E107CFG, E107: "N22-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 20/1/2/8; D21 11/1/2/7 [R paper_target]"
+  key_results: {DS_Q_Mvar: 19.574, N19_Q_Mvar: 5.811, V_N131_pu: 0.98687}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V05_E107_N22, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, paper_target]
+
+- id: derived/probe/V06_E108E109_cfg
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with E108/E109 from-buses per Table B1/Excel"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109'"}
+  topology: {label: HYBRID, E107: "N79-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 20/1/1/9; D21 11/1/1/8 [R paper_target]"
+  key_results: {V_N132_pu: 0.99360, V_N133_pu: 0.99032, dDS_Q_Mvar: -0.0024}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V06_E108E109_cfg, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, outputs, paper_target]
+
+- id: derived/probe/V07_cfg_topology
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with the full config topology (V05 + V06)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: Edata.m, lines: "266", action: replace_text, detail: "'55 107' -> '22 107'"}
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109'"}
+  topology: {label: CFG, E107: "N22-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 20/2/1/8; D21 11/2/1/7 [R paper_target]"
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V07_cfg_topology, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit, paper_target]
+
+- id: derived/probe/V08_E107N22_QCinit
+  aliases: [derived/probe/V08_cfgtopo_QCinit, V08_cfgtopo_QCinit]
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "V03 + E107 moved to N22 (static Q and cold; E108/E109 stay Demo). Renamed in v2: the run dir name 'cfgtopo' is a misnomer"
+  base: derived/probe/V03_QCinit
+  input_differences:
+  - {file: Edata.m, lines: "266", action: replace_text, detail: "'55 107' -> '22 107'"}
+  topology: {label: E107CFG, E107: "N22-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 24/2/0/5; D21 14/2/0/5 [R paper_target]"
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/V08_cfgtopo_QCinit, host: local, class: "[R]", note: "MOD_NOTE.txt: only Edata.m:266 changes; the workspace branch table keeps E108 from N21 (Demo)"}
+  status: diagnostic
+  status_basis: "labelled derived case; changes only E107 (+ static Q and cold), not the full config topology (that is V07) [R paper_target §3]"
+  used_by: [demo_audit, paper_target]
+
+- id: derived/probe/P1_QC_E108cfg
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "static Q + static cold + E108/E109 per Table B1"
+  base: derived/probe/V03_QCinit
+  input_differences:
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109'"}
+  topology: {label: HYBRID, E107: "N79-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 27/1/1/2; D21 17/1/1/2 [R paper_target]; E1(a) V 8.9e-6; E2(a) P 5.5e-3, Q 3.6e-3 [R outputs]"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/outputs/derived_probes/P1_QC_E108cfg, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [outputs, paper_target]
+
+- id: derived/probe/P3_Q_E108cfg
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "static Q + E108/E109 per Table B1 (abc=1 cold)"
+  base: derived/probe/V01_Qinit
+  input_differences:
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109'"}
+  topology: {label: HYBRID, E107: "N79-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 23/1/2/5; D21 13/1/2/5 [R paper_target]; matches Fig. E2(d) [R outputs]"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/outputs/derived_probes/P3_Q_E108cfg, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [outputs, paper_target]
+
+- id: derived/probe/P4_QWT_E108cfg
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "static Q + static WT + E108/E109 per Table B1 (abc=1 cold)"
+  base: derived/probe/P3_Q_E108cfg
+  input_differences:
+  - {file: MAIN.m, lines: "435", action: comment_out, detail: "WT -> static 2-dp"}
+  topology: {label: HYBRID, E107: "N79-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_static_WT_2dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 24/1/1/5; D21 14/1/1/5 [R paper_target]; E1(a) V 5.3e-6; E2(a) P 1.8e-3, Q 8.8e-4; matches Fig. E2(d) [R outputs]"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/outputs/derived_probes/P4_QWT_E108cfg, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [outputs, paper_target]
+
+- id: derived/probe/P5_QCWT_E108cfg_E107N22
+  aliases: [FC-01]
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "paper_2026/fig_case + E107 moved to N22 (full config topology)"
+  base: paper_2026/fig_case
+  input_differences:
+  - {file: Edata.m, lines: "266", action: replace_text, detail: "'55 107' -> '22 107'"}
+  topology: {label: CFG, E107: "N22-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_static_WT_2dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 25/1/0/5; D21 15/1/0/5 [R paper_target]"
+  key_results: {DS_P_MW: 8.52579, DS_Q_Mvar: 19.35665, CCHP_Q_Mvar: -5.77776, N19_Q_Mvar: 6.17699, loss_P_MW: 1.14276}
+  evidence:
+  - {path: "compute-host:~/code/ai4r-ies134/runs/critic/P5_QCWT_E108cfg_E107N22", host: compute-host, class: "[R]", note: "single run, OPENBLAS_NUM_THREADS=1; not repeated on gpu-host"}
+  status: diagnostic
+  status_basis: "breaks the paper match by 0.28 Mvar (DS_Q) and 0.36 Mvar (WT1 Q), far above print precision -> the paper used E107 = N79 [R][S]"
+  used_by: [critic, paper_target]
+
+- id: derived/probe/var_allstatic
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-probe
+  title: "abc=1 with all 7 row consumers disabled (static tables)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "18, 123, 435, 436, 437, 438, 485", action: comment_out, detail: "every embedded-row assignment disabled"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_static_WT_2dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 25/2/0/4; D21 15/2/0/4 [R paper_target]; = V04 at every printed status"
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/var_allstatic, host: local, class: "[R]", note: "variant_edits.txt"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [case_identity, paper_target]
+
+- id: derived/probe/scan_dsp
+  aliases: []
+  kind: family
+  family: derived
+  role: derived-probe
+  title: "Single-point 0.39 MW perturbation at each generator/load node (search for the DS_P residual)"
+  base: derived/probe/V03_QCinit
+  input_differences:
+  - {file: Edata.m, lines: "bus/gen tables (one entry per instance)", action: set_value, detail: "+0.39 MW at one generator or load node per instance (scan.m)"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: static_Qd}
+  cold_rule: {id: static_Cdata}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/case/runs/scan_dsp, host: local, class: "[R]", note: "scan.m, scan.csv (136 rows)"}
+  status: diagnostic
+  status_basis: "no single injection reproduces the reactive residuals; moot after paper_2026/fig_case (critic C-17)"
+  used_by: [case_identity]
+
+# ================================================================ derived: numerical / device micro-cases (regression set, demo_audit §8.4)
+- id: derived/numerical/N01_tight_tol
+  aliases: [R1-tight, R1tight_octave]
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "abc=1 with tight loop tolerances (C/H 1e-9, 5000 it; G 1e-8)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "55-56, 152-153, gas tol", action: tolerance, detail: "Tol_ERROR_C/H 1e-9, loop cap 5000; Tol_ERROR_G 1e-8", change_class: numerical}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  matches: "paper §5.1, canonical D31 (= / =t / ~ / x): 20/1/1/9; D21 11/1/1/8 [R paper_target]"
+  key_results: {iterations_C_H_G: [41, 42, 143], iter_note: "Iter_G counter (demo audit table lists 142 gas iterations)", dHS1_MW: 9.7e-6, dCCHP_C_MW: 3.0e-5, dGS1_m3h: 0.0059, dP_kPa: 6.2e-5}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/N01_tight_tol, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/evaluator/R1tight_octave, host: local, class: "[R]", note: "MAIN_tight.diff; evaluator own solve agrees to 3e-10 t/h, 5e-11 kPa"}
+  status: diagnostic
+  status_basis: "stopping-rule effect below printed precision [R]"
+  used_by: [demo_audit, evaluator, paper_target]
+
+- id: derived/numerical/N02_Re_no_rho
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "Gas Re without density (model variant, DI-20)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "527", action: replace_text, detail: "Re=D_G*v_G/(1000*uG) (rouG removed)", issue: DI-20, change_class: model}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  key_results: {gas_kPa: [276.40, 319.25]}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/N02_Re_no_rho, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "model variant, not the same case [R]"
+  used_by: [demo_audit]
+
+- id: derived/numerical/N03_no_damping_instr
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "50 % averaging removed (MAIN.m:101, :383, :539), gas capped at 500 it, instrumented"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "101, 383, 539", action: replace_text, detail: "damping removed", issue: DI-19, change_class: numerical}
+  - {file: MAIN.m, lines: "gas while-loop", action: instrument, detail: "iteration cap 500; rcond/history instrumentation"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  key_results: {heat: "Iter_H 100, dm 247 t/h (period-3 cycle)", gas: "NaN at iteration 2, exits as converged"}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/N03_no_damping_instr, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "the gas-NaN false-convergence path is demonstrated ONLY on this modified code; never seen in 1553 unmodified runs (critic O-06)"
+  used_by: [demo_audit, demo_verification, critic]
+
+- id: derived/numerical/N04_reversal_fix_instr
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "Consistent heat flow-reversal update (DI-17), instrumented"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "after 163", action: insert_after, detail: "flip m_pipeH(i), m0_H(i) when a pipe is re-oriented", issue: "DI-17, N04", change_class: numerical}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: legacy_one_pass}
+  key_results: {iterations_C_H_G: [18, 17, 23], note: "Iter_G counter (= gas iterations + 1); same fixed point, G > 0 throughout"}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/N04_reversal_fix_instr, host: local, class: "[R]", note: "MOD_NOTE.txt is the patch FC-03 reuses"}
+  status: diagnostic
+  status_basis: "labelled numerical change [R]"
+  used_by: [demo_audit, critic]
+
+- id: derived/numerical/N05_reversal_fix_HS2zero_instr
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "N04 + HS2 = 0"
+  base: derived/numerical/N04_reversal_fix_instr
+  input_differences:
+  - {file: Hdata.m, lines: "55", action: set_value, detail: "HS2 10.001 -> 0"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed_plus_setpoints, detail: "HS2 = 0"}
+  control_mode: {id: legacy_one_pass}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/N05_reversal_fix_HS2zero_instr, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled derived case [R]"
+  used_by: [demo_audit]
+
+- id: derived/numerical/D01_devices_small
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "Small non-zero device set points (EB1, GB1, EC1, TS1)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: EB_GB_TS_EC.m, lines: "5", action: set_value, detail: "EB1 77 79 0 0 -> 0.1 0.1"}
+  - {file: EB_GB_TS_EC.m, lines: "11", action: set_value, detail: "GB1 58 55 0 0 -> 0.1 11.145"}
+  - {file: EB_GB_TS_EC.m, lines: "24", action: set_value, detail: "EC1 6 60 0 0 -> 0.2 0.05"}
+  - {file: EB_GB_TS_EC.m, lines: "TS1 row", action: set_value, detail: "TS1 77 0 -> 0.05"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed_plus_setpoints}
+  control_mode: {id: legacy_one_pass}
+  key_results: {iterations_C_H_G: [18, 25, 23], note: "Iter_G counter; 2 reversed pipes; rcond(Cs)=0 at one iteration"}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/D01_devices_small, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "regression micro-case (demo_audit §8.4) [R]"
+  used_by: [demo_audit]
+
+- id: derived/numerical/D02_HS2_zero
+  aliases: []
+  kind: case
+  family: derived
+  role: derived-numerical
+  title: "HS2 = 0 (0.114 MW special path, DI-15)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: Hdata.m, lines: "55", action: set_value, detail: "51 2 10.001 -> 51 2 0"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed_plus_setpoints, detail: "HS2 = 0"}
+  control_mode: {id: legacy_one_pass}
+  key_results: {note: "converged; 3 reversed pipes; reported state != HS2=0 solution"}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/D02_HS2_zero, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "regression micro-case [R]"
+  used_by: [demo_audit]
+
+- id: derived/numerical/instrumented
+  aliases: [I00_instr_abc1, I01_instr_devices, I02_instr_HS2zero]
+  kind: family
+  family: derived
+  role: derived-numerical
+  title: "Instrumentation-only copies of V00 / D01 / D02 (rcond and per-iteration histories)"
+  base: legacy/asis/abc1
+  input_differences:
+  - {file: MAIN.m, lines: "68, 103, 185, ...", action: instrument, detail: "append rcond(Y_C/Y_H), dm histories, reversal counts; no numerical change"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: parameterized, detail: "as V00 / D01 / D02"}
+  control_mode: {id: legacy_one_pass}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/demo/experiments/runs/I00_instr_abc1, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "contraction exactly 0.5 per iteration in the tail (damping-limited) [R]"
+  used_by: [demo_audit]
+
+# ================================================================ derived: ies134_vsi (2019 method applicability)
+- id: derived/vsi/ramps
+  aliases: [vsi groups A, B, C, Cc, G, D1, D2, E, FDc, FDh]
+  kind: family
+  family: derived
+  role: sensitivity
+  title: "Load ramps under legacy control (row-1 scaling appended to the data files)"
+  base: legacy/asis/abc1
+  engine: {id: legacy-MAIN.m, version: "MAIN.m untouched; builder methods/ies134_vsi/scenarios.py sha256 33b2e23d"}
+  input_differences:
+  - {file: Edata.m, lines: "append after the timeload blocks", action: append_assignment, detail: "A: timeloadP/Q(1,:) x k (58 buses); B: x k on N125-N130 (cols 50-55)"}
+  - {file: Hdata.m, lines: "append", action: append_assignment, detail: "C: time_hload(1,:) x k_H"}
+  - {file: Cdata.m, lines: "append", action: append_assignment, detail: "Cc: time_cload(1,:) x k_C"}
+  - {file: Gdata.m, lines: "append", action: append_assignment, detail: "G: time_gload(1,:) x k_G"}
+  - {file: EB_GB_TS_EC.m, lines: "before final end", action: append_assignment, detail: "D1: EB(:,3) = s x local heat, EB(:,4) = heat/0.95; D2: C + EB covering 90 %"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: scaled_row1_const_pf}
+  cold_rule: {id: parameterized, detail: "row 1, or x k_C (Cc, E)"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: parameterized, detail: "demo_fixed; D1/D2 add EB set points"}
+  control_mode: {id: legacy_one_pass}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/ramp_points.csv, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/mod_notes, host: local, class: "[R]"}
+  - {path: "gpu-host:~/code/ai4r-ies134/runs/ies134_vsi", host: gpu-host, class: "[R]", note: "244 jobs, 211 runpf success"}
+  status: diagnostic
+  status_basis: "labelled derived cases; silent failures flagged by collect.py (heat NaN at D1 s=1.0, complex gas pressure at E k>=2.5, HS1<0 at k_H<0.49, runpf fail at A k>=5.1) [R]"
+  used_by: [ies134_vsi, critic]
+  notes: ["Under the legacy control no heat, gas or cold equation depends on the electric state, so the 2019 method is DEGENERATE on IES134 (classical QV analysis) [R abc=1; S elsewhere]. E-Q1 chose route (b): this verdict stands and no derived control is adopted."]
+
+- id: derived/vsi/DC-EBM
+  aliases: [D3, E3]
+  kind: family
+  family: derived
+  role: derived-control
+  title: "Derived control DC-EBM (uncapped): EB1/EB2 supply the marginal heat, HS1 frozen at 19.507 MW"
+  base: legacy/asis/abc1
+  engine: {id: legacy-MAIN.m, version: "MAIN.m untouched; two-pass emulation"}
+  input_differences:
+  - {file: Hdata.m, lines: "append", action: append_assignment, detail: "D3: time_hload(1,:) x k_H; E3: also timeloadP/Q, time_cload, time_gload x k"}
+  - {file: EB_GB_TS_EC.m, lines: "before final end", action: append_assignment, detail: "EB(:,3) = [0; 0]; EB(:,4) = P_EB x [2/3; 1/3] at bus 79 (N103) / bus 98 (N122); P_EB = (HS1(k) - HS1(1))/0.95 with HS1(k) from a first legacy pass with the same heat/cold loads"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: scaled_row1_const_pf, detail: "E3 only; D3 keeps row 1"}
+  cold_rule: {id: parameterized, detail: "row 1 (D3) or x k (E3)"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: dc_ebm}
+  control_mode: {id: dc_ebm, detail: "heat injected at HS1/N62 (no electric bus there): fictitious geometry, part of the case definition; eta_EB = 0.95 (Table C3 0.95-1)"}
+  key_results: {P_EB_MW_at_kH: {"1.25": 10.2, "2": 40.6, "3": 81.2}, sigma_JR_change: "-25 % at k=1 (needs assumption A-IES-M1)", all_carrier_nose: "5.535 (E) -> 2.638 (E3)"}
+  assumptions: [A-M1, A-IES-M1]   # A-IES-M1: co-located cold/heat loads grow with the electric load at a constant energy-mix ratio [ies134_vsi §3]
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/mod_notes/E3_ebm_2.000.MOD_NOTE.txt, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/cpf_summary.csv, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "stress construct: EB power 3-20x the configured capacity [R]; J_R term is a construct of this project (critic CF-10)"
+  used_by: [ies134_vsi, critic]
+
+- id: derived/vsi/DC-EBM-cap
+  aliases: [D3c, E3c, IES134/DC-EBM-cap/abc1]
+  kind: family
+  family: derived
+  role: derived-control
+  title: "DC-EBM capped at the configured EB capacity 2.8 + 1.4 MW electric"
+  base: derived/vsi/DC-EBM
+  input_differences:
+  - {file: EB_GB_TS_EC.m, lines: "before final end", action: append_assignment, detail: "EB(:,4) = min(P_EB, 4.2) x [2/3; 1/3]; beyond the cap HS1 covers the rest (e.g. D3c k_H=1.25: EB(:,4) = [2.8; 1.4])"}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: scaled_row1_const_pf, detail: "E3c only"}
+  cold_rule: {id: parameterized, detail: "row 1 (D3c) or x k (E3c)"}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: dc_ebm_cap, detail: "EB capacities [F planning/round2_2026-10-25/IES134_configuration_2026-10-10.xlsx 耦合设备配置]"}
+  control_mode: {id: dc_ebm_cap}
+  key_results: {coupling_band_kH: [1.0, 1.103], all_carrier_nose: "5.535 (E) -> 5.372 (E3c), -3 %", sigma_JR_kH_1.1: 0.079210}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/mod_notes/D3c_ebm_1.250.MOD_NOTE.txt, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/mod_notes/E3c_ebm_2.000.MOD_NOTE.txt, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "derived control construct, NOT adopted: E-Q1 chose route (b), so the IES134 part of the 2019 method closes as DEGENERATE; kept as a diagnostic stress case. Any margin would need thermal/gas feasibility and source-conditional limits (critic C-04/C-05)"
+  used_by: [ies134_vsi, critic]
+
+# ================================================================ paper 2019 case 1 (IEEE 9-NGS6-DHS7)
+- id: paper_2019/case1/A0p
+  card_version: 2
+  aliases: ["A0′", A0]
+  kind: case
+  family: paper
+  role: paper-reconstruction
+  title: "2019 case 1 reconstruction under the frozen assumption set A0′ = spec §6.6 A0 + deviations DEV-A0P-01..05 (code label 'A0′'; set key and output dir 'A0' kept as alias)"
+  base: null
+  engine: {id: vsi2019-unified-newton, version: "methods/vsi2019: model.py ab7e378c, solver.py 5b0df301, reduced.py 020ae6a7, independent.py 74effc16 unchanged since the 2026-10-25 08:13 run; case.py 5affd937 and drivers.py 9257115e add only the A0′ label, aliases and deviation records (run time: case.py 819600b3, drivers.py 2c81e1b2); frozen in methods/vsi2019/BENCHMARK.txt"}
+  data_ref: "external_data.mendeley_rs6gw95g9y_v1: Data_IEEE9-NGS6-DHS7.xlsx sha256 151ccbaf6799392af54cecde50ef2f9f85b18330b017ebbab8c0a736212071d3 (CC BY-NC 3.0, doi:10.17632/rs6gw95g9y.1); lookup $AI4R_MENDELEY_DIR, else repo:data/external/mendeley_rs6gw95g9y_v1, else skip"
+  input_differences: []
+  topology: {label: NA, detail: "electric case9; heat = 2019 Fig. 1 six radial pipes; gas = Mendeley pipes + compressor 1->2"}
+  q_rule: {id: not_applicable, detail: "Mendeley loads; Fig. 2 ramp at bus 7 base pf (A-L1)"}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: case_specific, detail: "Pg2 163, Pg3 85; CHP heat = GB heat = 110 MW; EB at heat slack (A-E1, A-H2, A-EB)"}
+  control_mode: {id: unified_newton_2019}
+  assumptions: [A-E1, A-E2, A-L1, A-S1, A-G1, A-G2, A-EB, A-H1, A-H2, A-H3, A-H4, A-M1, A-M2, A-J1, A-J2, "A0′-W2N4", "A0′-CC1000"]
+  deviations:
+  - {id: DEV-A0P-01, assumption: A-G1, assumption_id: "A0′-W2N4", spec: "Mendeley well 2 at gas node 5 [F spec L260, L328]", code: "well2_node=4 [F methods/vsi2019/vsi2019/case.py A0P_DEVIATIONS, build_case1]", reason: "2019 Fig. 1 draws W2 at node 4; node 5 makes pipe 4-5 a zero-flow dead end with unbounded dF/dPi"}
+  - {id: DEV-A0P-02, assumption: A-G1, assumption_id: "A0′-CC1000", spec: "compressor = Weymouth element x ratio 1.25; no flow coefficient given", code: "comp_C=1000 kcf/(psia h), near-ideal, not in data [F case.py A0P_DEVIATIONS, build_case1]", reason: "assumed; C_c = 50.6 (set A8) moves the gas limit to 298 MW"}
+  - {id: DEV-A0P-03, assumption: A-G1, spec: "reference node 1, value not fixed", code: "p_ref = 120 psia (Mendeley node-1 Pmax) [F case.py:104]", reason: "value choice; A1 re-fits it to 123.443 (applies to A0′ and the sets without gas calibration only; case.py still records it for A1_gascal, A11, A12, where gas_calibrate refits p_ref: code fix handed to the methods owner, see fix_integration report)"}
+  - {id: DEV-A0P-04, assumption: A-H3, spec: "lambda*L calibrated jointly with eta_EB in {0.95, 1.0}", code: "A0′ fixes eta_EB = 1.0 (A-EB), LamL 0.0068182 MW/K", reason: "spec §6.3 compatibility argument; 0.95 is set A2"}
+  - {id: DEV-A0P-05, assumption: extra, spec: "spec §6.6 lists A-E1/E2, A-L1, A-H1-H3, A-G1/G2, A-M1/M2, A-J1", code: "A-S1, A-EB, A-H4, A-J2 added", reason: "PV->PQ rule, EB placement, Fig. 3 increment split 50/50 at nodes 6/7, dV vs VdV"}
+  key_results: {dmin_Jr: 5.804, dmin_JR_a: 3.950, fig2_switch_pu: [1.23, 1.46], fig2_nose_pu: 1.6017, fig3_end_MW: "199.4 (gas-limited)"}
+  acceptance:                     # spec §12 (2019 reproduction spec); results in methods/vsi2019/BENCHMARK.txt
+  - {id: S1, rule: "base J 33x33 = 8 theta + 6 V + 5 Pi + 6 m + 4 Ts + 4 Tr; J_r and J_R 6x6", preregistered: true}
+  - {id: S2, rule: "case 2 base J 81x81, J_r/J_R 8x8 (only once the case-2 data exist)", preregistered: true, note: "not testable: REPRODUCTION_INCOMPLETE"}
+  - {id: S3, rule: "zero-block pattern of spec §6.5/§7.1; the paper-structure J meets every eq. 18 zero block exactly", preregistered: true}
+  - {id: S4, rule: "J_r closed form (eq. 35 or corrected eq. 40) vs generic E_V^T J^-1 E_Q relative error < 1e-10, determinant identity holds", preregistered: true}
+  - {id: S5, rule: "J_R closed form (corrected M4) vs generic E_V^T J^-1 T relative error < 1e-10; printed M4 reported as a dimension error", preregistered: true}
+  - {id: S6, rule: "after PV->PQ switching J_r grows 6 -> 7 -> 8 and J 33 -> 34 -> 35", preregistered: true}
+  - {id: S7, rule: "every non-zero block vs central differences (relative error < 1e-6) or complex step; intentionally zeroed blocks registered", preregistered: true}
+  - {id: S8, rule: "at least two independent implementations (MATPOWER makeJac/runpf for the electric part; closed vs generic forms); same-implementation results are not independent truth", preregistered: true}
+  - {id: V1, rule: "base sigma_min(J_r) = 6.13 +- 10 %", preregistered: false, note: "band written after the E1 value 5.80 was known (critic O-10): weak evidence"}
+  - {id: V2, rule: "base sigma_min(J_R) = 3.86 +- 10 %", preregistered: false, note: "band written after E1c gave 3.95 (critic O-10)"}
+  - {id: V3, rule: "J_R at the first 3 Fig. 3 points and the first 5 Fig. 2 points, each +- 10 %", preregistered: false, note: "set after results were known (critic O-10)"}
+  - {id: V4, rule: "base EB power 95.3 +- 1 MW", preregistered: true, note: "calibration target (A-H3), not evidence"}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/paper2019_case1/data/A0/case.json, host: local, class: "[R]", note: "assumption log of the 08:13 run; label field says 'A0' (pre-rename)"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/paper2019_case1/out", host: compute-host, class: "[R]"}
+  - {path: "compute-host:~/code/ai4r-ies134/runs/vsi2019_benchmark/out", host: compute-host, class: "[R]", note: "benchmark-freeze re-run with the A0′ label: every number equal to the 08:13 run (BENCHMARK.txt §7)"}
+  - {path: repo:methods/vsi2019/BENCHMARK.txt, host: local, class: "[F]", note: "frozen case card, assumptions, S/Q/V results, ablation, failure labels, reproduction commands"}
+  status: diagnostic
+  status_basis: "reconstruction under assumptions, not the authors' case; V1-V3 pass bands were set after results were known (critic O-10); heat/gas cross-checks are same-equation re-implementations (critic O-03)"
+  used_by: [case1_2019, spec2019, critic, vsi2019_benchmark]
+  notes:
+  - "Spec §1.7 and A §7 still quote 1.25 pu / ~1.65 (electric-only E1); the unified-model values are 1.23 / 1.6017 (critic C-12)."
+  - "Registry v2: renamed A0 -> A0′ in code and case.json (label 'A0′', meta.base_set.aliases ['A0', 'A0p'], deviations list); make_case('A0'), ('A0p') and ('A0′') build the same set."
+
+- id: derived/case1/A1_gascal
+  aliases: [A1]
+  kind: case
+  family: derived
+  role: sensitivity
+  title: "A0′ + gas calibrated to Fig. 4 p6 (p_ref 123.443 psia, pipe C x 3.3034)"
+  base: paper_2019/case1/A0p
+  input_differences:
+  - {file: methods/vsi2019/vsi2019/drivers.py, lines: "aset A1_gascal", action: set_value, detail: "p_ref = 123.443 psia; gas pipe C x 3.3034 (fitted at 0 and 160 MW)"}
+  topology: {label: NA}
+  q_rule: {id: not_applicable}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: case_specific}
+  control_mode: {id: unified_newton_2019}
+  key_results: {fig3_switch_MW: [216, 230], fig3_nose_MW: 231.2}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/paper2019_case1/data/A1_gascal/case.json, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "fitted to the paper's own Fig. 4, so its Q2/Q3 results are circular (critic O-03)"
+  used_by: [case1_2019, critic, vsi2019_benchmark]
+
+- id: derived/case1/A2-A12
+  aliases: [A2_eta095, A3_pg869_ghv1037, A4_qmax35, A5_ramp_node7, A6_ramp_node6, A7_mendeley8, A8_compC50, A9_VdV, A10_vset_case9, A11_gascal_qmax35, A12_gascal_eta095]
+  kind: family
+  family: derived
+  role: sensitivity
+  title: "2019 case-1 assumption-set sensitivity (one knob per set relative to A0′, A11/A12 relative to A1)"
+  base: paper_2019/case1/A0p
+  input_differences:
+  - {file: methods/vsi2019/vsi2019/drivers.py, lines: "asets", action: set_value, detail: "A2 eta_EB 0.95; A3 Pg3 86.9 + GHV 1.037; A4 Qmax 35; A5 ramp node 7; A6 ramp node 6; A7 Mendeley 8-pipe heat; A8 C_c 50.6; A9 VdV Jacobian; A10 Vset 1.0/1.0/1.0; A11 A1 + Qmax 35; A12 A1 + eta_EB 0.95"}
+  topology: {label: NA}
+  q_rule: {id: not_applicable}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: case_specific}
+  control_mode: {id: unified_newton_2019}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/paper2019_case1/data, host: local, class: "[R]", note: "one case.json per set (label derived:<name>)"}
+  status: diagnostic
+  status_basis: "labelled derived sets; spread 7.7-10.6 % (0.4-2.3 % without A10) [R]"
+  used_by: [case1_2019, vsi2019_benchmark]
+
+# ================================================================ derived: Honglin probes
+- id: derived/honglin/probes
+  aliases: [H1_utf8, H2_fix_vm, H3_instr, H4_instr_tol1e-10, H5_vupdate_fix_tol1e-10, P1_reverse_init_m58, P2_tree_no_loop, P3_two_sources, P4_flat_init_m, P5_gas3_consistent, P6_gas3_pipe_reversed_def, P7_gas3_flat_init]
+  kind: family
+  family: derived
+  role: derived-probe
+  title: "Patched copies and latent-defect probes of Honglin main.m"
+  base: legacy/honglin/D1-asis
+  input_differences:
+  - {file: main.m, lines: "813, 744, Tol, data", action: replace_text, detail: "per probe; each patch asserts the original line first (exp/tools/make_*.py)"}
+  topology: {label: NA}
+  q_rule: {id: not_applicable}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: case_specific}
+  control_mode: {id: honglin_sequential}
+  evidence:
+  - {path: design_claude_2026-10-25/audit/honglin/experiments/honglin_audit, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "labelled probes [R]"
+  used_by: [honglin]
+
+# ================================================================ method checks (other engines on the same inputs)
+- id: method/evaluator-own-solve
+  aliases: [ies134eval modified independent solve]
+  kind: case
+  family: method
+  role: method-check
+  title: "Evaluator's own Newton/linear solves of the stated equations on the legacy abc=1 inputs"
+  base: legacy/asis/abc1
+  engine: {id: ies134eval, version: "0.1.0 (repo:evaluator)"}
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: demo_timeloadQ_row}
+  cold_rule: {id: demo_time_cload_row}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: independent_solve, detail: "exact 1/3.6 (H10/C10) or legacy 0.278 (H11/C11); gas variants G7 are different models"}
+  key_results: {heat_T_vs_legacy_K: "1.95e-3 (exact) / 1.0e-11 (0.278)", gas_P_vs_legacy_kPa: 8.5e-6}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/evaluator/tables/residual_summary.csv, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/ts_scan/aux/evaluator_sample_digest.csv, host: local, class: "[R]", note: "own Newton solved 6/6 sampled heating-season legacy failures; failed 10/10 zero-demand cases"}
+  status: diagnostic
+  status_basis: "partial independence: same model family, same session, MAIN.m consulted for conventions (critic O-05)"
+  used_by: [evaluator, ts_scan, critic]
+
+- id: method/pandapipes-demo-law
+  aliases: [ies134_scale_check]
+  kind: case
+  family: method
+  role: method-check
+  title: "pandapower + pandapipes 0.16 with the demo-law plug-in on IES134 gas and heat hydraulics"
+  base: legacy/asis/abc1
+  engine: {id: pandapipes-demo-law, version: "pandapipes 0.16.0 (pins pandapower==3.3.3); plug-in scripts/ies134_scale_check.py"}
+  input_differences: []
+  topology: {label: DEMO}
+  q_rule: {id: not_applicable, detail: "gas and heat only"}
+  cold_rule: {id: not_applicable}
+  wtpv_version: {id: not_applicable}
+  dispatch: {id: demo_fixed}
+  control_mode: {id: pandapipes_demo_law}
+  key_results: {gas_flow_m3h: 8.2e-4, gas_P_kPa: 0.051, heat_hydraulic_t_h: 0.0032, heat_thermal: "did not converge"}
+  evidence:
+  - {path: design_claude_2026-10-25/research/oss_ies/oss_ies_survey.md, host: local, class: "[R]", note: "§7.2; run dir gpu-host:~/code/ai4r-ies134/runs/oss_ies"}
+  status: diagnostic
+  status_basis: "derived engine, not the legacy case; env conflict with the pandapower 3.5.6 lock (critic C-08)"
+  used_by: [oss_ies, critic]
+
+- id: method/ies134-cpf
+  aliases: [vsi_cpf.m]
+  kind: family
+  family: method
+  role: method-check
+  title: "MATPOWER runcpf on the IES134 electric part with three Q-limit sets"
+  base: legacy/asis/abc1
+  engine: {id: matpower-runcpf, version: "MATPOWER 8.1 + octave_shims/eigs.m (dense eig) [ies134_vsi §4.8]"}
+  input_differences: []
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: scaled_row1_const_pf}
+  cold_rule: {id: parameterized}
+  wtpv_version: {id: demo_row_v2025_3dp}
+  dispatch: {id: parameterized}
+  control_mode: {id: electric_cpf}
+  parameters:
+    q_limit_set:
+      none: "no Q limits"
+      given: "Edata +-50 Mvar (CCHP, WT1), DS +-100 [F]; WT1 +-50 is source-backed [P p.6]; CCHP +-50 has no source"
+      cap: "WT1+ES7 +-15.78, CCHP +-12.39 (assumed); the WT1 value contradicts the paper's 50 Mvar generator (critic C-05) -> FC-07"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/ies134_vsi/cpf_summary.csv, host: local, class: "[R]"}
+  status: diagnostic
+  status_basis: "electric-only CPF with secant-linearised CCHP_E/P_EB directions [R][S]"
+  used_by: [ies134_vsi, critic]
+
+# ================================================================ planned (registry v2): config case, engine profiles, first research run
+# status `planned`: defined and registered before any run under this card; no key_results until it has run.
+- id: derived/cfg2026-cfgtopo
+  card_version: 2
+  aliases: [CASE-2026-CONFIG-CFGTOPO]
+  family_label: DERIVED-CFG2026-CFGTOPO
+  kind: family
+  family: derived
+  role: scan
+  title: "2026 config case: CFG topology (E-Q3) + workbook loads at full precision + v2026 WT/PV + Q rule qs, fixed Demo dispatch, heating season (E-Q4)"
+  base: derived/legacy-inject
+  data_ref: "dataset/<ts>: the 14,381 heating-season stamps of 2019 (E-Q4); the 76 N108-only stamps are flagged ZERO_DEMAND_NODE"
+  engine: {id: legacy-MAIN.m, version: "injection builder scan/demo_io.py + the Edata.m topology lines; the same inputs run on ref-v1/* and iescore/*"}
+  input_differences:
+  - {file: "Edata.m, Hdata.m, Gdata.m, Cdata.m, WT_PV_ES_P2G.m", lines: "row 1 of the 7 embedded matrices", action: inject_row1, detail: "as derived/legacy-inject: workbook P/H/G/C at full precision, Q by A-Q qs, WT/PV v2026_full", change_class: model}
+  - {file: Edata.m, lines: "266", action: replace_text, detail: "'55 107' -> '22 107' (E107 N22->N131, config table)", issue: DI-01, change_class: model}
+  - {file: Edata.m, lines: "267-268", action: swap_from_bus, detail: "'21 108' -> '20 108'; '20 109' -> '21 109' (E108 N20->N132, E109 N21->N133, config table / Excel)", issue: DI-02, change_class: model}
+  injection_rule: "derived/legacy-inject builder (row-1 injection, entry_manifest.json), then the two topology edits; MAIN.m byte-identical"
+  topology: {label: CFG, E107: "N22-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: qs, detail: "assumption A-Q qs: Q_j = P_j Qd_j / Pd_j; N108 Q = 0 (no Q in any dataset)"}
+  cold_rule: {id: workbook_full_precision}
+  wtpv_version: {id: v2026_full}
+  dispatch: {id: demo_fixed, detail: "heating season only (E-Q4); summer stamps are INPUT_INVALID; WT x1.6 can reverse the DS flow (T3-I-DS-REV, flagged, not repaired)"}
+  control_mode: {id: legacy_one_pass}
+  parameters:
+    ts: "heating-season stamp on the 15-min grid (heat load >= 20.001 MW, no zero-demand heat node)"
+    engine: [legacy, ref-v1/legacy, ref-v1/corrected, iescore/legacy, iescore/corrected]
+  instance_id_template: "derived/cfg2026-cfgtopo/{engine}/{ts}"
+  limits:                         # every T3-L gate of gates_v1.yaml plus the T3-I-DS-REV flag; bounds/enforcement/source_disputed checked against the gates by validate_cases.py
+  - {gate_id: T3-L-V, quantity: "bus voltage", bounds: [0.95, 1.05], unit: "p.u.", source: {class: "[F]", ref: "Edata.m bus Vmax/Vmin columns"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-GASP, quantity: "gas node pressure (gauge vs absolute unresolved, DI-21: report both)", bounds: [200, 400], unit: "kPa", source: {class: "[P]", ref: "2026 paper p.5, medium-pressure A 0.2-0.4 MPa"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-DS-S, quantity: "DS apparent power (slack N1)", bounds: [null, 63], unit: "MVA", source: {class: "[P]", ref: "2 x 31.5 MVA, 2026 paper p.6 / Table C1"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-WT1-Q, quantity: "reactive output at bus 19 (WT1+ES7)", bounds: [-50, 50], unit: "Mvar", source: {class: "[P]", ref: "2026 paper p.6: WT1 48 MW with a 50 Mvar reactive generator"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-LINE, quantity: "branch apparent power vs Table B1 capacity", bounds: [null, null], unit: "MVA (per line, scan/table_b1_ratings.csv)", source: {class: "[P]", ref: "2026 paper Table B1 pp.15-18"}, source_disputed: true, enforcement: inform, note: "per-cable ampacity, inconsistent with DS 63 MVA (critic C-04)"}
+  - {gate_id: T3-L-CCHP-Q, quantity: "CCHP reactive output", bounds: [-50, 50], unit: "Mvar", source: {class: "[F]", ref: "Edata.m gen row 2 Qmax/Qmin (no paper or config source)"}, source_disputed: true, enforcement: inform}
+  - {gate_id: T3-L-GS1, quantity: "GS1 gas source", bounds: [null, 8000], unit: "m3/h", source: {class: "[P]", ref: "2026 paper p.6"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-HS1, quantity: "HS1 heat source", bounds: [null, 50], unit: "MW", source: {class: "[P]", ref: "2026 paper p.6"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-CCHP-P, quantity: "CCHP electric output (gen at bus 111 = N64)", bounds: [null, 20], unit: "MW", source: {class: "[F]", ref: "config workbook 耦合设备配置"}, source_disputed: false, enforcement: enforce}
+  - {gate_id: T3-L-DS-Q, quantity: "DS reactive output", bounds: [-100, 100], unit: "Mvar", source: {class: "[F]", ref: "Edata.m gen row 1"}, source_disputed: true, enforcement: inform, note: "placeholder (DI-25)"}
+  - {gate_id: T3-L-GEN-PMAX, quantity: "generator Pmax = 10 MW (all 26 units)", bounds: [0, 10], unit: "MW", source: {class: "[F]", ref: "Edata.m:129-154"}, source_disputed: true, enforcement: none, note: "placeholders; WT1 48 MW and CCHP 20 MW in the config (DI-25)"}
+  - {gate_id: T3-L-EB-CAP, quantity: "EB electric input (EB1 N103 2.8 MW, EB2 N122 1.4 MW)", bounds: [0, 4.2], unit: "MW", source: {class: "[F]", ref: "planning/round2_2026-10-25/IES134_configuration_2026-10-10.xlsx 耦合设备配置"}, source_disputed: false, enforcement: enforce, note: "EB = 0 under the fixed Demo dispatch; binding only for derived controls"}
+  - {gate_id: T3-I-DS-REV, quantity: "DS active power < 0 (reverse flow to the upstream grid)", unit: "MW", source: {class: "[S]", ref: "scan/summarize_one.py:273"}, source_disputed: false, enforcement: inform, note: "WT x1.6 (v2026) can reverse the DS flow: flagged, not repaired"}
+  evidence:
+  - {path: repo:docs/design/E_待用户确认的最少问题.md, host: local, class: "[U]", note: "E-Q3 (CFG) and E-Q4 (heating season) answered 2026-10-25"}
+  - {path: design_claude_2026-10-25/audit/case/case_identity.md, host: local, class: "[F]", note: "config workbook endpoints; v2025 vs v2026 WT/PV"}
+  status: planned
+  status_basis: "defined by E-Q3/E-Q4 [U]; the DEMO-topology runs (derived/cfg2026, derived/legacy-inject) are its diagnostic predecessors [R]"
+  used_by: [E_questions, C_design, D_tasks]
+
+- id: ref-v1/legacy
+  card_version: 2
+  aliases: [REF-V1-LEGACY]
+  kind: family
+  family: derived
+  role: reference-engine
+  title: "Octave reference engine ref-v1, profile legacy: MAIN.m as a function with the registered reporting, assembly, numerical and model-handling patches; legacy equations kept"
+  base: legacy/asis/abc1
+  data_ref: "any registered input set; the profile changes the engine, never the inputs (no given power or set point changes); the Demo data are read from $IES134_DEMO_DIR or repo:legacy/demo_mef"
+  engine: {id: ref-v1-octave, version: "repo:adapters/octave/ref_v1 (ref-v1.0), driver repo:ies134/refv1.py (python -m ies134 run-ref); ref_v1_engine.m sha256 (LF-normalised) 56a1420e…954e after the review fixes (fix_octave_ref; round 0: 5f7d3826…bddd), recorded in every result as ref_meta.engine_sha256; reads the Demo data read-only from $IES134_DEMO_DIR or repo:legacy/demo_mef (no copies); Octave 10.3 + MATPOWER 8.1; profile legacy = every patch class except model", profile: legacy}
+  input_differences:
+  - {file: MAIN.m, lines: "565-568", action: replace_text, detail: "WT1/CCHP summary variables read by generator row (CCHP = gen 2 at bus 111, WT1+ES7 = gen 3); no swap", issue: DI-07, patch: R07, change_class: reporting}
+  - {file: MAIN.m, lines: "results export", action: insert_after, detail: "per-device export Results_E_dev; same-bus aggregates (WT1+ES7, WT2+ES1, WT5+ES2) also reported per device", issue: DI-08, patch: R08, change_class: reporting}
+  - {file: MAIN.m, lines: "624", action: replace_text, detail: "heat loss from pipe-end temperatures (supply + return), per pipe: 1.2421 -> 0.9452 MW at abc=1 (physical)", issue: DI-09, patch: R09, change_class: reporting}
+  - {file: MAIN.m, lines: "644", action: replace_text, detail: "cold-network exchange keeps its sign (a gain, not a loss): +0.0464 -> -0.0464 MW at abc=1", issue: DI-10, patch: R10, change_class: reporting}
+  - {file: MAIN.m, lines: "391", action: replace_text, detail: "HS1 = enthalpy-exact slack power including the H104 supply loss: 19.5065 -> 19.5242 MW at abc=1 (gates_v1 hs1 definition enthalpy_exact)", issue: DI-11, patch: R11, change_class: reporting}
+  - {file: MAIN.m, lines: "391 (after 408-412)", action: replace_text, detail: "HS1 computed from sign-restored flows (H1 reversed in slack-absorbing states)", issue: HF8, patch: RHF8, change_class: reporting}
+  - {file: MAIN.m, lines: "138, 490", action: replace_text, detail: "GB heat/gas injection nodes read from the device-table node columns (no row-order permutation)", issue: DI-12, patch: A12, change_class: assembly}
+  - {file: MAIN.m, lines: "490-492", action: replace_text, detail: "GB gas demand enters the gas solve vector (MAIN.m misses 11.14 m3/h on the non-zero device micro-case)", issue: DI-13, patch: A13, change_class: assembly}
+  - {file: MAIN.m, lines: "EB/TS/EC/P2G set-up", action: replace_text, detail: "EB/TS/EC/P2G injection nodes read from the device-table columns (verified equal to MAIN.m today; guards against row-order drift)", patch: A14, change_class: assembly}
+  - {file: MAIN.m, lines: "after 163", action: insert_after, detail: "a re-oriented heat pipe carries its flow and the previous iterate with the new sign", issue: "DI-17, N04", patch: N04, change_class: numerical}
+  - {file: MAIN.m, lines: "188-197", action: replace_text, detail: "heat pipes re-oriented after the hydraulic solve and before the thermal step (orientation lag); the fixed point is unchanged", issue: DI-17b, patch: N17B, change_class: numerical}
+  - {file: MAIN.m, lines: "183, 195, 526-532", action: insert_after, detail: "zero-flow guard: |m| < 1e-3 t/h (heat/cold) and |f| < 1e-3 m3/h (gas) floored in conductance, Re and the pipe factor; never active at the last iteration in either year census [R ref-v1 review], so the fixed point is kept", issue: ZG, patch: ZG, change_class: numerical}
+  - {file: MAIN.m, lines: "386", action: replace_text, detail: "(a) the heat loop stops on flow AND on the temperature change of its thermal step (<= 1e-4 K), not only on flow increments (MAIN.m left mixing residuals up to 0.021 K); (b) the converged state reports the flows of the last hydraulic solve and the temperatures of its thermal step, not the damped flow average (which missed the temperature law by up to (1-omega) tol: 50x the T2-HC-TEMP-LEGACY threshold at 2019-03-29 00:15 with NREL active). Tight-tolerance fixed points unchanged (<= 1.93e-12 normwise); default-tolerance states move by the stopping-rule size towards the fixed point (<= 5.0e-3 t/h, <= 2.9e-4 MW HS1); nstop_report = false reproduces round 0 bitwise", issue: DI-19, patch: NSTOP, change_class: numerical}
+  - {file: MAIN.m, lines: "383", action: replace_text, detail: "heat loop flow (0.5) and temperature (1) relaxation weights halve, down to 1/16, when the iteration stalls in a cycle; convergence tested on the unrelaxed step; bitwise inactive unless a stall occurs (2019-03-29 00:15 period-2 cycle)", patch: NREL, change_class: numerical}
+  - {file: MAIN.m, lines: "101", action: replace_text, detail: "no 50 % averaging in the cold loop (radial tree: flows exact after one solve; 18 -> 3 iterations)", patch: NDC, change_class: numerical}
+  - {file: MAIN.m, lines: "458-460", action: replace_text, detail: "MATPOWER pf.tol 1e-10 p.u. instead of 1e-8 (1e-8 left global P balance errors up to 6.3e-6 MW, above the 1e-6 MW T2 gate)", patch: NPF, change_class: numerical}
+  - {file: MAIN.m, lines: "56, 153, 458-460, 522", action: replace_text, detail: "DI-18 guards with raised caps: heat loop cap 100 -> 1000 and gas loop cap Inf -> 10000 (tight tolerance: cold 5000, heat 1000, gas 20000); loops break on non-finite or complex values; runpf success checked; quiet runpf; an unconverged loop is flagged (ref_flags.status / fail_reasons), never silent. The caps change the solve path of states MAIN.m would stop at 100 iterations, so this is numerical, not instrumentation", issue: DI-18, patch: G18, change_class: numerical}
+  - {file: MAIN.m, lines: "heat network set-up (new function mh1_prune)", action: insert_after, detail: "MH1: source-free zero-demand sub-networks hanging on a bridge pipe are pruned (continuity forces m = 0 there); pruned pipes report m = 0, pruned nodes T = NaN (undefined, flagged); identity mapping when nothing is pruned", issue: MH1, patch: MH1, change_class: model_handling}
+  - {file: MAIN.m, lines: "218-243, 313-325", action: replace_text, detail: "MHZ: a heat node without supply inflow gets T = Ta; a non-load node without return inflow (slack acting as a sink) gets Tr = To = 70 degC, instead of a singular row", patch: MHZ, change_class: model_handling}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: parameterized, detail: "as the input case (default base legacy/asis/abc1: demo_timeloadQ_row)"}
+  cold_rule: {id: parameterized, detail: "as the input case"}
+  wtpv_version: {id: parameterized, detail: "as the input case"}
+  dispatch: {id: parameterized, detail: "as the input case; no given power or set point changes; HS1 < 0 under the fixed dispatch is flagged DISPATCH_INVALID, not repaired (E-Q4)"}
+  control_mode: {id: legacy_one_pass, detail: "same one-pass order as MAIN.m (DI-28)"}
+  instance_id_template: "ref-v1/legacy/{input_case_id}"
+  parameters:
+    verified_input_sets: [legacy/asis/abc1..abc4, "REG30 (30 heating-season stamps)", "HEAT503 (503 heating-season stamps, heat_failures)", "zero-demand set (338 stamps)", "21 known failures at tight tolerance", "EB/GB/TS/EC micro-case", "year 2019 v2025 (35,040 stamps)"]
+    gates: "gates_v1.yaml (1.0.1 at verification; 1.1.0 convention-aware: model legacy_0278, hs1 enthalpy_exact)"
+  key_results:
+    refactor_asis_vs_MAIN: "profile asis bitwise equal to MAIN.m on abc=1..4 (161 numeric workspace variables + E_results bus/gen/branch), equal iteration counts; 0.3 s vs 13.5 s per run"
+    reporting_assembly_state: "profile legacy_ra (reporting + assembly) keeps the MAIN.m state bitwise on abc1-4 and REG30 (34/34), equal iterations; reported quantities match the evaluator definitions to <= 1.4e-14 MW"
+    abc1_reported_MW: {HS1: [19.5065, 19.5242], heat_loss: [1.2421, 0.9452], cold_exchange: [0.0464, -0.0464]}
+    fixed_point_tight: "34/34 vs MAIN.m with tolerance-only edits: normwise <= 1.5e-10, |dm_H| <= 7.6e-10 t/h, |dTs| <= 2.5e-11 K; default tolerance moves the state by the stopping-rule size only (<= 7.3e-3 t/h)"
+    HEAT503: "503/503 converged (incl. the 20 legacy failures and the N04-induced one), heat iterations min/median/max 16/17/52; asis reproduces the 17 FAILED + 3 SILENT_BAD_STATE exactly"
+    known_failures_tight: "21/21 converged; vs the evaluator's independent decoupled-Newton solve <= 7.5e-10 t/h, <= 8.8e-10 K"
+    zero_demand_MH1: "338/338 converged: 44 VALID, 294 DISPATCH_INVALID (HS1 < 0); asis solves 0/338"
+    year_v2025: "35,040/35,040 converged, 0 failed, 0 crash (fix_octave_ref engine): heating season 14,381 VALID (solved and dispatch-admissible) = 14,210 OK + 171 OK_WITH_LIMIT_VIOLATIONS (enforced T3-L-DS-S 63 MVA); 19 surplus stamps 14 VALID + 5 DISPATCH_INVALID; 20,640 zero-demand stamps 88 VALID + 20,552 DISPATCH_INVALID; heat balance residual <= 3.1e-6 MW in every row (round 0: 6.1e-4 MW, before NSTOP (b)); same class as round 0 for all 35,040 rows; no COLD_REVERSED_FLOW, cold net-injection or DERIVED_INPUT row"
+    T2_gates: "gates 1.1.0 read by scan/ref_gate.py through validate_cases (no fallback used): 936/936 saved year workspaces pass (round-0 stratified 240 + every 50th row), worst ratios gas law (relative) 0.455, gas balance 0.10, T2-HC-TEMP-LEGACY 5.7e-11; all 4,548 acceptance workspaces gated [R fix_octave_ref]. Round 0 (gates 1.0.1 + hard-coded adaptations): 240/240, worst 0.998 on the cross-convention T2-HC-TEMP-EXACT row (information under 1.1.0)"
+    micro_case: "EB, GB, TS, EC all non-zero: every gate passes; asis fails T2-G-BAL by 11.14 m3/h (DI-13) and puts GB heat at N108 (DI-12)"
+    M0_baseline_year: "profile asis (= MAIN.m arithmetic) over the 2019 heating season, all on gpu-host (fix_octave_ref): 432 FAILED + 45 SILENT_BAD_STATE = 477/14,381 (3.32 %); round 0 on mixed hosts gave 433 + 46 = 479 (3.33 %): the 13,432 rows round 0 ran on gpu-host are bitwise equal, the compute-host rows differ at round-off with 17 class flips in borderline states (M0 classes are host-chaotic); 3 more rows with HS1 off by > 0.01 MW (round 0); all zero-demand stamps fail"
+  verification: "build_octave_ref acceptance (a)-(e) [R], independent review verdict minor_issues (claims re-checked: refactor bitwise, NREL bitwise-neutral on 3,894 rows, 841/841 text-injected vs batch rows bitwise, ZG inactive at the last iteration, gate and census numbers). Agreement with MAIN.m is a same-implementation regression check; the T2 gates are the partially independent evaluator (critic O-05); neither is independent truth"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/report.md, host: local, class: "[R]", note: "report + independent review (K1-K9)"}
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/acceptance, host: local, class: "[R]", note: "acceptance.json, acceptance_tables.txt, acc_runs.csv"}
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/gates, host: local, class: "[R]", note: "25 gate summaries incl. year_legacy_Y25.csv, heat503_legacy.csv, failtight_legacy.csv"}
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/census, host: local, class: "[R]", note: "year census summaries and compact row tables (legacy_Y25, asis_Y25)"}
+  - {path: "gpu-host:~/code/ai4r-ies134/work/ref_v1/acc", host: gpu-host, class: "[R]", note: "acceptance runs"}
+  - {path: "gpu-host:~/code/ai4r-ies134/work/ref_v1/year", host: gpu-host, class: "[R]", note: "year census"}
+  - {path: design_claude_2026-10-25/experiments/fix_octave_ref/fix_octave_ref.report.txt, host: local, class: "[R]", note: "review fixes, NSTOP (b) defect, 4,548-run acceptance re-run, year census with OK / OK_WITH_LIMIT_VIOLATIONS split, 56 ref-v1 tests; asis year 477/14,381 on gpu-host"}
+  - {path: design_claude_2026-10-25/experiments/fix_octave_ref/gates, host: local, class: "[R]", note: "gates 1.1.0 on 936 year workspaces per profile and on the acceptance set"}
+  - {path: "gpu-host:~/code/ai4r-ies134/work/fix_octave_ref", host: gpu-host, class: "[R]", note: "acc, year, gate_acc, gate_year"}
+  - {path: repo:adapters/octave/ref_v1/PATCHES.txt, host: local, class: "[F]", note: "patch register: ID, class, lines, rationale, evidence"}
+  - {path: design_claude_2026-10-25/audit/demo/demo_static_audit.md, host: local, class: "[F]", note: "DI-07..DI-19"}
+  - {path: design_claude_2026-10-25/experiments/heat_failures/report.md, host: local, class: "[R]", note: "N04 16/20, ZG 30/30 neutral, MH1 338/338, DI-17b, HF8"}
+  status: diagnostic
+  status_basis: "verified against MAIN.m (bitwise / tight fixed point) and the evaluator gates by build_octave_ref (engine 5f7d3826) and re-verified after the review fixes by fix_octave_ref (engine 56a1420e: refactor still bitwise, (a)-(c) hold, year classes unchanged) [R]; a labelled derived engine profile, never the legacy case; patch IDs and classes are checked against ref_v1_patches.m by validate_cases.py"
+  used_by: [D_tasks, B_plan, demo_audit, heat_failures, build_octave_ref, fix_octave_ref, ref_v1_patches]
+  notes:
+  - "The Newton fallback planned in registry v2 (solver=newton_fallback) is not implemented: every 2019 timestamp converges without it (build_octave_ref K4)."
+  - "Profiles asis (no patch) and legacy_ra (reporting + assembly) are refactor checks, not cases; gates_v1 profile_conventions lists them."
+  - "Round-1 review fixes (fix_octave_ref): the DI-15/16 legacy substitutions (still switched by M1516, class model) are flagged legacy_input_substitution with validity DERIVED_INPUT whenever a derived input reaches them (never the Demo or the dataset), so a changed given power is never silent; cold reversed flow gives FAILED / COLD_REVERSED_FLOW and cold net injection DISPATCH_INVALID; device set points are validated; census and per-run summaries share one classifier (scan/ref_classify.py)."
+  - "Test fixtures adapters/octave/ref_v1/tests/fixtures hold 6 IES-134 2019 dataset rows; their public release needs the data owners' decision (deleting the directory only skips those tests)."
+
+- id: ref-v1/corrected
+  card_version: 2
+  aliases: [REF-V1-CORRECTED]
+  kind: family
+  family: derived
+  role: reference-engine
+  title: "Octave reference engine ref-v1, profile corrected (recommended default): ref-v1/legacy plus the corrected model equations and the config topology"
+  base: ref-v1/legacy
+  data_ref: "any registered input set; results are a new labelled case, never the legacy case"
+  engine: {id: ref-v1-octave, version: "repo:adapters/octave/ref_v1 (ref-v1.0); ref_v1_engine.m sha256 (LF) 56a1420e…954e after fix_octave_ref (round 0: 5f7d3826…bddd); profile corrected = every patch class", profile: corrected}
+  input_differences:
+  - {file: MAIN.m, lines: "527", action: replace_text, detail: "gas Reynolds number Re = v d / nu with the kinematic viscosity (the legacy line also multiplies by density; Re -29 %, lambda up to +8.1 %)", issue: DI-20, patch: M20, change_class: model}
+  - {file: MAIN.m, lines: "547-551", action: replace_text, detail: "GB 50028 medium-pressure p^2 law in absolute pressure (source 300 kPa gauge + 101.325 kPa); pressures reported as gauge (Pnode_G_abs kept); flows unchanged", issue: DI-21, patch: M21, change_class: model}
+  - {file: MAIN.m, lines: "77, 195", action: replace_text, detail: "t/h -> kg/s with the exact 1/3.6 in the pipe exponent", issue: DI-23, patch: M36, change_class: model}
+  - {file: Edata.m, lines: "266-268", action: replace_text, detail: "config topology CFG: E107 N22->N131, E108 N20->N132, E109 N21->N133 (E-Q3); the Demo rows are asserted before editing; E112 stays open", issue: "DI-01, DI-02", patch: MTOPO, change_class: model}
+  - {file: MAIN.m, lines: "438 (injected rows)", action: replace_text, detail: "assumption A-Q for injected dataset rows: Q = P * Qd/Pd from the static Edata bus table", patch: MQ, change_class: model}
+  - {file: MAIN.m, lines: "HS2/CCHP zero-power paths", action: replace_text, detail: "zero-power fixed heat sources are junctions: no 0.114 MW substitution and no post-hoc zeroing", issue: "DI-15, DI-16", patch: M1516, change_class: model}
+  topology: {label: CFG, E107: "N22-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: parameterized, detail: "as the input case; injected dataset rows use A-Q (patch MQ)"}
+  cold_rule: {id: parameterized, detail: "as the input case"}
+  wtpv_version: {id: parameterized, detail: "as the input case (year censuses with v2025 and v2026)"}
+  dispatch: {id: parameterized, detail: "as the input case; no given power or set point changes"}
+  control_mode: {id: legacy_one_pass}
+  instance_id_template: "ref-v1/corrected/{input_case_id}"
+  key_results:
+    abc1_corrected_vs_legacy: {gas_P_kPa_gauge: "282.675-314.585 (legacy 275.616-319.803)", V_N131_pu: "0.98696 (0.99141)", DS_Q_Mvar: "19.571 (19.850)"}
+    HEAT503: "503/503 converged, heat iterations min/median/max 16/17/56"
+    year: "35,040/35,040 converged with v2025 (fix_octave_ref re-run) and v2026 (round 0), CFG topology, 0 failed, 0 crash; heating season 14,381 VALID = 14,200 OK + 181 OK_WITH_LIMIT_VIOLATIONS (T3-L-DS-S); 20,557 DISPATCH_INVALID; heat balance residual <= 3.5e-6 MW; same classes as round 0"
+    T2_gates: "gates 1.1.0 in the exact convention (kinematic Re at absolute pressure, exact 1/3.6, enthalpy-exact HS1): 936/936 saved year workspaces pass, worst gas law (relative) 0.450, T2-HC-TEMP-EXACT 4.3e-12 [R fix_octave_ref]; round 0: 240/240 per configuration plus HEAT503, zero-demand, REG30, abc, tight failures, micro-case"
+  verification: "build_octave_ref acceptance (c)-(e) with the corrected profile [R]; review verdict minor_issues. The corrected equations follow the user decision of 2026-10-25 (use the correct version where the Demo or the paper is wrong); they are checked by the evaluator in the exact convention, not by any external reference"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/report.md, host: local, class: "[R]", note: "§3-§4"}
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/gates, host: local, class: "[R]", note: "year_corrected_Y25.csv, year_corrected_Y26.csv, heat503_corrected.csv, abc_corrected*.csv"}
+  - {path: design_claude_2026-10-25/experiments/build_octave_ref/census, host: local, class: "[R]", note: "census_summary_corrected_Y26.json, census_rows_corrected_Y25/Y26"}
+  - {path: design_claude_2026-10-25/experiments/fix_octave_ref/fix_octave_ref.report.txt, host: local, class: "[R]", note: "round-1 re-verification (corrected v2025 census, gates 1.1.0)"}
+  - {path: design_claude_2026-10-25/audit/demo/demo_static_audit.md, host: local, class: "[F]", note: "DI-01, DI-02, DI-15, DI-16, DI-20, DI-21, DI-23"}
+  - {path: repo:docs/design/B_最终整体方案.md, host: local, class: "[U]", note: "2026-10-25 decision: use the correct model where the Demo or the paper is wrong; corrected is the recommended default"}
+  status: diagnostic
+  status_basis: "model corrections chosen by the user decision of 2026-10-25 [U], verified for convergence and evaluator residuals in their own convention [R]; every result is labelled ref-v1/corrected (a derived case) [F]"
+  used_by: [D_tasks, B_plan, E_questions, build_octave_ref, fix_octave_ref, ref_v1_patches]
+  notes: ["DI-15/16 touch the deferred CCHP/HS2 zero-power paths; the Demo and the dataset never reach them (HS2 = 10.001, CCHP heat-led 10 MW). The deferred CCHP 10 MW case is DEFERRED / NOT REPRODUCED: the user's MATLAB inputs are missing and no given power was changed (build_octave_ref §5)."]
+
+- id: iescore/legacy
+  card_version: 2
+  aliases: [IESCORE-LEGACY]
+  kind: family
+  family: derived
+  role: reference-engine
+  title: "Pure-Python engine iescore, profile legacy: the equations the Demo solves, by Newton methods; Linux and Windows with pip only"
+  base: ref-v1/legacy
+  data_ref: "any registered input set; reads the Demo data read-only from $IES134_DEMO_DIR or repo:legacy/demo_mef, dataset rows from inputs_year.npz, or the generic JSON case format"
+  engine: {id: iescore, version: "repo:iescore (package iescore 0.4.0.dev0 since S6a-1: default outputs bitwise identical to 0.3.0 apart from the summary.json iescore_version field, s6_xval/eng_fix baseline; before that package iescore 0.3.0, numpy + scipy only; build_python_engine, review fixes in fix_iescore and fix_iescore_r2b). Results: round 1 with 0.1, round 2 with 0.2.0; every key result below re-run with 0.3.0 and identical (225 legacy comparison rows 0 differences, T2 sample same worst ratios, year sweeps same summary statistics and ladder census; fix_iescore_r2b section 2)", profile: legacy}
+  input_differences:
+  - {file: "iescore (whole engine)", lines: "profile=legacy", action: profile_switch, detail: "Python re-implementation of the legacy equations (gas Re = rho v d / nu, gauge pressure as absolute, 0.278 factor, Tr = To at load nodes): electric polar Newton with MATPOWER semantics; gas Newton on (f, P^2); heat/cold decoupled Newton (hydraulic Newton + linear temperature solve + outer fixed point with Anderson acceleration, stall detector and relaxation ladder); carrier order of MAIN.m; fixed points equal to MAIN.m at tight tolerance", change_class: numerical}
+  - {file: "iescore (both profiles)", lines: "results.py / evaladapter.py", action: replace_text, detail: "physical pipe losses next to the legacy loss formulas, enthalpy-exact slack power next to the sign-restored nodal formula (the evaluator workspace carries the nodal HS1), per-bus generator attribution (gates_v1 hs1 definition nodal)", issue: "DI-07, DI-08, DI-09, DI-10, DI-11, HF8", change_class: reporting}
+  - {file: "iescore (both profiles)", lines: "system.py device tables", action: replace_text, detail: "EB/GB/TS/EC injections at the nodes named in the device tables; GB gas in the gas solve", issue: "DI-12, DI-13", change_class: assembly}
+  - {file: "iescore (both profiles)", lines: "thermal.py / topology.py", action: replace_text, detail: "MH1 pruning of source-free zero-flow sub-networks; zero-injection sources and dead ends handled by MH1 instead of the 0.114 MW / zeroing substitutions (ref-v1 classes the same fix as model, M1516; equal to MAIN.m wherever MAIN.m reaches); net-source nodes hold the supply temperature (DI-14); a heat slack that absorbs heat returns at To = 70 degC (declared option --sink-slack-tr; MAIN.m 68.07 degC; summer states only); HS1 < 0 flagged dispatch_invalid", issue: "MH1, DI-14, DI-15, DI-16", change_class: model_handling}
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: parameterized, detail: "as the input case (dataset rows: qs or q1)"}
+  cold_rule: {id: parameterized, detail: "as the input case"}
+  wtpv_version: {id: parameterized, detail: "as the input case"}
+  dispatch: {id: parameterized, detail: "as the input case; derived controls (dc_ebm, dc_ebm_cap, dc_ebm_local) are labelled derived cases"}
+  control_mode: {id: legacy_one_pass, detail: "same carrier order as MAIN.m; inner solvers are Newton"}
+  instance_id_template: "iescore/legacy/{input_case_id}"
+  key_results:
+    vs_MAIN_tight_abc1_4: "V 1.2e-14 p.u., theta 1.05e-12 deg, gen Pg/Qg <= 6.5e-12, gas P 5.1e-11 kPa, gas f 5.3e-9 m3/h (G78/G87 1.6e-7: iescore gives 0, the legacy state's own continuity residual is the same size), heat m 4.8e-10 t/h, Ts 1.2e-11 K, HS1 3.3e-12 MW, cold m 4.6e-10 t/h"
+    vs_MAIN_default: "differences equal the legacy stopping error (<= 4.0e-3 t/h, 5.9e-3 m3/h, HS1 3.6e-5 MW); for abc=1 exactly R1tight - R1"
+    T2_gates: "gates 1.1.0 (convention-aware, gate engine cases/validate_cases.py): 200/200 pass on a stratified 200-stamp sample (all 16 ladder stamps, all 18 stamps with heat load < 0.44 MW, all 19 surplus stamps, 147 by month x heating/MH1), worst ratio 0.052 (T2-E-GLOBAL) [R fix_iescore t2_sample]; under the convention-blind 1.0.1 gates the 18 low-load stamps fail T2-HC-GLOBAL (exact-convention balance 4.38e-4 MW = the 0.278 loss gap; <= 3.4e-14 MW in the 0.278 convention). Round 1: 96/96 under 1.0.1 (a sample result)"
+    pandapower: "pandapower 3.5.6 on the same 96 solves: |dVm| 2.1e-14 p.u., |dVa| 3.0e-12 deg, slack/PV Q 1.4e-11; MATPOWER case9 to 12 decimals (MATPOWER lineage: semantics check only)"
+    year_v2025_DEMO: "35,040/35,040 converged (iescore 0.2.0, re-run with 0.3.0 identical; gpu-host, <= 24 slots; 34 ms mean, 0.55 s max); MH1 on 20,640, dispatch_invalid 20,557, heating season 14,381 (the same counts as the ref-v1 census); heat fallback ladder recorded per result: used on 8 stamps (level 1: 7, level 2: 1), cold 0; plain M2 without the ladder fails exactly there (35,032/35,040), e.g. the 2019-03-29 00:15 period-2 cycle (IE1)"
+    reference_snapshot: "repo:cases/reference/iescore_legacy_abc1-4.json: Octave legacy states abc1-4 at default and tight tolerance (bitwise copies of the source workspaces); the legacy regression tests run in any clone that keeps legacy/"
+  verification: "build_python_engine acceptance 1-4 [R]; review verdict minor_issues. iescore and the evaluator are separate code bases of the same model family: agreement shows the same equations are solved, not that the physics is true. iescore vs ref-v1/legacy state comparison on dataset rows is not yet run (only summary counts agree [S])"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/report.md, host: local, class: "[R]", note: "report + independent review (A1-A4, IE1-IE7)"}
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/acceptance1, host: local, class: "[R]", note: "validate_legacy.{json,txt}"}
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/server_checks, host: local, class: "[R]", note: "96 evaluator T2 + pandapower solves (compute-host)"}
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/year_sweep, host: local, class: "[R]", note: "year sweep summaries"}
+  - {path: "gpu-host:~/code/ai4r-ies134/work/build_python_engine", host: gpu-host, class: "[R]", note: "year-sweep records"}
+  - {path: repo:iescore/README.md, host: local, class: "[F]", note: "models, profiles, CLI"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/fix_iescore.report.txt, host: local, class: "[R]", note: "review fixes: ladder record, convention-aware T2, case identity, source with inflow, in-repo reference"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/fix_iescore_r2b.report.txt, host: local, class: "[R]", note: "second-review fixes (0.3.0: identity from row content, strict check_result, gate engine only from the repository cases/, AI4R_GATES_FILE, jobrun.sh slot rule); every key result re-run with 0.3.0 and identical (section 2)"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/t2_sample, host: local, class: "[R]", note: "400 evaluations (200 stamps x 2 profiles) under gates 1.1.0; lowload_gating.json"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/year_sweep, host: local, class: "[R]", note: "3 x 35,040 with ladder census; final-code re-run row-identical"}
+  - {path: repo:cases/reference/iescore_legacy_abc1-4.json, host: local, class: "[R]", note: "in-repo legacy reference states"}
+  status: diagnostic
+  status_basis: "reproduces the legacy fixed point at tight tolerance and passes the evaluator gates (1.1.0) on a stratified sample incl. every hard and low-load stamp [R]; a labelled derived engine profile; Windows untested"
+  used_by: [D_tasks, C_design, B_plan, build_python_engine, fix_iescore, fix_iescore_r2b, iescore_readme]
+  notes: ["Case identity is computed at solve time from the case content, never from a stored label: any changed given power, set point, control, topology or data row gives derived/<base>+<hash>; dataset rows have the base derived/legacy-inject/<ts>/<wtpv>/<q>@<row digest> (+<hash> for the CFG topology) since 0.3.0 (iescore/iescore/identity.py; fix_iescore F3, fix_iescore_r2b F1).", "The gates file can be named with $AI4R_GATES_FILE (AI4R_GATES deprecated); the gate engine is loaded only from the repository cases/validate_cases.py, with a built-in mirror of the 1.1.0 rules (fix_iescore_r2b F4).", "A fixed-power source with supply inflow is now a mixing node at Ts_set (energy-conserving, flagged source_with_supply_inflow); 0 such states in IES134 over the year (fix_iescore F5)."]
+
+- id: iescore/corrected
+  card_version: 2
+  aliases: [IESCORE-CORRECTED]
+  kind: family
+  family: derived
+  role: reference-engine
+  title: "Pure-Python engine iescore, profile corrected (recommended default): the corrected model equations by Newton methods"
+  base: ref-v1/corrected
+  data_ref: "any registered input set; results are a new labelled case"
+  engine: {id: iescore, version: "repo:iescore (package iescore 0.4.0.dev0 since S6a-1: default outputs bitwise identical to 0.3.0 apart from the summary.json iescore_version field, s6_xval/eng_fix baseline; before that package iescore 0.3.0; build_python_engine, fix_iescore, fix_iescore_r2b). Results from 0.2.0, re-run with 0.3.0 and identical (T2 sample, corrected DEMO v2025 and CFG v2026 year sweeps; fix_iescore_r2b section 2)", profile: corrected}
+  input_differences:
+  - {file: "iescore (whole engine)", lines: "profile=corrected", action: profile_switch, detail: "the iescore/legacy solvers and both-profile fixes with the corrected equations below", change_class: numerical}
+  - {file: "iescore/gas.py", lines: "Re", action: replace_text, detail: "gas Re = v d / nu (kinematic)", issue: DI-20, change_class: model}
+  - {file: "iescore/gas.py", lines: "P^2 law", action: replace_text, detail: "absolute pressure (gauge + 101.325 kPa) in the p^2 law; gauge reported", issue: DI-21, change_class: model}
+  - {file: "iescore/thermal.py", lines: "mass factor", action: replace_text, detail: "exact 1/3.6", issue: DI-23, change_class: model}
+  - {file: "iescore/thermal.py", lines: "load_return", action: replace_text, detail: "load outlet water mixed into the return network (energy-conserving at non-leaf loads, IE2); identical to Tr = To at leaf loads, i.e. every IES134 load", change_class: model}
+  - {file: "iescore/ies134.py", lines: "topology", action: replace_text, detail: "config topology CFG (E-Q3) by default; DEMO-topology corrected runs are a separately labelled variant", issue: "DI-01, DI-02", change_class: model}
+  topology: {label: CFG, E107: "N22-N131", E108: "N20-N132", E109: "N21-N133", E112: "open, not modelled"}
+  q_rule: {id: parameterized, detail: "as the input case"}
+  cold_rule: {id: parameterized, detail: "as the input case"}
+  wtpv_version: {id: parameterized, detail: "as the input case"}
+  dispatch: {id: parameterized, detail: "as the input case"}
+  control_mode: {id: legacy_one_pass}
+  instance_id_template: "iescore/corrected/{input_case_id}"
+  key_results:
+    T2_gates: "gates 1.1.0: 200/200 pass on the stratified 200-stamp sample in the exact convention (gas law with kinematic Re at absolute pressure, tag 'corrected law'), worst ratio 0.052 [R fix_iescore t2_sample]; round 1: 96/96 under 1.0.1"
+    year: "35,040/35,040 converged for corrected DEMO v2025 and corrected CFG v2026 (iescore 0.2.0, re-run with 0.3.0 identical); heat fallback ladder on 14 stamps (level 1: 8, level 2: 6); plain M2 35,026/35,040 (corrected DEMO)"
+    profile_effect: "over the year the corrected profile shifts P_min by up to +24 kPa (mean +8 kPa) against legacy (IE5); the Weymouth variant reproduces the evaluator's variant range 278.796-315.919 kPa exactly"
+  verification: "build_python_engine acceptance 2-4 [R]; review verdict minor_issues. No state comparison against ref-v1/corrected yet; same model family as the evaluator (not independent truth)"
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/report.md, host: local, class: "[R]"}
+  - {path: design_claude_2026-10-25/experiments/build_python_engine/year_sweep, host: local, class: "[R]", note: "corrected_DEMO_v2025.summary.json, corrected_CFG_v2026.summary.json"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/year_sweep, host: local, class: "[R]", note: "round-2 sweeps with the ladder census; rev2/ = the 0.3.0 re-run"}
+  - {path: design_claude_2026-10-25/experiments/fix_iescore/fix_iescore_r2b.report.txt, host: local, class: "[R]", note: "0.3.0 re-run of the T2 sample and the corrected year sweeps (identical)"}
+  - {path: repo:docs/design/B_最终整体方案.md, host: local, class: "[U]", note: "corrected profile is the recommended default"}
+  status: diagnostic
+  status_basis: "converges on every 2019 timestamp and passes the evaluator gates on the sampled states in the exact convention [R]; same corrected model as ref-v1/corrected [U][F]"
+  used_by: [D_tasks, B_plan, build_python_engine, fix_iescore, fix_iescore_r2b, iescore_readme]
+
+- id: research/RQ-A
+  card_version: 2
+  aliases: [RQ-A, RQ-S2]
+  kind: study
+  family: research
+  role: research-question
+  title: "RQ-A: heat-network flow-method comparison on the IES134 heating season (M0 ref-v1 asis, M1 ref-v1 legacy, M2 iescore decoupled Newton, M3 unified Newton)"
+  base: derived/legacy-inject
+  data_ref: "D-H: the 14,381 heating-season stamps of 2019 (76 N108-only stamps flagged separately); D-H2000 v2 (inside 240 min, built by repo:scan/rqa_split.py, seed 20261026; the split file research/rqa/split_D-H2000.json holds the holdout list and its secret salt and stays out of git (root .gitignore) and off the servers until the run is finalized; the commitment is repo:research/rqa/split_D-H2000.json.sha256 = 9ef74396...bb1197 plus the salt commitment in the spec): dev = the 21 known failures (20 unmodified-engine failures + 1 new N04 failure) + 979 random stamps by rank of sha256('D-H2000|seed|dev|timestamp'); HOLDOUT = 1,000 stamps drawn only from the 12,929 heating-season stamps outside HEAT503 and dev by rank of sha256('D-H2000|seed|holdout|salt|timestamp') (commit-reveal; v1 a200fc1b..., drawn with the public seed only, is superseded and was never evaluated on its holdout); the agent gets D-H2000_dev.json only; D-S: 500 random summer stamps under MH1, M2/M3 only, reported separately and not as cases (E-Q4)"
+  engine: {id: heat-solver-comparison, version: "spec repo:research/templates/spec_rqa_heat_methods.yaml (frozen 2026-10-26): M0 ref-v1 profile asis (= MAIN.m feee9a28 arithmetic); M1 ref-v1 profile legacy; M2 iescore decoupled Newton with the relaxation ladder, tight tolerance (the reference state); M2p M2 without the ladder (diagnostic); M3 candidate unified Newton on (m, Ts, Tr), iescore HeatFlowSolver extension point (written in the run)"}
+  input_differences: []
+  injection_rule: "derived/legacy-inject builder; heat depends only on the heat inputs (DI-28 order), so one run per stamp"
+  topology: {label: DEMO, E107: "N79-N131", E108: "N21-N132", E109: "N20-N133", E112: "open, not modelled"}
+  q_rule: {id: not_applicable, detail: "heat network only; heat does not depend on Q or WT/PV (DI-28)"}
+  cold_rule: {id: workbook_full_precision}
+  wtpv_version: {id: not_applicable, detail: "heat does not depend on WT/PV"}
+  dispatch: {id: demo_fixed, detail: "heating season (E-Q4)"}
+  control_mode: {id: legacy_one_pass, detail: "CCHP heat-led 10 MW, HS1 slack; the heat-flow solver is the study factor"}
+  parameters:
+    methods:
+      M0: "ref-v1 Octave engine, profile asis (no patch: the unmodified MAIN.m arithmetic), default tolerance"
+      M1: "ref-v1 Octave engine, profile legacy (reporting, assembly, numerical and model-handling patches), default tolerance (redefined 2026-10-26; registry v2 had legacy + N04 + ZG)"
+      M2: "iescore decoupled Newton (hydraulic Newton + linear temperature solve + outer fixed point with the relaxation ladder), profile legacy, tight tolerance; the reference state"
+      M2p: "diagnostic: M2 with a single strategy (no relaxation ladder)"
+      M3: "candidate: unified Newton on (m, Ts, Tr), analytic Jacobian, iescore HeatFlowSolver extension point"
+      M4: "optional: Huang 2023 adaptive-damping LM (Zotero PCNSTXK8), only after G0-G2 (not in the frozen spec)"
+    expected_from_prior_runs: "M0 failure ~4.0 % on the 503-sample (Wilson 95 % CI 2.6-6.1 %) and 3.32 % (477/14,381, gpu-host only; 479 = 3.33 % in round 0 on mixed hosts, M0 classes are host-chaotic) over the full heating season [R build_octave_ref K5, fix_octave_ref]; N04 only ~1.0 % (0.4-2.3 %); the registry-v2 M1 (N04+ZG) was never run on the 503 samples (ZG bitwise-neutral on 30/30); M2 0/503 (upper CI 0.76 %) [R heat_failures]; on DEV (1,000, smoke runs by the runner track): M0 90 failures (47 flagged, 43 silent), M1 1 (ALTERNATE_SOLUTION), M2 0, M2p 1 [R fix_runner]"
+    prior_outcomes_known: "M0 (ref-v1 asis census), ref-v1/legacy and iescore's decoupled solver (M2 family, fallback ladder on 8 stamps) have already been run on EVERY heating-season stamp [R build_octave_ref, build_python_engine]: holdout stamps are unseen only for the method under study (M3/M4) and its tuning, not for the baselines"
+    budget: "240 min wall clock (C file §7: freeze at 165 min); budget exhaustion -> exec_status BUDGET_STOP"
+    conclusion_vocabulary: [SUPPORTED, NO_ADVANTAGE, NEGATIVE, INCONCLUSIVE]
+    reference_baselines: "naive: M0 legacy; strong: M2 tight-tolerance Newton; candidates report both differences"
+  acceptance:
+  - {id: A1, rule: "per solve: the method reports convergence, the state is finite and every applicable heat T2 gate of gates_v1.yaml passes (legacy_0278 convention); tight methods (M2, M3) also continuity <= 1e-6 kg/s, temperature law and mixing (0.278) <= 1e-6 K on nodes with inflow, load power <= 1e-6 MW, loop <= 1e-9 relative, and (M3) |dHS1| <= 1e-6 MW and max |dm| <= 1e-6 t/h against M2; default-tolerance M0/M1 <= 1e-3 MW / 1e-2 t/h against M2; a state meeting the tight residuals on another branch than M2 is ALTERNATE_SOLUTION and fails A1 (DEV example 2019-03-01 08:15)", preregistered: false, note: "first written in heat_failures §7 after the 503-sample results were seen: not strictly preregistered (B file §S5); restated in the frozen spec 2026-10-26 before M3 or any holdout run existed"}
+  - {id: A2, rule: "robustness: failure rate with a Wilson 95 % CI; zero silent failures (gate fails without a flag) for any method proposed for reference-v1", preregistered: false, note: "written after the 503-sample results (B file §S5)"}
+  - {id: A3, rule: "decision on M3 (holdout): ADOPT_CANDIDATE if A1 holds on >= 99.9 % (at most 1 failure in 1,000), no silent failure, failures not above those of M1 or M2 by more than that allowance, Wilson upper bound below M0's Wilson lower bound, REG30 agreement with M2 and identical solved/failed splits on both servers (A5), and fewer mean linear solves than M2; else CANDIDATE_NO_GAIN (only cost or the M0 comparison fails), CANDIDATE_WORSE, CANDIDATE_NOT_REPRODUCIBLE (A5 fails) or NO_CANDIDATE", preregistered: false, note: "written after the 503-sample results (B file §S5) and rewritten in the frozen spec 2026-10-26 because the new M1 (ref-v1 legacy) converges on every stamp [R build_octave_ref K4], so 'upper CI below M1's lower CI' became unattainable"}
+  - {id: A4, rule: "cost: iterations and linear solves per solve (language-neutral) plus single-thread wall time within one language; cross-language times are not evidence", preregistered: false, note: "written after the 503-sample results (B file §S5)"}
+  - {id: A5, rule: "reproducibility/independence: M3 agrees with M2 on REG30 to <= 1e-9 (max normwise relative difference of m, Ts, Tr); the solved/failed split of M1, M2 and M3 is identical on gpu-host and compute-host (M0 reported only: its sub-classes are round-off chaotic across hosts)", preregistered: false, note: "written after the 503-sample results (B file §S5)"}
+  - {id: H1, rule: "holdout: the 1,000 D-H2000 v2 holdout stamps (split sha256 9ef74396...bb1197, committed in repo:research/rqa/split_D-H2000.json.sha256 and the spec; drawn with seed 20261026 and a secret salt; disjoint from HEAT503 and dev) are frozen in the run contract before the agent starts and never shipped to the candidate; the split file is revealed (committed with the report) only after finalization and `scan/rqa_split.py verify` re-derives the holdout from it; the deterministic final evaluation (scan/rqa_final_eval.py) runs M0-M3 on them once, after the freeze; A1-A4 are reported on the holdout separately from dev; no repair or tuning after holdout numbers are seen", preregistered: true, note: "defined by the runner track (scan/rqa_split.py) before any RQ-A run; protects the candidate's (M3) tuning; M0/M1/M2-family outcomes on these stamps are already known from the year censuses (parameters.prior_outcomes_known, split notes)"}
+  evidence:
+  - {path: design_claude_2026-10-25/experiments/heat_failures/report.md, host: local, class: "[R]", note: "§7: methods, datasets, expected rates, A1-A5"}
+  - {path: repo:docs/design/B_最终整体方案.md, host: local, class: "[F]", note: "§S5: A1-A5 written after the 503-sample results, not strictly preregistered"}
+  - {path: repo:docs/design/E_待用户确认的最少问题.md, host: local, class: "[U]", note: "E-Q1 answered: route (b), first 240-min research run is RQ-A"}
+  - {path: repo:docs/design/D_首批实施任务.md, host: local, class: "[F]", note: "T10: D-H2000 = 21 known failures + 1,979 random stamps; full set 14,381"}
+  - {path: repo:research/templates/spec_rqa_heat_methods.yaml, host: local, class: "[F]", note: "RQ-A 240-min spec: dev/holdout protocol"}
+  - {path: repo:research/rqa/split_D-H2000.json.sha256, host: local, class: "[F]", note: "commitment of the frozen D-H2000 v2 split (dev 1,000 incl. 21 known failures; holdout 1,000; reg30; smoke40); the split file itself is out of git and off the servers until the run is finalized (root .gitignore), so a clone or a server copy holds only this hash"}
+  - {path: repo:research/rqa/D-H2000_dev.json, host: local, class: "[F]", note: "the agent's DEV view (no holdout)"}
+  - {path: repo:scan/rqa_split.py, host: local, class: "[F]", note: "deterministic split builder"}
+  - {path: repo:scan/rqa_final_eval.py, host: local, class: "[F]", note: "deterministic final evaluation (validation_report/1, metrics.json)"}
+  - {path: design_claude_2026-10-25/experiments/fix_runner/fix_runner.report.txt, host: local, class: "[R]", note: "protocol zone, D-H2000 build (two runs byte-identical), DEV/smoke timings and failure classes"}
+  status: planned
+  status_basis: "first 240-min research run chosen by E-Q1 route (b) [U]; protocol frozen 2026-10-26 (spec, D-H2000 v2 split sha256 9ef74396... with a salted commit-reveal holdout; v1 a200fc1b... superseded, never evaluated on its holdout; final-eval script), run not launched; A1-A5 written before the run but after the 503-sample results (not strictly preregistered); the holdout criterion H1 is fixed before any RQ-A run [R][S]"
+  used_by: [heat_failures, E_questions, D_tasks, B_plan, research_templates, fix_runner]
+  notes: ["heat_failures §7 counts 25 known failures (20 + 5 N04 failures) and 14,457 stamps; the union is 21 failures, and 14,457 includes the 76 N108-only stamps that E-Q4 flags separately (14,381 + 76)."]

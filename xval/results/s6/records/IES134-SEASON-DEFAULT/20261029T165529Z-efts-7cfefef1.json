@@ -1,0 +1,6314 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T165529Z-efts-7cfefef1",
+ "gate_id": "IES134-SEASON-DEFAULT",
+ "area": "leg_ies134",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "b1411f65903e35b1dbe4bc7db5883e4c0621ce407e163f584d60ca1715ecba3a",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "B",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T16:55:29.358531Z",
+ "ended_utc": "2026-10-29T16:55:41.520161Z",
+ "command": "xval/drivers/leg_run.py season --work /home/ef/code/ai4r-ies134-s6/leg_work/season_legacy --npz /home/ef/code/ai4r-ies134/work/rqa_data/inputs_year.npz",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/leg",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1",
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "0b9fb376d0922f3dbc9d0869056819cce5be424ec18732e79f23e65887547fce",
+    "bytes": 16220
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "73222cc05f755a15c8bee9636282fd3941db1b601630b29c6a9762f6838e4f3f",
+    "bytes": 16456
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/leg/.xval_stamp.json",
+  "stamp_sha256": "bc6417f5715fd25d6a6117c40b51e34345a556e09522afeb8abcedfdfffd27e5",
+  "stamp_created_utc": "2026-10-29T16:49:45.716823Z",
+  "tree_sha256": "07a0f9e1de5b345ba47d249295d35765af3d3b520cf964dd431fee5e9c2d9f49",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_default": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_q": 1e-11,
+    "tol_T": 1e-10,
+    "tol_hyd_mass": 1e-12
+   },
+   "check": {
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "tol_hyd_mass": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 60,
+  "expected_count": 60,
+  "basis": "samples.season60 (cases/s6/season_sample_v1.txt, count 60)",
+  "verified": true,
+  "missing": [],
+  "outside_registration": []
+ },
+ "quantities": {
+  "heat_m_t_h": {
+   "tolerance": {
+    "abs": 0.01
+   },
+   "tolerance_source": "gate",
+   "n": 6240,
+   "nonfinite": 0,
+   "max_abs_diff": 22.79749393729625,
+   "max_ratio_to_bound": 2279.749393729625,
+   "n_outside_bound": 112,
+   "worst": {
+    "index": 6143,
+    "abs_diff": 22.79749393729625,
+    "bound": 0.01,
+    "element": "2019-12-26 23:45:H8"
+   },
+   "passed": false
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 6240,
+   "nonfinite": 0,
+   "max_abs_diff": 6.660365324660262,
+   "max_ratio_to_bound": 6660365.324660262,
+   "n_outside_bound": 206,
+   "worst": {
+    "index": 4480,
+    "abs_diff": 6.660365324660262,
+    "bound": 1e-06,
+    "element": "2019-02-28 15:00:N37"
+   },
+   "passed": false
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 6240,
+   "nonfinite": 0,
+   "max_abs_diff": 5.226208567390742,
+   "max_ratio_to_bound": 5226208.567390743,
+   "n_outside_bound": 95,
+   "worst": {
+    "index": 4480,
+    "abs_diff": 5.226208567390742,
+    "bound": 1e-06,
+    "element": "2019-02-28 15:00:N37"
+   },
+   "passed": false
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": false,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_t_h",
+   "heat_Ts_K",
+   "heat_Tr_K"
+  ],
+  "decides": true
+ },
+ "outcome": "fail",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "injected_rows": {
+   "origin": "inputs_year.npz (sha256 6854e89cdad60cc7b8661f79d5779596ee570261b8e4051f7975fc82fe8d47d1) rows of the 60 season timestamps via iescore.ies134.npz_inputs (WT/PV v2025, Q rule qs), keys ['P', 'Q', 'H', 'G', 'C', 'WT', 'PV'] concatenated per timestamp in sample order; the same rows were injected into the legacy MAIN.m (inputs.json, compared bitwise)",
+   "sha256": "2a0d0660c4aa70326149b2065476e378b4f35131822d47971476072d623ccc5e",
+   "n": 14520,
+   "hash_basis": "float64 little-endian C-order bytes"
+  }
+ },
+ "inputs": [
+  {
+   "path": "/home/ef/code/ai4r-ies134/work/rqa_data/inputs_year.npz",
+   "sha256": "6854e89cdad60cc7b8661f79d5779596ee570261b8e4051f7975fc82fe8d47d1",
+   "bytes": 32387224
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190117T1900/inputs.json",
+   "sha256": "48867d2d8b6612a5b48637a36dbcdc5853d6c864499a7419b592c30ed1912378",
+   "bytes": 2984
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190117T1900/legacy_ws.mat",
+   "sha256": "ac8ba6c4daafb344ff34c0153a4928e53cb87801c4b273d93ad87ad3115ddb4e",
+   "bytes": 94949
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190117T1900/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190117T1900/entry_manifest_legacy.json",
+   "sha256": "8583290d7fe440999809d109c2dc8c89917f4cdbb5a9ef3a470396608efd2aee",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T1700/inputs.json",
+   "sha256": "7563414b96b368a9f1f4daf6b2bef173b56f0435aa46e5c67d230d5043a3eef7",
+   "bytes": 3199
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T1700/legacy_ws.mat",
+   "sha256": "6f0f322caf22ec29c94d9a696f6634a21c2ffa5c9a74432d8167d576d90685c5",
+   "bytes": 95525
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T1700/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T1700/entry_manifest_legacy.json",
+   "sha256": "99e2848c2254fd0ff5c659c8152d15590b91133d9a9d8406b1af17349dd3bb35",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T2200/inputs.json",
+   "sha256": "57c478d8ade62994582a96fcac9d1ed041ca1b2a1ada20eafbc3555f4b0290d8",
+   "bytes": 2995
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T2200/legacy_ws.mat",
+   "sha256": "e824eb561ac4099e36756e05e9e7d8e7ec23065399afeef7e5af04c4f8d0c832",
+   "bytes": 94390
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T2200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190125T2200/entry_manifest_legacy.json",
+   "sha256": "5f43419d0b769704a9765b8992ae21ab87c48b2c2e93ae38c2e5d020343c9479",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0500/inputs.json",
+   "sha256": "82e51a1f0d4c832e303c7e06acc798b86b592a57e81de4d823ded211160863ee",
+   "bytes": 2967
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0500/legacy_ws.mat",
+   "sha256": "1f1ecad23fe6dd76e87b4a6a28b4b24e4a5258f04e53740a0f7dff253ab0cf91",
+   "bytes": 93978
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0500/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0500/entry_manifest_legacy.json",
+   "sha256": "855e768ddabb85860d8f4e52f5fcdf2ba1b76e55585137fecb4b00ae2dfca790",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0600/inputs.json",
+   "sha256": "0f72f88b41c37d17f212eb3f63cf5bd91e4200c9c1b566d9bea9fb07d0c5ae53",
+   "bytes": 2973
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0600/legacy_ws.mat",
+   "sha256": "9e7cd588a4a2dd2bca90b295e7adf50741071468f223cedb55b0a21eb528414c",
+   "bytes": 94260
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0600/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0600/entry_manifest_legacy.json",
+   "sha256": "5b5111102271daa82cdfef1b8b9bb77194a3524e2619eb0f6b4b768fd847dd18",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1245/inputs.json",
+   "sha256": "de96a2a5f19322bb3872f4637bdc4448b1f19435d19d32b69142b251c3072186",
+   "bytes": 4675
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1245/legacy_ws.mat",
+   "sha256": "00d8eb4e82d837f922045f23e3956dc7f2eefcf835febc9a222dede493f952f6",
+   "bytes": 98137
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1245/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1245/entry_manifest_legacy.json",
+   "sha256": "1e326868aa4ee3dbab8c9fa7daf7ec1742986018c56051e03478e18ad1deb768",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1630/inputs.json",
+   "sha256": "72ed581c91bba2e630a5c44acf44717cf1ad4b6286f13c44b67c048c701f73fb",
+   "bytes": 4727
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1630/legacy_ws.mat",
+   "sha256": "68523e8c92b4864dccd7b5c329f9b0e26dad72965c943b295e5b50a36d6f812d",
+   "bytes": 98433
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1630/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1630/entry_manifest_legacy.json",
+   "sha256": "639b85fb37940137c69af6828e24351cb30348e5f6c8e3bc4dae44e21b01edeb",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190225T2200/inputs.json",
+   "sha256": "6e9bdf1d57d7a843d648f4829ad91cd0a9b296569949867efabe993b55adb3d7",
+   "bytes": 2967
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190225T2200/legacy_ws.mat",
+   "sha256": "9bf47ec6e8fdc5d8c7059a996c82ee9b6b28bc081847975bf129b0729c089092",
+   "bytes": 94296
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190225T2200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190225T2200/entry_manifest_legacy.json",
+   "sha256": "704f388b4c693733cba0792bcb12c42f108499f803ee721571da6c3def0abe42",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190301T2200/inputs.json",
+   "sha256": "314f68c2eeaf8098e4c11af5676c14b2f6681958276583e2521cca0bb6a1d7f1",
+   "bytes": 2982
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190301T2200/legacy_ws.mat",
+   "sha256": "85880bd36a6471ee7448f61f003f072a6e8f350cb3a52fea172f90774bcad5a0",
+   "bytes": 94388
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190301T2200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190301T2200/entry_manifest_legacy.json",
+   "sha256": "abaf27c27af0ed9f627e4e2c5d8e9ca29a552c5338e68dd310493c4a62adeac3",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T0000/inputs.json",
+   "sha256": "f109da33a32d7a1c2e5b9f61772458c9c92604600ccb2719c1cced0905143a60",
+   "bytes": 2942
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T0000/legacy_ws.mat",
+   "sha256": "854a1ae7c1a59250c686a3683f6cbeda4f705124c643f2cb63706625ec0fda7a",
+   "bytes": 93962
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T0000/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T0000/entry_manifest_legacy.json",
+   "sha256": "824b52bf769002ed90378cf3a959c51d69e3a540e239a8e45ddda6f6b1e24a2c",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T2200/inputs.json",
+   "sha256": "bc2ee24f6a4b0efdedcd73053eb588f74f669957a073d6fbe9ce2fcb237207c1",
+   "bytes": 2997
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T2200/legacy_ws.mat",
+   "sha256": "d64cbba82e8f92e5a4e49d2e3f1d82f1f0a74f196f97d87ce062c0df20f2cb44",
+   "bytes": 94467
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T2200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190309T2200/entry_manifest_legacy.json",
+   "sha256": "dad9b0b49a38742c5b8c7f3633f56cd3ba78bd1afd0d0e271b2e82b83c3978ef",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0600/inputs.json",
+   "sha256": "9dedae0d4b9e05e1b8c6b6914fb081a6f209a8dd3e6657dc678eb3bee56c36ad",
+   "bytes": 2907
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0600/legacy_ws.mat",
+   "sha256": "48b3afb2476b878f8e850dee2f471ee997c66d89f7b61e70a05180f61e6cbb0e",
+   "bytes": 94435
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0600/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0600/entry_manifest_legacy.json",
+   "sha256": "b72aa099beb9bc85b206552fed66eabcfaaa7818e67e5f68cced9ae35e0a643b",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T0800/inputs.json",
+   "sha256": "976a984e86ca794bac9fc11db5378a187dc763ac1c79f605ee5ecf51427f4ebd",
+   "bytes": 3196
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T0800/legacy_ws.mat",
+   "sha256": "5c8ad7d0025cb9e04e758a34bd3ce06c02f0ac0c2cbfe1c47f4efc4885b1b406",
+   "bytes": 95639
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T0800/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T0800/entry_manifest_legacy.json",
+   "sha256": "0a3bfd2a4f2dc2bb0c0f0b8fe2a35fed1de6328103b27351697b6e4f5cf3daec",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1245/inputs.json",
+   "sha256": "e79e9333842c7eee20338386f731b8b53bffb66f135e99aa47f35c558a300b1b",
+   "bytes": 4749
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1245/legacy_ws.mat",
+   "sha256": "95bc221204266756140e0b16973b2b1df9af68b5055c134180d723e6bce85d2b",
+   "bytes": 98645
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1245/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1245/entry_manifest_legacy.json",
+   "sha256": "b0b03131261d25b3fbc7b55a7bd8d13a605d0cee9bd4a4cd8ee3c06b31ed0dab",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1900/inputs.json",
+   "sha256": "af25f46ddbe12fd974df6d8c5bc2fa6908250a37c6f6df5e5adb5dfb7e362891",
+   "bytes": 2885
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1900/legacy_ws.mat",
+   "sha256": "63f2ed49ec648fef968cf9a0393494268b226f1dac43d408cb63bcc4cdfc36f3",
+   "bytes": 95093
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1900/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T1900/entry_manifest_legacy.json",
+   "sha256": "45a8894ce9b6d2670338b0966f9dba763838c6d33c408696a869766ef2ddc830",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T2045/inputs.json",
+   "sha256": "453e108e049da8324e466773aa27384aa5200679568aecd3b3aa24f6e66adb23",
+   "bytes": 4597
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T2045/legacy_ws.mat",
+   "sha256": "5361dbc051af0e0e3191283206018a054b623d18932385bd7670e96cf5c5b2e2",
+   "bytes": 98103
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T2045/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190325T2045/entry_manifest_legacy.json",
+   "sha256": "fac0f4193bc4f2b54354d9e8e0eb0603affe56a051fcde445eaeae72b202da75",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190330T1300/inputs.json",
+   "sha256": "085ecd33ea8b3e581d24c7a21257e207742268a1709a3700d2dccb59054cb6e1",
+   "bytes": 3212
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190330T1300/legacy_ws.mat",
+   "sha256": "d9ecef9269652ce715e81d9aa152330f655ecb4a9da1064cfe893c09ba32cb1a",
+   "bytes": 95302
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190330T1300/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190330T1300/entry_manifest_legacy.json",
+   "sha256": "89b5b29f1fe9cfa2b2970af3df32a7c4168ec1b16f5c803b4d48f89d46041e42",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T0000/inputs.json",
+   "sha256": "98534e3a96180bf6ac5c651da9c0150375934369d77628146d45e70b89c495a8",
+   "bytes": 2952
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T0000/legacy_ws.mat",
+   "sha256": "e2594ee17b4710363b80d6af08895b64a8b6a9b46f3dbe3b9d556060ae4991ad",
+   "bytes": 93944
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T0000/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T0000/entry_manifest_legacy.json",
+   "sha256": "67f1094fbff489a0218902adedab7b29860f99790de708f29071a91a4d505631",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1730/inputs.json",
+   "sha256": "492e4db8fd02dc3e4e5d24b4d7504eaae6e1e50843d2860481d0ea00540880b6",
+   "bytes": 4776
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1730/legacy_ws.mat",
+   "sha256": "b4206c20df1b704520968ae002c5d1b8f11e49ac338dd9d8bdeb9dd3a4246ad4",
+   "bytes": 99023
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1730/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1730/entry_manifest_legacy.json",
+   "sha256": "cd5e6ce607c2b4646b73ba26f085de252f7857502ae6686c9d3de0f8317c0940",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1915/inputs.json",
+   "sha256": "02fdd8fe7769ff076d2e1deea6d1968da7b233f5fd513e702f4062589dd374e3",
+   "bytes": 4604
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1915/legacy_ws.mat",
+   "sha256": "8844ca1f2c5637d8ebc75497f1bd195b4c7598d563791ce53632d11a1c25b244",
+   "bytes": 98481
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1915/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1915/entry_manifest_legacy.json",
+   "sha256": "14af4264a66cee6262e16cbb8046dd180d4ea13f96e343754b200f19a160ef0f",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1115/inputs.json",
+   "sha256": "cec2679eb836882256509f573d381bd9dfe8550348b704ddf48a03498ddb5832",
+   "bytes": 4681
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1115/legacy_ws.mat",
+   "sha256": "e04445d183bfeffc81b65f10df6b6abdcc55a6c61b76bb594e2a07db5cbd6c03",
+   "bytes": 98636
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1115/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1115/entry_manifest_legacy.json",
+   "sha256": "e1844a8ce64f66575fd629d7f6aae115c6ba9b8b0a61b2a97f5e5fd82d7b9638",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1730/inputs.json",
+   "sha256": "b83ebe28cee09a8ed20ad25076e8a43dabd3f0d32296258c8eb435e97d6a53bd",
+   "bytes": 4420
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1730/legacy_ws.mat",
+   "sha256": "03978489f432551ebd5e7ec68949a3616c2d5473f9b37983e22f1f4c40b006bd",
+   "bytes": 97947
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1730/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1730/entry_manifest_legacy.json",
+   "sha256": "8237572fcf7238ca43715a4eeb9ed9528804a5f6c56be1df73a6eb98e2bcb48a",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1930/inputs.json",
+   "sha256": "b3ca6aeeee69cf806cc2736a9f54a426867781ca791407e21c94d6a5d13fbbdd",
+   "bytes": 4440
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1930/legacy_ws.mat",
+   "sha256": "3c886f0dbc0502d379b47be06a48fb0090110157dc23211a3af8a4005a026365",
+   "bytes": 97599
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1930/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191102T1930/entry_manifest_legacy.json",
+   "sha256": "676d585ec62d0203bc825d741e2caccd8a2aa7cbf4bf053ccdb57fdd14ce0401",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191103T1745/inputs.json",
+   "sha256": "0d0b73273e785da576b7891e0408d485a044ae16f00fc847cb0dacd49973a68e",
+   "bytes": 4469
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191103T1745/legacy_ws.mat",
+   "sha256": "b8ca17dcf1dafc04cab8519738e134b747d0ff57b89607291653d9df7e0fa3c1",
+   "bytes": 97926
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191103T1745/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191103T1745/entry_manifest_legacy.json",
+   "sha256": "f0264f31f21a978988d909a681dd7a16ac01f890e7c3369d2ba4dc29b01b683c",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T1900/inputs.json",
+   "sha256": "77189d118a98e10ea1db8c1eb775f0b4bf285749f96ea3311c85b8cf83e2894f",
+   "bytes": 2960
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T1900/legacy_ws.mat",
+   "sha256": "7e0b5d8831cb67c9de53bce2db7d08b2f4874728d76f2c4fa67771bcd177f3a6",
+   "bytes": 95108
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T1900/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T1900/entry_manifest_legacy.json",
+   "sha256": "aca47275319ef61e43e514a78b6928fd3cac88e22b81e053d135a06152ace90e",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191208T1200/inputs.json",
+   "sha256": "21543be925ce585616349464bc71c6fc59475d241bc9c59bd60446eab4cbda0c",
+   "bytes": 3184
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191208T1200/legacy_ws.mat",
+   "sha256": "c1462cfbad5b2d3c1b7c6798bb9cfcd1c942b4d05c21ed2450b1c5c67720a646",
+   "bytes": 95495
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191208T1200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191208T1200/entry_manifest_legacy.json",
+   "sha256": "6b4cb0e3818ad5be32c4b39eb121e85b8ac945299155859ad54e199b7d30aa1f",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0000/inputs.json",
+   "sha256": "ace94a9730cf60ddae0a9ad9ed955c1a5c04812278d833ddcf82147fd1b5d4a6",
+   "bytes": 2974
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0000/legacy_ws.mat",
+   "sha256": "8b1ce1008faf1924c81e4668bb5bdf6a613f84c5f465c431874a001930971053",
+   "bytes": 93822
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0000/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0000/entry_manifest_legacy.json",
+   "sha256": "61214b2658c9fe30de13b1b5bfecca7706c205d3c5f2c48c1da1d6ac4827c618",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T1100/inputs.json",
+   "sha256": "b716bb8d32ef4840e8d0aaa84c72726bd242a9dab9bae2b5f579d99eea58cd25",
+   "bytes": 3228
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T1100/legacy_ws.mat",
+   "sha256": "ffdba8748b0b39393ad84a291936d9a32f4145ebce86c6c5627056a0e00ae339",
+   "bytes": 95404
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T1100/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T1100/entry_manifest_legacy.json",
+   "sha256": "c102baa248a3d8dc1951a10cfb4a86fdaab5aa307448bf4c46acfeb39f9d4eac",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191225T0300/inputs.json",
+   "sha256": "5464da8a9e28340d963245cbb072776d49d90b12ea6b58a6832c74eb6744a59b",
+   "bytes": 3016
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191225T0300/legacy_ws.mat",
+   "sha256": "405969e28b58e6d2bc01d61ac01f2f5985b76ba6bc19bc8ac1ce9dda9ccf28bc",
+   "bytes": 94430
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191225T0300/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191225T0300/entry_manifest_legacy.json",
+   "sha256": "85c30386230d348d311869efde2b5fc8b81782e9209cfbdd0e27b225923b32d9",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191230T1015/inputs.json",
+   "sha256": "9f8962912be1d822844fe6f369ee3907127cd3f4aaf813f27374c20c86d6aa28",
+   "bytes": 4733
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191230T1015/legacy_ws.mat",
+   "sha256": "6558fb8446717dfa09ac17878f3fd0661dbe6ca3ff734d2dfdec99f412528b39",
+   "bytes": 98322
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191230T1015/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191230T1015/entry_manifest_legacy.json",
+   "sha256": "4da0b180b17fa342586bf26924c16e1919a18bbe96e67356e1a809d135360382",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190104T2045/inputs.json",
+   "sha256": "b096fbd3c3d7e8d7d0f9e5b9f9c48d0b033786c16e172cded0eb92cc181aa4ae",
+   "bytes": 4684
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190104T2045/legacy_ws.mat",
+   "sha256": "67b6372e4d795759c5de9d0504ff5e8802c2c731cf563d67e27972728c97c50a",
+   "bytes": 98146
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190104T2045/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190104T2045/entry_manifest_legacy.json",
+   "sha256": "cbd6df4ca748d8272e7ef3df730802139c3ba8baba357fa3c01016e4e1e06bc4",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190112T0700/inputs.json",
+   "sha256": "4d2a67bf6c274861f7277dab0f96f6ca74dd9f5e66a27f690d2dc8c4df9d414f",
+   "bytes": 2961
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190112T0700/legacy_ws.mat",
+   "sha256": "6beb94ab852e5ac4ad95d6632712b40edcd3506584e37cc5f7011a96a5b60ed5",
+   "bytes": 94606
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190112T0700/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190112T0700/entry_manifest_legacy.json",
+   "sha256": "a03837721300622d4629d4d8a9b6b756fc00c604277711432b5bbc30b96134c0",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190118T1245/inputs.json",
+   "sha256": "5d073dbd8ba0cf0032941b088907fe82531212f08976939040f57868d29d3faa",
+   "bytes": 4676
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190118T1245/legacy_ws.mat",
+   "sha256": "275ce7cdab4d9957b4433968d835c5b77ca60a133a5585419e06a182984a5bbd",
+   "bytes": 98254
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190118T1245/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190118T1245/entry_manifest_legacy.json",
+   "sha256": "ee3b2656a7e115c5ede7112fd0c9a2e78a3670814dd2e6cd6bf8bf9dc3847c0b",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190120T2115/inputs.json",
+   "sha256": "d2113535ab4b36a8cc0d00d3298139bf152592c5ea31dd695d415fc9a568f70f",
+   "bytes": 4732
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190120T2115/legacy_ws.mat",
+   "sha256": "dbf6f5dd2056dc53586c78e18a9a604f0f024fc1cf0d2bb1ea864061d00cb55f",
+   "bytes": 97813
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190120T2115/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190120T2115/entry_manifest_legacy.json",
+   "sha256": "98580e95b02e4895310c617fb724cfbae72902907289249da0b7294291cb773f",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190131T2300/inputs.json",
+   "sha256": "7a89b778d252b458eac4af82a19123e77ef78fd4b9b384bde37690103057b045",
+   "bytes": 2970
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190131T2300/legacy_ws.mat",
+   "sha256": "ad3335f09b5d7ffb1d8767c4305f501032d3901c876b9d3e5400ac12738c4b5e",
+   "bytes": 93716
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190131T2300/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190131T2300/entry_manifest_legacy.json",
+   "sha256": "16ac6c6b0f36acf6f1ddf2f2bb1ad70a4749708b494cef053539296d3284afb9",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190201T1015/inputs.json",
+   "sha256": "ee3d1813c8c6dc23c9f2c43d82470f919be1bd173c217ee8f24452e03a0fc8d4",
+   "bytes": 4664
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190201T1015/legacy_ws.mat",
+   "sha256": "4fd3f81745174a059b8313d541a0d3037ff1de098bd7b89c21b9458ae2f49c97",
+   "bytes": 98292
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190201T1015/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190201T1015/entry_manifest_legacy.json",
+   "sha256": "cff1839895aa6073fbe5162ada3ddff270d2e81bfa462dd725537f4aaec72dea",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0530/inputs.json",
+   "sha256": "f2398eb1983e0b9fc60638b99799180f0c1666d5d202fa1c1be0787ca3447998",
+   "bytes": 4709
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0530/legacy_ws.mat",
+   "sha256": "511fc614060a27a22706dba9557131cae45bfd8e0314627dddb1f3450a5a3d1b",
+   "bytes": 97744
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0530/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T0530/entry_manifest_legacy.json",
+   "sha256": "38154281fa11b01eedbc366774247aea7f2eac01e924cb36bfa16541ee0ea68b",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1730/inputs.json",
+   "sha256": "6bee618de6347c192afcae87287143b2fe551deac56e05f592cfb31d2700e6ec",
+   "bytes": 4561
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1730/legacy_ws.mat",
+   "sha256": "0076555e542ef35662c3bb966a672dbc1008f4f0e114261cafe96dbcb2b0377b",
+   "bytes": 97732
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1730/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190206T1730/entry_manifest_legacy.json",
+   "sha256": "6db5611d59b509b2713a1c53e1a3665ff62a69a1d9309bb0021b1b187f64cc0b",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190207T1145/inputs.json",
+   "sha256": "4b4fb610da2ffa772a0a30d3799a1c6073383ae206526da17a82562b5388b3a1",
+   "bytes": 4654
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190207T1145/legacy_ws.mat",
+   "sha256": "5e7e45be52f47a5ee846fc0a95412cb3d84004c78a5121b88356be39990cbdda",
+   "bytes": 98084
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190207T1145/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190207T1145/entry_manifest_legacy.json",
+   "sha256": "a554ba0a4966c63194aa9ba08fdedc06adc8e36a58a206ff136802b5b3e13d50",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190211T0515/inputs.json",
+   "sha256": "bbc2d79ecf0215e07c4c7e314a3f2a4e7f57d8856c0a730e98cd532b47f35371",
+   "bytes": 4676
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190211T0515/legacy_ws.mat",
+   "sha256": "732fe948dbbef9a2d56e95533046f03e0f510f9d4a784819f46dfd977ef95259",
+   "bytes": 97689
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190211T0515/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190211T0515/entry_manifest_legacy.json",
+   "sha256": "1cf98505ec366d6473890f87152db13d7ebba1da2187e0f020f77e88bb302b3e",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190214T0145/inputs.json",
+   "sha256": "cf25ff2b2eaea8c89371119459b2d8adec4ad7691cb0f0a86e43286c005c083a",
+   "bytes": 4531
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190214T0145/legacy_ws.mat",
+   "sha256": "d505e4c058e521e73d91ad897584b1485a2a48364185b5285ed7a7d3082839bb",
+   "bytes": 97499
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190214T0145/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190214T0145/entry_manifest_legacy.json",
+   "sha256": "9ae7abf02cf6329d746925e3f30e5169f08347355fd40e9ce38ceab5fe954784",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190226T1500/inputs.json",
+   "sha256": "d0672eab0e3731ef9ce7d822b3aba69b4d0c2fe1cb0eb338127a41769f4d4aea",
+   "bytes": 3169
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190226T1500/legacy_ws.mat",
+   "sha256": "d20a547eb26b267295345f639f9cb0fd6b8fac5f6aff46630116d2ce5dca9a14",
+   "bytes": 95202
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190226T1500/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190226T1500/entry_manifest_legacy.json",
+   "sha256": "068ef8cd5186c3c243072b58431c2466f8fcc6f0a8beaf8c096bcfbcaec932a6",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190227T0330/inputs.json",
+   "sha256": "8f315198f82913d6112f15e1c5f2ef0859be3528c04017e2596f42de68cfdd9e",
+   "bytes": 4465
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190227T0330/legacy_ws.mat",
+   "sha256": "69adc0dc1120f92fa8aa634f6f9f0194ce05f45460d4a8861c2a66d8c28ef626",
+   "bytes": 97251
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190227T0330/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190227T0330/entry_manifest_legacy.json",
+   "sha256": "a3898fc027d2d0bcca6ab55b427fa729c468bf8d956b047037abced03427b2b8",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190228T1500/inputs.json",
+   "sha256": "1b28f8d2c9a4fd80419916b4f5f4c09b1334efaa7f3df0e6e4a23d6edb808914",
+   "bytes": 3210
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190228T1500/legacy_ws.mat",
+   "sha256": "a0e88dec02698310ce0e55be0288bed61f5ed9b816bfd48564ecaaea6f560990",
+   "bytes": 96634
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190228T1500/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190228T1500/entry_manifest_legacy.json",
+   "sha256": "343d232ef6aa28a085875c2ed120ddc7a98c1c04cbd708c4eefca5b058792a46",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190305T2245/inputs.json",
+   "sha256": "e4caa04ff3cdaa5ff81904996b462c18c0a2a5009c600a4d8fcdedc76920915f",
+   "bytes": 4792
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190305T2245/legacy_ws.mat",
+   "sha256": "7a11cd454e5c26df384509ca6d82957d6eea06b148f25f65ff04db6e14679f11",
+   "bytes": 97988
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190305T2245/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190305T2245/entry_manifest_legacy.json",
+   "sha256": "12bbc43cfa1f91691c9ca878be57ea2e597537988cc67b1361aef368613e0630",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190310T2030/inputs.json",
+   "sha256": "54d73c261ed8864b4f6ee3e300a2232348cd0bbbc64d0afd0fb8667a3945cda9",
+   "bytes": 4736
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190310T2030/legacy_ws.mat",
+   "sha256": "49e57795e18f6641f3eb5cf9aadac7f6ecf40c17621c162b7d07f7d95188cb78",
+   "bytes": 98352
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190310T2030/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190310T2030/entry_manifest_legacy.json",
+   "sha256": "ff30aa627cb5e57ca4f8aed7193ac163688bb7382a4ebae4f6df2bb1e5e87982",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0500/inputs.json",
+   "sha256": "5a98e0750a8fe562f2b2cbbca58326de6021713371dc0ec0a73184e74777d78e",
+   "bytes": 2884
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0500/legacy_ws.mat",
+   "sha256": "058f9b2d6bbdd45dd01756fd3f3bc624219d0fbe4edf6016351fd326448f6fbe",
+   "bytes": 94254
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0500/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190317T0500/entry_manifest_legacy.json",
+   "sha256": "d55963acce9513274a781066393fa01b7bf049cb2d9af216b8304cc4d678d602",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190324T2015/inputs.json",
+   "sha256": "4d0ae908b07af9d087788a7af7a015d39391743048c9dd2a102bb3971fe5119e",
+   "bytes": 4672
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190324T2015/legacy_ws.mat",
+   "sha256": "a43d5370ef5756009f7c7c737eb5ca30c50a5f5f898da4c27e1bfd523457e2a3",
+   "bytes": 98124
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190324T2015/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20190324T2015/entry_manifest_legacy.json",
+   "sha256": "e3b07248e1642a782b10d2522fc2168b40425dfb0634348c60ed972dd9cbde8a",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1500/inputs.json",
+   "sha256": "f74deca801443e1b91db620f631a0952adafbe55bc064a62f9cb0e3824474d88",
+   "bytes": 3196
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1500/legacy_ws.mat",
+   "sha256": "a68a0734916d47331bf72f9b43e15d7b9f66fb9c2e3e784e263c75f325f1477c",
+   "bytes": 95658
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1500/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T1500/entry_manifest_legacy.json",
+   "sha256": "1cca2fe0c3653b698e4a8ac4d749ddfcd5a88526209a7609b5f715c6bb62f74e",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T2145/inputs.json",
+   "sha256": "34cab145101fbbb89bed8451a91c7c0cf1b172884261c85ded368f0d3d556569",
+   "bytes": 4772
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T2145/legacy_ws.mat",
+   "sha256": "cb838f2ff48cad4cd57cb15864014b6773539f0b5609b8aea44b9efffd37fe7a",
+   "bytes": 98650
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T2145/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191101T2145/entry_manifest_legacy.json",
+   "sha256": "21d64eee0dace357f5645cdd3bd949ba997001959693b0906644644d42c48b40",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191107T1845/inputs.json",
+   "sha256": "16fc43188d2a3e0cfc2c7b3ade0f0d04b270e5e14f9be7f75171cb592fc50dff",
+   "bytes": 4538
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191107T1845/legacy_ws.mat",
+   "sha256": "cd859615d9252caea1a99b4dd299686bf4be122c7e99c8e23ccee4710844aa7f",
+   "bytes": 97731
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191107T1845/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191107T1845/entry_manifest_legacy.json",
+   "sha256": "68a5e39e6264f15c95787b9456090b5868bdc40f87f56a4ed98d7734a5480704",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T0800/inputs.json",
+   "sha256": "875536c2a583306d86bf5dcd0f6a60a05dde4e357fb24495ef9937a30f27e860",
+   "bytes": 3200
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T0800/legacy_ws.mat",
+   "sha256": "3d4ecc3c61e26e95e74926ed8676d39f79457f4ad66ee005de065a84a9578054",
+   "bytes": 95768
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T0800/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191109T0800/entry_manifest_legacy.json",
+   "sha256": "f3e98df9731767b0ee44a2ad8608e8bd28ea1bffa7f2478cc9792eb29effde37",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191110T1400/inputs.json",
+   "sha256": "a1c9962f7445159346edaf5e7ace458e4d3dbec5d1ff7cf314a120c4d56c34bf",
+   "bytes": 3140
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191110T1400/legacy_ws.mat",
+   "sha256": "cb8d96fd8b1b8ebc9b6a4376d99cc54476d82b2fc3a344b6e4eb07c8adbf4e3a",
+   "bytes": 95574
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191110T1400/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191110T1400/entry_manifest_legacy.json",
+   "sha256": "5d5944de1b3b6d2753459363b20f9c22c87edba68aff0a9225c738179c8cc2d7",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191114T2200/inputs.json",
+   "sha256": "c18ba067eb94f8df61349a5143862284fd4a2dda959f9395acffb2302cb54019",
+   "bytes": 2967
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191114T2200/legacy_ws.mat",
+   "sha256": "dd4d293a7ecb37782ac55fad7ced8fb01f35e8dc5e6695fe6e6a18a12688defd",
+   "bytes": 94458
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191114T2200/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191114T2200/entry_manifest_legacy.json",
+   "sha256": "812a6c586724b8d7913fcc430d3d6b4011b2340013f768bbb24c3f21a09057c5",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191204T0345/inputs.json",
+   "sha256": "02e932663fa92d80ab2ab19739d9ce64f63d72785a3f61d1939a50b9bcba61b2",
+   "bytes": 4655
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191204T0345/legacy_ws.mat",
+   "sha256": "49685dea89fb51cf935c698db4a9bb03e69906668239268514e59dcc3efaa46d",
+   "bytes": 97856
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191204T0345/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191204T0345/entry_manifest_legacy.json",
+   "sha256": "cf95006ad2060dff53438bcab6b704e170bdeb9f518c412a2c2460af7306a9cc",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191211T0745/inputs.json",
+   "sha256": "e811f18b4ebae28378c93af0e8e6b36d7273e17014dd34d971e4c6b01d20a2db",
+   "bytes": 4769
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191211T0745/legacy_ws.mat",
+   "sha256": "c613cf36431b0cdc27cee0941eaf47b6f44de1b312a3a318a7033dc67f4b90b2",
+   "bytes": 98612
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191211T0745/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191211T0745/entry_manifest_legacy.json",
+   "sha256": "37dc4085e9e1e685e406f36ebca4ab394c68072b165df1b22d143bb6e75b32fb",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0400/inputs.json",
+   "sha256": "895d29558c33f64ad9814eb9cfd34d37422d339ae00b80d3a0e01328bd58d92e",
+   "bytes": 2974
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0400/legacy_ws.mat",
+   "sha256": "e294e5aed1734710662dddbcb551561ec6bcb0f7f4fc87502be1be2760f920eb",
+   "bytes": 94389
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0400/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191217T0400/entry_manifest_legacy.json",
+   "sha256": "05b15693db2757029ecc44db7542e5c5db61d0f96b5f73815908fc671b175787",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191222T0745/inputs.json",
+   "sha256": "67ae490e5c247db949549e05f00ca5c563130481fe1b328e900638fbf128b5b3",
+   "bytes": 4710
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191222T0745/legacy_ws.mat",
+   "sha256": "65e4750d648092dfb638739652924ea5d221aee4f0b33c9cc4fb4727a1765e60",
+   "bytes": 98620
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191222T0745/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191222T0745/entry_manifest_legacy.json",
+   "sha256": "15442e68395ae290c8ecede8a5aa156533552b4dfafef97d4ae3489e7867ffef",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191223T1345/inputs.json",
+   "sha256": "16ddd99cc1b3675cbc37fd72937d31e4a3810fb3ab223b3b93495843048ffb60",
+   "bytes": 4860
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191223T1345/legacy_ws.mat",
+   "sha256": "a2579ab928a858527b19c8c4c06ea7c4de839952f0b306ca83ebcf3ddac73f47",
+   "bytes": 98789
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191223T1345/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191223T1345/entry_manifest_legacy.json",
+   "sha256": "0da1b320ebc7e704cff6acfb277cc0b362add87c847539ea06b68273aaa74b0c",
+   "bytes": 3728
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191226T2345/inputs.json",
+   "sha256": "be90d08434371b1ed31750c058550de438241e5a6c0f271c98e9f55d149308e6",
+   "bytes": 4566
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191226T2345/legacy_ws.mat",
+   "sha256": "b6d80b2d4e7eb0b6927da46c696ecbee44e473f267f3bfd4c28bca57a83b1ebf",
+   "bytes": 98802
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191226T2345/exit_legacy.txt",
+   "sha256": "13d316e5e416dd4e810a8cebaa78d80612451e3898d09744ce72ce4a6dc49f92",
+   "bytes": 52
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy/20191226T2345/entry_manifest_legacy.json",
+   "sha256": "32fb60c5a76bb612584f7e327e7f149e7de6b78a30dbe95f918311b919a1c77c",
+   "bytes": 3728
+  }
+ ],
+ "outputs": [],
+ "deviations": [
+  {
+   "state": "2019-02-28 15:00",
+   "reason": "legacy run not converged in the sense of samples.season60.converged: {\"exit\": 0, \"heat_loop_converged\": false, \"cold_loop_converged\": true, \"loops\": {\"Iter_H\": 100.0, \"Iter_C\": 19.0, \"Iter_G\": 23.0}, \"main_sha256_equals_legacy\": true}"
+  },
+  {
+   "state": "2019-12-26 23:45",
+   "reason": "legacy run not converged in the sense of samples.season60.converged: {\"exit\": 0, \"heat_loop_converged\": false, \"cold_loop_converged\": true, \"loops\": {\"Iter_H\": 100.0, \"Iter_C\": 18.0, \"Iter_G\": 23.0}, \"main_sha256_equals_legacy\": true}"
+  }
+ ],
+ "fallback": null,
+ "notes": "LEG (S6a private and legacy gates) via xval/drivers/leg_run.py season; legacy states produced in /home/ef/code/ai4r-ies134-s6/leg_work/season_legacy by season-prepare / season-legacy (scan/ref_legacy_run.sh asis)",
+ "extra": {
+  "engine": {
+   "2019-01-17 19:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-17T19:00/v2025/qs@97669bb878e0",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.9251283838285945e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.0466010280651972e-09
+    }
+   },
+   "2019-01-25 17:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-25T17:00/v2025/qs@69c69aad6155",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.778750508340999e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.6415315207705135e-13,
+     "max_law_kpa2": 7.108042154868599e-09
+    }
+   },
+   "2019-01-25 22:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-25T22:00/v2025/qs@0043e907fdd0",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 5.468494407152994e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.3415046851150692e-11
+    }
+   },
+   "2019-02-06 05:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T05:00/v2025/qs@ffc44bdb75c7",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.123813092807542e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.7355895326763857e-13,
+     "max_law_kpa2": 1.2875034371973015e-11
+    }
+   },
+   "2019-02-06 06:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T06:00/v2025/qs@ab3d3961b14b",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.2970161262850423e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.7267077484793845e-13,
+     "max_law_kpa2": 1.5802470443304628e-11
+    }
+   },
+   "2019-02-06 12:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T12:45/v2025/qs@22a69561a9f5",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.0483595481273743e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2732925824820995e-11
+    }
+   },
+   "2019-02-06 16:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T16:30/v2025/qs@9f7023f4fdd6",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.58131307895491e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3798739928461146e-11
+    }
+   },
+   "2019-02-25 22:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-25T22:00/v2025/qs@0fa261c48605",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 6.19962072310538e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.3983481039758772e-11
+    }
+   },
+   "2019-03-01 22:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-01T22:00/v2025/qs@6c4503ec04c2",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 9.91824105158914e-12
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.396927018504357e-11
+    }
+   },
+   "2019-03-09 00:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-09T00:00/v2025/qs@d59b4dece8ec",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 7.284308583367046e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 3.637090628672013e-13,
+     "max_law_kpa2": 1.3571366253017914e-11
+    }
+   },
+   "2019-03-09 22:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-09T22:00/v2025/qs@4ad1d87c0fb6",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.7114922518540724e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.3869794202037156e-11
+    }
+   },
+   "2019-03-17 06:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-17T06:00/v2025/qs@b7d36f725a14",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.265521352463033e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 5.453415496958769e-13,
+     "max_law_kpa2": 1.3216094885137863e-11
+    }
+   },
+   "2019-03-25 08:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-25T08:00/v2025/qs@06c01a4c27ce",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.475781489982329e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 5.471179065352771e-13,
+     "max_law_kpa2": 1.3642420526593924e-11
+    }
+   },
+   "2019-03-25 12:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-25T12:45/v2025/qs@cf20a3c94121",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.615859166620873e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 2.8821318664995488e-09
+    }
+   },
+   "2019-03-25 19:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-25T19:00/v2025/qs@ce70f3866b6b",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 21,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.2875605237619575e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.6415315207705135e-13,
+     "max_law_kpa2": 4.0398617784376256e-10
+    }
+   },
+   "2019-03-25 20:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-25T20:45/v2025/qs@f047ce06cfcf",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 12,
+     "newton_iterations": 23,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.1841794762172925e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3073986337985843e-11
+    }
+   },
+   "2019-03-30 13:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-30T13:00/v2025/qs@a46737bfe73a",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.647829296003406e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 5.453415496958769e-13,
+     "max_law_kpa2": 1.3869794202037156e-11
+    }
+   },
+   "2019-11-01 00:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-01T00:00/v2025/qs@16f4c522b58c",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 20,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.4631793131127663e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 3.637090628672013e-13,
+     "max_law_kpa2": 1.4174439399994299e-11
+    }
+   },
+   "2019-11-01 17:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-01T17:30/v2025/qs@e67992fff871",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 18,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.769740514558548e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2732925824820995e-11
+    }
+   },
+   "2019-11-01 19:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-01T19:15/v2025/qs@9ef4761b87f4",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 18,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 5.974521914758777e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 6.190603585309873e-13,
+     "max_law_kpa2": 1.2505552149377763e-11
+    }
+   },
+   "2019-11-02 11:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-02T11:15/v2025/qs@994c33ee58aa",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 8.692802483524953e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 3.748994004126871e-09
+    }
+   },
+   "2019-11-02 17:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-02T17:30/v2025/qs@1d35c6c28189",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 20,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.7778590605476126e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.9665159217984183e-13,
+     "max_law_kpa2": 1.3201884030422661e-11
+    }
+   },
+   "2019-11-02 19:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-02T19:30/v2025/qs@618255f55532",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 18,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 5.5683683626035517e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.9309887850104133e-13,
+     "max_law_kpa2": 1.2164491636212915e-11
+    }
+   },
+   "2019-11-03 17:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-03T17:45/v2025/qs@e7aa97967717",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 19,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.484181515824361e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.957634137601417e-13,
+     "max_law_kpa2": 1.3301360013429075e-11
+    }
+   },
+   "2019-11-09 19:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-09T19:00/v2025/qs@1d6b31bcddef",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 13,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.850699388166385e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 3.6415315207705135e-13,
+     "max_law_kpa2": 1.290345608140342e-11
+    }
+   },
+   "2019-12-08 12:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-08T12:00/v2025/qs@e8bd421dd4cc",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.724873809012695e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.7355895326763857e-13,
+     "max_law_kpa2": 1.3642420526593924e-11
+    }
+   },
+   "2019-12-17 00:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-17T00:00/v2025/qs@21846b89330b",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 2.977606500977788e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 3.637090628672013e-13,
+     "max_law_kpa2": 1.2448708730516955e-11
+    }
+   },
+   "2019-12-17 11:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-17T11:00/v2025/qs@e7cbe7e5da75",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 2.590640109329695e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.623767952376511e-13,
+     "max_law_kpa2": 1.432454155292362e-11
+    }
+   },
+   "2019-12-25 03:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-25T03:00/v2025/qs@615dee1b7fa7",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 3.272493770904775e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3796963571621745e-11
+    }
+   },
+   "2019-12-30 10:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-30T10:15/v2025/qs@11ee941bd85e",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 3.589809678807942e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3642420526593924e-11
+    }
+   },
+   "2019-01-04 20:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-04T20:45/v2025/qs@545fe1988925",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 13,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.469129943091344e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2732925824820995e-11
+    }
+   },
+   "2019-01-12 07:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-12T07:00/v2025/qs@ec9b69ce15d7",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.8160128239568192e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.1823431123048067e-11
+    }
+   },
+   "2019-01-18 12:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-18T12:45/v2025/qs@1f7c77a187e0",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.8695803603230246e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2391865311656147e-11
+    }
+   },
+   "2019-01-20 21:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-20T21:15/v2025/qs@96f647206e4d",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.992644983596838e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.922107000813412e-13,
+     "max_law_kpa2": 1.3585577107733116e-11
+    }
+   },
+   "2019-01-31 23:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-01-31T23:00/v2025/qs@80662b27b64a",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.8617330199022963e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3073986337985843e-11
+    }
+   },
+   "2019-02-01 10:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-01T10:15/v2025/qs@8749cd644f94",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 7.474292808459104e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3642420526593924e-11
+    }
+   },
+   "2019-02-06 05:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T05:30/v2025/qs@f6382c9dc9ca",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.5792876431639124e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2278178473934531e-11
+    }
+   },
+   "2019-02-06 17:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-06T17:30/v2025/qs@39d8869e5895",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 9.433952580471924e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.9257486150745535e-13,
+     "max_law_kpa2": 3.085233402089216e-09
+    }
+   },
+   "2019-02-07 11:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-07T11:45/v2025/qs@55c5fe9f83c2",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.121047061295789e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3642420526593924e-11
+    }
+   },
+   "2019-02-11 05:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-11T05:15/v2025/qs@f45d31621510",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 8.979015402170083e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.4868995751603507e-13,
+     "max_law_kpa2": 3.83124643121846e-11
+    }
+   },
+   "2019-02-14 01:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-14T01:45/v2025/qs@0708d3e36ed1",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 6.248525923927976e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.4210854715202004e-11
+    }
+   },
+   "2019-02-26 15:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-26T15:00/v2025/qs@79696f208b27",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 4.973819857182387e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 5.471179065352771e-13,
+     "max_law_kpa2": 1.8275159163749777e-09
+    }
+   },
+   "2019-02-27 03:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-27T03:30/v2025/qs@6de150a6bedf",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.1097802113189158e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 5.613287612504791e-13,
+     "max_law_kpa2": 1.3031353773840237e-11
+    }
+   },
+   "2019-02-28 15:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-02-28T15:00/v2025/qs@d081b6aabd53",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.8372824885470945e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 5.471179065352771e-13,
+     "max_law_kpa2": 1.261923898709938e-11
+    }
+   },
+   "2019-03-05 22:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-05T22:45/v2025/qs@c6d7f7a80fd1",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.877319573063493e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.973799150320701e-13,
+     "max_law_kpa2": 1.2516654379624015e-11
+    }
+   },
+   "2019-03-10 20:30": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-10T20:30/v2025/qs@70a4e0fb3d31",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 13,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.557447676115035e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3415046851150692e-11
+    }
+   },
+   "2019-03-17 05:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-17T05:00/v2025/qs@6595c7d5e6c3",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.138138213570261e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.3841372492606752e-11
+    }
+   },
+   "2019-03-24 20:15": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-03-24T20:15/v2025/qs@c5062c114a14",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.761682518642387e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 3.517186542012496e-13,
+     "max_law_kpa2": 1.2661871551244985e-11
+    }
+   },
+   "2019-11-01 15:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-01T15:00/v2025/qs@137dadd99134",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 4,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.520101656722976e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2846612662542611e-11
+    }
+   },
+   "2019-11-01 21:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-01T21:45/v2025/qs@8b6c1f45f39c",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 19,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.4025065291663455e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.873257187729905e-13,
+     "max_law_kpa2": 1.4097167877480388e-11
+    }
+   },
+   "2019-11-07 18:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-07T18:45/v2025/qs@2c1583ae7e05",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.4601600309343443e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.6770586575585185e-13,
+     "max_law_kpa2": 8.156234798661899e-09
+    }
+   },
+   "2019-11-09 08:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-09T08:00/v2025/qs@2b2154ae48af",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.128398844047818e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.623767952376511e-13,
+     "max_law_kpa2": 1.2391865311656147e-11
+    }
+   },
+   "2019-11-10 14:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-10T14:00/v2025/qs@ba2d9a0b2adc",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 5.286558077126816e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.2562395568238571e-11
+    }
+   },
+   "2019-11-14 22:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-11-14T22:00/v2025/qs@72db9c40ad49",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 4.0873149831999046e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.3145040611561853e-11
+    }
+   },
+   "2019-12-04 03:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-04T03:45/v2025/qs@b431f9946d19",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 4.620745901980038e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.4513724383723456e-13,
+     "max_law_kpa2": 1.0800249583553523e-11
+    }
+   },
+   "2019-12-11 07:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-11T07:45/v2025/qs@0417acc0dca5",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.53693259810616e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.7000623958883807e-13,
+     "max_law_kpa2": 1.3947953902970767e-11
+    }
+   },
+   "2019-12-17 04:00": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-17T04:00/v2025/qs@116a193c6561",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 5.1373763830963794e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 3.623767952376511e-13,
+     "max_law_kpa2": 3.602167453209404e-10
+    }
+   },
+   "2019-12-22 07:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-22T07:45/v2025/qs@73b6bdc49cbd",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 3.48205951468025e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.2192913345643319e-11
+    }
+   },
+   "2019-12-23 13:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-23T13:45/v2025/qs@1cdecb801c66",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 14,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 4,
+     "max_mismatch_pu": 2.8425338264507515e-14
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 4,
+     "max_balance": 5.684341886080801e-13,
+     "max_law_kpa2": 1.3216094885137863e-11
+    }
+   },
+   "2019-12-26 23:45": {
+    "converged": true,
+    "identity": "derived/legacy-inject/2019-12-26T23:45/v2025/qs@21b060c7e44a",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 18,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 7,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 3.950422472012925e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.7777780076121417e-13,
+     "max_law_kpa2": 1.3397283282756689e-11
+    }
+   }
+  },
+  "legacy": {
+   "2019-01-17 19:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-25 17:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-25 22:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 05:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 06:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 12:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 16:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-25 22:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-01 22:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-09 00:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 20.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-09 22:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-17 06:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-25 08:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-25 12:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-25 19:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 20.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-25 20:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 22.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-30 13:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-01 00:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-01 17:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-01 19:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-02 11:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-02 17:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 30.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-02 19:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-03 17:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 27.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-09 19:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-08 12:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-17 00:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 21.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-17 11:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 17.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-25 03:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 17.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-30 10:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-04 20:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-12 07:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-18 12:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-20 21:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-01-31 23:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-01 10:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 05:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-06 17:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-07 11:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-11 05:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-14 01:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-26 15:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-27 03:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-02-28 15:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 100.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": false,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": false
+   },
+   "2019-03-05 22:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-10 20:30": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 17.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-17 05:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 17.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-03-24 20:15": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-01 15:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-01 21:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-07 18:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-09 08:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-10 14:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 19.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-11-14 22:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-04 03:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-11 07:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-17 04:00": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-22 07:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-23 13:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": true
+   },
+   "2019-12-26 23:45": {
+    "exit": 0,
+    "exit_line": "EXIT=0 host=ef tlim=900 blas_threads=1 variant=asis",
+    "workspace": true,
+    "main_sha256_equals_legacy": true,
+    "loops": {
+     "Iter_H": 100.0,
+     "Iter_C": 18.0,
+     "Iter_G": 23.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "heat_loop_converged": false,
+    "cold_loop_converged": true,
+    "default_tolerances": true,
+    "converged": false
+   }
+  },
+  "solve_options": {
+   "thermal": {
+    "tol_q": 1e-11,
+    "tol_T": 1e-10,
+    "max_outer": 400,
+    "tol_hyd_mass": 1e-12,
+    "tol_hyd_law_rel": 1e-13,
+    "max_newton": 50,
+    "m_init": 10.0,
+    "dg_floor_rel": 1e-09,
+    "anderson": 4,
+    "relax": 1.0,
+    "stall_outer": 40,
+    "friction_tol": 1e-13,
+    "friction_max_iter": 100
+   },
+   "gas": {
+    "tol_flow": 1e-09,
+    "tol_law_rel": 1e-13,
+    "max_it": 60,
+    "f_init": 100.0,
+    "dg_floor_rel": 1e-09
+   },
+   "electric": {
+    "tol": 1e-10,
+    "max_it": 30,
+    "enforce_q_lims": false,
+    "qlim_tol": 1e-08,
+    "start": "case",
+    "max_qlim_rounds": 20
+   },
+   "thermal_solver": "decoupled",
+   "thermal_fallback": true
+  },
+  "reference_production": "scan/ref_legacy_run.sh <work>/<ts> asis (unmodified legacy MAIN.m through scan/build_entry_cli.py + scan/demo_io.build_entry (DERIVED-LEGACY-INJECT: row 1 of the seven time-series matrices replaced, MAIN.m byte-identical, abc 1) and adapters/octave/run_legacy_demo.m; GNU Octave + MATPOWER of env ai4r-ies-core; default stopping tolerances)",
+  "inputs_reader": "iescore.ies134.npz_inputs(raw, npz, ts, wtpv='v2025', q_rule='qs'); build_case(inp, topology='DEMO'); profile legacy",
+  "work_dir": "/home/ef/code/ai4r-ies134-s6/leg_work/season_legacy",
+  "demo_sha256": {
+   "Cdata.m": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "EB_GB_TS_EC.m": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "Edata.m": "0c7c2557c132c5da087a4743529532de9df04bef171bd0722b44cd2cb23f5922",
+   "Gdata.m": "f1a8aa9adda4c28b2f332ed1505ee2a50956048a1f4169f6e39566a335a9b2a6",
+   "Hdata.m": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "MAIN.m": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "WT_PV_ES_P2G.m": "1fe83da41b24b5ea878e274b746d1d92818e7e93ed2ed79c4763ae8d9141ae9c",
+   "c_text.m": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "e_text.m": "f3db082d146d2fd1cbb43de520b2122297c3193e7ecc42577c25ccf6861b61cd",
+   "g_text.m": "d4c3cf302355cadc6899d097907d8659ab03c509fd69862128eb877d9711bfdc",
+   "h_text.m": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5"
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "season_gate.<locals>.compute_season_default",
+  "module": "xval.gates.leg",
+  "file": "xval/gates/leg.py",
+  "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+  "main_script": "xval/drivers/leg_run.py",
+  "main_script_sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "run_setting_exception": {
+  "setting": "iescore_M2_default",
+  "reason": "as IES134-LEG-DEFAULT: the plan's default-tolerance agreement checks the engine at its defaults"
+ }
+}

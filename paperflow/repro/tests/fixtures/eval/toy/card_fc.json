@@ -1,0 +1,140 @@
+{
+ "schema": "ai4r-method-card/1",
+ "paper_id": "toy2026",
+ "inputs": {
+  "params_sha256": "29fee23a2bf0cb1f2700d964821976fabc9bfc3476aadf65dba4e9eac413b12c",
+  "markdown_sha256": "4d3ef47cf2a0ce4f223a28e35b469d84fe0a87149aa22cad5e3099e56924f917"
+ },
+ "components": [
+  {
+   "id": "pf",
+   "kind": "formulation",
+   "role": "proposed",
+   "title": "polar power-flow equations",
+   "anchors": [
+    {
+     "page": 2,
+     "tag": "2",
+     "quote": "and the corrector is"
+    },
+    {
+     "page": 2,
+     "tag": "1",
+     "quote": "The predictor is"
+    }
+   ],
+   "rule_family": "newton",
+   "rule_params": {},
+   "jacobian": {
+    "kind": "exact",
+    "neglected_blocks": []
+   },
+   "unknowns": [
+    {
+     "block": "Va",
+     "count_formula": "n_bus - n_ref",
+     "unit": "rad"
+    },
+    {
+     "block": "Vm",
+     "count_formula": "n_pq",
+     "unit": "pu"
+    }
+   ],
+   "equations": [
+    {
+     "id": "active_balance",
+     "tag": "1",
+     "block": "P",
+     "unit": "pu"
+    },
+    {
+     "id": "reactive_balance",
+     "tag": "2",
+     "block": "Q",
+     "unit": "pu"
+    }
+   ],
+   "stop": {
+    "criterion": "residual",
+    "norm": "inf",
+    "tol_ref": "solver.tolerance"
+   },
+   "cost_model": {
+    "F": 1,
+    "J": 1,
+    "factorizations": 1,
+    "solves": 1
+   },
+   "uses": []
+  },
+  {
+   "id": "co",
+   "kind": "coordinator",
+   "role": "proposed",
+   "title": "alternating outer loop",
+   "anchors": [
+    {
+     "page": 2,
+     "tag": "2",
+     "quote": "and the corrector is"
+    },
+    {
+     "page": 2,
+     "tag": "1",
+     "quote": "The predictor is"
+    }
+   ],
+   "rule_family": "fixed_point_outer",
+   "rule_params": {},
+   "jacobian": null,
+   "unknowns": [
+    {
+     "block": "P",
+     "count_formula": "n_coupling",
+     "unit": "MW"
+    }
+   ],
+   "equations": [],
+   "stop": {
+    "criterion": "outer_change",
+    "norm": "inf",
+    "tol_ref": "solver.tolerance"
+   },
+   "cost_model": null,
+   "uses": [
+    "carrier:alpha",
+    "carrier:beta"
+   ]
+  }
+ ],
+ "experiment_matrix": [
+  {
+   "id": "e1",
+   "state": "toy_state",
+   "components": [
+    "pf",
+    "co"
+   ],
+   "x0_rule": "flat",
+   "sweep": null,
+   "paper_locator": {
+    "page": 3,
+    "locator": "Table 1"
+   }
+  }
+ ],
+ "claims": [],
+ "declared_choices": [
+  {
+   "id": "max_iter",
+   "what": "iteration cap",
+   "ledger_ref": null
+  },
+  {
+   "id": "start",
+   "what": "start rule of every experiment",
+   "ledger_ref": null
+  }
+ ]
+}

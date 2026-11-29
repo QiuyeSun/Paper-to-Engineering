@@ -1,0 +1,160 @@
+ref-v1 patch register (engine ref-v1.0, adapters/octave/ref_v1/ref_v1_engine.m)
+==============================================================================
+Derived from legacy/demo_mef/MAIN.m (sha256 feee9a28...; legacy/ is never edited, the engine reads the Demo data
+files there read-only). Every deviation from MAIN.m is one switch cfg.patch.<ID> (ref_v1_patches.m); profiles
+enable whole classes:
+  asis       no patch            - arithmetic of MAIN.m (bitwise equal to run_legacy_demo.m on abc=1..4)
+  legacy     reporting, assembly, numerical, model_handling   - legacy model, defects fixed
+  corrected  + model             - the correct model (user decision 2026-10-25: "where the Demo or the paper
+                                   is wrong, use the correct version"); a different case, label it so
+Engine-wide refactor (no class, no equation change): MAIN.m numerical section L1-646 as a function; per-iteration
+loops rewritten from O(nodes x mixing nodes x pipes) to O(pipes) with the same operation order per matrix entry
+(bitwise identical to MAIN.m, about 40x faster); plotting block omitted. Validity flags are written only and never
+change a solve path (see "Flags" below). "MAIN" = legacy/demo_mef/MAIN.m line numbers; engine line numbers are in
+the generated index at the end. Evidence tags: [F] file:line  [R] run  [S] inference  [P] paper  [T] automated test
+(adapters/octave/ref_v1/tests). Run evidence: docs/evidence/experiments/build_octave_ref/ (first build and its
+independent review), docs/evidence/experiments/fix_octave_ref/ (round 1: tests, NSTOP part b, re-runs),
+docs/evidence/experiments/heat_failures/ (legacy heat failures HF1-HF9), docs/evidence/audit/demo/ (DI-xx defects).
+
+ID     class           MAIN lines   rationale / change                                              evidence
+------ --------------- ------------ --------------------------------------------------------------- --------------------------------
+R07    reporting       565-568      WT1_P_E/CCHP_P_E were swapped (gen 2 is CCHP at bus 111, gen 3   [F] MAIN:565-568, Edata.m:130-131;
+                                    is WT1+ES7 at bus 19). Now CCHP_P/Q_E = gen 2, WT1ES7_P/Q_E =    DI-07; [T] legacy_ra test
+                                    gen 3, WT1_P_E = WT1 set point, WT1_Q_E = NaN (not attributable)
+R08    reporting       574-577      Results_E_bus accumulates co-located generators; new             [F] MAIN:574-577; DI-08
+                                    Results_E_dev [type idx bus P Q Qbus shared] + names: P per
+                                    device from set points, Q only where one device holds the
+                                    MATPOWER gen row (PV rows 19/111 hold WT1+ES7 / CCHP)
+R09    reporting       623-625      Heat loss per pipe = cp|m|((Ts_up - Ts_end) + (Tr_dn - Tr_end))  [F] MAIN:624; DI-09; paper p.10
+                                    /3.6/1000 from pipe-end temperatures (supply + return; legacy    prints 1.242 MW [P]; abc1
+                                    doubled the supply node difference, no return term).             0.9452 MW [R build_octave_ref
+                                    Same definition as ies134eval                                    3a][T]
+R10    reporting       643-645      Cold exchange signed like ies134eval cooling mode: positive =    [F] MAIN:644; DI-10; [T]
+                                    cooling lost, negative = gained from the -5 degC ground (abc1:
+                                    -0.0464 MW, legacy printed +0.0464 "loss")
+R11    reporting       391          HS1 = enthalpy-exact slack power cp(H_out - H_in - q Tr)/3.6     [F] MAIN:391; DI-11; evaluator
+                                    incl. the supply loss of H104 that enters node 1 (+0.0177 MW at  src_exact [F]; [T]
+                                    abc1). HS1_H_main_formula keeps the MAIN.m value
+RHF8   reporting       391, 408-412 HS1 from sign-restored flows (MAIN.m used the current-           heat_failures HF8 [R]: -0.589 vs
+                                    orientation H1 flow; wrong by up to 18.8 MW when H1 reverses)    -19.411 MW (2019-08-12 19:00)
+A12    assembly        138, 490     GB heat to GB(:,1) and GB gas to GB(:,2) (table columns);        [F] MAIN:138,490, EB_GB_TS_EC.m:
+                                    MAIN.m rotated GB1->N108, GB2->N117, GB3->N84                    11-13; DI-12; [T] micro-case
+A13    assembly        492          GB gas in the gas solve vector (f_loadG from load_G); MAIN.m     [F] MAIN:489-492; DI-13; [T]
+                                    solved without it (11.14 m3/h missing in the micro-case)         micro-case
+A14    assembly        31, 137,     EB/TS/EC/P2G nodes and buses from the table columns,             [F] MAIN:31,137,451-453,463,487;
+                       451-453,     accumulated (devices sharing a node add up). ref_meta.           DI-14 (paths verified correct)
+                       463, 487     A14_table_equals_main records equality with MAIN.m's literals
+N04    numerical       158-165      When a heat pipe is re-oriented its flow and previous iterate    [F] MAIN:158-165,183; DI-17;
+                                    change sign too (MAIN.m kept the sign: G = 1/(S m) < 0,          heat_failures N04 [R]; [T]
+                                    Fai = exp(+c/|m|))                                               2019-01-17 22:00 fails with
+                                                                                                     N04, N17B, NREL off, converges
+                                                                                                     with N04
+N17B   numerical       188-197      DI-17b "orientation lag": a flow that turns negative in the      heat_failures HF3 [R]; [T]
+                                    hydraulic step is re-oriented before the temperature step, so    2019-11-02 20:45 fails with
+                                    Fai = exp(-c/|m|) <= 1 and mixing rows use the current flow      N17B and NREL off, converges
+                                    directions. At a fixed point no flow is negative, so the fixed   with N17B
+                                    point is unchanged (criterion (b))
+ZG     numerical       183, 195,    Zero-flow guard. Heat (and cold when NDC removes its damping):   [T] tight 2019-01-17 22:00:
+                       526-532      |m| < zg = 1e-3 t/h uses zg in the conductance and pipe factor   gas stalls at 1.5e-7 without
+                                    (finite G; stagnant water -> T_end = Ta). Gas: |f| < zg_gas =    the gas guard (GAS_NOT_
+                                    1e-3 m3/h is floored in Re and G (zero-load leaves N108/N117:    CONVERGED at cap), converges
+                                    f -> 0 made G -> Inf and left a noise floor in inv(Y_G)). Never  in 40 with it; heat guard
+                                    active at the last iteration in the year census, so fixed        neutral (<= 1e-11 MW on the 9
+                                    points are unchanged                                             census rows that use it [R])
+NSTOP  numerical       386, 380-388 DI-19 stopping rule, two parts. (a) The heat loop also requires  (a) [T] 2019-03-26 20:15 stops
+                                    the temperature change of its thermal step <= tol.T (1e-4 K);    with a 0.065 K step and a
+                                    MAIN.m stopped on flow increments only. (b) The converged state  mixing residual 20x the T2 gate
+                                    reports the flows of the last hydraulic solve and the            without (a). (b) [T] 2019-03-29
+                                    temperatures of its thermal step; MAIN.m reports the damped      00:15 (NREL active): the damped
+                                    flow average, which misses the temperature law by up to          average misses the temperature
+                                    (1-omega)*tol on low-flow pipes. (b) can be switched off with    law 50x the gate (legacy) and
+                                    cfg.nstop_report = false (results before 2026-10-26). Neither    4.8x (corrected); [R] abc1 HS1
+                                    part moves the fixed point                                       within 1.4e-12 MW of the tight
+                                                                                                     solution with (b), 1.5e-4
+                                                                                                     without; tight states equal to
+                                                                                                     9e-13 normwise
+NREL   numerical       383          Heat loop: when the flow increment or the temperature step       [R] v0 year census: 2/35040
+                                    stops shrinking over two iterations for three iterations (a      failed per profile; [T]
+                                    cycle of the damped map), the flow averaging weight (0.5) and    2019-03-29 00:15 fails without
+                                    the temperature relaxation weight (1) halve, down to 1/16.       NREL (cap 1000), converges in
+                                    Convergence is tested on the unrelaxed step, so the fixed        43 with it; bitwise inactive
+                                    point is unchanged                                               on abc1 [T]
+NDC    numerical       101          Cold network is a tree: its hydraulic solve is exact for given   audit N03 [R]; DI-19; [T] abc1
+                                    loads, only the load-temperature coupling iterates, so the 50%   cold 18 -> 3 iterations, flows
+                                    averaging only slows it. Damping is kept where it is load-       within 1.4e-5 t/h of the tight
+                                    bearing (heat loop, gas loop)                                    solve
+NPF    numerical       458-460      MATPOWER pf.tol 1e-10 p.u. (default 1e-8 left global P balance   [T] 2019-01-25 17:00: T2-E-GLOBAL
+                                    errors of 6e-6 MW, above the 1e-6 MW T2 gate)                    6.4x the gate without NPF
+G18    numerical       56, 153,     DI-18 guards: heat cap 100 -> 1000, gas cap Inf -> 10000 (tight  [F] MAIN:56,153,460,522; DI-18;
+                       458-460, 522 tolerance: cold 5000, heat 1000, gas 20000); loops break on any   [T] 2019-01-17 22:00 with
+                                    non-finite or complex increment/state (Octave's max ignores      reporting+assembly: NaN breaks
+                                    partial NaN); runpf success checked; quiet runpf (the option     the loop at 31 iterations with
+                                    set built at MAIN.m:458 was never passed). The caps change the   G18, runs to the cap 100
+                                    solve path of states MAIN.m would stop at 100 iterations         without
+MH1    model_handling  (none)       Prune source-free, zero-demand sub-networks hanging on a bridge  heat_failures HF7 [R]; [T]
+                                    pipe: continuity forces m = 0 there. Pruned pipes report m = 0,  2019-04-01 00:00: 79 nodes
+                                    pruned nodes T = NaN (undefined, flagged). Identity mapping      pruned, CONVERGED; NONFINITE
+                                    (bitwise neutral) when nothing is pruned                         without MH1
+MHZ    model_handling  218-243,     A heat node with no supply inflow gets T = Ta (m -> 0+ limit);   HF9 [R]; [T] 2019-04-01 00:00:
+                       313-325      a non-load node with no return inflow (slack acting as a sink)   without MHZ the return system
+                                    gets Tr = To = 70 degC, instead of a singular row                is singular (rcond 0)
+M20    model           527          Gas Re = v d / nu (uG is a kinematic viscosity, m2/s); MAIN.m    [F] MAIN:480,527; DI-20; audit
+                                    multiplied by rho (Re -29%, lambda up to +8.1%)                  N02 [R]
+M21    model           547-551      GB 50028 p^2 law uses absolute pressure: source 300 kPa gauge +  [F] MAIN:478,531; DI-21; paper
+                                    101.325; Pnode_G reported gauge, Pnode_G_abs kept. Flows are     p.5 "medium pressure A" [P];
+                                    unchanged (law linear in p^2)                                    [T] abc1 282.675-314.585 kPa
+M36    model           77, 195      exact t/h -> kg/s factor 1/3.6 in the pipe exponent instead of   [F] MAIN:77,195; DI-23
+                                    0.278 (mixing weights cancel row-wise)
+MTOPO  model           433 (Edata.m CFG topology of the configuration workbook: E107 N22-N131 (Demo:  DI-01/02; user decision E-3 [U];
+                       266-268)     N79), E108 N20-N132, E109 N21-N133 (Demo swapped); asserts the   Table B1 [P]; [T] abc1
+                                    Demo rows before editing. E112 stays open                        V(N131) 0.98696
+MQ     model           438          Injected dataset rows: Q = P * Qd/Pd from the static Edata bus   A-Q, ts_scan [R]; dataset has
+                                    table (0 where Pd = 0), recomputed in the engine; Demo rows      no Q [F]
+                                    abc1-4 keep timeloadQ
+M1516  model           119-121,     Zero-power fixed heat sources are junctions (type 3); MH1        [F] MAIN:119-121,394-407;
+                       394-407      prunes them if they become zero-demand leaves. Replaces the      DI-15/16; audit D02 [R]; [T]
+                                    HS2==0 -> 0.114 MW substitution with relabelling and the         derived HS2 = 0 data copy
+                                    CCHP_H==0 post-hoc zeroing (no special cases left)
+
+Flags (ref_flags; written only, never a patch):
+  status CONVERGED | FAILED with fail_reasons COLD/HEAT/GAS_NOT_CONVERGED, NONFINITE_<net>, MATPOWER_FAIL,
+         COLD_REVERSED_FLOW (a cold pipe flow below -zg: the fixed-orientation cold solver's temperatures are then
+         not a solution; derived EC device cases only)
+  validity VALID | DISPATCH_INVALID (HS1 < 0, or a heat or cold load node with net injection) | DERIVED_INPUT (patch
+         M1516 off and the DI-15/16 substitution changed a given power: HS2 = 0 solved with 0.114 MW, or CCHP_H = 0
+         zeroed; flag legacy_input_substitution). VALID means solved and dispatch-admissible; it is not a check of
+         the T3 operating limits (scan/ref_classify.py splits CONVERGED_VALID into OK / OK_WITH_LIMIT_VIOLATIONS)
+  Inputs are validated: rows of the wrong length or with non-finite values, device set points of the wrong
+  shape, non-finite, or negative for EB/GB/EC (TS is signed) are errors, never silently used.
+
+Not changed (documented): one-pass coupling order (exact under the fixed dispatch, DI-28); E112 normally open
+(r = x = 2, not modelled, user [U]); legacy cold-network hard-coded mixing (tree, correct, DI-22); ratings and
+generator limits (DI-24/25) are T3 information in scan/ref_classify.py, not solver changes; GIVEN powers and set
+points are never changed (device micro-case values are a labelled derived case).
+
+Engine line index (generated by scan/ref_patch_index.py from ref_v1_engine.m; authoritative for line numbers)
+  R07    reporting       switched at ref_v1_engine.m lines 376
+  R08    reporting       switched at ref_v1_engine.m lines 395, 404
+  R09    reporting       switched at ref_v1_engine.m lines 426
+  R10    reporting       switched at ref_v1_engine.m lines 438
+  R11    reporting       switched at ref_v1_engine.m lines 202
+  RHF8   reporting       switched at ref_v1_engine.m lines 204
+  A12    assembly        switched at ref_v1_engine.m lines 149, 306
+  A13    assembly        switched at ref_v1_engine.m lines 312
+  A14    assembly        switched at ref_v1_engine.m lines 65, 144, 263, 285, 299
+  N04    numerical       switched at ref_v1_engine.m lines 554
+  N17B   numerical       switched at ref_v1_engine.m lines 572
+  ZG     numerical       switched at ref_v1_engine.m lines 84, 91, 332, 561, 582
+  NSTOP  numerical       switched at ref_v1_engine.m lines 689, 702, 704
+  NREL   numerical       switched at ref_v1_engine.m lines 687
+  NDC    numerical       switched at ref_v1_engine.m lines 84, 91, 109
+  NPF    numerical       switched at ref_v1_engine.m lines 274, 278
+  G18    numerical       switched at ref_v1_engine.m lines 113, 278, 352, 699
+  MH1    model_handling  switched at ref_v1_engine.m lines 162
+  MHZ    model_handling  switched at ref_v1_engine.m lines 617, 658
+  M20    model           switched at ref_v1_engine.m lines 336
+  M21    model           switched at ref_v1_engine.m lines 356
+  M36    model           switched at ref_v1_engine.m lines 47
+  MTOPO  model           switched at ref_v1_engine.m lines 245
+  MQ     model           switched at ref_v1_engine.m lines 231
+  M1516  model           switched at ref_v1_engine.m lines 127, 134, 189, 193, 199

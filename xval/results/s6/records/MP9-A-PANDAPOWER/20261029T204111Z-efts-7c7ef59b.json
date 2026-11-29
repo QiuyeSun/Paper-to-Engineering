@@ -1,0 +1,229 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T204111Z-efts-7c7ef59b",
+ "gate_id": "MP9-A-PANDAPOWER",
+ "area": "elec_tests",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "426a1d3efaefaa3791cac03ef74d363bdb675212fd8366d3c4746529ad88386b",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "matpower/case9",
+  "file": "iescore/iescore/examples/case9_electric.json",
+  "data_status": "in_repo_elsewhere",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "electric"
+  ],
+  "file_sha256": "bd197af9eaef77c723f51cac25b31ec2ac5f2ddbd559ad8cd8da8b4facddbf9d",
+  "file_sha256_lf": "bd197af9eaef77c723f51cac25b31ec2ac5f2ddbd559ad8cd8da8b4facddbf9d",
+  "file_pin": {
+   "sha256": "bd197af9eaef77c723f51cac25b31ec2ac5f2ddbd559ad8cd8da8b4facddbf9d",
+   "matches": true,
+   "basis": "the case's data_source"
+  }
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T20:41:08.576784Z",
+ "ended_utc": "2026-10-29T20:41:11.107747Z",
+ "command": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python -m pytest -p no:cacheprovider -rA iescore/tests/test_iescore_electric.py -k test_pandapower_cross_check_case9",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/elec_v3",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "pip_freeze_sha256": "c2bda1fd176e5cde4b46c9ac8482824f644ac047f801f293f838a300d13a7349",
+  "pip_freeze_lines": 53,
+  "pip_freeze_command": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python -m pip freeze",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "commit_short": "645279f",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/elec_v3/.xval_stamp.json",
+  "stamp_sha256": "87a4f69bf0474d3f46b9099d3d476ebcf4a406be8376a070f85c863acc2ce8ed",
+  "stamp_created_utc": "2026-10-29T20:39:39.247541Z",
+  "tree_sha256": "e37d6399f705f39ba82fa5111b1f260e2dde29722ce9b8a80f1fb5f5ecf03e15",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca"
+  }
+ },
+ "run_settings": {},
+ "states": {},
+ "quantities": {
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-10
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_slack_P_MW": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_PV_Q_Mvar": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "pytest outcome",
+  "evaluated": [
+   "el_Vm_pu",
+   "el_Va_deg",
+   "el_slack_P_MW",
+   "el_PV_Q_Mvar"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "MP9-A-PANDAPOWER gate text: the existing repository test test_pandapower_cross_check_case9 must run, not skip, on at least one server; it never ran with the gate guard under policy_v2/v3. Second logged execution of the gate, partial by construction; it cannot change the gate R3 verdict (pass, complete run 20261029T170857Z-efts-6eea28b4 of S6a-2b). Selection narrowed with -k to this test so that the guarded MP9-A-MATPOWER test of the same file does not run unlogged.",
+  "repository test: outcome only, no metric values (never a complete run)"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": null,
+ "extra": {
+  "pytest_returncode": 0,
+  "pytest_summary": "1 passed, 8 deselected, 1 warning in 1.97s",
+  "pytest_counts": {
+   "passed": 1,
+   "deselected": 8
+  },
+  "gate_tests": [
+   "test_pandapower_cross_check_case9"
+  ],
+  "gate_test_outcomes": {
+   "iescore/tests/test_iescore_electric.py::test_pandapower_cross_check_case9": "PASSED"
+  },
+  "other_gates_of_this_run": []
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": true
+ },
+ "harness": {
+  "xval_version": "1.3.0",
+  "files_sha256": "b9e736d5deca5db9e7e8cbd3da852cb4200bdc1b184ec6a49bbe7bef25fa52f8",
+  "files": 14
+ },
+ "results_root_default": true,
+ "private": false,
+ "repo_after": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "side_files": {
+  "pytest.txt": "records/MP9-A-PANDAPOWER/20261029T204111Z-efts-7c7ef59b.pytest.txt"
+ }
+}

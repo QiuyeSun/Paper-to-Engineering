@@ -1,0 +1,584 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 method card",
+ "description": "Written by agent session A, checked by kit/cardcheck.py, approved by a human. Never holds printed result values; claims hold no numbers.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "paper_id",
+  "inputs",
+  "components",
+  "experiment_matrix",
+  "claims",
+  "declared_choices"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-method-card/1"
+  },
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{2,63}$"
+  },
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "params_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "markdown_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "params_sha256",
+    "markdown_sha256"
+   ]
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/component"
+   },
+   "minItems": 1
+  },
+  "experiment_matrix": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/matrix_entry"
+   },
+   "minItems": 1
+  },
+  "claims": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/claim"
+   }
+  },
+  "declared_choices": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/choice"
+   }
+  },
+  "notes": {
+   "type": "string",
+   "maxLength": 2000
+  }
+ },
+ "$defs": {
+  "anchor": {
+   "type": "object",
+   "properties": {
+    "page": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "tag": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,11}$"
+    },
+    "locator": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "quote": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 160
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "page",
+    "quote"
+   ],
+   "anyOf": [
+    {
+     "required": [
+      "tag"
+     ]
+    },
+    {
+     "required": [
+      "locator"
+     ]
+    }
+   ]
+  },
+  "rule_param": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.+\\-*/() ]{1,40}$"
+      }
+     ]
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "anchor"
+   ]
+  },
+  "component": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "kind": {
+     "enum": [
+      "iteration_scheme",
+      "formulation",
+      "coordinator",
+      "case_transform"
+     ]
+    },
+    "role": {
+     "enum": [
+      "proposed",
+      "baseline"
+     ]
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "anchors": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/anchor"
+     },
+     "minItems": 1
+    },
+    "rule_family": {
+     "enum": [
+      "newton",
+      "damped_newton",
+      "lm",
+      "two_step",
+      "fixed_point_outer",
+      "none"
+     ]
+    },
+    "rule_params": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/rule_param"
+     }
+    },
+    "jacobian": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "kind": {
+         "enum": [
+          "exact",
+          "paper"
+         ]
+        },
+        "neglected_blocks": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rows": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+           },
+           "cols": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+           },
+           "anchor": {
+            "$ref": "#/$defs/anchor"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "rows",
+           "cols",
+           "anchor"
+          ]
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "neglected_blocks"
+       ]
+      }
+     ]
+    },
+    "unknowns": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "block": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+       },
+       "count_formula": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_ +\\-*/()]{1,80}$"
+       },
+       "unit": {
+        "type": "string",
+        "maxLength": 32
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "block",
+       "count_formula",
+       "unit"
+      ]
+     }
+    },
+    "equations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+       },
+       "tag": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,11}$"
+       },
+       "block": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+       },
+       "unit": {
+        "type": "string",
+        "maxLength": 32
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "tag",
+       "block",
+       "unit"
+      ]
+     }
+    },
+    "stop": {
+     "type": "object",
+     "properties": {
+      "criterion": {
+       "enum": [
+        "residual",
+        "step",
+        "gradient",
+        "outer_change"
+       ]
+      },
+      "norm": {
+       "enum": [
+        "inf",
+        "2",
+        "1"
+       ]
+      },
+      "tol_ref": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 96
+      },
+      "strict": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "criterion",
+      "norm",
+      "tol_ref"
+     ]
+    },
+    "cost_model": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "F": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "J": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "factorizations": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "solves": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "F",
+        "J",
+        "factorizations"
+       ]
+      }
+     ]
+    },
+    "uses": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9_]*|library:[a-z_]+|carrier:[a-z]+)$"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "role",
+    "anchors",
+    "rule_family",
+    "rule_params",
+    "unknowns",
+    "equations",
+    "stop",
+    "uses"
+   ]
+  },
+  "matrix_entry": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "state": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+     },
+     "minItems": 1
+    },
+    "x0_rule": {
+     "type": "string",
+     "pattern": "^(flat|case|scaled:[0-9]+(\\.[0-9]+)?|registered:[A-Za-z0-9_.-]{1,48})$"
+    },
+    "sweep": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "axis": {
+         "enum": [
+          "x0_scale",
+          "load_scale",
+          "tolerance",
+          "start"
+         ]
+        },
+        "values_ref": {
+         "type": "string",
+         "maxLength": 96
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "axis",
+        "values_ref"
+       ]
+      }
+     ]
+    },
+    "paper_locator": {
+     "type": "object",
+     "properties": {
+      "page": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "locator": {
+       "type": "string",
+       "maxLength": 120
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "page",
+      "locator"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "state",
+    "components",
+    "x0_rule"
+   ]
+  },
+  "claim": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+    },
+    "kind": {
+     "enum": [
+      "same_fixed_point",
+      "fewer_iterations",
+      "order_at_least",
+      "converges_where_baseline_fails",
+      "identity",
+      "equivalence"
+     ]
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+     },
+     "minItems": 1
+    },
+    "states": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+     },
+     "minItems": 1
+    },
+    "compare_to": {
+     "type": "string",
+     "pattern": "^([a-z][a-z0-9_]*|reported:[A-Za-z0-9_.\\[\\]:-]+)$"
+    },
+    "order_ref": {
+     "type": "string",
+     "pattern": "^([a-z][a-z0-9_]*|policy:[A-Za-z0-9_.-]+)$"
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "statement": {
+     "type": "string",
+     "maxLength": 300,
+     "pattern": "^[^0-9]*$"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "components",
+    "states",
+    "compare_to"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "order_at_least"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "order_ref"
+      ]
+     }
+    }
+   ]
+  },
+  "choice": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+    },
+    "what": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 200
+    },
+    "component": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "ledger_ref": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "string",
+       "maxLength": 96
+      }
+     ]
+    },
+    "options": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 60
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "what",
+    "ledger_ref"
+   ]
+  }
+ }
+}

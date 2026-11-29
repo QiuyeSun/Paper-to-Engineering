@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iescore"
+version = "0.4.0.dev0"
+description = "Pure-Python multi-energy flow engine (electricity, gas, heat, cold) for the IES134 benchmark and other systems"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+# numpy >= 1.22: np.nanmax(..., initial=) in thermal.py / sweep.py (numpy 1.21 raises TypeError).  The floor was run:
+# the whole iescore suite passes with python -I under python 3.9, numpy 1.22.4, scipy 1.7.3 (S6a-1 ENG-fix, gpu-host)
+dependencies = ["numpy>=1.22", "scipy>=1.7"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent",
+               "License :: OSI Approved :: Apache Software License"]
+
+[project.optional-dependencies]
+cross = ["pandapower>=2.13"]
+test = ["pytest>=7", "pyyaml>=5.4"]   # pyyaml: the gates-file tests read cases/gates_v1.yaml (without it: embedded gates)
+schema = ["jsonschema>=4"]   # optional second check of iescore-case v2 files (the loader does not need it)
+
+[project.scripts]
+iescore = "iescore.cli:main"
+
+[tool.setuptools]
+packages = ["iescore", "iescore.solvers"]
+
+[tool.setuptools.package-data]
+iescore = ["examples/*.json", "examples/*.txt", "schema/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

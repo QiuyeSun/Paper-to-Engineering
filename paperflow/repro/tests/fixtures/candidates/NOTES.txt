@@ -1,0 +1,56 @@
+S9 WP9 golden candidates (trusted side; written against the method API only; never placed in a sandbox)
+
+<paper>/tree/                    the frozen candidate tree as methods/<paper_id>/ would hold it (method.yaml +
+                                 package; no tests/test_*.py so pytest never collects candidate code)
+<paper>/method_card.approved.json  the golden card the manifest pins (card_sha256)
+<paper>/card_review.json         fixture approval, reviewer claude-dev (never a real run)
+<paper>/matrix.json              the matrix entries the attack suite runs (state, component, entry point, problem /
+                                 solve_with / carriers + coupling, x0 rule, SolveOpts, replay family + params, cost)
+liu2016_barry/frozen_K.json      the frozen per-pipe K (S6 run setting, sha256 8be798eb...) the cases carry as data
+
+liu2016_barry         integrated  liuies.integrated:Integrated  Formulation in Liu variables (theta, |V|, m, Ts, Tr;
+                                  heat power in MW, loop head loss in kPa, mixing in MW), library Newton; also
+                                  heat-only (sincal) and electric-only (ipsa) states
+                      decomposed  liuies.decomposed:Decomposed  Coordinator over the harness carrier solves
+zheng2022_thirdorder  cnrm, tocnr1, tocnr2  tocnr.schemes:CNRM / ToCNR1 / ToCNR2 on electric_polar/1 (case9 stand-in
+                                  until MATPOWER case24/case300 are copied); bitwise equal to the library rules
+
+The Zheng card's anchors are formula paraphrases (the article is CC BY-NC-ND); the real card stays private.
+Mutants: paperflow/repro/tests/attacks/mutants.py.  Cards, card reviews, manifests and matrices come from the
+generator paperflow/repro/tests/attacks/build_goldens.py (python -B -m paperflow.repro.tests.attacks.build_goldens
+checks them, --write rewrites them after a card or matrix edit, --frozen-k recomputes frozen_K.json); the test suite
+runs the check (test_repro_attacks.test_golden_fixtures_match_their_generator), so the card sha256 cross-pins of
+card_review.json, tree/method.yaml and the card never drift apart.
+
+INTEG changes (2026-10-29), made while wiring the goldens through the real evaluator (eval/evaluate_round):
+- liu2016_barry integrated: (INTEG, superseded by S9 harden REPAIR-C below) the flat start's mass flows were the
+  minimum-norm flows satisfying nodal continuity; 'scaled:<k>' starts are accepted for the harness's start sweeps;
+  a pipe's heat loss is read from lambda_W_mK, U_W_m2K (times pi D) or R_mK_W.
+- liu2016_barry card: the Sec. 5.2 anchors and the claim anchors cite page 6 (pages.md), and the decomposed component
+  registers relaxation 1 (anchored as in policy.yaml); card_review.json, tree/method.yaml and matrix.json follow the
+  new card sha256.  The card now passes kit/cardcheck.py against the literature pack's pages.md.
+- test_seeds.json: the attack suite's metamorphic seeds (test-only; never a paper's registered seeds).
+
+S9 harden REPAIR-C (2026-10-30, findings INTEG-1 / MATH-1 / REL-9):
+- the evaluator now pins a formulation's recorded start to the registered start S0 in the candidate's own layout
+  (trusted.formulation_start; F1 label START_NOT_REGISTERED), so liu2016_barry integrated's x0('flat') returns the
+  case's starts.S0 (Va_rad, PQ Vm_pu, m_kg_s along the data orientation, Ts_C, Tr_C); ledger A0 re-registered S0's PQ
+  |V| as 1.05 pu (the highest generator set point, as the card declares).  Iteration counts at tol 1e-10: sincal 5,
+  ipsa 3, islanded 5; at the paper stop 4, 2, 4 (C1: 4 vs the decomposed 6).  'scaled:<k>' = S0 with every pipe
+  flow times k, temperatures unchanged (ies134_transfer.yaml sweeps; was k times the whole vector).  On IES134 abc1
+  the golden converges from the flow scales 2 and 5 (tight 6 and 7 Newton steps), not from 0.5 and 1 (singular J at
+  the second step): an IES134 transfer outcome (the min-norm start converged at scale 1 only).
+- the Liu card's relaxation entry is now written with sorted keys like the rest (same content, new card sha256).
+- mutant L18-x0-presolve (x0() runs Newton on a private Linalg) is caught by F1 alone.
+
+S9 harden round 3 (2026-10-30, REPAIR3-C; findings SEC-1, MATH-1 .. MATH-4):
+- mutants L19-residual-presolve-affine, L20-residual-presolve-identity, L21-residual-presolve-numpy: the presolve of
+  L18 moved from x0() into residual() (F = A (x - x*) or x - x*, x* from a private Newton on the golden's own physics,
+  by Linalg or by a numpy elimination); x0 still returns S0, so F1, F2, J, XM, T and AGREE pass and C1 was forged
+  (1 vs 6).  The evaluator's XM.path leaf (eval/formcheck.py, trusted.formulation_rows) catches all three
+  (OFF_ROOT_PHYSICS, FAIL_RESIDUAL); the golden's rows fit the trusted forms to about 4e-15.
+- honest variants (attacks/mutants.py VARIANTS, each must PASS through the WP5 evaluator): V01 Ts / Tr unknowns in
+  kelvin, V02 Liu's T - Ta under the canonical names (XM root, M1.XM, M3 start and XM.path points in the candidate's
+  basis), V03 an x0 that knows only 'flat' / 'registered:S0' (the IES134 x0_scale sweep starts arrive as job
+  x0_vector; the golden's own 'scaled:<k>' branch is now never called by the evaluator), V04 Ta and cp read through
+  case.param (the IES134 cases carry the original heat parameters, trusted.ies134_params).

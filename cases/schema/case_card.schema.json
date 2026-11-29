@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai4r-ies134.invalid/schema/case_card.schema.json",
+  "title": "AI4R-IES134 case card v2",
+  "description": "One entry of cases/registry.yaml. Every modified run is a labelled derived case; same-implementation agreement is not independent truth. v2 (2026-10-25) is additive, so every v1 card stays valid: per-edit change_class (reporting | assembly | numerical | model_handling | model), status 'planned', optional `limits` with source and source_disputed, assumption IDs such as A-IES-M1 and A0′-W2N4, engine-profile ids (ref-v1/, iescore/) and research-question cards (research/). Cards that set card_version: 2 must give every edit a change_class unless the edit is pure instrumentation. v2.1 (2026-10-25, additive): edit.patch names the engine patch (checked against the ref-v1 patch register; an edit with a patch is never exempt from change_class); assumption IDs accept a lowercase tail (A-G3cal) and need a set number before a prime.",
+  "type": "object",
+  "required": ["id", "kind", "family", "role", "title", "base", "input_differences", "topology", "q_rule", "cold_rule",
+               "wtpv_version", "dispatch", "control_mode", "evidence", "status", "status_basis", "used_by"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^(legacy|paper_2026|paper_2019|dataset|derived|method|ref-v1|iescore|research)/[A-Za-z0-9._:+-]+(/[A-Za-z0-9._:+-]+)*$"},
+    "card_version": {"enum": [1, 2], "description": "absent = 1"},
+    "aliases": {"type": "array", "items": {"type": "string"}},
+    "family_label": {"type": "string"},
+    "kind": {"enum": ["case", "family", "data", "target", "study"]},
+    "family": {"enum": ["legacy", "paper", "dataset", "derived", "method", "research"]},
+    "role": {"enum": ["baseline", "reference-target", "data-identity", "regression-reference", "paper-reconstruction",
+                      "derived-probe", "derived-numerical", "derived-control", "sensitivity", "scan", "method-check",
+                      "reference-engine", "research-question"]},
+    "title": {"type": "string", "minLength": 5},
+    "base": {"type": ["string", "null"]},
+    "data_ref": {"type": "string"},
+    "engine": {"type": "object", "required": ["id"],
+               "properties": {"id": {"type": "string"}, "version": {"type": "string"},
+                              "profile": {"enum": ["legacy", "corrected"]}}},
+    "timestamp": {"type": "string"},
+    "row_selector": {"type": "string"},
+    "input_differences": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
+    "injection_rule": {"type": "string"},
+    "topology": {"$ref": "#/$defs/topology"},
+    "q_rule": {"$ref": "#/$defs/q_rule"},
+    "cold_rule": {"$ref": "#/$defs/cold_rule"},
+    "wtpv_version": {"$ref": "#/$defs/wtpv_version"},
+    "dispatch": {"$ref": "#/$defs/dispatch"},
+    "control_mode": {"$ref": "#/$defs/control_mode"},
+    "parameters": {"type": "object"},
+    "instance_id_template": {"type": "string"},
+    "instances": {"type": "array", "items": {"type": "object"}},
+    "outcome_enum": {"const": "outcome_taxonomy"},
+    "verification": {"type": "string"},
+    "key_results": {"type": "object"},
+    "matches": {"type": "string"},
+    "residuals": {"type": "array", "items": {"type": "string"}},
+    "reported": {"type": "object", "additionalProperties": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}},
+    "reported_excluded": {"type": "object"},
+    "reported_known_issues": {"type": "array", "items": {"type": "string"}},
+    "data": {"type": "object"},
+    "realizations": {"type": "array", "items": {"type": "string"}},
+    "consistent_realizations": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"$ref": "#/$defs/assumption_id"}},
+    "deviations": {"type": "array", "items": {"$ref": "#/$defs/deviation"}},
+    "limits": {"type": "array", "items": {"$ref": "#/$defs/limit"}},
+    "acceptance": {"type": "array", "items": {"$ref": "#/$defs/criterion"}},
+    "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+    "status": {"enum": ["verified", "diagnostic", "planned"]},
+    "status_basis": {"type": "string", "minLength": 10},
+    "used_by": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["card_version"], "properties": {"card_version": {"const": 2}}},
+      "then": {"properties": {"input_differences": {"items": {"anyOf": [
+        {"required": ["change_class"]},
+        {"properties": {"action": {"const": "instrument"}}}
+      ]}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "planned"}}},
+      "then": {"not": {"required": ["key_results"]}}
+    }
+  ],
+  "$defs": {
+    "change_class_id": {"enum": ["reporting", "assembly", "numerical", "model_handling", "model"]},
+    "edit": {
+      "type": "object",
+      "required": ["file", "lines", "action", "detail"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string"},
+        "lines": {"type": "string"},
+        "action": {"enum": ["comment_out", "replace_text", "swap_from_bus", "insert_after", "append_assignment",
+                            "inject_row1", "set_value", "tolerance", "instrument", "profile_switch"]},
+        "detail": {"type": "string"},
+        "evidence": {"type": "string"},
+        "patch": {"description": "engine patch ID(s) implementing this edit (ref-v1: adapters/octave/ref_v1/ref_v1_patches.m); validate_cases.py checks ID and change_class against that register", "anyOf": [{"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"}, {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$"}}]},
+        "issue": {"type": "string", "pattern": "^(DI-[0-9]{2}[a-z]?|HF[0-9]+|MH[0-9]+|ZG|N0[0-9])(,\\s*(DI-[0-9]{2}[a-z]?|HF[0-9]+|MH[0-9]+|ZG|N0[0-9]))*$"},
+        "change_class": {
+          "description": "reporting: output/derived quantities only; assembly: how inputs enter the solve; numerical: solver path, the fixed point is kept; model_handling: well-posedness treatment of degenerate states; model: changes the modelled system or its equations (a new case). Several classes when one edit mixes them (ZG = numerical + model_handling).",
+          "anyOf": [
+            {"$ref": "#/$defs/change_class_id"},
+            {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/change_class_id"}}
+          ]
+        }
+      }
+    },
+    "topology": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"enum": ["DEMO", "HYBRID", "CFG", "E107CFG", "NA", "UNDETERMINED"]},
+        "E107": {"type": "string"}, "E108": {"type": "string"}, "E109": {"type": "string"}, "E112": {"type": "string"},
+        "detail": {"type": "string"}
+      }
+    },
+    "q_rule": {
+      "type": "object", "required": ["id"], "additionalProperties": false,
+      "properties": {"id": {"enum": ["demo_timeloadQ_row", "static_Qd", "qs", "q1", "scaled_row1_const_pf", "parameterized",
+                                      "not_applicable", "undetermined"]},
+                     "detail": {"type": "string"}}
+    },
+    "cold_rule": {
+      "type": "object", "required": ["id"], "additionalProperties": false,
+      "properties": {"id": {"enum": ["demo_time_cload_row", "static_Cdata", "workbook_full_precision", "scaled_row1",
+                                      "parameterized", "not_applicable", "undetermined"]},
+                     "detail": {"type": "string"}}
+    },
+    "wtpv_version": {
+      "type": "object", "required": ["id"], "additionalProperties": false,
+      "properties": {"id": {"enum": ["demo_row_v2025_3dp", "demo_static_WT_2dp", "v2025_full", "v2026_full", "parameterized",
+                                      "not_applicable", "undetermined"]},
+                     "detail": {"type": "string"}}
+    },
+    "dispatch": {
+      "type": "object", "required": ["id"], "additionalProperties": false,
+      "properties": {"id": {"enum": ["demo_fixed", "demo_fixed_plus_setpoints", "dc_ebm", "dc_ebm_cap", "case_specific",
+                                      "parameterized", "not_applicable", "undetermined"]},
+                     "detail": {"type": "string"}}
+    },
+    "control_mode": {
+      "type": "object", "required": ["id"], "additionalProperties": false,
+      "properties": {"id": {"enum": ["legacy_one_pass", "dc_ebm", "dc_ebm_cap", "unified_newton_2019", "honglin_sequential",
+                                      "independent_solve", "pandapipes_demo_law", "electric_cpf", "not_applicable", "undetermined"]},
+                     "detail": {"type": "string"}}
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["path", "host", "class"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "host": {"enum": ["local", "compute-host", "gpu-host"]},
+        "class": {"$ref": "#/$defs/evidence_class"},
+        "note": {"type": "string"}
+      }
+    },
+    "evidence_class": {"type": "string", "pattern": "^\\[(F|U|P|S|R|W)\\](\\+\\[(F|U|P|S|R|W)\\])*$"},
+    "assumption_id": {
+      "description": "A-<GROUP>[-<SUB>...] (A-E1, A-IES-M1; the vsi2019 code IDs A-G3cal and A-E1v keep their lowercase tail) or a set-scoped deviation ID A<n>′-<TAG> (A0′-W2N4); a prime needs a set number (A′-X is invalid); ASCII ' is accepted for ′",
+      "type": "string",
+      "pattern": "^A(-|[0-9]+[′']-)[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
+    },
+    "deviation": {
+      "type": "object",
+      "required": ["id", "assumption", "spec", "code", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^DEV-[A-Z0-9]+-[0-9]{2}$"},
+        "assumption": {"type": "string"},
+        "assumption_id": {"$ref": "#/$defs/assumption_id"},
+        "spec": {"type": "string"},
+        "code": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    },
+    "limit": {
+      "type": "object",
+      "required": ["quantity", "source", "source_disputed"],
+      "additionalProperties": false,
+      "properties": {
+        "gate_id": {"type": "string", "pattern": "^T3-[LI]-[A-Z0-9-]+$"},
+        "quantity": {"type": "string"},
+        "bounds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": ["number", "null"]}},
+        "unit": {"type": "string"},
+        "source": {
+          "type": "object", "required": ["class", "ref"], "additionalProperties": false,
+          "properties": {"class": {"$ref": "#/$defs/evidence_class"}, "ref": {"type": "string"}}
+        },
+        "source_disputed": {"type": "boolean"},
+        "enforcement": {"enum": ["enforce", "inform", "none"]},
+        "note": {"type": "string"}
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "required": ["id", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*[0-9]+$"},
+        "rule": {"type": "string", "minLength": 10},
+        "preregistered": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    },
+    "outcome_class": {
+      "description": "ts_scan outcome taxonomy (registry.yaml outcome_taxonomy); first match wins",
+      "enum": ["CRASH", "TIMEOUT", "NAN", "MATPOWER_FAIL", "SILENT_ITER_CAP", "SILENT_BAD_STATE", "OK_WITH_LIMIT_VIOLATIONS", "OK"]
+    }
+  }
+}

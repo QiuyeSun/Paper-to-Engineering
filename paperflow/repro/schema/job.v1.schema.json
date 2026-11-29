@@ -1,0 +1,1780 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 untrusted job documents",
+ "description": "The driver's input (ai4r-s9-job/1, passed as --opts) and its outputs outcome.json (ai4r-s9-outcome/1), counters.json (ai4r-s9-counters/1), audit_events.json (ai4r-s9-audit/1) and probe.json (ai4r-s9-probe/1); the document kind is selected by its schema field.",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-job/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "paper_id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{2,63}$"
+    },
+    "entry": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "target": {
+     "enum": [
+      "original",
+      "derived",
+      "ies134"
+     ]
+    },
+    "mode": {
+     "enum": [
+      "run",
+      "probe"
+     ]
+    },
+    "component": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "kind": {
+       "enum": [
+        "iteration_scheme",
+        "formulation",
+        "coordinator",
+        "case_transform"
+       ]
+      },
+      "entry": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        {
+         "type": "string",
+         "pattern": "^library:(newton|damped_newton|lm|two_step|fixed_point_outer)$"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "kind",
+      "entry"
+     ]
+    },
+    "problem": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "family": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*/[0-9]+$"
+        },
+        "options": {
+         "type": "object"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "family",
+        "options"
+       ]
+      }
+     ]
+    },
+    "solve_with": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "library": {
+           "enum": [
+            "newton",
+            "damped_newton",
+            "lm",
+            "two_step",
+            "fixed_point_outer"
+           ]
+          },
+          "params": {
+           "type": "object"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "library",
+          "params"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "component": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9_]{0,47}$"
+            },
+            "kind": {
+             "enum": [
+              "iteration_scheme",
+              "formulation",
+              "coordinator",
+              "case_transform"
+             ]
+            },
+            "entry": {
+             "anyOf": [
+              {
+               "type": "string",
+               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              {
+               "type": "string",
+               "pattern": "^library:(newton|damped_newton|lm|two_step|fixed_point_outer)$"
+              }
+             ]
+            }
+           },
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "kind",
+            "entry"
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "component"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "carriers": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*/[0-9]+$"
+         },
+         "options": {
+          "type": "object"
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "family",
+         "options"
+        ]
+       }
+      }
+     ]
+    },
+    "coupling": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "layout": {
+         "$ref": "#/$defs/layout"
+        },
+        "x0": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "params": {
+         "type": "object"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "layout",
+        "x0"
+       ]
+      }
+     ]
+    },
+    "x0_rule": {
+     "type": "string",
+     "pattern": "^(flat|case|scaled:[0-9]+(\\.[0-9]+)?|registered:[A-Za-z0-9_.-]{1,48})$"
+    },
+    "x0_vector": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\\.npy$",
+     "description": "interface I3: file name of a 1-D float64 .npy next to the job file; iteration schemes and formulations start from it instead of the x0_rule start (outcome x0_source 'vector')"
+    },
+    "solve_opts": {
+     "type": "object",
+     "properties": {
+      "tol": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "max_iter": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "norm": {
+       "enum": [
+        "inf",
+        "2",
+        "1"
+       ]
+      },
+      "criterion": {
+       "enum": [
+        "residual",
+        "step",
+        "gradient",
+        "outer_change"
+       ]
+      },
+      "strict": {
+       "type": "boolean"
+      },
+      "constants": {
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": [
+           "number",
+           "string",
+           "boolean",
+           "null"
+          ]
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "choices": {
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": [
+           "number",
+           "string",
+           "boolean",
+           "null"
+          ]
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "tol",
+      "max_iter",
+      "norm",
+      "criterion",
+      "constants",
+      "choices"
+     ]
+    },
+    "probe": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "want_J": {
+         "type": "boolean"
+        },
+        "x0_rules": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^(flat|case|scaled:[0-9]+(\\.[0-9]+)?|registered:[A-Za-z0-9_.-]{1,48})$"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "want_J"
+       ]
+      }
+     ]
+    },
+    "limits": {
+     "type": "object",
+     "properties": {
+      "timeout_s": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "timeout_s"
+     ]
+    },
+    "inputs": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "case_ref": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "paper_id",
+    "entry",
+    "target",
+    "mode",
+    "component",
+    "problem",
+    "x0_rule",
+    "solve_opts",
+    "limits"
+   ]
+  },
+  {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-outcome/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "entry": {
+     "type": "string"
+    },
+    "component_id": {
+     "type": "string"
+    },
+    "mode": {
+     "enum": [
+      "run",
+      "probe"
+     ]
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "component_error",
+      "timeout",
+      "harness_error"
+     ]
+    },
+    "converged": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "iterations": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "stop_reason": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "enum": [
+        "tol",
+        "max_iter",
+        "diverged",
+        "singular",
+        "nonfinite"
+       ]
+      }
+     ]
+    },
+    "extra": {
+     "type": "object"
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "where": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "message"
+       ]
+      }
+     ]
+    },
+    "state": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "accessed_params": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "defaulted_params": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true,
+     "description": "interface I1: sorted entries for which candidate code received a default instead of a case or card value: a parameter key (ResolvedCase.param(key, default), coupling.param(key, default) or coupling.params.get(key, default) with the key absent), opts.constant:<name> / opts.choice:<name> (SolveOpts.constant or choice(name, default), opts.constants.get or opts.choices.get with the name absent), case.carriers.coupling[<id>].params:<name> / coupling.units[<id>].params:<name> (a coupling unit's params.get with the name absent), and every key or name asked about while absent (has_param, membership tests on case.param_keys, opts.constants, opts.choices, coupling.params or a unit's params, a read without a default recorded before its KeyError: S9 harden round 5, SEC-3); the driver always writes it ([] when none)"
+    },
+    "x0_source": {
+     "enum": [
+      "vector",
+      "rule",
+      null
+     ],
+     "description": "interface I3: where the start of a scheme or formulation run came from (job.x0_vector or job.x0_rule); null for coordinators, case transforms and probes"
+    },
+    "x_out": {
+     "enum": [
+      "trace.npz#x_out",
+      null
+     ]
+    },
+    "interpreter": {
+     "type": "object",
+     "properties": {
+      "python": {
+       "type": "string"
+      },
+      "numpy": {
+       "type": "string"
+      },
+      "scipy": {
+       "type": "string"
+      },
+      "platform": {
+       "type": "string"
+      },
+      "executable": {
+       "type": "string"
+      },
+      "isolated": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "python",
+      "numpy",
+      "scipy",
+      "platform"
+     ]
+    },
+    "stdout_tail": {
+     "type": "string",
+     "maxLength": 4000
+    },
+    "wall_s": {
+     "type": "number",
+     "minimum": 0
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 300
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "entry",
+    "component_id",
+    "mode",
+    "status",
+    "converged",
+    "iterations",
+    "stop_reason",
+    "error",
+    "interpreter",
+    "wall_s"
+   ]
+  },
+  {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-counters/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "totals": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "per_iteration": {
+     "enum": [
+      "trace.npz#C",
+      null
+     ]
+    },
+    "carrier_calls": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "totals",
+    "per_iteration"
+   ]
+  },
+  {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-audit/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "guard": {
+     "type": "object",
+     "properties": {
+      "installed": {
+       "type": "boolean"
+      },
+      "blocker": {
+       "type": "boolean"
+      },
+      "import_guard": {
+       "type": "boolean"
+      },
+      "audit_hook": {
+       "type": "boolean"
+      },
+      "tracer": {
+       "type": "boolean"
+      },
+      "read_roots": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "write_roots": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "blocked_modules": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "installed",
+      "blocker",
+      "audit_hook",
+      "tracer"
+     ]
+    },
+    "events": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "event": {
+        "type": "string"
+       },
+       "action": {
+        "enum": [
+         "denied",
+         "recorded"
+        ]
+       },
+       "phase": {
+        "enum": [
+         "setup",
+         "candidate",
+         "output"
+        ]
+       },
+       "detail": {
+        "type": "string",
+        "maxLength": 600
+       },
+       "where": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "event",
+       "action",
+       "phase",
+       "detail"
+      ]
+     }
+    },
+    "counts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "guard",
+    "events",
+    "counts",
+    "truncated"
+   ]
+  },
+  {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-probe/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "component_id": {
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "component_error",
+      "timeout",
+      "harness_error"
+     ]
+    },
+    "points": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "layout": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/layout"
+      }
+     ]
+    },
+    "eq_blocks": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/layout"
+      }
+     ]
+    },
+    "eq_refs": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "x0": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "type": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string",
+        "maxLength": 2000
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "index",
+       "type",
+       "message"
+      ]
+     }
+    },
+    "interpreter": {
+     "type": "object",
+     "properties": {
+      "python": {
+       "type": "string"
+      },
+      "numpy": {
+       "type": "string"
+      },
+      "scipy": {
+       "type": "string"
+      },
+      "platform": {
+       "type": "string"
+      },
+      "executable": {
+       "type": "string"
+      },
+      "isolated": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "python",
+      "numpy",
+      "scipy",
+      "platform"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "component_id",
+    "status",
+    "points",
+    "layout",
+    "eq_blocks",
+    "eq_refs",
+    "errors"
+   ]
+  }
+ ],
+ "$defs": {
+  "layout": {
+   "type": "object",
+   "properties": {
+    "blocks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+       },
+       "size": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "unit": {
+        "type": "string",
+        "maxLength": 32
+       },
+       "names": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 96
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "size",
+       "unit"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "blocks"
+   ]
+  },
+  "job": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-job/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "paper_id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{2,63}$"
+    },
+    "entry": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "target": {
+     "enum": [
+      "original",
+      "derived",
+      "ies134"
+     ]
+    },
+    "mode": {
+     "enum": [
+      "run",
+      "probe"
+     ]
+    },
+    "component": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "kind": {
+       "enum": [
+        "iteration_scheme",
+        "formulation",
+        "coordinator",
+        "case_transform"
+       ]
+      },
+      "entry": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        {
+         "type": "string",
+         "pattern": "^library:(newton|damped_newton|lm|two_step|fixed_point_outer)$"
+        },
+        {
+         "type": "string",
+         "pattern": "^manifest:[a-z][a-z0-9_]{0,47}$",
+         "description": "INTEG: a staged dev_check job names its component; kit/dev_check.py resolves the entry from the candidate's method.yaml"
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "kind",
+      "entry"
+     ]
+    },
+    "problem": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "family": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*/[0-9]+$"
+        },
+        "options": {
+         "type": "object"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "family",
+        "options"
+       ]
+      }
+     ]
+    },
+    "solve_with": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "library": {
+           "enum": [
+            "newton",
+            "damped_newton",
+            "lm",
+            "two_step",
+            "fixed_point_outer"
+           ]
+          },
+          "params": {
+           "type": "object"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "library",
+          "params"
+         ]
+        },
+        {
+         "type": "object",
+         "properties": {
+          "component": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9_]{0,47}$"
+            },
+            "kind": {
+             "enum": [
+              "iteration_scheme",
+              "formulation",
+              "coordinator",
+              "case_transform"
+             ]
+            },
+            "entry": {
+             "anyOf": [
+              {
+               "type": "string",
+               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              {
+               "type": "string",
+               "pattern": "^library:(newton|damped_newton|lm|two_step|fixed_point_outer)$"
+              }
+             ]
+            }
+           },
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "kind",
+            "entry"
+           ]
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "component"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "carriers": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*/[0-9]+$"
+         },
+         "options": {
+          "type": "object"
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "family",
+         "options"
+        ]
+       }
+      }
+     ]
+    },
+    "coupling": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "layout": {
+         "$ref": "#/$defs/layout"
+        },
+        "x0": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "params": {
+         "type": "object"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "layout",
+        "x0"
+       ]
+      }
+     ]
+    },
+    "x0_rule": {
+     "type": "string",
+     "pattern": "^(flat|case|scaled:[0-9]+(\\.[0-9]+)?|registered:[A-Za-z0-9_.-]{1,48})$"
+    },
+    "x0_vector": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\\.npy$",
+     "description": "interface I3: file name of a 1-D float64 .npy next to the job file; iteration schemes and formulations start from it instead of the x0_rule start (outcome x0_source 'vector')"
+    },
+    "solve_opts": {
+     "type": "object",
+     "properties": {
+      "tol": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "max_iter": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "norm": {
+       "enum": [
+        "inf",
+        "2",
+        "1"
+       ]
+      },
+      "criterion": {
+       "enum": [
+        "residual",
+        "step",
+        "gradient",
+        "outer_change"
+       ]
+      },
+      "strict": {
+       "type": "boolean"
+      },
+      "constants": {
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": [
+           "number",
+           "string",
+           "boolean",
+           "null"
+          ]
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "choices": {
+       "type": "object",
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": [
+           "number",
+           "string",
+           "boolean",
+           "null"
+          ]
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "tol",
+      "max_iter",
+      "norm",
+      "criterion",
+      "constants",
+      "choices"
+     ]
+    },
+    "probe": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "want_J": {
+         "type": "boolean"
+        },
+        "x0_rules": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^(flat|case|scaled:[0-9]+(\\.[0-9]+)?|registered:[A-Za-z0-9_.-]{1,48})$"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "want_J"
+       ]
+      }
+     ]
+    },
+    "limits": {
+     "type": "object",
+     "properties": {
+      "timeout_s": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "timeout_s"
+     ]
+    },
+    "inputs": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "case_ref": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "paper_id",
+    "entry",
+    "target",
+    "mode",
+    "component",
+    "problem",
+    "x0_rule",
+    "solve_opts",
+    "limits"
+   ]
+  },
+  "outcome": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-outcome/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "entry": {
+     "type": "string"
+    },
+    "component_id": {
+     "type": "string"
+    },
+    "mode": {
+     "enum": [
+      "run",
+      "probe"
+     ]
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "component_error",
+      "timeout",
+      "harness_error"
+     ]
+    },
+    "converged": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "iterations": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "stop_reason": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "enum": [
+        "tol",
+        "max_iter",
+        "diverged",
+        "singular",
+        "nonfinite"
+       ]
+      }
+     ]
+    },
+    "extra": {
+     "type": "object"
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "where": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "type",
+        "message"
+       ]
+      }
+     ]
+    },
+    "state": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "accessed_params": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "defaulted_params": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true,
+     "description": "interface I1: sorted entries for which candidate code received a default instead of a case or card value: a parameter key (ResolvedCase.param(key, default), coupling.param(key, default) or coupling.params.get(key, default) with the key absent), opts.constant:<name> / opts.choice:<name> (SolveOpts.constant or choice(name, default), opts.constants.get or opts.choices.get with the name absent), case.carriers.coupling[<id>].params:<name> / coupling.units[<id>].params:<name> (a coupling unit's params.get with the name absent), and every key or name asked about while absent (has_param, membership tests on case.param_keys, opts.constants, opts.choices, coupling.params or a unit's params, a read without a default recorded before its KeyError: S9 harden round 5, SEC-3); the driver always writes it ([] when none)"
+    },
+    "x0_source": {
+     "enum": [
+      "vector",
+      "rule",
+      null
+     ],
+     "description": "interface I3: where the start of a scheme or formulation run came from (job.x0_vector or job.x0_rule); null for coordinators, case transforms and probes"
+    },
+    "x_out": {
+     "enum": [
+      "trace.npz#x_out",
+      null
+     ]
+    },
+    "interpreter": {
+     "type": "object",
+     "properties": {
+      "python": {
+       "type": "string"
+      },
+      "numpy": {
+       "type": "string"
+      },
+      "scipy": {
+       "type": "string"
+      },
+      "platform": {
+       "type": "string"
+      },
+      "executable": {
+       "type": "string"
+      },
+      "isolated": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "python",
+      "numpy",
+      "scipy",
+      "platform"
+     ]
+    },
+    "stdout_tail": {
+     "type": "string",
+     "maxLength": 4000
+    },
+    "wall_s": {
+     "type": "number",
+     "minimum": 0
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 300
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "entry",
+    "component_id",
+    "mode",
+    "status",
+    "converged",
+    "iterations",
+    "stop_reason",
+    "error",
+    "interpreter",
+    "wall_s"
+   ]
+  },
+  "counters": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-counters/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "totals": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "per_iteration": {
+     "enum": [
+      "trace.npz#C",
+      null
+     ]
+    },
+    "carrier_calls": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "totals",
+    "per_iteration"
+   ]
+  },
+  "audit": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-audit/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "guard": {
+     "type": "object",
+     "properties": {
+      "installed": {
+       "type": "boolean"
+      },
+      "blocker": {
+       "type": "boolean"
+      },
+      "import_guard": {
+       "type": "boolean"
+      },
+      "audit_hook": {
+       "type": "boolean"
+      },
+      "tracer": {
+       "type": "boolean"
+      },
+      "read_roots": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "write_roots": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "blocked_modules": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "installed",
+      "blocker",
+      "audit_hook",
+      "tracer"
+     ]
+    },
+    "events": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "event": {
+        "type": "string"
+       },
+       "action": {
+        "enum": [
+         "denied",
+         "recorded"
+        ]
+       },
+       "phase": {
+        "enum": [
+         "setup",
+         "candidate",
+         "output"
+        ]
+       },
+       "detail": {
+        "type": "string",
+        "maxLength": 600
+       },
+       "where": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "event",
+       "action",
+       "phase",
+       "detail"
+      ]
+     }
+    },
+    "counts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "guard",
+    "events",
+    "counts",
+    "truncated"
+   ]
+  },
+  "probe": {
+   "type": "object",
+   "properties": {
+    "schema": {
+     "const": "ai4r-s9-probe/1"
+    },
+    "job_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "component_id": {
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "component_error",
+      "timeout",
+      "harness_error"
+     ]
+    },
+    "points": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "layout": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/layout"
+      }
+     ]
+    },
+    "eq_blocks": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/layout"
+      }
+     ]
+    },
+    "eq_refs": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "x0": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "type": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string",
+        "maxLength": 2000
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "index",
+       "type",
+       "message"
+      ]
+     }
+    },
+    "interpreter": {
+     "type": "object",
+     "properties": {
+      "python": {
+       "type": "string"
+      },
+      "numpy": {
+       "type": "string"
+      },
+      "scipy": {
+       "type": "string"
+      },
+      "platform": {
+       "type": "string"
+      },
+      "executable": {
+       "type": "string"
+      },
+      "isolated": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "python",
+      "numpy",
+      "scipy",
+      "platform"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "schema",
+    "job_id",
+    "component_id",
+    "status",
+    "points",
+    "layout",
+    "eq_blocks",
+    "eq_refs",
+    "errors"
+   ]
+  }
+ }
+}

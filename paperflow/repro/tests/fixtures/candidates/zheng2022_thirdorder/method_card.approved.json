@@ -1,0 +1,397 @@
+{
+ "claims": [
+  {
+   "compare_to": "cnrm",
+   "components": [
+    "tocnr1",
+    "tocnr2"
+   ],
+   "id": "Z1",
+   "kind": "fewer_iterations",
+   "statement": "the third-order variants need fewer iterations than Newton",
+   "states": [
+    "case9_standin"
+   ]
+  },
+  {
+   "compare_to": "cnrm",
+   "components": [
+    "tocnr1"
+   ],
+   "id": "Z2",
+   "kind": "order_at_least",
+   "order_ref": "policy:Z2-order",
+   "statement": "the variant converges with at least the order the paper states",
+   "states": [
+    "case9_standin"
+   ]
+  }
+ ],
+ "components": [
+  {
+   "anchors": [
+    {
+     "locator": "Sec. 2 (paraphrase)",
+     "page": 3,
+     "quote": "conventional Newton-Raphson update x+ = x - J^-1 F"
+    }
+   ],
+   "cost_model": {
+    "F": 1,
+    "J": 1,
+    "factorizations": 1,
+    "solves": 1
+   },
+   "equations": [
+    {
+     "block": "P",
+     "id": "active_power_balance",
+     "tag": "1",
+     "unit": "pu"
+    },
+    {
+     "block": "Q",
+     "id": "reactive_power_balance",
+     "tag": "2",
+     "unit": "pu"
+    }
+   ],
+   "id": "cnrm",
+   "jacobian": {
+    "kind": "exact",
+    "neglected_blocks": []
+   },
+   "kind": "iteration_scheme",
+   "role": "proposed",
+   "rule_family": "newton",
+   "rule_params": {},
+   "stop": {
+    "criterion": "residual",
+    "norm": "inf",
+    "tol_ref": "solver.tolerance"
+   },
+   "title": "conventional Newton-Raphson (implemented as a candidate component)",
+   "unknowns": [
+    {
+     "block": "Va",
+     "count_formula": "n_bus - n_ref",
+     "unit": "rad"
+    },
+    {
+     "block": "Vm",
+     "count_formula": "n_pq",
+     "unit": "pu"
+    }
+   ],
+   "uses": []
+  },
+  {
+   "anchors": [
+    {
+     "page": 4,
+     "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+     "tag": "27"
+    },
+    {
+     "page": 4,
+     "quote": "theta = 1/3 (third-order condition)",
+     "tag": "28"
+    }
+   ],
+   "cost_model": {
+    "F": 1,
+    "J": 2,
+    "factorizations": 2,
+    "solves": 2
+   },
+   "equations": [
+    {
+     "block": "P",
+     "id": "active_power_balance",
+     "tag": "1",
+     "unit": "pu"
+    },
+    {
+     "block": "Q",
+     "id": "reactive_power_balance",
+     "tag": "2",
+     "unit": "pu"
+    }
+   ],
+   "id": "tocnr1",
+   "jacobian": {
+    "kind": "exact",
+    "neglected_blocks": []
+   },
+   "kind": "iteration_scheme",
+   "role": "proposed",
+   "rule_family": "two_step",
+   "rule_params": {
+    "lhs_X": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": -2
+    },
+    "lhs_Y": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 4
+    },
+    "rhs_X": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 1
+    },
+    "rhs_Y": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 1
+    },
+    "theta": {
+     "anchor": {
+      "page": 4,
+      "quote": "theta = 1/3 (third-order condition)",
+      "tag": "28"
+     },
+     "value": "1/3"
+    },
+    "variant": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": "jacobian_combo"
+    }
+   },
+   "stop": {
+    "criterion": "residual",
+    "norm": "inf",
+    "tol_ref": "solver.tolerance"
+   },
+   "title": "two-step third-order Newton variant",
+   "unknowns": [
+    {
+     "block": "Va",
+     "count_formula": "n_bus - n_ref",
+     "unit": "rad"
+    },
+    {
+     "block": "Vm",
+     "count_formula": "n_pq",
+     "unit": "pu"
+    }
+   ],
+   "uses": []
+  },
+  {
+   "anchors": [
+    {
+     "page": 4,
+     "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+     "tag": "27"
+    },
+    {
+     "locator": "Sec. 3 (paraphrase)",
+     "page": 5,
+     "quote": "ToCNR2: step halving on the ToCNR1 direction"
+    }
+   ],
+   "cost_model": {
+    "F": 2,
+    "J": 2,
+    "factorizations": 2,
+    "solves": 2
+   },
+   "equations": [
+    {
+     "block": "P",
+     "id": "active_power_balance",
+     "tag": "1",
+     "unit": "pu"
+    },
+    {
+     "block": "Q",
+     "id": "reactive_power_balance",
+     "tag": "2",
+     "unit": "pu"
+    }
+   ],
+   "id": "tocnr2",
+   "jacobian": {
+    "kind": "exact",
+    "neglected_blocks": []
+   },
+   "kind": "iteration_scheme",
+   "role": "proposed",
+   "rule_family": "two_step",
+   "rule_params": {
+    "decrease_norm": {
+     "anchor": {
+      "locator": "Sec. 3 (paraphrase)",
+      "page": 5,
+      "quote": "ToCNR2: step halving on the ToCNR1 direction"
+     },
+     "value": "2"
+    },
+    "halving": {
+     "anchor": {
+      "locator": "Sec. 3 (paraphrase)",
+      "page": 5,
+      "quote": "ToCNR2: step halving on the ToCNR1 direction"
+     },
+     "value": true
+    },
+    "lhs_X": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": -2
+    },
+    "lhs_Y": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 4
+    },
+    "rhs_X": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 1
+    },
+    "rhs_Y": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": 1
+    },
+    "theta": {
+     "anchor": {
+      "page": 4,
+      "quote": "theta = 1/3 (third-order condition)",
+      "tag": "28"
+     },
+     "value": "1/3"
+    },
+    "variant": {
+     "anchor": {
+      "page": 4,
+      "quote": "G = [4J(Y) - 2J(X)]^-1 [J(Y) + J(X)], Y = X - theta dX",
+      "tag": "27"
+     },
+     "value": "jacobian_combo"
+    }
+   },
+   "stop": {
+    "criterion": "residual",
+    "norm": "inf",
+    "tol_ref": "solver.tolerance"
+   },
+   "title": "two-step third-order variant with step halving",
+   "unknowns": [
+    {
+     "block": "Va",
+     "count_formula": "n_bus - n_ref",
+     "unit": "rad"
+    },
+    {
+     "block": "Vm",
+     "count_formula": "n_pq",
+     "unit": "pu"
+    }
+   ],
+   "uses": []
+  }
+ ],
+ "declared_choices": [
+  {
+   "id": "start",
+   "ledger_ref": null,
+   "what": "flat start"
+  },
+  {
+   "id": "max_iter",
+   "ledger_ref": null,
+   "what": "iteration cap"
+  },
+  {
+   "id": "min_alpha",
+   "ledger_ref": null,
+   "what": "halving floor of ToCNR2"
+  },
+  {
+   "id": "tolerance_set",
+   "ledger_ref": null,
+   "what": "the two tolerances the text and the figure give"
+  }
+ ],
+ "experiment_matrix": [
+  {
+   "components": [
+    "cnrm"
+   ],
+   "id": "e-cnrm",
+   "paper_locator": {
+    "locator": "Table 4 (stand-in case)",
+    "page": 6
+   },
+   "state": "case9_standin",
+   "sweep": null,
+   "x0_rule": "flat"
+  },
+  {
+   "components": [
+    "tocnr1"
+   ],
+   "id": "e-tocnr1",
+   "paper_locator": {
+    "locator": "Table 4 (stand-in case)",
+    "page": 6
+   },
+   "state": "case9_standin",
+   "sweep": null,
+   "x0_rule": "flat"
+  },
+  {
+   "components": [
+    "tocnr2"
+   ],
+   "id": "e-tocnr2",
+   "paper_locator": {
+    "locator": "Table 4 (stand-in case)",
+    "page": 6
+   },
+   "state": "case9_standin",
+   "sweep": null,
+   "x0_rule": "flat"
+  }
+ ],
+ "inputs": {
+  "markdown_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "params_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "notes": "attack-suite golden card (trusted side); anchors are formula paraphrases because the paper is CC BY-NC-ND; case9 stands in for cases E/F until the MATPOWER files are copied; approval recorded as reviewer claude-dev (fixture only)",
+ "paper_id": "zheng2022_thirdorder",
+ "schema": "ai4r-method-card/1"
+}

@@ -1,0 +1,337 @@
+fix_integration — integration track, round 1 (2026-10-25)
+=========================================================
+UPDATE 2026-10-26: the re-review's findings on this round are fixed in round 2; see fix_integration_r2.report.txt in
+this directory. Corrections to this report are marked [corrected r2] below.
+
+Nothing was committed or pushed. Evidence: design_claude_2026-10-25/experiments/fix_integration/
+(local/, efts/, vsi2019_mendeley_policy.patch). Evidence tags: [F] file, [R] our run, [S] inference.
+
+0. RESULT
+---------
+Status: done. Both test suites are green; the CLI and the gates were checked end to end on compute-host.
+- Local full suite (Mac, Python 3.9.12, pytest 7.1.1): 518 passed, 40 skipped, 0 failed [R local/pytest_local.log].
+  The skips are Octave tests, absent design data and the year npz.
+- compute-host full suite (ai4r-ies-core, Python 3.11.17, pytest 9.1.1; one host-wide slot, own TMPDIR, BLAS 1 thread):
+  540 passed, 13 skipped, 0 failed, including the Octave tests of ies134 and ref-v1 [R efts/pytest_efts.log].
+  [corrected r2] This snapshot (23:12) predates later edits by other tracks (iescore results/system/evaladapter,
+  ies134/research/servers.py, ref_v1 PATCHES.txt and test_refv1_octave.py), so it does not cover the final tree.
+  The repo snapshot was synced with rsync -a --checksum and verified against a full sha256 manifest: 401 files
+  identical [R efts/manifest.sha256].
+- compute-host end to end, default BLAS threads [R efts/e2e.log, abc1_validation.json]:
+  - python -m ies134 all --abc 1: run-legacy is LEGACY, 47/47 key numbers bitwise equal to R1;
+  - python -m ies134 registry build-report: gates 1.1.0, overall ACCEPT, COMPLETED/PASS; T2 gates 42 rows with 0
+    failed, in conventions legacy/MAIN.m, model legacy_0278, hs1 nodal; the worst ratio is T2-HC-TEMP-LEGACY 0.457;
+  - registry all: OK; `registry registry --check-paths` (the script ran the registry subcommand; the bare
+    `registry --check-paths` was an argparse usage error in this round) [corrected r2]: OK, with one "not checked"
+    warning (the design tree is absent on the server);
+  - run-ref info, iescore --help and research --help each exit 0.
+- validate_cases.py all --check-paths exits 0 under both jsonschema and the builtin engine: 50 cards, 46 gates,
+  11 run.json files [R local/validate_all_*.log].
+- The R1-class env_cli run with --require-all-gates gives ACCEPT [R local/env_cli_efts_chain_abc1.validation.json].
+- Clean-up: compute-host ~/code/ai4r-ies134/work/fix_integration was deleted (35 MB, including its copy of
+  research/rqa/split_D-H2000.json). The shared slot dir /tmp/ai4r_slots_ef was kept. gpu-host was not used.
+
+1. REGISTRY (cases/registry.yaml v2.1.0, schema case_card v2.1, validate_cases.py)
+----------------------------------------------------------------------------------
+Independent-review findings of build_registry_2019, each with its fix:
+
+medium
+- M1 RQ-A "preregistered" [F registry research/RQ-A]. A1–A5 are now `preregistered: false`. Each carries the note
+  "written ... after the 503-sample results were seen: not strictly preregistered (B file §S5)". A new criterion H1
+  (the D-H2000 HOLDOUT) is `preregistered: true`. It records what the runner track froze: research/rqa/
+  split_D-H2000.json from scan/rqa_split.py, seed 20261026, holdout = 1,000 stamps disjoint from HEAT503 and from
+  dev, rank selection by sha256, agent sees D-H2000_dev.json only. A new parameters.prior_outcomes_known states
+  that M0, ref-v1/legacy and iescore (M2 family) have already been run on every heating-season stamp, so the
+  holdout protects only the candidate's (M3) tuning. The split file's own notes say the same. The V1–V3 bands of
+  2019 stay false, so the flag means the same thing everywhere (tested).
+- M2 G18 / patch table [F registry ref-v1/legacy]. G18 is now change_class numerical, action replace_text. The
+  caps are documented: heat 100 -> 1000, gas Inf -> 10000; tight tolerance: cold 5000, heat 1000, gas 20000; plus
+  the non-finite break. NPF is registered, ZG is numerical as in the patch table, and the unimplemented
+  newton_fallback edit is removed (with a note that it is not needed: 35,040/35,040 converge). Every ref-v1 edit
+  now carries `patch: <ID>` (new schema field edit.patch). validate_cases.check_patch_table() parses
+  adapters/octave/ref_v1/ref_v1_patches.m and checks that each patch is registered exactly once, on the right card
+  (model -> ref-v1/corrected, other classes -> ref-v1/legacy), with the same class, and that no unknown ID is
+  used. check_registry runs this whenever the file exists. An edit with a patch is never exempt from change_class,
+  even with action instrument. All 25 patches match as of the final read.
+- M3 Mendeley path policy. New registry block external_data.mendeley_rs6gw95g9y_v1 (DOI, licence, sha256,
+  lookup $AI4R_MENDELEY_DIR -> repo:data/external/... -> skip/clear error, public-release rule). E-Q5 gains a
+  `policy` line (legacy/ and the Mendeley data must be removable without breaking code). paper_2019/case1/A0p
+  data_ref follows the policy. The CODE fix is in methods/vsi2019, outside this track's directories, so it is
+  delivered as fix_integration/vsi2019_mendeley_policy.patch:
+  - case.py find_xlsx/require_xlsx; no default outside the repository;
+  - conftest skips all vsi2019 tests with a clear reason when the data are absent;
+  - DEV-A0P-03 is dropped for the gas-calibrated sets, with a new test;
+  - BENCHMARK.txt gets a PowerShell block, the data-path wording, and a post-freeze hash note.
+  The patch was tested in a scratch copy: 83 passed with the data; 82 skipped without it; 83 passed with
+  AI4R_MENDELEY_DIR. `git apply --check` is clean. It was NOT applied (the parent applies it).
+low
+- repo-internal paths: new `repo:` prefix, resolved against the repository whatever its name. The design docs,
+  BENCHMARK, PATCHES.txt, iescore README, research templates and legacy_code.path (now repo:legacy/demo_mef, with
+  original_path Demo/多能流计算) use it. _rel() writes repo:<path> for files inside the repository (the compute-host
+  report now says repo:cases/reference/R1_abc1_key_numbers.json, not repo/cases/...).
+  Also: `report_mirrors` (19 byte-identical copies in docs/evidence, plus A_review in docs/design) and
+  `evidence_mirrors` (design_claude_2026-10-25/ -> repo:docs/evidence/). With these, --check-paths resolves those
+  files in any clone; a mirror that differs from its original gives a warning.
+  ROOT-relative paths whose top directory is absent on the machine (the design tree on a server or in a public
+  clone) are now one "not checked" warning instead of one error per path (89 such paths on compute-host). A path that is missing while its tree is present
+  is still an error.
+- check_env_hash: a malformed env_hash (string, int, list lock_sha256) no longer crashes; the schema error is
+  reported (tested).
+- deviation assumption_id is checked even when a card has no assumptions (tested).
+- `runs` / `derive-provenance`: a path that does not exist, or explicit paths with no run.json, give an error and
+  exit 1; with no default run dirs the command prints that there is nothing to validate. `build-report` without
+  RUN_DIR is an error.
+- RQ-A expected rates: "N04 only ~1.0 % (0.4-2.3 %); the registry-v2 M1 (N04+ZG) was never run on the 503
+  samples (ZG bitwise-neutral on 30/30)", plus the full-season M0 baseline of 3.33 % (build_octave_ref K5) and the
+  runner's DEV smoke counts.
+- assumption-ID pattern ^A(-|[0-9]+[′']-)[A-Za-z0-9]+(-[A-Za-z0-9]+)*$: A-G3cal and A-E1v (logged by vsi2019) are
+  valid; A′-X and A0-X are rejected (tested).
+- DEV-A0P-03 recorded for gas-calibrated sets: fixed in the vsi2019 patch above; the registry deviation text
+  says so.
+info
+- cfg2026-cfgtopo now lists all 12 T3-L gates plus the T3-I-DS-REV flag. The validator compares bounds and
+  enforcement with gates_v1.yaml (tested).
+- tests read run.json with encoding='utf-8'.
+- root README updated (50 case cards, 46 gates, gates 1.1.0); ies134/README updated (case-file move, legacy/demo_mef
+  candidate, delegating commands).
+- compute-host pytest logs are archived this time (efts/).
+- stray compute-hostode/ and gpu-host-tsode/: already gone (checked).
+- "FOR THE PARENT" items: the --case help text now names cases/legacy_abc1.yaml; `python -m ies134 registry
+  [validate]` calls main(["all"]).
+
+Engine families registered with verification results (status planned -> diagnostic):
+- ref-v1/legacy and ref-v1/corrected:
+  - Engine: ref_v1_engine.m sha256 56a1420e…954e after fix_octave_ref (round 0: 5f7d3826…bddd). It reads the Demo
+    from $IES134_DEMO_DIR or repo:legacy/demo_mef; the driver is python -m ies134 run-ref.
+  - Every edit carries its patch ID: legacy 19 edits = R07..R11, RHF8, A12..A14, N04, N17B, ZG, NSTOP, NREL, NDC,
+    NPF, G18, MH1, MHZ; corrected 6 = M20, M21, M36, MTOPO, MQ, M1516.
+  - NSTOP now describes part (b): report the last hydraulic solve and its thermal step, not the damped average.
+    The octave track asked for this.
+  - key_results:
+    - refactor bitwise (161 variables);
+    - reporting+assembly keep the state bitwise (34/34);
+    - tight fixed point <= 1.5e-10;
+    - HEAT503 503/503; FAIL21 tight 21/21 (<= 7.5e-10 t/h vs the evaluator Newton); zero-demand 338/338;
+    - year 35,040/35,040 with HEAT 14,381 VALID = 14,210 OK + 171 OK_WITH_LIMIT_VIOLATIONS (corrected 14,200 + 181)
+      and heat-balance residual <= 3.1e-6 / 3.5e-6 MW;
+    - gates 1.1.0 936/936 per profile;
+    - micro-case;
+    - the asis M0 year baseline 479/14,381;
+    - corrected abc1: gas 282.675-314.585 kPa, V(N131) 0.98696, DS Q 19.571.
+  - The newton_fallback edit is removed (not implemented, not needed). The DI-15/16 DERIVED_INPUT flag, cold
+    reversed flow, the shared classifier and the fixture licence are in the notes.
+- iescore/legacy and iescore/corrected:
+  - iescore 0.2.0. Edits: profile_switch (numerical), reporting, assembly, and model_handling (MH1, DI-14/15/16,
+    sink-slack Tr = 70 degC), plus model edits on corrected. The DI-15/16 class difference with ref-v1 is written
+    down.
+  - key_results:
+    - vs MAIN.m tight: V 1.2e-14 p.u., heat m 4.8e-10 t/h, HS1 3.3e-12 MW;
+    - T2 under gates 1.1.0: 200/200 per profile on a stratified 200-stamp sample that includes every ladder and
+      low-load stamp (worst 0.052); the 1.0.1 low-load failures are explained;
+    - pandapower agreement;
+    - year 35,040/35,040; ladder census 8 (7/1) legacy, 14 (8/6) corrected; plain M2 35,032 / 35,026;
+    - in-repo reference snapshot repo:cases/reference/iescore_legacy_abc1-4.json, written by the iescore track;
+    - identity computed at solve time.
+  - Caveat kept: there is no state comparison iescore vs ref-v1 on dataset rows yet, only summary counts [S].
+- Every engine card says that same-implementation or same-family agreement is regression evidence, not
+  independent truth.
+
+2. GATES (cases/gates_v1.yaml 1.1.0; thresholds unchanged)
+----------------------------------------------------------
+gates_version 1.0.1 -> 1.1.0. No threshold changed; a test pins all 16 T2 thresholds. New blocks:
+- model_conventions:
+  - legacy_0278: t/h -> kg/s factor 0.278; gas Re = rho v d / nu (MAIN.m:527, DI-20); gauge pressure used as
+    absolute (p_offset 0); evaluator visc_kind legacy; load return fixed at To.
+  - exact: factor 1/3.6; gas Re = v d / nu (kinematic); ABSOLUTE pressure = reported gauge + 101.325 kPa;
+    evaluator visc_kind kinematic; reported pressure gauge; load return mixed (equal to fixed at leaf loads,
+    i.e. every IES134 load).
+- hs1_definitions: nodal | enthalpy_exact (DI-11).
+- profile_conventions, one entry per engine/profile: legacy/MAIN.m, ref-v1/{asis, legacy_ra, legacy, corrected},
+  iescore/{legacy, corrected}. ref-v1 legacy and corrected report the enthalpy-exact HS1 (patch R11); iescore writes
+  the nodal HS1.
+- patch_rules: for a ref-v1 run, model = exact iff M20, M21 and M36 are all on; legacy_0278 iff none of them is
+  on; otherwise mixed. hs1 = enthalpy_exact iff R11 is on.
+- convention_defaults: the fallback for a missing key, which reproduces the 1.0.1 behaviour.
+- convention_rules: applicability, row_convention, load_floor, gas_law, global_balance, mh1_pruned, mixed.
+
+Per-gate fields:
+- T2-HC-TEMP-LEGACY: model_convention legacy_0278.
+- T2-HC-TEMP-EXACT: model_convention exact. Rows on legacy states become information; they measured the 0.278 vs
+  1/3.6 shift, worst 0.998 of 1e-2 on HEAT503 legacy (ref-v1 review). Legacy states keep the tighter
+  own-convention 1e-3 K gate.
+- T2-G-LAW-DP / -REL: row_convention {model; native legacy_0278; tag exact = "corrected law";
+  if_missing not_evaluable}. A corrected state with only the evaluator's legacy-law rows is NOT evaluated; it is
+  never passed and never falsely rejected.
+- T2-HC-SRC: row_convention {hs1; heat only; tag enthalpy_exact = "enthalpy-exact (slack)"; if_missing
+  not_evaluable}.
+- T2-HC-GLOBAL: load_floor_MW 1.0, so value = |balance| / max(load, 1 MW). The absolute floor of 1e-3 MW equals the
+  per-element T2-HC-LOAD/SRC tolerance. The gate also has row_convention {model; native exact; tag legacy_0278 =
+  "legacy 0.278 convention"; if_missing native}. The legacy summer states that failed 1.0.1 (0.30 MW load, 1.46e-3)
+  now give about 4.4e-4 of the floor and pass; heating-season states are unaffected (load >= 20 MW).
+- Four reconciliation rows marked (v1.1), plus a header note listing the effects.
+
+validate_cases.py exposes the shared reading:
+- load_gates, convention_defaults, normalize_engine_profile, state_conventions;
+- gate_applies, row_convention_of, gate_value;
+- apply_t2_gates(rows, gates, conv, require_rows=False);
+- run_engine_profile.
+
+build-report honours the fields:
+- The state's conventions come from --engine-profile, else the run.json `engine` block ({id, profile[,
+  patches_on]}) or an `engine`/`engine_profile` string (the ies134.refv1 style), else the workspace's ref_meta,
+  else the unmodified Demo.
+- The validation_report schema (v1.2, additive) gains:
+  - T2.conventions, T2.not_evaluated, T2.gates_without_rows;
+  - per-check applicable, model_convention, row_convention, normalizer, note.
+- --require-all-gates turns an applicable gate with no residual row into NOT_EVALUATED (no vacuous pass).
+- check_gates validates the new fields:
+  - model_convention values;
+  - load_floor only on rel_load, and >= 0;
+  - row_convention dimension, native and tags;
+  - the exact gas law must be kinematic at +101.325 kPa;
+  - profile_conventions values.
+Effect on legacy runs: R1-class reports gate 42 rows instead of 49 and still ACCEPT (local env_cli run and the new
+compute-host run). 6 cross-convention TEMP-EXACT rows are now information, and the n = 0 row C4 (no cold mixing node) is no
+longer counted (fix_runner F8: n_gated now equals the number of checks with a Boolean pass).
+
+3. CLI (ies134/cli.py)
+----------------------
+New subcommands. Each passes every following argument through and returns the delegate's exit code (SystemExit
+inside the delegate is caught, and argparse --help works):
+- run-ref -> ies134.refv1.main
+- iescore -> iescore.cli.main (the installed package, else iescore/ in the repository, without the bare-directory
+  namespace-package trap)
+- research -> ies134.research.cli.main
+- registry -> cases/validate_cases.py main (loaded by path; no argument or `validate` = all)
+
+Other behaviour:
+- The case file is not loaded for delegated commands.
+- A missing delegate (ImportError, or no callable main) prints "python -m ies134 <cmd>: not available here -
+  <reason> (provided by ...)" and exits 2, with no traceback.
+- doctor, run-legacy, evaluate, report and all are unchanged. The --case help now says cases/legacy_abc1.yaml.
+- Tests: cases/tests/test_cli_delegation.py (10). This track may not write ies134/tests/; the parent may move the
+  file there.
+- ies134 end to end on compute-host: run-ref info, iescore --help, research --help and registry build-report all exit 0.
+
+4. ROOT FILES AND ENV
+---------------------
+- pyproject.toml:
+  - testpaths add ies134/research/tests, iescore/tests, providers/tests and adapters/octave/ref_v1/tests;
+    pythonpath adds iescore.
+  - Default import mode. --import-mode=importlib was tried: it works with pytest 7.1, but under pytest 9.1 on compute-host
+    it registers the bare iescore/ directory as `iescore` and breaks the iescore conftest.
+  - cases/tests/conftest.py adds a small global plugin (ConftestRouter). It points sys.modules['conftest'] at the
+    test module's own conftest before import, because iescore/tests and methods/vsi2019/tests both use
+    `from conftest import ...`.
+  - cases/tests/test_repo_layout.py guards the setup: unique test basenames, every test dir in testpaths, each
+    `from conftest` user has its own conftest.
+- .gitignore: '!cases/reference/*.npz' after '*.npz' (verified with git check-ignore), plus env/setup_env.log.
+- README.md (root): status table (registry v2.1 with 50 cards, gates 1.1.0, ref-v1, iescore, research harness);
+  quick start Python-only (Linux/macOS/Windows, no Octave; iescore with pip), full stack on Linux and on Windows
+  (PowerShell; untested on Windows); a command table for run-ref, iescore, research and registry; data locations
+  ($IES134_DEMO_DIR, $AI4R_MENDELEY_DIR, slot dir); the licence note on removable legacy/ and data/external/.
+- ies134/README.md: delegating commands, case-file move, legacy/demo_mef candidate.
+- env/setup_env.sh: the default profile is core (env ai4r-ies-core); the unprofiled "ai4r-ies" default is gone
+  (AI4R_ENV_NAME=ai4r-ies still reaches the old env); AI4R_WITH_PANDAPIPES=1 still selects pp. env/README.md says
+  so and notes that Octave is optional for iescore and the validator.
+
+5. COORDINATION WITH THE PARALLEL TRACKS (read at the end)
+-----------------------------------------------------------
+Read after the other tracks finished (fix_octave_ref, fix_iescore and fix_runner reports, plus their code):
+- scan/ref_gate.py (octave) now uses validate_cases.load_gates, state_conventions and apply_t2_gates. It supplies
+  only rows tagged with the gates file's row_convention tags (A-GAS, A-HS1, A-BAL, A-MH1). It reports 936/936 year
+  workspaces per profile with no fallback used.
+- iescore/evaladapter.py uses validate_cases.apply_t2_gates when importable, with a built-in mirror of the 1.1.0
+  rules. It reports 400/400; the builtin and shared engines agree.
+- The API change made this round (n_gated no longer counts n = 0 rows, fixing fix_runner F8; the new keyword
+  require_rows) keeps both adapters' suites green, locally and on compute-host.
+- Entry points exist and are wired: ies134.refv1.main, iescore.cli.main, ies134.research.cli.main and
+  validate_cases.main.
+- The patch-table cross-check passes on the final ref_v1_patches.m (25 IDs; only the NSTOP summary text changed).
+- RQ-A mirrors the frozen spec research/templates/spec_rqa_heat_methods.yaml:
+  - M1 redefined as ref-v1 legacy, M2p added;
+  - A1 extended (heat T2 gates, ALTERNATE_SOLUTION), A3 rewritten (ADOPT_CANDIDATE ...); both are still
+    preregistered: false;
+  - H1 holdout (split sha256 a200fc1b…, seed 20261026, 1,000 stamps disjoint from HEAT503 and dev) is
+    preregistered: true;
+  - prior_outcomes_known matches the split file's notes.
+- .gitattributes: the runner track added `* text=auto eol=lf` and explicit rules, so the round-0 eol findings are
+  covered.
+- Stray compute-hostode/ and gpu-host-tsode/ reappeared several times during the round (zsh "$h:code" modifier, explained
+  by fix_iescore and fix_runner). They are now in .gitignore, and the repo-layout tests ignore gitignored
+  top-level dirs. None is present at the time of this report.
+- Concurrency note: iescore files were still being edited until about 23:05. The final local run (23:11) and the
+  compute-host run (23:12 snapshot) are on the settled tree.
+
+6. TESTS
+--------
+New and updated tests, all in cases/tests (this track's directory):
+- test_validate_cases.py: 94 collected tests (51 test functions); 110 was the whole cases/tests directory
+  (94 + 10 + 6) [corrected r2]. New coverage:
+  - preregistration flags; engine-family verification fields; G18/NPF/ZG; patch-table cross-check and parser;
+    an edit with a patch is never exempt;
+  - repo: paths in an empty ROOT; the design-tree warning; report and evidence mirrors; the external-data policy;
+  - cfgtopo limits and bounds check; deviation check without assumptions; malformed env_hash; runs exit codes;
+    the assumption-ID pattern;
+  - gates 1.1.0 blocks; check_gates negative cases (10); state_conventions; the load floor (summer, R1, zero and
+    missing load); temperature gates by convention;
+  - exact gas law not_evaluable vs tagged rows; HS1 definition; balance row preference; fallback to 1.0.1;
+  - build-report conventions from run.json, override and ref_meta; R1-class 42 gated rows equal to the Boolean
+    count; gates without rows / --require-all-gates.
+- test_cli_delegation.py: 10 tests (parser, own commands unchanged, registry, validate alias, research help, iescore,
+  run-ref or graceful message, missing delegate, exit-code pass-through, no case loading).
+- test_repo_layout.py: 6 tests (testpaths coverage and unique basenames, conftest routing, no legacy copy outside
+  legacy/, .gitignore npz exception, default env profile core, README consistency).
+- conftest.py: the ConftestRouter (see §4).
+Results: §0 (local 518/40/0, compute-host 540/13/0).
+
+7. NOT FIXED HERE (outside this track's directories) — for the parent
+-----------------------------------------------------------------------
+1. methods/vsi2019 (Mendeley path policy, conftest skip guard, DEV-A0P-03, BENCHMARK PowerShell block): ready
+   as design_claude_2026-10-25/experiments/fix_integration/vsi2019_mendeley_policy.patch. Tested in a scratch
+   copy: 83 passed with the data, 82 skipped without, 83 passed with AI4R_MENDELEY_DIR. Apply from the repo root
+   with `git apply -p1 <patch>`; --check is clean. Until then, removing data/external/ makes the 82 vsi2019 tests
+   error instead of skip.
+2. NOTICE (root): add the MATPOWER case9 notice (iescore/iescore/examples/NOTICE-case9.txt, iescore/NOTICE) and
+   the status of adapters/octave/ref_v1/tests/fixtures (6 IES-134 dataset rows; the data owners must decide before
+   the public release).
+3. CI: fix_octave_ref/ci_refv1_windows_linux.suggested.yml (windows-2022 + ubuntu) needs a .github/workflows/
+   home. Windows is still untested everywhere.
+4. docs/: copy the build_* and fix_* reports into docs/evidence/experiments/ (PATCHES.txt points there). Then add
+   report_mirrors for them, so that --check-paths resolves them in any clone. docs/design/C_整体执行设计.md §1/§3
+   still say "44 cards" and "ies134/cases/legacy_abc1.yaml 待并入".
+5. CLI tests live in cases/tests/test_cli_delegation.py because ies134/tests/ is not this track's; move them if
+   preferred.
+6. Servers (fix_runner F6): research/rqa/split_D-H2000.json copies remain in compute-host work/fix_octave_ref/repo and
+   work/fix_iescore/repo, the latter including nested stray *-tsode copies. RQ-A preflight refuses to start until
+   they are deleted. This track's copy is gone.
+7. ies134/legacy.py writes run.json with write_text() and no encoding (Windows locale risk; finding from round 0,
+   not this track's file).
+8. Policy decisions left to the user and the parent:
+   - tighten T2-HC-TEMP-EXACT from 1e-2 to 1e-3 K now that it gates exact states only (observed <= 4.3e-12 K);
+   - whether build-report should default to --require-all-gates;
+   - the 20,557 dispatch-invalid summer rows still need a dispatch rule (E-4).
+
+8. FILES CHANGED
+----------------
+- <ROOT>/ai4r-ies134/cases/registry.yaml
+- <ROOT>/ai4r-ies134/cases/gates_v1.yaml
+- <ROOT>/ai4r-ies134/cases/validate_cases.py
+- <ROOT>/ai4r-ies134/cases/schema/case_card.schema.json
+- <ROOT>/ai4r-ies134/cases/schema/validation_report.schema.json
+- <ROOT>/ai4r-ies134/cases/tests/test_validate_cases.py
+- <ROOT>/ai4r-ies134/cases/tests/test_cli_delegation.py (new)
+- <ROOT>/ai4r-ies134/cases/tests/test_repo_layout.py (new)
+- <ROOT>/ai4r-ies134/cases/tests/conftest.py (new)
+- <ROOT>/ai4r-ies134/ies134/cli.py
+- <ROOT>/ai4r-ies134/ies134/README.md
+- <ROOT>/ai4r-ies134/pyproject.toml
+- <ROOT>/ai4r-ies134/README.md
+- <ROOT>/ai4r-ies134/.gitignore
+- <ROOT>/ai4r-ies134/env/setup_env.sh
+- <ROOT>/ai4r-ies134/env/README.md
+- <ROOT>/design_claude_2026-10-25/experiments/fix_integration/ (this report,
+  vsi2019_mendeley_policy.patch, local/ logs and validation JSON, efts/ scripts, logs, manifest, abc1 run.json and
+  validation_report)
+(cases/reference/iescore_legacy_abc1-4.json is new but was written by the iescore track; it is registered on
+iescore/legacy.)

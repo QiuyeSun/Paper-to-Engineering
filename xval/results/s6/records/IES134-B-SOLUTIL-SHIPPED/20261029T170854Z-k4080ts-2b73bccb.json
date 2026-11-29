@@ -1,0 +1,1054 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T170854Z-k4080ts-2b73bccb",
+ "gate_id": "IES134-B-SOLUTIL-SHIPPED",
+ "area": "heat_ies134",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "b26e76b3e76a2ac7df1f611c5e32b8c1962edeedbc2a73173587aa04b0da4d6e",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "B",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_private",
+  "text": "code-vs-code, private data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/abc1_4",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "code_vs_code_private",
+  "carriers": [
+   "heat"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T17:08:54.009315Z",
+ "ended_utc": "2026-10-29T17:11:12.817613Z",
+ "command": "xval/drivers/heat_run.py run IES134-A-PHI IES134-A-TESPY IES134-A-SOLUTIL IES134-B-SOLUTIL-SHIPPED",
+ "cwd": "/home/k/code/ai4r-ies134-s6/heat",
+ "host": {
+  "hostname": "k-System-Product-Name",
+  "alias": "k4080-ts",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 32
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": null,
+  "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/k/anaconda3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {}
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/elec_andes_worker.py",
+    "sha256": "5a2275d3f5abf121004710d0446831eee9439ccecac8dac6ea201bcae1c47219",
+    "bytes": 9663
+   },
+   {
+    "path": "xval/drivers/elec_run.py",
+    "sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2",
+    "bytes": 2402
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "bytes": 19495
+   },
+   {
+    "path": "xval/drivers/heat_ext_solutil.py",
+    "sha256": "fb15f2a9cc01f0e5c641d5d32cb45abb62d8772b71f54687dc5e440e0fb09d97",
+    "bytes": 15684
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "bytes": 16902
+   },
+   {
+    "path": "xval/drivers/heat_run.py",
+    "sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1",
+    "bytes": 11717
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/elec.py",
+    "sha256": "2cf94c8c8c4a9aa3f9d12107613e18449cbe35fa98c4b15fb21f43eee423871f",
+    "bytes": 34109
+   },
+   {
+    "path": "xval/gates/heat.py",
+    "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+    "bytes": 60303
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/k/code/ai4r-ies134-s6/heat/.xval_stamp.json",
+  "stamp_sha256": "1cea3f01727493dafc41ca7e4e9d5f46586f0c184a3b1a99907c360553b0ab15",
+  "stamp_created_utc": "2026-10-29T17:04:33.500178Z",
+  "tree_sha256": "786be271f99a6ca08c6afc4bac1c6d956e93d65775531bf9aae15b42b652e85d",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  },
+  "solutil": {
+   "versions": {
+    "SolUtil": "0.1.0",
+    "Solverz": "0.11.1",
+    "pyomo": "6.10.1",
+    "pandas": "3.1.0",
+    "openpyxl": "3.1.5"
+   },
+   "python": "3.11.17"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_tight": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_hyd_mass": 1e-15,
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "stall_outer": 400,
+    "other_fields": "ThermalOptions defaults"
+   },
+   "check": {
+    "tol_hyd_mass": "ok",
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "max_outer": "ok",
+    "stall_outer": "ok"
+   }
+  },
+  "solutil_shipped": {
+   "lineage": "external_gu_group",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "versions": {
+     "SolUtil": "0.1.0",
+     "Solverz": "0.11.1",
+     "pyomo": "6.10.1",
+     "pandas": "3.1.0",
+     "openpyxl": "3.1.5"
+    },
+    "stop": "max|F| < 1e-5 (DhsFlow.run)",
+    "pin_adapter": true,
+    "max_abs_F_full_at_stop": 7.735298642064237e-06
+   },
+   "check": "no registered value to check"
+  }
+ },
+ "states": {
+  "declared_count": 8,
+  "expected_count": 8,
+  "basis": "case data_source 'at abc = 1..4, profiles legacy and corrected'",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "legacy/abc1",
+   "legacy/abc2",
+   "legacy/abc3",
+   "legacy/abc4",
+   "corrected/abc1",
+   "corrected/abc2",
+   "corrected/abc3",
+   "corrected/abc4"
+  ]
+ },
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 0.0001
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 3.7392272008496263e-05,
+   "max_ratio_to_bound": 0.37392272008496263,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 693,
+    "abs_diff": 3.7392272008496263e-05,
+    "bound": 0.0001,
+    "element": "corrected/abc3:heat:H70"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 0.0001
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 1.6398054327737555e-05,
+   "max_ratio_to_bound": 0.16398054327737555,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 693,
+    "abs_diff": 1.6398054327737555e-05,
+    "bound": 0.0001,
+    "element": "corrected/abc3:heat:N96"
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 0.0001
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 9.973589385481318e-07,
+   "max_ratio_to_bound": 0.009973589385481318,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 632,
+    "abs_diff": 9.973589385481318e-07,
+    "bound": 0.0001,
+    "element": "corrected/abc3:heat:N37"
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "xcase legacy/abc1 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_heat_b066fe.json",
+   "sha256": "aaf7cc9a53c15dad7e9630dc0ab016ab4445387c7192125038caa5f5abc4705f",
+   "bytes": 32010
+  },
+  "xcase legacy/abc2 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_heat_dbfdcc.json",
+   "sha256": "e96b95c94bf56b70165d6d9f653f33781e0954521d9263fc19a11ad8638f36c6",
+   "bytes": 32068
+  },
+  "xcase legacy/abc3 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_heat_2387a4.json",
+   "sha256": "28bea0a375295d9a2a0bbdb22020c89f8f675ed0687251ee3dcaba79a890f5e7",
+   "bytes": 32063
+  },
+  "xcase legacy/abc4 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_heat_59b55f.json",
+   "sha256": "b1cc5b1f23be88789075804eb07498d90cfd65fe8edaa8a553bb939b803df29b",
+   "bytes": 32068
+  },
+  "xcase corrected/abc1 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_heat_564486.json",
+   "sha256": "3f7fe5beca95edbf4765855e47950e548909032947b47bea9dd4521878bd4639",
+   "bytes": 31996
+  },
+  "xcase corrected/abc2 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_heat_18d5e6.json",
+   "sha256": "3de6231bb0bb7e5c0a96d0c362e7abe8aa68720785856b3aa8450a456c5bb738",
+   "bytes": 32054
+  },
+  "xcase corrected/abc3 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_heat_9902ca.json",
+   "sha256": "e476cc005594b260c42af4665f86750e9f688bd69da19ac607afaa37934504d9",
+   "bytes": 32049
+  },
+  "xcase corrected/abc4 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_heat_b05c2a.json",
+   "sha256": "b9293e5e27c0da39e2d9fa5e9d24fd23e30c9bf16e501a8cb3ada0a632683ee7",
+   "bytes": 32054
+  }
+ },
+ "inputs": [
+  {
+   "path": "legacy/demo_mef/Hdata.m",
+   "sha256": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "bytes": 5421
+  },
+  {
+   "path": "legacy/demo_mef/Cdata.m",
+   "sha256": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "bytes": 540
+  },
+  {
+   "path": "legacy/demo_mef/EB_GB_TS_EC.m",
+   "sha256": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "bytes": 467
+  },
+  {
+   "path": "legacy/demo_mef/MAIN.m",
+   "sha256": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "bytes": 30352
+  },
+  {
+   "path": "legacy/demo_mef/h_text.m",
+   "sha256": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5",
+   "bytes": 2018
+  },
+  {
+   "path": "legacy/demo_mef/c_text.m",
+   "sha256": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "bytes": 283
+  }
+ ],
+ "outputs": [
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc1_20261030T010854_a41422/spec.json",
+   "sha256": "d82e37b3ea8709f21eddcd814cfdaff73cb83ebb86b8eb8e1ec949c1dd03b2ca",
+   "bytes": 312
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc1_20261030T010854_a41422/out.json",
+   "sha256": "f4202ddf22ff90ccb6e07671c4e6206a541ec2902c61c5d4f4f711dd0178b134",
+   "bytes": 15196
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc1_20261030T010854_a41422/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_heat_b066fe.json",
+   "sha256": "aaf7cc9a53c15dad7e9630dc0ab016ab4445387c7192125038caa5f5abc4705f",
+   "bytes": 32010
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc1_20261030T010854_a41422/legacy_abc1_solutil.xlsx",
+   "sha256": "e6637cf2b076c2a5bd8920131bc54ad89bab5c8fd2610a0475bdd64cf0184dc5",
+   "bytes": 14216
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc2_20261030T010911_83be1f/spec.json",
+   "sha256": "12ebd73d6fafc31b195c466349eb7cfd02c4559c7988d24f9efc2b6907f8ece6",
+   "bytes": 312
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc2_20261030T010911_83be1f/out.json",
+   "sha256": "90f63b7971d9b59248cfeace4ae4efdf31657f080a234ec8506462d952d9c19c",
+   "bytes": 15156
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc2_20261030T010911_83be1f/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_heat_dbfdcc.json",
+   "sha256": "e96b95c94bf56b70165d6d9f653f33781e0954521d9263fc19a11ad8638f36c6",
+   "bytes": 32068
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc2_20261030T010911_83be1f/legacy_abc2_solutil.xlsx",
+   "sha256": "a78694cb67b3ebcc26ebb8f77ab54ab5b522a59d875e6adf3630b44a84436034",
+   "bytes": 14320
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc3_20261030T010928_07acd0/spec.json",
+   "sha256": "5a4e805224b1247d9fd4958ac7618cb49627ebcea0cd1a2e5817d1f5f92aeb15",
+   "bytes": 312
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc3_20261030T010928_07acd0/out.json",
+   "sha256": "14d6c2587d74ca53da2067f263ef3c368a38dbab8ab4002597265eb7a2217785",
+   "bytes": 15210
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc3_20261030T010928_07acd0/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_heat_2387a4.json",
+   "sha256": "28bea0a375295d9a2a0bbdb22020c89f8f675ed0687251ee3dcaba79a890f5e7",
+   "bytes": 32063
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc3_20261030T010928_07acd0/legacy_abc3_solutil.xlsx",
+   "sha256": "b6489758c31cda697b110ac9bbaab9be338969c0bb66e599fe2ac911bae537e2",
+   "bytes": 14317
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc4_20261030T010945_e7a296/spec.json",
+   "sha256": "b239a347b3574967ae96d4133b7965fe5a83ddbc60f1c73a97a43a41f58c9ebc",
+   "bytes": 312
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc4_20261030T010945_e7a296/out.json",
+   "sha256": "db779282a82571115e129af8c0e2b10f9227829357b3092f197e6dd558e5e002",
+   "bytes": 15210
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc4_20261030T010945_e7a296/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_heat_59b55f.json",
+   "sha256": "b1cc5b1f23be88789075804eb07498d90cfd65fe8edaa8a553bb939b803df29b",
+   "bytes": 32068
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_legacy_abc4_20261030T010945_e7a296/legacy_abc4_solutil.xlsx",
+   "sha256": "7dc0b992e4e0ceb49ed4a0af4932989cefbcc94d6f5abf17af19676ce34aaa4b",
+   "bytes": 14312
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc1_20261030T011003_8bbc28/spec.json",
+   "sha256": "223aaddf234b35b8daaa2615eade553806ddda2a03d9fb2df829a832c168c5a1",
+   "bytes": 321
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc1_20261030T011003_8bbc28/out.json",
+   "sha256": "92404d85d296f81ee02499de2c4cae27bd3004cf1d04c5fc3e6875f7ef03282f",
+   "bytes": 15209
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc1_20261030T011003_8bbc28/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_heat_564486.json",
+   "sha256": "3f7fe5beca95edbf4765855e47950e548909032947b47bea9dd4521878bd4639",
+   "bytes": 31996
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc1_20261030T011003_8bbc28/corrected_abc1_solutil.xlsx",
+   "sha256": "ca1496d7f169d43c95d39bad315045a8c2f4df6f8d3d6acd5ef09857bca7bf25",
+   "bytes": 14206
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc2_20261030T011020_1bc84c/spec.json",
+   "sha256": "a20fd2d964c6cb05023b1dccdbba1376d7f4b5c9c81f36b3326bccc177bb7875",
+   "bytes": 321
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc2_20261030T011020_1bc84c/out.json",
+   "sha256": "2957cdde97d366873814c47830777922c1369a45221cf0c392b6feec074e1576",
+   "bytes": 15210
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc2_20261030T011020_1bc84c/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_heat_18d5e6.json",
+   "sha256": "3de6231bb0bb7e5c0a96d0c362e7abe8aa68720785856b3aa8450a456c5bb738",
+   "bytes": 32054
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc2_20261030T011020_1bc84c/corrected_abc2_solutil.xlsx",
+   "sha256": "8554b25b499918082a7fc51907d6f60675fc550fd92ffca9888850a760cf3020",
+   "bytes": 14311
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc3_20261030T011038_9fc930/spec.json",
+   "sha256": "f3a24c2d0650aae72490aa11a505a3ab224df369b00f724176f6942667d9cef9",
+   "bytes": 321
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc3_20261030T011038_9fc930/out.json",
+   "sha256": "261ede1d260f49a7861ec8fdf0ccb95148f005502dca641f74b91216d1603db8",
+   "bytes": 15167
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc3_20261030T011038_9fc930/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_heat_9902ca.json",
+   "sha256": "e476cc005594b260c42af4665f86750e9f688bd69da19ac607afaa37934504d9",
+   "bytes": 32049
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc3_20261030T011038_9fc930/corrected_abc3_solutil.xlsx",
+   "sha256": "9674ecf567140f710392f103439561aa58303e9cef7cea074f94970851216ed9",
+   "bytes": 14308
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc4_20261030T011055_c16876/spec.json",
+   "sha256": "e2ae2099c2055978fd664acca4720df00f4a06d5d44ae00b07e4dcf56b3f1cc3",
+   "bytes": 321
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc4_20261030T011055_c16876/out.json",
+   "sha256": "b6d26dc884365306194d6d3e918fbd71f41c0048b28af291ca86d9f079779079",
+   "bytes": 15215
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc4_20261030T011055_c16876/stdout.txt",
+   "sha256": "7f25f4c9fe24a90dad8f0fdd3a8dd4868b3c447ecfd00462c2ae08dcb6f7db56",
+   "bytes": 102
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_heat_b05c2a.json",
+   "sha256": "b9293e5e27c0da39e2d9fa5e9d24fd23e30c9bf16e501a8cb3ada0a632683ee7",
+   "bytes": 32054
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_solutil_shipped_corrected_abc4_20261030T011055_c16876/corrected_abc4_solutil.xlsx",
+   "sha256": "2fe2897f2e6e0aaf6fe1e20b98af0b477fa7730418e11fe4f29ca7cac84cc812",
+   "bytes": 14302
+  }
+ ],
+ "deviations": [],
+ "fallback": null,
+ "notes": "Engine: iescore 0.4.0.dev0 solve_system on IES134 (legacy Demo files of the snapshot, Demo control, topology DEMO, fixed dispatch) at abc 1-4 under profiles legacy (mass_factor 3.6*0.278, load_return fixed) and corrected (mass_factor 1, load_return mix), heat and cold at iescore_M2_tight (SolveOptions(thermal=ThermalOptions(tight))); slack 'pin' (N1 holds Ts_set despite its supply inflow). The external code receives the network as the engine assembled it (xcase per state and carrier: topology, L, D, U, phi, constants), with K and decay recomputed from the declared formulas (shared input from the engine under test, R8 / G9; phi checked independently by IES134-A-PHI). SolUtil 0.1.0 DhsFlow.run() as shipped (IPOPT hydraulics, Newton temperatures, stop max|F| < 1e-5 in mixed units) with the pin adapter (the slack supply-temperature equation Ts_slack = Tsource in the temperature model run() iterates and in the full model of its stop test), K override and Cp rescaling as for IES134-A-SOLUTIL. Heat network only.",
+ "extra": {
+  "per_state": {
+   "legacy/abc1": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.24127079918980598,
+     "build_s": 10.441497298888862,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 9.2669033523307e-18,
+      "n_loops_checked": 1,
+      "supply_K": 2.720882153199292e-14,
+      "supply_worst_node": "N127",
+      "return_K": 2.884688291008209e-14,
+      "return_worst_node": "N40",
+      "slack_nodal_MW": 19.50653687229325,
+      "slack_supply_inflow_kg_s": 47.32157272514437,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 6.969434370507344e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "legacy/abc2": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.2843950092792511,
+     "build_s": 10.468504664488137,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N31",
+      "loop_law_rel": 0.0,
+      "n_loops_checked": 1,
+      "supply_K": 2.5995167946720756e-14,
+      "supply_worst_node": "N107",
+      "return_K": 3.650755302198573e-14,
+      "return_worst_node": "N25",
+      "slack_nodal_MW": 19.784944685065216,
+      "slack_supply_inflow_kg_s": 47.32374535402453,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 4.3743834732268283e-07,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "legacy/abc3": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.22365476097911596,
+     "build_s": 10.495763807557523,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 6.690038610088256e-17,
+      "n_loops_checked": 1,
+      "supply_K": 5.004056333584279e-14,
+      "supply_worst_node": "N37",
+      "return_K": 2.9895026475578047e-14,
+      "return_worst_node": "N29",
+      "slack_nodal_MW": 20.03204616074959,
+      "slack_supply_inflow_kg_s": 47.325440099890365,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 7.726366314853017e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "legacy/abc4": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.23186505027115345,
+     "build_s": 10.380056913942099,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 2.6235121849466568e-17,
+      "n_loops_checked": 1,
+      "supply_K": 2.7168388643214314e-14,
+      "supply_worst_node": "N105",
+      "return_K": 3.040421524836154e-14,
+      "return_worst_node": "N20",
+      "slack_nodal_MW": 20.21609933665687,
+      "slack_supply_inflow_kg_s": 47.3263946333258,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 5.289093983340543e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "corrected/abc1": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.18268304411321878,
+     "build_s": 10.73791899997741,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 4.633422007012899e-17,
+      "n_loops_checked": 1,
+      "supply_K": 3.2128177543298203e-14,
+      "supply_worst_node": "N63",
+      "return_K": 2.8846469333917314e-14,
+      "return_worst_node": "N40",
+      "slack_nodal_MW": 19.507278337950037,
+      "slack_supply_inflow_kg_s": 47.32121523419819,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 7.056791160642284e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "corrected/abc2": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.25117948465049267,
+     "build_s": 10.571966836228967,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 9.347974342046074e-18,
+      "n_loops_checked": 1,
+      "supply_K": 2.7744178576033445e-14,
+      "supply_worst_node": "N46",
+      "return_K": 3.279314281129672e-14,
+      "return_worst_node": "N65",
+      "slack_nodal_MW": 19.78568390493814,
+      "slack_supply_inflow_kg_s": 47.32339105374841,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 4.3851745978873424e-07,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "corrected/abc3": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.20516024436801672,
+     "build_s": 10.620727832429111,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 2.842170943040401e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 6.05285295570788e-17,
+      "n_loops_checked": 1,
+      "supply_K": 2.6718813524028546e-14,
+      "supply_worst_node": "N127",
+      "return_K": 3.1418488365898724e-14,
+      "return_worst_node": "N67",
+      "slack_nodal_MW": 20.032785305723973,
+      "slack_supply_inflow_kg_s": 47.325087184950064,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 7.735298642064237e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   },
+   "corrected/abc4": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "solutil": {
+     "run_succeed": true,
+     "run_s": 0.1986377602443099,
+     "build_s": 10.562838804908097,
+     "n_loops": 1,
+     "K_used_sha256": "f68f5b35e0533e20d12bcced3dc8f59b6f71a91d2f44cc010f1d8e195ec07e9a",
+     "declared_residuals_polished": {
+      "continuity_kg_s": 1.4210854715202004e-14,
+      "continuity_worst_node": "N63",
+      "loop_law_rel": 3.93524257163667e-17,
+      "n_loops_checked": 1,
+      "supply_K": 2.6475063666367427e-14,
+      "supply_worst_node": "N107",
+      "return_K": 3.1459386137292225e-14,
+      "return_worst_node": "N43",
+      "slack_nodal_MW": 20.21683849313864,
+      "slack_supply_inflow_kg_s": 47.326042464723756,
+      "n_negative_vs_orientation": 1
+     }
+    },
+    "maxF": 5.292089468422745e-06,
+    "nstep": null,
+    "succeed": null,
+    "residual_families": null,
+    "K_unit": "m of head per (kg/s)^2 = K_Pa_s2_kg2 / (958.4 * 10) (SolUtil's density and g)"
+   }
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "compute_IES134_B_SOLUTIL_SHIPPED",
+  "module": "xval.gates.heat",
+  "file": "xval/gates/heat.py",
+  "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+  "main_script": "xval/drivers/heat_run.py",
+  "main_script_sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ }
+}

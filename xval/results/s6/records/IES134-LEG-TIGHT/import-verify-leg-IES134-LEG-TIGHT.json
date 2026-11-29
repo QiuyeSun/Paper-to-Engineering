@@ -1,0 +1,270 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "imported_execution",
+ "execution_id": "import-verify-leg-IES134-LEG-TIGHT",
+ "gate_id": "IES134-LEG-TIGHT",
+ "area": "imported_verify",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "e96ce7431ed39ecb666b539b27abbed5e5c9f53906d446f51c372a4c6d1986c0",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": null,
+ "ended_utc": "2026-10-29T17:37:00Z",
+ "command": "python -I verify_leg_gates.py repo leg (verify_leg_gates.py sha256 6b4f6af42286ba2d36271fe1e1d67235681388c143168c841e288255c3e19a8f)",
+ "cwd": null,
+ "host": {
+  "alias": "k4080-ts"
+ },
+ "env": {},
+ "repo": {
+  "source": "declared",
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": null,
+  "untracked": null,
+  "untracked_sha256": null,
+  "note": "the verifier's copy of the Mac tree at HEAD 6e61ab2 with the uncommitted xval/ as it stood on 2026-10-29 (the leg verifier's copy excluded xval/); its diff was not recorded"
+ },
+ "codes": {},
+ "run_settings": {},
+ "states": {},
+ "quantities": {
+  "heat_m_t_h": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 4.802864772557314e-10,
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 6.636469151999336e-12,
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 4.263256414560601e-13,
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 5.197620112085133e-12,
+   "passed": true
+  },
+  "cold_m_t_h": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 4.799858288606629e-10,
+   "passed": true
+  },
+  "cold_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 7.105427357601002e-15,
+   "passed": true
+  },
+  "cold_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 8.881784197001252e-15,
+   "passed": true
+  },
+  "gas_P_kPa": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 3.240074875066057e-11,
+   "passed": true
+  },
+  "gas_f_m3_h": {
+   "tolerance": {
+    "abs": 1e-07,
+    "note": "1.0e-6 m3/h on the pipes of the zero-demand leaves G78 and G87 (test_tolerances.f_pipeG_zero_demand_leaves; compared)"
+   },
+   "metric": 3.0486262403428555e-09,
+   "passed": true
+  },
+  "gas_f_m3_h@zero_demand_leaves": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "metric": 1.5866302624181534e-07,
+   "passed": true
+  },
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-12
+   },
+   "metric": 1.0103029524088925e-14,
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 9.809930645587883e-13,
+   "passed": true
+  },
+  "table:gen_Pg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 9.14823772291129e-12,
+   "passed": true
+  },
+  "table:gen_Qg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 2.575717417130363e-12,
+   "passed": true
+  },
+  "table:CCHP_C": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 3.588240815588506e-12,
+   "passed": true
+  },
+  "table:CCHP_E": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 2.390976305832737e-12,
+   "passed": true
+  },
+  "table:CCHP_G": {
+   "tolerance": {
+    "abs": 1e-07
+   },
+   "metric": 5.993570084683597e-10,
+   "passed": true
+  },
+  "table:GS1_G": {
+   "tolerance": {
+    "abs": 1e-07
+   },
+   "metric": 2.7184796635992825e-09,
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "imported outcome with the recomputed metric values",
+  "evaluated": [
+   "heat_m_t_h",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW",
+   "cold_m_t_h",
+   "cold_Ts_K",
+   "cold_Tr_K",
+   "gas_P_kPa",
+   "gas_f_m3_h",
+   "gas_f_m3_h@zero_demand_leaves",
+   "el_Vm_pu",
+   "el_Va_deg",
+   "table:gen_Pg",
+   "table:gen_Qg",
+   "table:CCHP_C",
+   "table:CCHP_E",
+   "table:CCHP_G",
+   "table:GS1_G"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null,
+  "imported": true,
+  "verifier_recompute": true
+ },
+ "partial_reasons": [
+  "verifier recompute outside the harness (S6a-2b verification, imported by decision D5): the verifier computed the gate's comparison with its own scripts and recorded the metrics; the harness did not check its states, run settings or inputs, so it is never a complete run"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "leg verifier: ~/code/ai4r-ies134-s6/verify_leg/repo = rsync of the Mac tree at HEAD 6e61ab2 excluding .git, __pycache__, .pytest_cache and xval/ (deleted after the run); env ai4r-ies-core /home/k/anaconda3/envs/ai4r-ies-core, fingerprint fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51 matches_lock core",
+ "extra": {
+  "verifier_output": "out_leg_k4080ts.json"
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "imported from evidence: not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.3.0"
+ },
+ "results_root_default": null,
+ "private": false,
+ "run_date": "2026-10-29",
+ "evidence": [
+  "[R] design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/leg/verify_log.json (sha256 b7911546902a566f6d5c565af02cef5dc062b4f5508ec65c84799b55ec804f1a): the verifier's recomputed metrics and its verdict",
+  "[R] design_claude_2026-10-25/experiments/s6_xval/s6a2b_result.json verifications[leg] (recomputed, defects)"
+ ],
+ "tests": [],
+ "import": {
+  "kind": "verifier_recompute",
+  "caveat": "verifier recompute outside the harness; exploratory; imported from the verifier's output files",
+  "source": {
+   "verifier": "VERIFY:leg",
+   "file": "design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/leg/verify_log.json",
+   "sha256": "b7911546902a566f6d5c565af02cef5dc062b4f5508ec65c84799b55ec804f1a"
+  },
+  "not_an_xval_execution": true,
+  "imported_by": "xval.imported (xval 1.3.0)"
+ }
+}

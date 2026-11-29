@@ -1,0 +1,9 @@
+[project]
+name = "vsi2019"
+version = "0.1.0"
+description = "Unified IES static voltage-stability reproduction of Huang et al. 2019 (PCSEE) case 1"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "openpyxl", "matplotlib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

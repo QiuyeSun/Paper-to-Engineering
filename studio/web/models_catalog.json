@@ -1,0 +1,244 @@
+{
+ "_comment": "Composer model catalog (2026-11-28, names from each vendor's API docs). Groups: 国内 / 国外 / 自定义通用 (API, the visitor's own key) and 本地部署 (Codex CLI with this machine's login: offered only on a local deployment). provider: codex = Codex CLI with the server login; openai = Codex CLI with the visitor's OpenAI API key; anything else = Claude Code against the vendor's Anthropic-compatible endpoint (base_url; none = Anthropic). Model ids kimi / deepseek / qwen / claude-* / gpt-6.1-sol are kept for existing jobs. Used when config.json sets models.catalog=true.",
+ "vendors": [
+  {
+   "id": "kimi",
+   "label": "Kimi（月之暗面）",
+   "group": "国内",
+   "console": "https://platform.moonshot.cn/console/api-keys",
+   "key_hint": "sk-…，在 Kimi 开放平台创建"
+  },
+  {
+   "id": "deepseek",
+   "label": "DeepSeek（深度求索）",
+   "group": "国内",
+   "console": "https://platform.deepseek.com/api_keys",
+   "key_hint": "sk-…，在 DeepSeek 开放平台创建"
+  },
+  {
+   "id": "qwen",
+   "label": "通义千问（阿里云百炼）",
+   "group": "国内",
+   "console": "https://bailian.console.aliyun.com/?apiKey=1",
+   "key_hint": "sk-…，在阿里云百炼控制台创建"
+  },
+  {
+   "id": "glm",
+   "label": "智谱 GLM",
+   "group": "国内",
+   "console": "https://bigmodel.cn/usercenter/proj-mgmt/apikeys",
+   "key_hint": "在智谱开放平台创建"
+  },
+  {
+   "id": "openai",
+   "label": "OpenAI · Codex",
+   "group": "国外",
+   "console": "https://platform.openai.com/api-keys",
+   "key_hint": "sk-…，在 OpenAI 开放平台创建"
+  },
+  {
+   "id": "anthropic",
+   "label": "Anthropic · Claude",
+   "group": "国外",
+   "console": "https://console.anthropic.com/settings/keys",
+   "key_hint": "sk-ant-…，Anthropic API Key"
+  },
+  {
+   "id": "custom",
+   "label": "自定义通用接口",
+   "group": "自定义通用",
+   "console": null,
+   "key_hint": "该接口的 API Key"
+  },
+  {
+   "id": "local",
+   "label": "Codex CLI（本地部署）",
+   "group": "本地部署",
+   "console": null,
+   "key_hint": null
+  }
+ ],
+ "models": [
+  {
+   "id": "kimi",
+   "vendor": "kimi",
+   "label": "Kimi K3.1 Pro",
+   "provider": "moonshot",
+   "api_model": "kimi-k3.1-pro",
+   "base_url": "https://api.moonshot.cn/anthropic",
+   "note": "旗舰，1M 上下文"
+  },
+  {
+   "id": "kimi-k3.1-pro-highspeed",
+   "vendor": "kimi",
+   "label": "Kimi K3.1 Pro Highspeed",
+   "provider": "moonshot",
+   "api_model": "kimi-k3.1-pro-highspeed",
+   "base_url": "https://api.moonshot.cn/anthropic",
+   "note": "高速版"
+  },
+  {
+   "id": "kimi-k3",
+   "vendor": "kimi",
+   "label": "Kimi K3",
+   "provider": "moonshot",
+   "api_model": "kimi-k3",
+   "base_url": "https://api.moonshot.cn/anthropic",
+   "note": "上一代旗舰"
+  },
+  {
+   "id": "kimi-k2.7-code",
+   "vendor": "kimi",
+   "label": "Kimi K2.7 Code",
+   "provider": "moonshot",
+   "api_model": "kimi-k2.7-code",
+   "base_url": "https://api.moonshot.cn/anthropic",
+   "note": "编程专用"
+  },
+  {
+   "id": "deepseek",
+   "vendor": "deepseek",
+   "label": "DeepSeek V4.1 Flash",
+   "provider": "deepseek",
+   "api_model": "deepseek-flash",
+   "base_url": "https://api.deepseek.com/anthropic",
+   "note": "速度快、成本低"
+  },
+  {
+   "id": "deepseek-v4-pro",
+   "vendor": "deepseek",
+   "label": "DeepSeek V4 Pro",
+   "provider": "deepseek",
+   "api_model": "deepseek-v4-pro",
+   "base_url": "https://api.deepseek.com/anthropic",
+   "note": "推理更强"
+  },
+  {
+   "id": "qwen4-max",
+   "vendor": "qwen",
+   "label": "Qwen4-Max",
+   "provider": "qwen",
+   "api_model": "qwen4-max",
+   "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+   "note": "旗舰，深度思考"
+  },
+  {
+   "id": "qwen",
+   "vendor": "qwen",
+   "label": "Qwen3 Coder Plus",
+   "provider": "qwen",
+   "api_model": "qwen3-coder-plus",
+   "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+   "note": "编程专用"
+  },
+  {
+   "id": "glm-5.3",
+   "vendor": "glm",
+   "label": "GLM-5.3",
+   "provider": "glm",
+   "api_model": "glm-5.3",
+   "base_url": "https://open.bigmodel.cn/api/anthropic",
+   "note": "旗舰，1M 上下文"
+  },
+  {
+   "id": "glm-5.3-flash",
+   "vendor": "glm",
+   "label": "GLM-5.3-Flash",
+   "provider": "glm",
+   "api_model": "glm-5.3-flash",
+   "base_url": "https://open.bigmodel.cn/api/anthropic",
+   "note": "轻量快速"
+  },
+  {
+   "id": "openai-gpt-6.2-sol",
+   "vendor": "openai",
+   "label": "GPT-6.2 Sol",
+   "provider": "openai",
+   "api_model": "gpt-6.2-sol",
+   "base_url": null,
+   "note": "Codex 默认，日常编程"
+  },
+  {
+   "id": "openai-gpt-6.2-astra",
+   "vendor": "openai",
+   "label": "GPT-6.2 Astra",
+   "provider": "openai",
+   "api_model": "gpt-6.2-astra",
+   "base_url": null,
+   "note": "最强，适合难题"
+  },
+  {
+   "id": "openai-gpt-6.1-sol",
+   "vendor": "openai",
+   "label": "GPT-6.1 Sol",
+   "provider": "openai",
+   "api_model": "gpt-6.1-sol",
+   "base_url": null,
+   "note": "上一代"
+  },
+  {
+   "id": "openai-gpt-6.1-astra",
+   "vendor": "openai",
+   "label": "GPT-6.1 Astra",
+   "provider": "openai",
+   "api_model": "gpt-6.1-astra",
+   "base_url": null,
+   "note": "上一代"
+  },
+  {
+   "id": "claude-fable-5-2",
+   "vendor": "anthropic",
+   "label": "Claude Fable 5.2",
+   "provider": "anthropic",
+   "api_model": "claude-fable-5-2",
+   "base_url": null,
+   "note": "最强"
+  },
+  {
+   "id": "claude-opus-5-5",
+   "vendor": "anthropic",
+   "label": "Claude Opus 5.5",
+   "provider": "anthropic",
+   "api_model": "claude-opus-5-5",
+   "base_url": null,
+   "note": "超强"
+  },
+  {
+   "id": "claude-sonnet-5-5",
+   "vendor": "anthropic",
+   "label": "Claude Sonnet 5.5",
+   "provider": "anthropic",
+   "api_model": "claude-sonnet-5-5",
+   "base_url": null,
+   "note": "均衡"
+  },
+  {
+   "id": "claude-haiku-5-5",
+   "vendor": "anthropic",
+   "label": "Claude Haiku 5.5",
+   "provider": "anthropic",
+   "api_model": "claude-haiku-5-5",
+   "base_url": null,
+   "note": "快速"
+  },
+  {
+   "id": "custom",
+   "vendor": "custom",
+   "label": "Anthropic 兼容接口",
+   "provider": "custom",
+   "api_model": null,
+   "base_url": null,
+   "note": "填写接口地址与模型名"
+  },
+  {
+   "id": "gpt-6.1-sol",
+   "vendor": "local",
+   "label": "Codex CLI · GPT-6.1 Sol",
+   "provider": "codex",
+   "api_model": "gpt-6.1-sol",
+   "configured": true,
+   "beta": true,
+   "note": "使用本机已登录的 Codex CLI，本地部署后可用"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "schema": "ai4r-s9-verdict/1",
+ "paper_id": "toy2026",
+ "run_id": "toy-run-1",
+ "round": 0,
+ "target": "original",
+ "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "card_sha256": "f7f0145d6cd42b1d7987c2ea0118d2959485a1c87eca3ef319c6d3ffa2e78722",
+ "ledger_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "kit_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "evaluator_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "inputs_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "assumption_set": "A0",
+ "host": {
+  "name": "dev",
+  "platform": "darwin",
+  "python": "3.9.12",
+  "numpy": "1.21.5",
+  "scipy": "1.7.3"
+ },
+ "isolation": "sandbox-exec",
+ "capability": "codex_allowlist_probed",
+ "exec_status": "COMPLETED",
+ "validation_status": "PASS",
+ "conclusion": "SUPPORTED",
+ "reasons": [],
+ "claims": [
+  {
+   "id": "C1",
+   "conclusion": "SUPPORTED",
+   "evidence": [
+    "F2 PASS"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "F2",
+   "tier": "F",
+   "state": "toy_state",
+   "entry": "e1-tocnr1",
+   "binding": true,
+   "status": "PASS",
+   "value": 0.0,
+   "threshold": 1e-09,
+   "label": null,
+   "evidence": "jobs/e1-tocnr1/trace.npz#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+ ],
+ "published": [
+  {
+   "id": "toy-iter",
+   "class": "low_entropy",
+   "ours": 3,
+   "paper": null,
+   "tol": null,
+   "outcome": "REPORT"
+  }
+ ],
+ "exports": [],
+ "qualifier": "method-faithful, no blind published evidence"
+}

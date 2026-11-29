@@ -1,0 +1,662 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai4r-ies134.invalid/schema/validation_report.schema.json",
+  "title": "AI4R-IES134 three-tier validation report v1.2",
+  "description": "T1 regression-to-reference (same implementation, per host/BLAS class, heat-failure sub-classes pooled); T2 physics residuals from the clean-room evaluator against gates_v1.yaml thresholds; T3 plausibility screens and limits with declared sources and a source_disputed flag (Table B1 ratings). Passing T2 never proves case identity. v1.1 (2026-10-25, additive): optional `status` block with the three-field vocabulary of C section 5; `overall` keeps the ACCEPT/REJECT vocabulary. v1.2 (2026-10-25, additive, gates_v1 1.1.0): T2 records the state's conventions (engine/profile, model legacy_0278 | exact, hs1 nodal | enthalpy_exact) and every check says whether it was applicable in that convention; cross-convention rows are information; T2-HC-GLOBAL records the load normalizer max(load, load_floor_MW); gates whose rows exist only in another convention are listed in not_evaluated.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "gates_version",
+    "run",
+    "T1",
+    "T2",
+    "T3",
+    "overall"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "validation_report/1"
+    },
+    "gates_version": {
+      "type": "string"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "run_dir",
+        "registry_case_id",
+        "determinism_class"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run_dir": {
+          "type": "string"
+        },
+        "run_json_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "registry_case_id": {
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "LEGACY",
+            "DERIVED"
+          ]
+        },
+        "determinism_class": {
+          "$ref": "#/$defs/det_class"
+        }
+      }
+    },
+    "T1": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        },
+        "reference": {
+          "type": "object",
+          "required": [
+            "case_id",
+            "key_numbers",
+            "class_key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string"
+            },
+            "key_numbers": {
+              "type": "string"
+            },
+            "class_key": {
+              "type": "string"
+            }
+          }
+        },
+        "same_class": {
+          "type": "boolean"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "rtol": {
+          "type": "number"
+        },
+        "n_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_bitwise_equal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_abs_diff": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_normwise_rel_diff": {
+          "type": "number",
+          "minimum": 0
+        },
+        "exact_fields_ok": {
+          "type": "boolean"
+        },
+        "bitwise_warning": {
+          "type": "boolean",
+          "description": "same class but not bitwise: environment drift (T1-BITWISE)"
+        },
+        "outcome_compare": {
+          "type": "object",
+          "required": [
+            "expected",
+            "observed",
+            "pooled_expected",
+            "pooled_observed",
+            "ok"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expected": {
+              "$ref": "#/$defs/outcome"
+            },
+            "observed": {
+              "$ref": "#/$defs/outcome"
+            },
+            "pooled_expected": {
+              "$ref": "#/$defs/pooled"
+            },
+            "pooled_observed": {
+              "$ref": "#/$defs/pooled"
+            },
+            "ok": {
+              "type": "boolean"
+            }
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "T2": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run",
+            "not_evaluable"
+          ]
+        },
+        "evaluator": {
+          "type": "object",
+          "required": [
+            "version",
+            "independence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "independence": {
+              "const": "partial"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_check"
+          }
+        },
+        "n_gated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmatched_rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conventions": {
+          "$ref": "#/$defs/conventions"
+        },
+        "not_evaluated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "gates that could not be evaluated in the state's convention (T2 status not_evaluable)"
+        },
+        "gates_without_rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "applicable non-info T2 gates that matched no residual row (enforced only with --require-all-gates)"
+        }
+      }
+    },
+    "T3": {
+      "type": "object",
+      "required": [
+        "status",
+        "screens",
+        "limits",
+        "outcome_class",
+        "outcome_class_strict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "partial"
+          ]
+        },
+        "screens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t3_screen"
+          }
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t3_limit"
+          }
+        },
+        "outcome_class": {
+          "$ref": "#/$defs/outcome"
+        },
+        "outcome_class_strict": {
+          "$ref": "#/$defs/outcome"
+        },
+        "pooled_class": {
+          "$ref": "#/$defs/pooled"
+        }
+      }
+    },
+    "overall": {
+      "enum": [
+        "ACCEPT",
+        "ACCEPT_WITH_LIMIT_FLAGS",
+        "REJECT_REGRESSION",
+        "REJECT_PHYSICS",
+        "REJECT_PLAUSIBILITY",
+        "NOT_EVALUABLE"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "$ref": "#/$defs/status_v2"
+    }
+  },
+  "$defs": {
+    "status_v2": {
+      "description": "Optional three-field status (C file section 5). Derived from `overall` and run.json status: ACCEPT and ACCEPT_WITH_LIMIT_FLAGS -> PASS (limit_flags true for the latter); REJECT_REGRESSION -> FAIL_REGRESSION; REJECT_PHYSICS -> FAIL_RESIDUAL; REJECT_PLAUSIBILITY -> FAIL_PLAUSIBILITY with validation_subclass NAN | SILENT_ITER_CAP | SILENT_BAD_STATE | MATPOWER_FAIL; NOT_EVALUABLE -> NOT_EVALUATED. run.json status ok -> COMPLETED, timeout -> TIMEOUT, failed/running -> CRASH (ENV_ERROR when the record shows no executable). A run that did not complete is NOT_EVALUATED whatever `overall` says. A single-run gate never draws a research conclusion: conclusion stays null unless the report belongs to a study.",
+      "type": "object",
+      "required": [
+        "exec_status",
+        "validation_status",
+        "conclusion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exec_status": {
+          "enum": [
+            "COMPLETED",
+            "TIMEOUT",
+            "CRASH",
+            "ENV_ERROR",
+            "BUDGET_STOP",
+            "SKIPPED_DEFERRED"
+          ]
+        },
+        "validation_status": {
+          "enum": [
+            "PASS",
+            "FAIL_REGRESSION",
+            "FAIL_RESIDUAL",
+            "FAIL_PLAUSIBILITY",
+            "INPUT_INVALID",
+            "NOT_EVALUATED"
+          ]
+        },
+        "validation_subclass": {
+          "enum": [
+            "NAN",
+            "SILENT_ITER_CAP",
+            "SILENT_BAD_STATE",
+            "MATPOWER_FAIL",
+            null
+          ]
+        },
+        "limit_flags": {
+          "type": "boolean"
+        },
+        "conclusion": {
+          "enum": [
+            "SUPPORTED",
+            "NO_ADVANTAGE",
+            "NEGATIVE",
+            "INCONCLUSIVE",
+            "REPRODUCTION_INCOMPLETE",
+            "DISCREPANCY_DOCUMENTED",
+            "METHOD_DEFECT_FOUND",
+            "ASSUMPTION_SENSITIVE",
+            "METHOD_NOT_APPLICABLE",
+            "DEGENERATE",
+            null
+          ]
+        },
+        "data_conditions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ZERO_DEMAND_NODE",
+              "FIXED_HEAT_SURPLUS",
+              "CANDIDATE_DEFERRED_CCHP"
+            ]
+          }
+        },
+        "derived_from": {
+          "type": "string"
+        }
+      }
+    },
+    "det_class": {
+      "type": "object",
+      "required": [
+        "host",
+        "cpu",
+        "blas_threads",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "cpu": {
+          "type": "string"
+        },
+        "blas_threads": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "CRASH",
+        "TIMEOUT",
+        "NAN",
+        "MATPOWER_FAIL",
+        "SILENT_ITER_CAP",
+        "SILENT_BAD_STATE",
+        "OK_WITH_LIMIT_VIOLATIONS",
+        "OK"
+      ]
+    },
+    "pooled": {
+      "enum": [
+        "CRASH",
+        "TIMEOUT",
+        "MATPOWER_FAIL",
+        "HEAT_LOOP_FAIL",
+        "SOLVED"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "class",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "type": "string",
+          "pattern": "^\\[(F|U|P|S|R|W)\\]$"
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    },
+    "t2_check": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "check",
+        "network",
+        "kind",
+        "value",
+        "threshold",
+        "pass"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "pattern": "^T2-"
+        },
+        "check": {
+          "type": "string"
+        },
+        "network": {
+          "enum": [
+            "electric",
+            "gas",
+            "heat",
+            "cold",
+            "coupling"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "abs",
+            "rel",
+            "rel_load",
+            "info"
+          ]
+        },
+        "convention": {
+          "enum": [
+            "legacy_0.278",
+            "exact_1_over_3.6"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "threshold": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pass": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "n": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "number of elements checked; 0 = not applicable"
+        },
+        "applicable": {
+          "type": "boolean",
+          "description": "false: the row is in another convention than the state (information only)"
+        },
+        "model_convention": {
+          "enum": [
+            "any",
+            "legacy_0278",
+            "exact"
+          ]
+        },
+        "row_convention": {
+          "type": "string",
+          "description": "<dimension>=<convention> of the residual row (gates with row_convention)"
+        },
+        "normalizer": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "rel_load: max(total load, load_floor_MW) used as the denominator"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "t3_screen": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "value",
+        "pass",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "pattern": "^T3-P-"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        "bounds": {
+          "type": "array"
+        },
+        "pass": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "null = not evaluated (missing workspace field)"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "t3_limit": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "quantity",
+        "observed",
+        "violated",
+        "source",
+        "source_disputed",
+        "enforcement"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "pattern": "^T3-[LI]-"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "observed": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "bounds": {
+          "type": "array"
+        },
+        "violated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "n_violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "source_disputed": {
+          "type": "boolean"
+        },
+        "dispute": {
+          "type": "string"
+        },
+        "enforcement": {
+          "enum": [
+            "enforce",
+            "inform",
+            "none"
+          ]
+        }
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "required": [
+        "engine_profile",
+        "model",
+        "hs1"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "engine_profile": {
+          "type": "string"
+        },
+        "model": {
+          "enum": [
+            "legacy_0278",
+            "exact",
+            "mixed"
+          ]
+        },
+        "hs1": {
+          "enum": [
+            "nodal",
+            "enthalpy_exact",
+            "mixed"
+          ]
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

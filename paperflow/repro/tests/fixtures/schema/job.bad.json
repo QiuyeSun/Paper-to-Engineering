@@ -1,0 +1,95 @@
+[
+ {
+  "id": "unknown_component_kind",
+  "ops": [
+   [
+    "set",
+    [
+     "component",
+     "kind"
+    ],
+    "solver"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "bad_x0_rule",
+  "ops": [
+   [
+    "set",
+    [
+     "x0_rule"
+    ],
+    "solution"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "nonpositive_tol",
+  "ops": [
+   [
+    "set",
+    [
+     "solve_opts",
+     "tol"
+    ],
+    0
+   ]
+  ],
+  "expect": "exclusiveMinimum"
+ },
+ {
+  "id": "missing_limits",
+  "ops": [
+   [
+    "del",
+    [
+     "limits"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'limits'"
+ },
+ {
+  "id": "bad_entry",
+  "ops": [
+   [
+    "set",
+    [
+     "component",
+     "entry"
+    ],
+    "toypf.scheme"
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ },
+ {
+  "id": "unknown_document",
+  "ops": [
+   [
+    "set",
+    [
+     "schema"
+    ],
+    "ai4r-s9-result/1"
+   ]
+  ],
+  "expect": "is not one of"
+ },
+ {
+  "id": "x0_vector_path",
+  "ops": [
+   [
+    "set",
+    [
+     "x0_vector"
+    ],
+    "../x0.npy"
+   ]
+  ],
+  "expect": "does not match"
+ }
+]

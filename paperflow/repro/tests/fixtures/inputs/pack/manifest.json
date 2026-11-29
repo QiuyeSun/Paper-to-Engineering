@@ -1,0 +1,59 @@
+{
+ "schema": "ai4r-literature-manifest/v2",
+ "generated": "2026-10-29",
+ "visibility": "synthetic test pack",
+ "papers": [
+  {
+   "short_id": "toy2026",
+   "kind": "ies_method",
+   "title": "Toy heat network study",
+   "doi": "10.1234/toy.2026",
+   "files": {
+    "mineru4_dir": {
+     "files": {
+      "content_list.json": "8da8c15554de92dad8e63816484ab3c80e56d6794d176a067f2a806fac47ca3d"
+     }
+    }
+   }
+  },
+  {
+   "short_id": "cited2020",
+   "kind": "ies_method",
+   "title": "Water properties for district heating",
+   "doi": "10.1234/cited.2020",
+   "files": {
+    "mineru4_dir": {
+     "files": {
+      "content_list.json": "924b6e40fce08fea432ba77385e639713c60c5d04a2e9aad0801c34984eb41d8"
+     }
+    }
+   }
+  },
+  {
+   "short_id": "other2019",
+   "kind": "ies_method",
+   "title": "A gas network note",
+   "doi": "10.1234/other.2019",
+   "files": {
+    "mineru4_dir": {
+     "files": {
+      "content_list.json": "b294d4d755e4c6f8c519f3cd841a170a61382a025842ae70bec6fa38e157fc0d"
+     }
+    }
+   }
+  },
+  {
+   "short_id": "agent2025",
+   "kind": "ai4r_method",
+   "title": "An agent benchmark",
+   "doi": null,
+   "files": {
+    "mineru4_dir": {
+     "files": {
+      "content_list.json": "2e2ed5bc91cbaecb4943b3fbcd4ac95d87e2fb3b188f618dcd97c921c2048f24"
+     }
+    }
+   }
+  }
+ ]
+}

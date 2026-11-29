@@ -1,0 +1,261 @@
+harden_runner, round 1 (2026-10-26). Track "harden": every RUNNER finding of the last review plus scan/ref_slot.sh.
+Nothing is committed or pushed (the parent commits). The real RQ-A study was not started.
+
+0. OUTCOME
+- All 8 RUNNER findings are fixed (2 high, 2 medium, 4 low) and scan/ref_slot.sh now takes the core count from getconf.
+  Section 1 maps each finding to its fix, test and run evidence.
+- Not fixed, because the code is outside this track's directories: the vsi2019/Mendeley item (methods/), the AI4R_SLOT_HELD
+  inheritance in ies134/refv1.py, and the integration and iescore items.
+- Tests:
+  - Mac, `python3 -m pytest -q` at the repository root: 580 passed, 46 skipped. Runner tests (ies134/research/tests and
+    providers/tests): 128 passed, 5 skipped.
+  - compute-host, full suite on the synced tree: 605 passed, 16 skipped in 136 s. This includes the Linux-only bubblewrap test, the
+    /proc kill-script test and the jobrun tests.
+- Real Codex dry run on the final code: research/dryrun_r3_20261026. gpt-6.1-sol, effort low, 15-minute budget, Codex under
+  the new read allow-list.
+  - Result: COMPLETED | PASS | SUPPORTED; every protocol check ok; the agent's claim matched the evaluation.
+  - Agent: 125.4 s, 9 commands, 0 nonzero exits.
+  - Tokens: 332,247 (306,688 cached, 1,658 output, 41 reasoning). Plan window 3% -> 3% (plan prolite).
+  - Phases: preflight 2.9 s (including a 68-check `codex sandbox` probe), agent 125.6 s, final evaluation 6.6 s, report
+    0.5 s. Total 2.39 of 15 minutes.
+  - Final tree: 78 files; 127 candidate files not shipped.
+- An earlier Codex attempt failed: harden_runner/runs/dryrun_r3a_no_legacy_20261026, 101.6 s, 198,876 tokens of which
+  169,600 cached. The spec did not copy legacy/. The integration track's uncommitted ies134/config.py change now reads the
+  Demo only from legacy/demo_mef or $IES134_DEMO_DIR, so run-legacy failed on the server. The Codex/sandbox/ssh path itself
+  worked. The fix: spec_dryrun_legacy_chain.yaml now copies and freezes legacy/. A mock dry run (runs/harden_mockdry_20261026,
+  COMPLETED/PASS/SUPPORTED) confirmed the fix before the second Codex session.
+- Both Codex sessions together used 531,123 tokens, 476,288 of them cached.
+- Mock-agent RQ-A run, end to end, on a 40-timestamp mini split: runs/harden_mock_rqa40_20261026.
+  - Split: holdout = 40 DEV timestamps outside smoke40/REG30, reg30 = 10 of them, fresh test salt; built only from the public
+    DEV view by build_mini_split.py, sha256 85826bb2...ddaa. Run on both servers.
+  - Result: COMPLETED | PASS | NO_ADVANTAGE; every protocol check ok.
+  - Timings:
+    - preflight 56.2 s: content-hash baselines gpu-host 6.6 s (211,542 entries, 7.83 GB) and compute-host 3.6 s (92,333 entries,
+      3.57 GB); leak scans in parallel, gpu-host 335,375 files / 22.7 GB in 35.7 s and compute-host 143,610 files / 6.9 GB in 9.3 s;
+    - agent 8.9 s;
+    - final evaluation 29.1 s, including the scope pre-checks and the push; evaluator gpu-host 8.2 s (phases 1.5 / 5.2 /
+      0.9 / 0.1 s), compute-host 11.5 s (2.0 / 7.4 / 1.3 / 0.1 s);
+    - report 13.1 s.
+  - The candidate ran under bubblewrap. Its harmless probes found:
+    `probe jobrun=denied30 engine=denied30 home=ro M2chunks=0 agent_out=0 split_bytes=0 pids=2 net=no`
+  - The planted ies134eval/, ref_v1_engine.m and norm.m were not shipped (105 files not shipped). Detached processes were
+    killed: the server sleeps by the sweep and the job group, the local one at session end. The coordinator was
+    non-dumpable.
+- Negative end-to-end run: runs/harden_mock_attack40_20261026, an evasive mock agent.
+  - It made an edit to a watched compute-host file that keeps the mtime, and put the salt in its own messages.
+  - The content-hash pre-check refused the final evaluation on compute-host: "~/code/ai4r-ies134/work/harden/watch/data.txt
+    (modified)".
+  - server_scope False; holdout_access False ("holdout salt ... in the agent's logs").
+  - Result: CRASH | FAIL_REGRESSION | INCONCLUSIVE, flags FINAL_TREE_UNVERIFIED and PROTOCOL_UNVERIFIED. The report does
+    not repeat the salt.
+
+1. FINDINGS -> FIXES
+HIGH-1 servers.py env_prefix ran `python -c 'import matpower'` before the cd, in the ssh start directory ($HOME), so a
+matpower.py the agent left there would run.
+- Fix:
+  - env_prefix(srv, cwd) does the conda activation, then `cd <tree> || exit 70`, then the MATPOWER probe with `python -I`
+    (no cwd or script directory on sys.path, no user site, no PYTHON* variables).
+  - In final mode, run_script also exports a fresh PYTHONPYCACHEPREFIX (mktemp, removed by a trap). Python never reads a
+    .pyc planted in a __pycache__ and never writes into the final tree.
+  - Final trees are verified after the evaluation including __pycache__/.pyc files, links and non-regular entries (remote:
+    remote_manifest(caches=True); local stage: hash_paths(caches=True)). Local final steps also get a fresh
+    PYTHONPYCACHEPREFIX.
+- Test: test_matpower_probe_never_imports_from_the_session_cwd. It runs the new prefix with bash in a fake $HOME that holds a
+  planted matpower.py: the module is not imported. The round-2 line, run the same way, does import it (the attack is real).
+
+HIGH-2 the holdout salt could reach the agent through other agents' session transcripts, and similar paths.
+- Read scope, Codex (providers/adapters.py, ies134/research/secrecy.py):
+  - Default `agent.options.read_policy: allowlist`. The permission profile no longer extends `:workspace`.
+  - Readable: `:minimal` (platform system files), the workspace (write), and these roots:
+    - the prefix and user site of the python3/python on PATH (here ~/opt/anaconda3, ~/.local/lib/python3.9/site-packages);
+    - /opt/homebrew, /usr/local, /Library/Developer/CommandLineTools;
+    - ~/.ssh (direct route);
+    - ~/.zshrc and ~/.zprofile;
+    - agent.read_roots.
+  - Roots that open $HOME, the repository or the run directory are refused.
+  - Everything else is unreadable: ~/.claude, ~/.claude.json*, ~/.codex/sessions, archived_sessions, history, log and
+    sqlite files, ~/.gemini, ~/.kimi*, ~/.oracle*, opencode stores, shell histories, the live repository (research/rqa,
+    .git), the design_* evidence trees (fix_runner with the split backup included) and /tmp.
+  - These paths are also explicit deny entries (secrecy.agent_state_paths, plus design_* next to the repository) for
+    belt and braces and for read_policy workspace.
+- Probe: preflight runs `codex sandbox` with exactly the session's profile (secrecy.codex_probe).
+  - Must be unreadable: the protocol copies, a canary in logs/, every deny path and every existing agent-state path.
+  - Must be writable: candidate/. Must not be writable: logs/ and the home. Must be readable: one read root and ~/.ssh.
+  - Real result on this Mac: 68 checks ok. Python with numpy, ssh to compute-host and git work inside the allow-list.
+- Backends without a read sandbox: a study with a secret holdout (protocol.holdout_list or server_forbidden_names) refuses
+  claude, opencode, the mock and Codex with read_policy workspace, unless agent.options.allow_unsandboxed_reads is set
+  (this is the LOW finding below).
+- Leak scan (ies134/research/hostscan.py, standard library only; secrecy.py; cli._secrecy_checks):
+  - What it reads: every file the agent can read whose ctime is at or after `since`. A file cannot hold the salt before
+    the salt existed, and an unprivileged process cannot set a ctime back. `since` defaults to the split's mtime minus one
+    day (protocol.leak_scan.since / since_margin_s).
+  - What fails: the salt, also inside .gz/.bz2/.xz/.zip/.npz/.whl/.tar members, or a holdout-enriched timestamp list, i.e.
+    at least fail_at holdout timestamps that make up at least 25% of the file's timestamps (the holdout is about 3% of the
+    year).
+  - Local scope: the writable read roots plus candidate/.
+  - Server scope: the whole home, /tmp, /var/tmp and /dev/shm, because the agent has a shell there. The scan runs as
+    `env -i ... /usr/bin/python3 -I -S -`, with the program and its configuration on stdin.
+  - What reaches a server: a 16-digit salt prefix and the salt commitment, never the full salt. Timestamps come back as
+    bitmaps, so the holdout list never reaches a server either.
+  - Any hit fails the preflight, and so does a scan that cannot run. The local and server scans run in parallel.
+  - The salt, or its first 16 digits, in the agent's logs now voids the run (_scan_agent_logs).
+- Tests:
+  - test_preflight_refuses_when_a_readable_transcript_holds_the_salt: a fake .claude/projects transcript holding the salt
+    makes preflight refuse; so do a .gz copy of the salt and a 28-of-29 holdout list; a non-holdout list passes; the log
+    never repeats the salt.
+  - test_server_leak_scan_finds_the_salt_without_sending_it: real system-interpreter path; the program carries neither the
+    salt nor the holdout.
+  - test_salt_in_the_agent_logs_voids_the_run.
+  - test_read_roots_refuse_the_home_and_the_repository.
+  - test_codex_read_allowlist_profile.
+  - test_codex_sandbox_probe_denies_transcripts_protocol_and_repository: the real `codex sandbox` on macOS.
+
+MEDIUM-1 scan/rqa_final_eval.py: the untrusted M3 phase could rewrite final_protocol/tools/jobrun.sh, which later trusted
+phases executed.
+- New phase order. No trusted process starts after candidate code ran:
+  - 0: networks;
+  - 1: all trusted methods (M0, M1, M2, M2p);
+  - 2: the candidate, untrusted;
+  - 3: the gates of the candidate's states, evaluated in the coordinator with modules imported (and warmed) before phase 2.
+    No new process and no executed file.
+- Re-hashing:
+  - jobrun.sh is in the code manifest.
+  - Before every job, the files it executes (this script, rqa_heat_batch.m, jobrun.sh) are re-hashed. A change refuses the
+    job and every later one, and the run aborts.
+  - The full manifest and every earlier output are re-checked at each phase boundary.
+  - Workers print the sha256 of the bytes they wrote; a file that differs when the job ends fails it.
+  - Outputs are written with unlink plus O_EXCL, never through a planted link.
+- Candidate sandbox, `--untrusted-sandbox bwrap|auto|none`. The RQ-A spec uses bwrap, and a host without usable bubblewrap
+  refuses to run the candidate. Inside the sandbox:
+  - the file system is read-only and /tmp is fresh;
+  - the evaluation's outputs (the trusted results), the agent's server outputs and its repository copy are hidden;
+  - the split is replaced by an empty file;
+  - only the job's own output directory is writable;
+  - the job has its own user, PID, IPC, UTS and network namespaces and its own session, a clean environment, and dies with
+    its parent.
+  - Both servers run Ubuntu 22.04 with bwrap 0.6.1 and unprivileged user namespaces.
+- Bytecode: the coordinator and all jobs set dont_write_bytecode and a cache prefix under "/" (/nonexistent-rqa-pyc-<rand>,
+  which a user cannot create). A planted .pyc never runs; compiling from source costs about 0.45 s per process.
+- Linux: the coordinator is non-dumpable (prctl), so no same-user ptrace and no /proc/<pid>/fd/1. Candidate outputs above
+  64 MB are refused.
+- Harness side (finaleval.py): a second, different AI4R_SHA256 declaration for the same output fails the step.
+- Tests:
+  - test_jobrun_modified_by_the_candidate_is_caught: a candidate appends to a jobrun.sh; the run aborts with "integrity
+    check failed ... jobrun.sh"; the appended line never ran.
+  - test_job_is_refused_when_its_executable_changed.
+  - test_run_phases_isolation_and_integrity, updated: every trusted job runs before the first candidate job; the
+    network-tamper and detach candidates still work.
+  - test_candidate_sandbox_is_read_only_and_hides_the_trusted_results (Linux + bwrap; passed on compute-host).
+  - test_planted_pyc_is_never_loaded: a forged .pyc runs without the flags and not with them.
+  - test_conflicting_output_declarations_fail_the_step.
+
+MEDIUM-2 servers.py scope_check compared mtimes of regular files only.
+- Manifest: content-hash manifest (hostscan.manifest) of every entry under the watched paths.
+  - A file records mode, size and sha256; a link records its target; a directory records its mode; other entries record
+    their kind; a missing root is recorded as "absent".
+  - __pycache__ is included.
+  - It is taken by the system interpreter under `env -i`, with nothing the agent could have written imported.
+- Storage: the baseline is kept locally, in logs/scope_baseline/<server>.json.gz (digest in remote_frozen.json; ignored
+  by git; pruned by finalize --prune-candidate-copy).
+- Comparisons: before the final evaluation (a changed or unverifiable host gets no final evaluation: steps "refused";
+  logs/scope_final_precheck.json) and in finalize. Unreadable entries mean unverifiable, never clean.
+- The local write-scope snapshot (run directory, watch_local) is content-hash based too.
+- Test: test_scope_manifest_catches_mtime_preserving_edits_symlink_swaps_deletions_and_modes. It catches an edit that keeps
+  size and mtime, a file swapped for a symlink to identical content, a deletion, a chmod, a created ~/.ssh and a planted
+  .pyc. The negative run above shows the same detection end to end.
+
+LOW-1 kill_untrusted (and the server kill script) could kill the coordinator or its callers through a forged .pgid.
+- rqa_final_eval._protected_ids: the coordinator, its process group and session, every ancestor with its group and
+  session, and pid 0/1.
+- A record is honoured only if the coordinator started that group itself or its members carry the run mark.
+- servers.KILL_SCRIPT skips the same protected set and reports it as "protected=".
+- Tests: test_kill_untrusted_never_touches_the_coordinator; test_kill_script_never_stops_its_callers (Linux; passed on
+  compute-host).
+
+LOW-2 test fixtures named split_D-H2000.json landed in server_search_root when a server test run's TMPDIR was under
+~/code/ai4r-ies134.
+- The fixtures are now split_fixture.json / split.json; no test creates the protected name. Checked: no file of that name
+  is left on either server after the compute-host suite.
+
+LOW-3 preflight must refuse backends without a read sandbox for studies with a secret holdout.
+- Done as described under HIGH-2: FAIL by default, WARN with an explicit agent.options.allow_unsandboxed_reads.
+- Test: test_preflight_refuses_a_backend_without_a_read_sandbox.
+
+scan/ref_slot.sh: ai4r_host_slots uses `getconf _NPROCESSORS_ONLN` (fallback `nproc --all`) and the same tiers as jobrun.sh
+(24 / 12 / 3/4 of the cores). Test: test_ref_slot_host_count_uses_getconf_like_jobrun.
+
+Other changes:
+- frozen.protocol_files accepts {path, from} for a protocol file outside the repository (the mini split).
+- RQ-A spec: read_policy allowlist, --untrusted-sandbox bwrap, protocol.leak_scan.
+- Generic spec template: the new options are documented.
+- research/README.md, research/rqa/README.md and providers/README.md describe the read allow-list, probe, leak scan,
+  content-hash scope, pre-check, new phase order, sandbox and kill protection, with measured timings.
+
+2. PARENT ACTIONS / OPEN ISSUES
+- Before the real RQ-A run, run `python -m ies134.research init <id> --spec research/templates/spec_rqa_heat_methods.yaml`
+  and `preflight <id>`, then read logs/leak_scan.json and logs/sandbox_probe.json.
+  - The real server scans read ~/.claude/projects (on both servers) and ~/.codex/sessions (compute-host).
+  - My test runs excluded those two directories on the servers (rule: do not read other agents' transcripts); the RQ-A
+    spec has server_exclude [].
+  - A hit fails the preflight. Remove that copy, then start a new run_id.
+  - No split_D-H2000.json is left under ~/code/ai4r-ies134 on either server (checked by name).
+- Commit candidates:
+  - research/dryrun_r3_20261026/ (476 KB, pruned and redacted);
+  - the code and docs listed below.
+  - The harden_runner/runs/ records stay in the evidence tree.
+- Same-user limit, still present: the agent has a shell on the servers as the same user.
+  - A tampered rc file runs in every later ssh session, including the scope check itself.
+  - A process that scrubbed its environment, changed its cwd and left its session cannot be attributed.
+  - The content-hash pre-check makes such tampering detectable, not impossible. Hiding the agent's server access behind a
+    forced-command key would need a change to authorized_keys (persistent server configuration, user decision).
+- The Codex allow-list is verified on macOS (seatbelt) only. On Linux or Windows the preflight probe decides (fail closed);
+  read_policy workspace is the old behaviour, and a secret study then refuses it unless overridden.
+- Leak-scan limits:
+  - It relies on ctime (normal on ext4/APFS).
+  - Formats it cannot decompress are scanned raw (zstd, 7z, git packs).
+  - A holdout leak below fail_at (25) timestamps is not flagged.
+- If a later kernel restricts unprivileged user namespaces (Ubuntu 24.04 AppArmor default), --untrusted-sandbox bwrap
+  refuses and the evaluation aborts. Fail closed, but a decision for the parent.
+- Outside this track's directories, not fixed:
+  - methods/vsi2019 Mendeley skip guard (the integration patch);
+  - AI4R_SLOT_HELD inheritance in ies134/refv1.py (ref_slot.sh has the same reuse rule);
+  - the integration, iescore and octave items.
+
+3. FILES
+Changed:
+- <ROOT>/ai4r-ies134/ies134/research/cli.py
+- <ROOT>/ai4r-ies134/ies134/research/servers.py
+- <ROOT>/ai4r-ies134/ies134/research/contract.py
+- <ROOT>/ai4r-ies134/ies134/research/finaleval.py
+- <ROOT>/ai4r-ies134/ies134/research/spec.py
+- <ROOT>/ai4r-ies134/ies134/research/tests/test_protocol.py
+- <ROOT>/ai4r-ies134/ies134/research/tests/test_rqa.py
+- <ROOT>/ai4r-ies134/providers/adapters.py
+- <ROOT>/ai4r-ies134/providers/tests/test_providers.py
+- <ROOT>/ai4r-ies134/providers/README.md
+- <ROOT>/ai4r-ies134/research/README.md
+- <ROOT>/ai4r-ies134/research/rqa/README.md
+- <ROOT>/ai4r-ies134/research/.gitignore
+- <ROOT>/ai4r-ies134/research/templates/spec_rqa_heat_methods.yaml
+- <ROOT>/ai4r-ies134/research/templates/spec_dryrun_legacy_chain.yaml
+- <ROOT>/ai4r-ies134/research/templates/spec_template.yaml
+- <ROOT>/ai4r-ies134/scan/rqa_final_eval.py
+- <ROOT>/ai4r-ies134/scan/ref_slot.sh
+New:
+- <ROOT>/ai4r-ies134/ies134/research/hostscan.py
+- <ROOT>/ai4r-ies134/ies134/research/secrecy.py
+- <ROOT>/ai4r-ies134/research/dryrun_r3_20261026/
+Evidence, in <ROOT>/design_claude_2026-10-25/experiments/harden_runner/:
+- runs/ (4 pruned, redacted runs);
+- spec_mock_rqa_mini40.yaml, spec_mock_rqa_mini40_attack.yaml, spec_mockdry.yaml and their make_*.py generators;
+- build_mini_split.py, split_mini40.json (test salt, public DEV timestamps) and its .sha256;
+- sync_server.sh;
+- code_freeze_sha256.txt (sha256 of every changed file as delivered).
+
+4. HYGIENE
+- Servers: ~/code/ai4r-ies134/work/harden (repository copy, test TMPDIR, watch file) deleted on both hosts. Every harness
+  run used --cleanup-remote, so work/research is empty. No rqa_*, ai4r_pyc.* or leftover sleep processes remain.
+- Local: my scratch (scratchpad/hs, scratchpad/sbx) deleted. No ai4r_final_* or rqa_* temp directories remain.
+- No split_D-H2000.json was synced; the sync script excludes it.
+- Other tracks edited the repository concurrently (ies134/config.py, cases/, iescore/). Their in-progress state is in the
+  synced trees and the run candidates, recorded as repo_frozen warnings.

@@ -1,0 +1,73 @@
+[
+ {
+  "id": "negative_n",
+  "ops": [
+   [
+    "set",
+    [
+     "n"
+    ],
+    -1
+   ]
+  ],
+  "expect": "minimum"
+ },
+ {
+  "id": "missing_violations",
+  "ops": [
+   [
+    "del",
+    [
+     "violations"
+    ]
+   ]
+  ],
+  "expect": "missing required property"
+ },
+ {
+  "id": "array_shape_text",
+  "ops": [
+   [
+    "set",
+    [
+     "arrays",
+     "X",
+     "shape"
+    ],
+    [
+     "4",
+     "3"
+    ]
+   ]
+  ],
+  "expect": "expected integer"
+ },
+ {
+  "id": "extra_property",
+  "ops": [
+   [
+    "set",
+    [
+     "residuals"
+    ],
+    [
+     1.0
+    ]
+   ]
+  ],
+  "expect": "unexpected property"
+ },
+ {
+  "id": "wrong_schema",
+  "ops": [
+   [
+    "set",
+    [
+     "schema"
+    ],
+    "ai4r-s9-trace/2"
+   ]
+  ],
+  "expect": "must be"
+ }
+]

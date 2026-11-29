@@ -1,0 +1,249 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "v1disclosed-IES134-LEG-TIGHT-round4",
+ "gate_id": "IES134-LEG-TIGHT",
+ "area": "policy_v1_disclosed",
+ "policy": {
+  "file": "cases/s6/policy_v1.yaml",
+  "sha256": "966b8f6cf448661ef3f415c3ef8d5a89015cd02e0dc41c84d6bee3b58685bcc4",
+  "policy_version": "1.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "5cc23d0b4c24204b636f72f9e0c412c962e3451defca9d6305fe087b06766535",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": null,
+ "ended_utc": null,
+ "command": "ef-ts root suite on a snapshot (pytest -q -m \"not slow and not server\", AI4R_S6_GATE_RUN unset); log ~/code/ai4r-ies134-s6/logs/fix4b/root_suite.txt",
+ "cwd": null,
+ "host": {
+  "alias": "ef-ts"
+ },
+ "env": {
+  "note": "not recorded by the disclosure"
+ },
+ "repo": {
+  "source": "disclosure",
+  "commit": "9c6fbf7",
+  "commit_basis": "HEAD of the repository during the policy_v2 import (s6a2a_fix3_result.json and s6a2a_fix4b_result.json record HEAD 9c6fbf7), the import uncommitted on top of it",
+  "dirty": true,
+  "diff_sha256": null,
+  "untracked": null,
+  "untracked_sha256": null,
+  "note": "the diff and the untracked files of the tree that ran were not recorded"
+ },
+ "codes": {},
+ "run_settings": {
+  "engine": "the engine at its defaults (profile legacy, topology DEMO); AI4R_S6_GATE_RUN unset (tests not yet guarded)"
+ },
+ "states": {
+  "declared": [
+   "abc1",
+   "abc2",
+   "abc3",
+   "abc4"
+  ],
+  "declared_count": 4,
+  "verified": false,
+  "basis": "declared by the logger (partial execution)"
+ },
+ "quantities": {
+  "cold_m_t_h": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  },
+  "cold_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "cold_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "gas_P_kPa": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  },
+  "gas_f_m3_h": {
+   "tolerance": {
+    "abs": 1e-07,
+    "note": "1.0e-6 m3/h on the pipes of the zero-demand leaves G78 and G87 (test_tolerances.f_pipeG_zero_demand_leaves; compared)"
+   },
+   "metric": null,
+   "passed": true
+  },
+  "gas_f_m3_h@zero_demand_leaves": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-12
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:gen_Pg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:gen_Qg": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:CCHP_C": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:CCHP_E": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:CCHP_G": {
+   "tolerance": {
+    "abs": 1e-07
+   },
+   "metric": null,
+   "passed": true
+  },
+  "table:GS1_G": {
+   "tolerance": {
+    "abs": 1e-07
+   },
+   "metric": null,
+   "passed": true
+  }
+ },
+ "not_evaluated": [
+  "heat_m_t_h",
+  "heat_Ts_K",
+  "heat_Tr_K",
+  "heat_slack_nodal_MW"
+ ],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "reported outcome of the partial run (no metric values)",
+  "evaluated": [
+   "cold_m_t_h",
+   "cold_Ts_K",
+   "cold_Tr_K",
+   "gas_P_kPa",
+   "gas_f_m3_h",
+   "gas_f_m3_h@zero_demand_leaves",
+   "el_Vm_pu",
+   "el_Va_deg",
+   "table:gen_Pg",
+   "table:gen_Qg",
+   "table:CCHP_C",
+   "table:CCHP_E",
+   "table:CCHP_G",
+   "table:GS1_G"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "F",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "partial execution under policy_v1 (rule R13): the cold, gas, electric, CCHP and GS1 entries of the tight comparison, the engine at its defaults"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "disclosed round 4; pytest summary: 947 passed, 28 skipped, 21 deselected; disclosed in cases/s6/policy_v2.yaml (policy_version 2.0.0, sha256 0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f); imported by xval.disclosed",
+ "extra": {
+  "disclosed_round": "4",
+  "pytest_summary": "947 passed, 28 skipped, 21 deselected",
+  "fragments": [
+   "(4) the round after it (its report: design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix4b_result.json, first entry; ef-ts root suite, logs/fix4b/root_suite.txt: 947 passed, 28 skipped, 21 deselected)"
+  ]
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "historical run, not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.1.0"
+ },
+ "results_root_default": null,
+ "run_date": "2026-10-26 (local date the disclosure states)",
+ "evidence": [
+  "[F] cases/s6/policy_v2.yaml:120 (scouting_disclosure.seen_before_registration)",
+  "[F] design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix4b_result.json, first entry"
+ ],
+ "tests": [
+  "test_legacy_profile_reproduces_octave_state (tight comparison, heat entries guarded: its cold, gas, electric, CCHP and GS1 entries)"
+ ]
+}

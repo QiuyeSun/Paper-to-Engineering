@@ -1,0 +1,2 @@
+# Nothing to install.  app.py needs only the Python standard library; on the ModelScope Gradio SDK image it also
+# uses the preinstalled gradio/fastapi/uvicorn to serve a tiny Gradio page at / that forwards visitors to /v2/.

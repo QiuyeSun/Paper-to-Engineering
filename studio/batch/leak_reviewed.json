@@ -1,0 +1,6 @@
+{
+  "_doc": "Blind-copy leak flags that an audit found to be coincidences (a target value equal to a different quantity that the blind copy legitimately keeps, e.g. an input table). build_work in orchestrator.py does not auto-exclude these targets when it re-runs the leak check. Each entry names the audit record.",
+  "5ATUAEBL": {
+    "T11": "0.167 in the blind copy is the bus-83 load P_L of input Table 12, not the Table 2 result; Table 2 is absent from the sealed paper_blind.md (checked on compute-host 2026-11-26). Audit: planning/meeting_20261124/T09_tierA_audit/AUDIT_20261126.md"
+  }
+}

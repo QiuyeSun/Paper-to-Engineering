@@ -1,0 +1,12 @@
+{
+ "results": [
+  {
+   "key": "result[toy_state].system.iterations",
+   "value": 17
+  },
+  {
+   "key": "result[toy_state].electric.bus[1].p",
+   "value": 0.4711
+  }
+ ]
+}

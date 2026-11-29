@@ -1,0 +1,42 @@
+{
+ "schema": "ai4r-s9-job/1",
+ "job_id": "toy-e1-tocnr1",
+ "paper_id": "toy2026",
+ "entry": "e1-tocnr1",
+ "target": "original",
+ "mode": "run",
+ "component": {
+  "id": "tocnr1",
+  "kind": "iteration_scheme",
+  "entry": "toypf.scheme:ToCNR1"
+ },
+ "problem": {
+  "family": "toy_pf/1",
+  "options": {}
+ },
+ "solve_with": null,
+ "carriers": null,
+ "coupling": null,
+ "x0_rule": "flat",
+ "case_ref": "case.good.json",
+ "solve_opts": {
+  "tol": 1e-10,
+  "max_iter": 30,
+  "norm": "inf",
+  "criterion": "residual",
+  "strict": false,
+  "constants": {
+   "variant": "jacobian_combo",
+   "theta": 0.3333333333333333,
+   "lhs_Y": 4,
+   "lhs_X": -2,
+   "rhs_Y": 1,
+   "rhs_X": 1
+  },
+  "choices": {}
+ },
+ "probe": null,
+ "limits": {
+  "timeout_s": 120
+ }
+}

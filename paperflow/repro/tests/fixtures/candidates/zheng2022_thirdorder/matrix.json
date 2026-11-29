@@ -1,0 +1,129 @@
+{
+ "entries": [
+  {
+   "component": "cnrm",
+   "cost": {
+    "F": 1,
+    "J": 1,
+    "factorizations": 1,
+    "solves": 1
+   },
+   "entry": "e-cnrm",
+   "entry_point": "tocnr.schemes:CNRM",
+   "kind": "iteration_scheme",
+   "problem": {
+    "family": "electric_polar/1",
+    "options": {}
+   },
+   "replay": {
+    "family": "newton",
+    "params": {}
+   },
+   "solve_opts": {
+    "choices": {},
+    "constants": {},
+    "criterion": "residual",
+    "max_iter": 30,
+    "norm": "inf",
+    "strict": false,
+    "tol": 1e-10
+   },
+   "state": "case9",
+   "x0_rule": "flat"
+  },
+  {
+   "component": "tocnr1",
+   "cost": {
+    "F": 1,
+    "J": 2,
+    "factorizations": 2,
+    "solves": 2
+   },
+   "entry": "e-tocnr1",
+   "entry_point": "tocnr.schemes:ToCNR1",
+   "kind": "iteration_scheme",
+   "problem": {
+    "family": "electric_polar/1",
+    "options": {}
+   },
+   "replay": {
+    "family": "two_step",
+    "params": {
+     "lhs_X": -2.0,
+     "lhs_Y": 4.0,
+     "rhs_X": 1.0,
+     "rhs_Y": 1.0,
+     "theta": 0.3333333333333333,
+     "variant": "jacobian_combo"
+    }
+   },
+   "solve_opts": {
+    "choices": {},
+    "constants": {
+     "lhs_X": -2.0,
+     "lhs_Y": 4.0,
+     "rhs_X": 1.0,
+     "rhs_Y": 1.0,
+     "theta": 0.3333333333333333,
+     "variant": "jacobian_combo"
+    },
+    "criterion": "residual",
+    "max_iter": 30,
+    "norm": "inf",
+    "strict": false,
+    "tol": 1e-10
+   },
+   "state": "case9",
+   "x0_rule": "flat"
+  },
+  {
+   "component": "tocnr2",
+   "cost": null,
+   "entry": "e-tocnr2",
+   "entry_point": "tocnr.schemes:ToCNR2",
+   "kind": "iteration_scheme",
+   "problem": {
+    "family": "electric_polar/1",
+    "options": {}
+   },
+   "replay": {
+    "family": "two_step",
+    "params": {
+     "decrease_norm": "2",
+     "halving": true,
+     "lhs_X": -2.0,
+     "lhs_Y": 4.0,
+     "min_alpha": 0.0009765625,
+     "rhs_X": 1.0,
+     "rhs_Y": 1.0,
+     "theta": 0.3333333333333333,
+     "variant": "jacobian_combo"
+    }
+   },
+   "solve_opts": {
+    "choices": {
+     "min_alpha": 0.0009765625
+    },
+    "constants": {
+     "decrease_norm": "2",
+     "halving": true,
+     "lhs_X": -2.0,
+     "lhs_Y": 4.0,
+     "rhs_X": 1.0,
+     "rhs_Y": 1.0,
+     "theta": 0.3333333333333333,
+     "variant": "jacobian_combo"
+    },
+    "criterion": "residual",
+    "max_iter": 30,
+    "norm": "inf",
+    "strict": false,
+    "tol": 1e-10
+   },
+   "state": "case9",
+   "x0_rule": "flat"
+  }
+ ],
+ "paper_id": "zheng2022_thirdorder",
+ "schema": "ai4r-s9-attack-matrix/1"
+}

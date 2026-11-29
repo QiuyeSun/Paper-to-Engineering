@@ -1,0 +1,139 @@
+# Research-run spec template (schema ai4r-research-spec/1).  Copy, fill in, then:
+#   python -m ies134.research init <run_id> --spec <this file> [--set budget.wall_minutes=240 ...]
+# init writes it to research/<run_id>/contract/spec.yaml; preflight freezes it (read-only + hashed).
+# Placeholders: @{run_id} @{candidate} @{server} @{remote_root} @{remote_repo} @{remote_out} @{agent_minutes} ...
+# Server-side environment of every job: AI4R_RUN_OUT, AI4R_JOB_DIR, AI4R_JOBRUN, AI4R_AGENT_OUT, AI4R_INPUTS_NPZ
+# (servers.<n>.inputs_npz); final-evaluation steps also get AI4R_FINAL_REPO and AI4R_PROTOCOL_DIR.
+schema: ai4r-research-spec/1
+run_id: "<set by init>"
+title: "<one line>"
+question_id: "<e.g. RQ-A>"
+hypothesis: >
+  <one main hypothesis, falsifiable by the final evaluation below>
+
+allowed_edit_scope:
+  local: "candidate/ only (enforced by the backend sandbox and re-checked by the harness)"
+  server: "@{remote_out} (outputs) and @{remote_repo} via tools/srv.py sync"
+  frozen: [evaluator/, cases/reference/, cases/gates_v1.yaml, cases/schema/, cases/validate_cases.py, legacy/]
+  watch_local: []           # extra repository paths to snapshot: [{path: ".", exclude: [...], policy: warn|fail}]
+
+metrics:
+  - "<primary metric, with unit and how it is computed>"
+
+data:
+  dev: "<cases/timestamps the agent may use while developing>"
+  holdout: "<cases/timestamps used only by the final evaluation>"
+  split_file: null          # frozen split; list it under contract_files so it is hashed
+  contract_files: []        # repository files copied into contract/data/ at init
+
+gates:
+  file: cases/gates_v1.yaml
+  tiers: [T1, T2, T3]
+
+budget:
+  wall_minutes: 240         # phases scale linearly from the 240-minute table (C_整体执行设计 §7)
+  agent_sessions_max: 1
+  paid_fallback: false
+
+stop_rules:
+  - "hard stop at the candidate-freeze mark (165/240 of the budget); save what exists"
+  - "no paid fallback provider when quota runs out"
+  - "at most two repair rounds on the dev set; never tune on the holdout"
+
+agent:
+  backend: codex            # codex | claude | opencode | mock
+  provider: openai          # a provider in providers/providers.yaml
+  model: auto               # codex: the first of providers.yaml openai.codex_candidates that answers (preflight); or a model id
+  reasoning_effort: medium
+  max_sessions: 1
+  network: true             # the agent drives the servers
+  options: {ignore_user_config: true}   # server_route: direct (ssh from the sandbox) | broker (harness file queue;
+                                        # default for claude, whose sandbox carries no ssh)
+                            # read_policy: allowlist (Codex default: only the workspace, :minimal and the read roots
+                            #   are readable; probed at preflight) | workspace (everything except deny paths)
+                            # allow_unsandboxed_reads: true lets a backend without a read sandbox (claude, opencode,
+                            #   mock, Codex workspace) run a study with a secret holdout (explicit override)
+  deny_read: []             # repository paths the agent may not read (Codex: sandbox deny; Claude: Read/Edit deny);
+                            # agent-state stores (~/.claude, ~/.codex/sessions, ...) and design_* trees are added
+  read_roots: []            # extra readable paths for the Codex allow-list (python, Homebrew, ~/.ssh, rc files are
+                            # added automatically; the home directory or the repository itself are refused)
+
+default_server: gpu-host
+# servers.<name>: host, work_root, conda_sh, env (the agent's jobs activate the env by name), max_jobs, inputs_npz,
+# watch, and optionally env_prefix: the final evaluation never activates by name - it runs under `env -i` with the
+# env's absolute prefix, by default <conda root>/envs/<env> with the root taken from conda_sh
+servers:
+  gpu-host:
+    host: gpu-host
+    work_root: ~/code/ai4r-ies134/work/research
+    conda_sh: ~/anaconda3/etc/profile.d/conda.sh
+    env: ai4r-ies-core
+    max_jobs: 24
+    watch: [~/code/ai4r-ies134/legacy, ~/code/ai4r-ies134/data]
+  compute-host:
+    host: compute-host
+    work_root: ~/code/ai4r-ies134/work/research
+    conda_sh: ~/miniforge3/etc/profile.d/conda.sh
+    env: ai4r-ies-core
+    max_jobs: 12
+    watch: [~/code/ai4r-ies134/legacy, ~/code/ai4r-ies134/data]
+
+candidate:
+  copy_repo: [ies134, evaluator, cases, adapters, postprocess, scan, methods, env/locks, pyproject.toml]
+  exclude: []               # repository paths left out of the copy (e.g. holdout files)
+  files: {}                 # extra files {candidate path: repository file}, e.g. the dev part of a split
+
+frozen:
+  candidate_repo: ai4r-ies134
+  paths: [evaluator, cases/reference, cases/gates_v1.yaml, cases/schema, cases/validate_cases.py,
+          scan/table_b1_ratings.csv]   # the final tree holds only these (+ final_tree_extra): list all it reads
+  protocol_files: []        # repository files copied to contract/protocol/ (final-eval scripts, splits); with
+                            # tools/jobrun.sh they are the only code the final evaluation runs besides frozen paths;
+                            # an entry {path: <protocol path>, from: <file outside the repository>} copies from there
+  final_tree_extra: []      # the agent's edit zone shipped in the final tree besides the frozen paths (e.g.
+                            # methods/<x>; at least two levels deep); everything else the agent writes is not shipped
+  repo_policy: fail         # fail | warn | off: drift of the same paths in the live repository
+
+protocol: {}                # optional agent-log checks: agent_log_forbidden / agent_log_warn (regex lists),
+                            # holdout_list: {file: <protocol path>, key: parts.holdout, fail_at: 25,
+                            #   salt_key: selection.holdout_salt}: the salt in the agent's logs voids the run, and
+                            #   preflight leak-scans everything the agent can read (locally and on the servers);
+                            # leak_scan: {since: <ISO time> | null, since_margin_s: 86400, min_fraction: 0.25,
+                            #   server_roots: ['~', ~/code/ai4r-ies134/datasets, /tmp, /var/tmp, /dev/shm],
+                            #   discover: true (add every user-owned/user-writable top-level or depth-2 directory
+                            #   and mount point of the server: /data, /HDDmix, /run/user/<uid>, ..., and every
+                            #   deeper one below unwritable parents: bounded sweep, discover_seconds: 300,
+                            #   discover_max_entries: 50 million),
+                            #   server_exclude: [], max_seconds: 1200, max_total_bytes: 500 GiB, max_bytes: 4 GiB
+                            #   per file, max_decompressed: 8 GiB per file}; fail closed: a file that cannot be read
+                            #   completely or a scan that hits its budget fails the preflight;
+                            # server_forbidden_names / server_search_root: no copy of these files on a server
+                            # (with servers, every run also audits server processes: the agent window is marked on
+                            # each server before the agent starts; at the freeze and before/after the final
+                            # evaluation the run's marked processes are killed and any surviving process of the
+                            # user started in the window, or a changed crontab/at queue/systemd user unit, makes
+                            # the run PROTOCOL_UNVERIFIED - keep the servers free of other new processes meanwhile)
+
+task: |
+  <what the agent must do, step by step, with the server commands it should use>
+
+deliverables:
+  - "notes.txt (explanation with file paths and numbers)"
+
+final_eval:                 # run by the harness after the freeze, never by the agent, on the verified frozen
+  - name: evaluate          # candidate ($AI4R_FINAL_REPO, cwd) with the protocol files ($AI4R_PROTOCOL_DIR)
+    where: gpu-host         # or local
+    command: "python $AI4R_PROTOCOL_DIR/<script>.py ... --out $AI4R_RUN_OUT/x   # writes a validation_report/1 JSON"
+    timeout_s: 1800
+    jobrun: true            # false: a coordinator that starts its own jobs through $AI4R_JOBRUN
+    fetch: [final_out/x/validation_report.json]
+    validation_report: final_out/x/validation_report.json
+    # metrics_report: final_out/x/metrics.json   (decision.verdict feeds conclusion.source: decision)
+    # decisive: true          (default: the last step with a validation_report)
+
+conclusion:
+  source: validation_status # T2 | overall | validation_status | decision
+  map: {PASS: SUPPORTED, FAIL_RESIDUAL: NEGATIVE}
+  default: INCONCLUSIVE
+  require_completed: true
+  agent_claim: null         # e.g. {file: notes.txt, pattern: '^CLAIM:\s*(yes|no)\s*$', expect: {yes: pass, no: fail}}

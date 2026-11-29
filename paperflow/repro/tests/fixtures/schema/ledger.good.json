@@ -1,0 +1,130 @@
+{
+ "schema": "ai4r-s9-ledger/1",
+ "paper_id": "toy2026",
+ "version": "A0",
+ "mode": "gold",
+ "entries": [
+  {
+   "ledger_id": "L001",
+   "key": "electric.bus[3].p",
+   "value": 198.0,
+   "unit": "MW",
+   "status": "original_extracted",
+   "class": "case_data",
+   "provenance": {
+    "benchmark_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "electric.bus[3].p"
+   },
+   "range": null,
+   "calibration_target": null,
+   "affects": [
+    "T",
+    "AGREE"
+   ]
+  },
+  {
+   "ledger_id": "L002",
+   "key": "heat.pipe[4].length",
+   "value": 120.0,
+   "unit": "m",
+   "status": "figure_curated",
+   "class": "case_data",
+   "provenance": {
+    "benchmark_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "heat.pipe[4].length"
+   },
+   "range": null,
+   "calibration_target": null,
+   "affects": []
+  },
+  {
+   "ledger_id": "L003",
+   "key": "solver.max_iterations",
+   "value": 50,
+   "unit": null,
+   "status": "assumption",
+   "class": "algorithmic",
+   "provenance": {
+    "rationale": "the paper does not state an iteration cap"
+   },
+   "range": [
+    20,
+    100
+   ],
+   "calibration_target": null,
+   "affects": [
+    "F1"
+   ]
+  },
+  {
+   "ledger_id": "L004",
+   "key": "heat.ambient_temperature",
+   "value": 10.0,
+   "unit": "degC",
+   "status": "calibrated",
+   "class": "global_physical",
+   "provenance": {
+    "rationale": "fitted to the printed slack heat output"
+   },
+   "range": [
+    9.0,
+    11.0
+   ],
+   "calibration_target": "reported:slack_heat",
+   "affects": [
+    "R"
+   ]
+  },
+  {
+   "ledger_id": "L005",
+   "key": "heat.pipe[7].roughness",
+   "value": null,
+   "unit": "mm",
+   "status": "missing",
+   "class": "case_data",
+   "provenance": {
+    "rationale": "not printed and not in any pack source"
+   },
+   "range": null,
+   "calibration_target": null,
+   "affects": [
+    "T"
+   ]
+  },
+  {
+   "ledger_id": "L006",
+   "key": "coupling[chp1].efficiency",
+   "value": 0.85,
+   "unit": null,
+   "status": "filled_source",
+   "class": "case_data",
+   "provenance": {
+    "source_id": "pack:ref12",
+    "page": 4,
+    "locator": "Table 2",
+    "quote": "electrical efficiency of 0.85 at rated load"
+   },
+   "range": null,
+   "calibration_target": null,
+   "affects": []
+  },
+  {
+   "ledger_id": "L007",
+   "key": "electric.bus[2].vm",
+   "value": 1.02,
+   "unit": "pu",
+   "status": "original_derived",
+   "class": "case_data",
+   "provenance": {
+    "s8_path": "networks.electric.x"
+   },
+   "range": null,
+   "calibration_target": null,
+   "affects": []
+  }
+ ],
+ "approved": {
+  "reviewer": "claude-dev",
+  "date": "2026-10-29"
+ }
+}

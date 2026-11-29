@@ -1,0 +1,108 @@
+{
+ "schema": "ai4r-s9-case/1",
+ "case_id": "toy_original",
+ "paper_id": "toy2026",
+ "kind": "original",
+ "derived_from": null,
+ "assumption_set": "A0",
+ "carriers": {
+  "electric": {
+   "baseMVA": 100.0,
+   "bus": [
+    [
+     1,
+     3,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     2,
+     2,
+     0.0,
+     0.0,
+     1.02,
+     0.0
+    ],
+    [
+     3,
+     1,
+     198.0,
+     77.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "gen": [
+    [
+     1,
+     0.0,
+     1.0
+    ],
+    [
+     2,
+     40.0,
+     1.02
+    ]
+   ],
+   "branch": [
+    [
+     1,
+     2,
+     0.02,
+     0.06
+    ],
+    [
+     1,
+     3,
+     0.08,
+     0.24
+    ],
+    [
+     2,
+     3,
+     0.06,
+     0.18
+    ]
+   ],
+   "bus_ids": [
+    "1",
+    "2",
+    "3"
+   ],
+   "format": "toy"
+  },
+  "coupling": [
+   {
+    "id": "u1",
+    "kind": "chp",
+    "bus": "2",
+    "heat_node": "1",
+    "role": "slack",
+    "params": {
+     "ratio": 1.3
+    }
+   }
+  ]
+ },
+ "params": [
+  {
+   "key": "electric.bus[3].p",
+   "value": 198.0,
+   "unit": "MW",
+   "ledger_id": "L001"
+  },
+  {
+   "key": "electric.bus[2].vm",
+   "value": 1.02,
+   "unit": "pu",
+   "ledger_id": "L007"
+  }
+ ],
+ "starts": {
+  "S0": {
+   "rule": "flat"
+  }
+ }
+}

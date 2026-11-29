@@ -1,0 +1,197 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "check",
+ "execution_id": "20261029T172052Z-ip2021181359-e0d684c6",
+ "item": "SO-6",
+ "check": "evaluator-independence grep test",
+ "command": "sh -c 'echo \"grep -rIn iescore evaluator (any mention of iescore in any text file under evaluator/ fails the check)\"; if grep -rIn iescore evaluator; then echo \"FAIL: evaluator mentions iescore\"; exit 1; else echo \"OK: no file under evaluator/ mentions iescore\"; exit 0; fi'",
+ "returncode": 0,
+ "passed": true,
+ "invalid": null,
+ "started_utc": "2026-10-29T17:20:52.305579Z",
+ "ended_utc": "2026-10-29T17:20:52.401251Z",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "host": {
+  "hostname": "IP-202-118-13-59.neu.edu.cn",
+  "alias": "IP-202-118-13-59.neu.edu.cn",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 8
+ },
+ "repo": {
+  "source": "git",
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/elec_andes_worker.py",
+    "sha256": "9b77377a547bdb893bc777204075b91dfe27d38153f8eda964ad17838ebf46e9",
+    "bytes": 11582
+   },
+   {
+    "path": "xval/drivers/elec_run.py",
+    "sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2",
+    "bytes": 2402
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "bytes": 19495
+   },
+   {
+    "path": "xval/drivers/heat_ext_solutil.py",
+    "sha256": "fb15f2a9cc01f0e5c641d5d32cb45abb62d8772b71f54687dc5e440e0fb09d97",
+    "bytes": 15684
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "bytes": 16902
+   },
+   {
+    "path": "xval/drivers/heat_run.py",
+    "sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1",
+    "bytes": 11717
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/elec.py",
+    "sha256": "e2d1bbcdca8c94629241c3fd93bc151d1b2d424e42d67aa43901c81ade68ac14",
+    "bytes": 34245
+   },
+   {
+    "path": "xval/gates/heat.py",
+    "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+    "bytes": 60303
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "57183435d7a67a5cdfe24fe05d82066db5ff67c2b24ed66e80413248f4dc304b",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ]
+ },
+ "env": {
+  "conda_env": "base",
+  "prefix": "/Users/efan/opt/anaconda3",
+  "python": "3.9.12",
+  "executable": "/Users/efan/opt/anaconda3/bin/python3",
+  "CONDA_DEFAULT_ENV": "base",
+  "conda_list_explicit_sha256": "dbc31068df4aae9f1c7c6a33d0b4dd875a4f5be646bf1aa2260ab99ce5852759",
+  "conda_list_explicit_lines": 351,
+  "conda_exe": "/Users/efan/opt/anaconda3/bin/conda",
+  "fingerprint": {
+   "sha256": "892cb75865f266c719ccffcfbb14aabcf1304408234931d5df75dbcebb17efd7",
+   "n_conda": 347,
+   "n_pypi": 32,
+   "prefix": "/Users/efan/opt/anaconda3",
+   "matches_lock": null,
+   "lock_sha256": {},
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.0.2",
+   "scipy": "1.13.1",
+   "PyYAML": "6.0",
+   "pytest": "7.1.1",
+   "pandapower": "3.2.2",
+   "pandas": "2.3.3",
+   "networkx": "3.2.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "base",
+   "CONDA_PREFIX": "/Users/efan/opt/anaconda3"
+  }
+ },
+ "output_file": "records/_checks/20261029T172052Z-ip2021181359-e0d684c6.out.txt"
+}

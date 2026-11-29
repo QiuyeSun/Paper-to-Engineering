@@ -1,0 +1,263 @@
+{
+ "format": "paperflow-reference-items/1",
+ "reference": "toy2026",
+ "short_id": "toy2026",
+ "items": [
+  {
+   "key": "heat.pipe[1].from_node",
+   "value": 1,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[1].to_node",
+   "value": 2,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[1].length",
+   "value": 120.5,
+   "unit": "m",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[1].diameter",
+   "value": 150,
+   "unit": "mm",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[2].from_node",
+   "value": 2,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[2].to_node",
+   "value": 3,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[2].length",
+   "value": 80,
+   "unit": "m",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[2].diameter",
+   "value": 100,
+   "unit": "mm",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[3].from_node",
+   "value": 2,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[3].to_node",
+   "value": 4,
+   "unit": null,
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[3].length",
+   "value": 95.2,
+   "unit": "m",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.pipe[3].diameter",
+   "value": 100,
+   "unit": "mm",
+   "kind": "table",
+   "anchor": {
+    "page": 2,
+    "locator": "Table 1",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.supply_temperature",
+   "value": 80,
+   "unit": "°C",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.load_outlet_temperature",
+   "value": 40,
+   "unit": "°C",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.specific_heat",
+   "value": 4190,
+   "unit": "J/(kg K)",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.total_heat_load",
+   "value": 1.25,
+   "unit": "MW",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.node[3].heat_load",
+   "value": 0.5,
+   "unit": "MW",
+   "kind": "figure",
+   "anchor": {
+    "page": 2,
+    "locator": "Fig. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.ambient_temperature",
+   "value": 10,
+   "unit": "°C",
+   "kind": "not_in_paper",
+   "anchor": {
+    "page": 1,
+    "locator": "not stated",
+    "quote": null
+   }
+  },
+  {
+   "key": "heat.density",
+   "value": 1000,
+   "unit": "kg/m3",
+   "kind": "not_in_paper",
+   "anchor": {
+    "page": 1,
+    "locator": "not stated",
+    "quote": null
+   }
+  },
+  {
+   "key": "coupling[chp1].heat_to_power_ratio",
+   "value": 1.1764705882352942,
+   "unit": "1",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "coupling[chp1].heat_node",
+   "value": 4,
+   "unit": null,
+   "kind": "figure",
+   "stratum": "topology_roles",
+   "anchor": {
+    "page": 2,
+    "locator": "Fig. 2",
+    "quote": null
+   }
+  },
+  {
+   "key": "solver.tolerance",
+   "value": 0.0001,
+   "unit": "1",
+   "kind": "text",
+   "anchor": {
+    "page": 1,
+    "locator": "Sec. 2",
+    "quote": null
+   }
+  }
+ ],
+ "reported_results": [
+  {
+   "key": "result[peak].system.iterations",
+   "value": 7,
+   "unit": "1",
+   "state": "peak"
+  }
+ ],
+ "states": {
+  "peak": {
+   "kind": "energy_flow"
+  }
+ }
+}

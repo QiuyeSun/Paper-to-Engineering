@@ -1,0 +1,13 @@
+[
+ {
+  "type": "text",
+  "text": "A gas network note",
+  "page_idx": 0,
+  "text_level": 1
+ },
+ {
+  "type": "text",
+  "text": "Gas density at standard conditions is 0.72 kg/m3.",
+  "page_idx": 1
+ }
+]

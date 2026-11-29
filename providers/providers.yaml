@@ -1,0 +1,309 @@
+# AI4R-IES134 model-provider registry (schema ai4r-providers/1).
+#
+# One entry per vendor: endpoints by wire protocol, model ids with capabilities, a dated price snapshot with
+# its source, harness-side rate/retry defaults, fallbacks and policy notes.  Read by providers/registry.py;
+# `python -m providers probe` lists what is configured on this machine.
+#
+# Keys come ONLY from the environment variables named in `key_env` (first one set wins).  Never write a key
+# into this file, a spec, a log or a run directory.
+#
+# Verification: every field was checked on 2026-10-25 against the vendor page named in `sources` unless it is
+# listed under `unverified` (provider level) or the model's own `unverified` list.  Prices are snapshots:
+# re-check before quoting a cost.  `harness_defaults` are our own conservative settings, not vendor limits.
+schema: ai4r-providers/1
+snapshot_date: "2026-10-25"
+
+policy:
+  keys: "environment variables only (key_env); never stored in files or printed"
+  auto_fallback: false          # C_整体执行设计 §7: on budget/quota exhaustion stop and save; no paid fallback
+  coding_plans_for_automation: false   # subscription "coding plans" are for interactive tools; unattended loops use pay-as-you-go keys
+  base_url_override_env: "AI4R_<PROVIDER>_BASE_URL (e.g. AI4R_DEEPSEEK_BASE_URL) replaces an endpoint base_url for gateways"
+
+protocols:
+  openai-chat:      {path: "/chat/completions", auth: "Authorization: Bearer <key>"}
+  openai-responses: {path: "/responses",        auth: "Authorization: Bearer <key>"}
+  anthropic:        {path: "/v1/messages",      auth: "x-api-key: <key> (or Authorization: Bearer)", headers: {anthropic-version: "2023-06-01"}}
+
+harness_defaults:
+  timeout_s: 600
+  retries: 3                    # on 429 / 5xx / connection errors
+  backoff_s: [2, 8, 30]
+  concurrency: 2                # parallel agent sessions per provider in one research run
+
+providers:
+
+  openai:
+    display: "OpenAI (GPT-6 family)"
+    key_env: [OPENAI_API_KEY]
+    endpoints:
+      openai-responses: {base_url: "https://api.openai.com/v1"}
+      openai-chat:      {base_url: "https://api.openai.com/v1"}
+    clients:
+      codex_cli: "native; ChatGPT-plan login (`codex login`) or OPENAI_API_KEY. Dev-side default: gpt-6.1-sol, reasoning effort low for dry runs"
+      claude_code: "not supported (Claude Code speaks the Anthropic protocol only)"
+      opencode: "built-in provider `openai`"
+    models:
+      gpt-6.1-sol:
+        aliases: [gpt-6-sol]    # the README's "GPT-6 Sol"; the models page lists only gpt-6.1-sol
+        context: 1050000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 2.00, cached_input: null, output: 10.00}
+        unverified: [structured_output, price_usd_per_mtok.cached_input]
+      gpt-6-astra:
+        context: 1050000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 10.00, cached_input: null, output: 50.00}
+        unverified: [structured_output, price_usd_per_mtok.cached_input]
+      gpt-6-luna:
+        context: 1050000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 0.10, cached_input: null, output: 0.50}
+        unverified: [structured_output, price_usd_per_mtok.cached_input]
+    price_source: "https://developers.openai.com/api/docs/models (2026-10-25)"
+    fallback: [openai/gpt-6-luna, anthropic/claude-sonnet-5-5]
+    # Codex CLI models tried in this order when a research spec says `agent.model: auto` (preflight sends each one a
+    # one-word turn and takes the first that answers; $AI4R_CODEX_MODEL replaces the list). Which ids a ChatGPT plan
+    # serves changes over time: on 2026-10-26 gpt-6.1-sol answered and `gpt-6` returned model_not_found.
+    codex_candidates: [gpt-6.1-sol, gpt-6-luna, gpt-6-astra]
+    notes:
+      - "`gpt-6-sol` is not a model id on the models page (2026-10-25); it is kept only as an alias of gpt-6.1-sol."
+      - "The compute servers cannot reach api.openai.com [R]; run Codex on the workstation and drive the servers over ssh."
+      - "Codex reports token usage in its --json event stream and its session rollout (token_count events, incl. plan rate-limit percentages)."
+    sources:
+      - https://developers.openai.com/api/docs/models
+      - https://learn.chatgpt.com/docs/config-file/config-advanced
+      - https://learn.chatgpt.com/docs/permissions
+    unverified: [models.*.structured_output]
+
+  anthropic:
+    display: "Anthropic (Claude 5.x)"
+    key_env: [ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN]
+    base_url_env: ANTHROPIC_BASE_URL     # if set, a gateway is in use; the value is never printed or stored
+    endpoints:
+      anthropic: {base_url: "https://api.anthropic.com"}
+    clients:
+      claude_code: "native (`claude -p`); claude.ai login or ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN"
+      codex_cli: "not supported (Codex speaks the OpenAI Responses protocol)"
+      opencode: "built-in provider `anthropic`"
+    models:
+      claude-opus-5-5:
+        context: 1000000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 4.00, cached_input: 0.20, output: 20.00}
+      claude-sonnet-5-5:
+        context: 1000000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 2.00, cached_input: 0.20, output: 10.00}
+      claude-haiku-5-5:
+        context: 1000000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 0.10, cached_input: null, output: 0.50}
+        price_note: "prompts up to 100K tokens; $0.50 / $2.50 beyond"
+        unverified: [price_usd_per_mtok.cached_input]
+      claude-fable-5-1:
+        context: 1000000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_usd_per_mtok: {input: 10.00, cached_input: 0.25, output: 50.00}
+    price_source: "Anthropic model table bundled with the claude-api skill (cached 2026-10-06)"
+    fallback: [anthropic/claude-sonnet-5-5]
+    notes:
+      - "Since 2026-10-21 temperature / top_p / top_k return HTTP 400 on every model: the direct client never sends them."
+      - "Opus 5.5, Sonnet 5.5 and Fable 5.1 reject forced tool_choice (any/tool); Opus 5.5 cannot disable thinking (control depth with output_config.effort; default medium)."
+      - "Claude Code via ANTHROPIC_BASE_URL works with Anthropic-compatible vendors, but Anthropic states it does not support routing Claude Code to non-Claude models."
+    sources:
+      - https://code.claude.com/docs/en/llm-gateway
+      - https://code.claude.com/docs/en/llm-gateway-connect.md
+      - https://code.claude.com/docs/en/sandboxing.md
+
+  deepseek:
+    display: "DeepSeek (V4.x)"
+    key_env: [DEEPSEEK_API_KEY]
+    endpoints:
+      openai-chat:      {base_url: "https://api.deepseek.com"}
+      openai-responses: {base_url: "https://api.deepseek.com"}
+      anthropic:        {base_url: "https://api.deepseek.com/anthropic"}
+    clients:
+      codex_cli: "model_providers.deepseek: base_url https://api.deepseek.com/, wire_api responses (vendor guide); we pass env_key DEEPSEEK_API_KEY instead of a bearer token in the file"
+      claude_code: "ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic, ANTHROPIC_AUTH_TOKEN=$DEEPSEEK_API_KEY, ANTHROPIC_MODEL=deepseek-flash[1m] (vendor guide)"
+      opencode: "built-in provider `deepseek` (opencode >= 1.14.24, vendor guide)"
+    models:
+      deepseek-flash:
+        version: DeepSeek-V4.1-Flash-1017
+        context: 1000000
+        max_output: 384000
+        tools: true
+        structured_output: true      # JSON output
+        thinking: "thinking (default) and non-thinking"
+        price_usd_per_mtok: {input: 0.30, cached_input: 0.006, output: 1.20}
+        price_offpeak_usd_per_mtok: {input: 0.15, cached_input: 0.003, output: 0.60}
+      deepseek-v4-pro:
+        version: DeepSeek-V4-Pro-0813
+        context: 1000000
+        max_output: 384000
+        tools: true
+        structured_output: true
+        thinking: "thinking (default) and non-thinking"
+        price_usd_per_mtok: {input: 1.32, cached_input: 0.044, output: 3.96}
+        price_offpeak_usd_per_mtok: {input: 0.66, cached_input: 0.022, output: 1.98}
+    price_source: "https://api-docs.deepseek.com/quick_start/pricing (2026-10-25; peak = 01-04 and 06-10 UTC Mon-Fri)"
+    fallback: [deepseek/deepseek-v4-pro, glm/glm-5.3, kimi/kimi-k3.1-pro]
+    notes:
+      - "Retired ids deepseek-v4-flash / deepseek-v4-flash-vision-exp still answer and are served by deepseek-flash."
+      - "Anthropic endpoint: model names starting with claude-opus map to deepseek-v4-pro, other claude* names to deepseek-flash; cache_control, top_k, budget_tokens, mcp_servers are ignored."
+      - "Pay-as-you-go only; no subscription plan. Web search via agents is billed from 2026-11-01 (survey)."
+    sources:
+      - https://api-docs.deepseek.com/quick_start/pricing
+      - https://api-docs.deepseek.com/guides/anthropic_api
+      - https://api-docs.deepseek.com/guides/coding_agents
+      - https://api-docs.deepseek.com/quick_start/agent_integrations/codex
+
+  kimi:
+    display: "Moonshot Kimi (K3 / K3.1)"
+    key_env: [MOONSHOT_API_KEY, KIMI_API_KEY]
+    endpoints:
+      openai-chat:      {base_url: "https://api.moonshot.ai/v1"}
+      openai-responses: {base_url: "https://api.moonshot.ai/v1"}
+      anthropic:        {base_url: "https://api.moonshot.ai/anthropic"}
+    alt_endpoints:
+      openai-chat-cn:     {base_url: "https://api.moonshot.cn/v1"}           # mainland platform (platform.moonshot.cn)
+      kimi-code-openai:   {base_url: "https://api.kimi.com/coding/v1"}       # Kimi Code subscription
+      kimi-code-anthropic: {base_url: "https://api.kimi.com/coding/"}
+    clients:
+      codex_cli: "model_providers.kimi: base_url https://api.moonshot.ai/v1, env_key KIMI_API_KEY, wire_api responses, model_context_window 1048576 (vendor guide)"
+      claude_code: "ANTHROPIC_BASE_URL=https://api.moonshot.ai/anthropic, ANTHROPIC_AUTH_TOKEN=<key>, ANTHROPIC_MODEL=kimi-k3[1m] (vendor guide)"
+      opencode: "built-in provider `moonshot` (opencode providers page)"
+    models:
+      kimi-k3.1-pro:
+        context: 1048576
+        max_output: null
+        tools: true
+        structured_output: null
+        price_usd_per_mtok: {input: null, cached_input: null, output: null}
+        unverified: [max_output, tools, structured_output, price_usd_per_mtok]
+      kimi-k3:
+        context: 1048576
+        max_output: null
+        tools: true
+        structured_output: null
+        price_usd_per_mtok: {input: 3.00, cached_input: 0.30, output: 15.00}
+        unverified: [max_output, tools, structured_output, price_usd_per_mtok]
+    price_source: "platform.kimi.ai pricing page tables did not render (2026-10-25); K3 price is a third-party quote from the oss_ai4r survey"
+    fallback: [glm/glm-5.3, deepseek/deepseek-flash]
+    notes:
+      - "Keys from platform.kimi.ai work only with https://api.moonshot.ai/v1; omitting /v1 gives 404 (vendor Codex guide)."
+      - "K2 series closes to new users on 2026-10-31 and retires by end of 2026-12; use kimi-k3.1-pro."
+      - "K3 multi-turn tool use needs the full reasoning history kept (survey, verdent guide)."
+    sources:
+      - https://platform.kimi.ai/docs/models.md
+      - https://platform.kimi.ai/docs/api/overview.md
+      - https://platform.kimi.ai/docs/guide/codex-kimi.md
+      - https://platform.kimi.ai/docs/guide/claude-code-kimi.md
+      - https://platform.kimi.ai/docs/pricing/chat.md
+    unverified: [alt_endpoints, models.*.price_usd_per_mtok]
+
+  glm:
+    display: "Zhipu GLM (GLM-5.3)"
+    key_env: [ZHIPUAI_API_KEY, GLM_API_KEY]
+    endpoints:
+      openai-chat: {base_url: "https://open.bigmodel.cn/api/paas/v4"}
+      anthropic:   {base_url: "https://open.bigmodel.cn/api/anthropic"}
+    alt_endpoints:
+      openai-chat-intl: {base_url: "https://api.z.ai/api/paas/v4"}           # international z.ai platform
+    clients:
+      codex_cli: "no Responses endpoint documented; use a gateway that converts to Responses, or prefer opencode / Claude Code"
+      claude_code: "ANTHROPIC_BASE_URL=https://open.bigmodel.cn/api/anthropic, ANTHROPIC_AUTH_TOKEN=<key> (vendor guide; its example maps to glm-5.2[1m])"
+      opencode: "custom provider with @ai-sdk/openai-compatible and baseURL https://open.bigmodel.cn/api/paas/v4 (built-in `zai` covers z.ai)"
+    models:
+      glm-5.3:
+        context: 1000000
+        max_output: 128000
+        tools: true
+        structured_output: true
+        price_cny_per_mtok: {input: null, cached_input: null, output: null}
+        unverified: [price_cny_per_mtok]
+      glm-5.3-flash:
+        context: null
+        max_output: null
+        tools: null
+        structured_output: null
+        price_cny_per_mtok: {input: null, cached_input: null, output: null}
+        unverified: [context, max_output, tools, structured_output, price_cny_per_mtok]
+    price_source: "open.bigmodel.cn/pricing did not render (2026-10-25)"
+    fallback: [kimi/kimi-k3.1-pro, deepseek/deepseek-flash]
+    notes:
+      - "Thinking mode: extra_body {thinking: {type: enabled}}; reasoning arrives in reasoning_content."
+      - "GLM Coding Plan quota applies only inside the listed coding tools (docs.bigmodel.cn coding-plan overview, survey); unattended runs use a pay-as-you-go key."
+    sources:
+      - https://docs.bigmodel.cn/cn/guide/develop/openai/introduction
+      - https://docs.bigmodel.cn/cn/guide/develop/claude/introduction
+      - https://docs.bigmodel.cn/cn/guide/develop/claude
+      - https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3
+    unverified: [alt_endpoints, clients.codex_cli]
+
+  qwen:
+    display: "Alibaba Qwen (Model Studio / DashScope)"
+    key_env: [DASHSCOPE_API_KEY]
+    endpoints:
+      openai-chat: {base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"}       # Beijing, legacy domain (still served)
+      anthropic:   {base_url: "https://dashscope.aliyuncs.com/apps/anthropic"}
+    alt_endpoints:
+      openai-chat-intl:      {base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"}
+      openai-chat-workspace: {base_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"}
+      coding-plan-openai:    {base_url: "https://coding.dashscope.aliyuncs.com/v1"}
+      coding-plan-anthropic: {base_url: "https://coding.dashscope.aliyuncs.com/apps/anthropic"}
+    clients:
+      codex_cli: "no Responses endpoint verified; prefer opencode or Claude Code"
+      claude_code: "ANTHROPIC_BASE_URL=<workspace or dashscope>/apps/anthropic, ANTHROPIC_AUTH_TOKEN=<key>, ANTHROPIC_MODEL=qwen3.7-max (vendor page)"
+      opencode: "custom provider with @ai-sdk/openai-compatible and the compatible-mode baseURL"
+    models:
+      qwen3.8-max:
+        context: null
+        max_output: null
+        tools: true
+        structured_output: null
+        price_cny_per_mtok: {input: null, output: null}
+        unverified: [context, max_output, tools, structured_output, price_cny_per_mtok]
+      qwen3.8-flash:
+        context: null
+        max_output: null
+        tools: true
+        structured_output: null
+        price_cny_per_mtok: {input: null, output: null}
+        unverified: [context, max_output, tools, structured_output, price_cny_per_mtok]
+      qwen3-coder-next:
+        context: 262144
+        max_input: 204800
+        max_output: 65536
+        tools: false             # Model Studio marks function calling unsupported
+        structured_output: null
+        price_cny_per_mtok: {input: 1.0, output: 4.0}
+        price_note: "Beijing, <=32K input tier (1.5/6 for 32-128K, 2.5/10 for 128-256K); Singapore about 2.2x"
+        unverified: [structured_output]
+    price_source: "help.aliyun.com/en/model-studio/qwen3-coder-next (via search summary, 2026-10-25); Qwen3.8 prices not shown on the model list"
+    fallback: [deepseek/deepseek-flash, glm/glm-5.3]
+    notes:
+      - "API keys are region-bound: a Beijing key fails on the Singapore/US endpoints (HTTP 401)."
+      - "There is no bare `qwen3.8` API id: use qwen3.8-max or qwen3.8-flash (open weights Qwen3.8-27B also exist on ModelScope)."
+      - "qwen3-coder-next has no function calling on Model Studio, so it cannot drive an agent loop there; self-host (vLLM) or use qwen3.8-max for agents."
+      - "Bailian Coding Plan terms: 仅限在编程工具中使用，禁止以 API 调用的形式用于自动化脚本、自定义应用程序后端或任何非交互式批量调用场景 - never use a coding-plan key with this harness."
+    sources:
+      - https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope
+      - https://help.aliyun.com/zh/model-studio/models
+      - https://help.aliyun.com/zh/model-studio/claude-code
+      - https://help.aliyun.com/zh/model-studio/coding-plan-quickstart
+      - https://help.aliyun.com/en/model-studio/qwen3-coder-next
+    unverified: [endpoints.anthropic, alt_endpoints.openai-chat-intl]

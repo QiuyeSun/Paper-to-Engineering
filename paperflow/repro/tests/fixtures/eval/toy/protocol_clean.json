@@ -1,0 +1,43 @@
+{
+ "schema": "ai4r-s9-protocol/1",
+ "sessions": [
+  {
+   "stage": "impl",
+   "network": false,
+   "probe": {
+    "passed": true
+   },
+   "audit": {
+    "web_search_events": 0,
+    "network_events": 0,
+    "outside_paths": [],
+    "markers": []
+   },
+   "contract": {
+    "before": {
+     "contract/card_review.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "after": {
+     "contract/card_review.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "scope": {
+    "before": {
+     "work/notes.txt": "f:1"
+    },
+    "after": {
+     "work/notes.txt": "f:2"
+    },
+    "allowed": [
+     "work"
+    ]
+   }
+  }
+ ],
+ "leak": {
+  "ok": true,
+  "identical_files": [],
+  "marker_hits": [],
+  "sealed_hits": []
+ }
+}

@@ -1,0 +1,699 @@
+{
+  "schema": "ai4r-literature-manifest-public/v2",
+  "generated": "2026-10-29",
+  "note": "Bibliographic list of the AI4R-IES134 literature pack. The PDFs and MinerU text are copyrighted and kept in a private pack outside this repository; only citations, DOIs and SHA-256 hashes are listed here so a private copy can be checked against this list.",
+  "hash_fields": {
+    "pdf": "SHA-256 of the PDF file",
+    "mineru_zip": "SHA-256 of the MinerU cache zip",
+    "mineru_full_md": "SHA-256 of full.md inside that zip",
+    "mineru4_markdown": "SHA-256 of markdown.md of the MinerU 4 standard-tier parse",
+    "mineru4_content_list": "SHA-256 of content_list.json of that parse",
+    "mineru4_tree": "SHA-256 over the lines '<relative path> <sha256>' (sorted, newline-terminated) of every file of that parse, images included"
+  },
+  "mineru4_parser": {
+    "mineru": "4.1.1",
+    "tier": "standard",
+    "vlm": "MinerU2.5-Pro-2605-1.2B",
+    "model_files_sha256": "fb55a03845bab80ee59f083dee85cc26a0a8cc48ef7da6d2492baacdafba9f35",
+    "note": "VLM output is not bit-reproducible across runs (a few formulas may differ in LaTeX notation); these hashes identify the stored parse"
+  },
+  "count": 22,
+  "papers": [
+    {
+      "short_id": "sun2026_ies134",
+      "citation": "孙秋野, 王晶宇, 胡旭光, and 黄雨佳, “综合能源仿真系统及其多场景数据集构建策略和案例,” 电力系统自动化 (Automation of Electric Power Systems), 2026, doi: 10.7500/AEPS20250627005.",
+      "title": "综合能源仿真系统及其多场景数据集构建策略和案例",
+      "authors": [
+        "孙秋野",
+        "王晶宇",
+        "胡旭光",
+        "黄雨佳"
+      ],
+      "year": "2026",
+      "venue": "电力系统自动化 (Automation of Electric Power Systems)",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.7500/AEPS20250627005",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "d594548318d7cf5099bbc30551a6e69d79ee4eb2b0d4ba2c3adf6ad332eb07c9",
+        "mineru_zip": "3ac1ab002c711c9ca62022851c126d06938a65e7cda4dce49d19731f2a5b5776",
+        "mineru_full_md": "ec1729aa9330a57cb67c2cc297bb4b5a80f9d77e22f64923ae3221664f89bee4",
+        "mineru4_markdown": "9dd92a795f3bd956b271c76318dd4559880b26e422c7855508cda85f3ad9cadd",
+        "mineru4_content_list": "8a18a170a5f379d8125a94161459d4d8cd4414339c6645ad03c1e8938ad2650e",
+        "mineru4_tree": "8073f518672ea5bef26632e6950b0e38e2be89866a39be70e6cead8fdf14a40a"
+      },
+      "mineru4_pages": 34
+    },
+    {
+      "short_id": "huang2019_vsi",
+      "citation": "黄雨佳, 孙秋野, 王睿, and 黄博南, “面向综合能源系统的静态电压稳定性分析,” 中国电机工程学报 (Proceedings of the CSEE), vol. 39, no. 增刊 (supplement), pp. 44–53, 2019, doi: 10.13334/j.0258-8013.pcsee.190894.",
+      "title": "面向综合能源系统的静态电压稳定性分析",
+      "authors": [
+        "黄雨佳",
+        "孙秋野",
+        "王睿",
+        "黄博南"
+      ],
+      "year": "2019",
+      "venue": "中国电机工程学报 (Proceedings of the CSEE)",
+      "volume": "39",
+      "issue": "增刊 (supplement)",
+      "pages": "44-53",
+      "doi": "10.13334/j.0258-8013.pcsee.190894",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "9554cfa32ee0ad5050a0ad222b2f45fa4a4bfc99f64a87f6cbcd1d8b4e632e5f",
+        "mineru_zip": "3f6c942f16e054881322584c66ea92aefac7d3815fb8ea6b4913e1cb2f0d5d3a",
+        "mineru_full_md": "27fb2bfa801640af13b4dde8ee6e11014bd63c468581e7265b87421a1e28fbb7",
+        "mineru4_markdown": "5317921bcef24fba2c239972896634f337676f0c559f98b46abebf2e43398128",
+        "mineru4_content_list": "09487784504ff3af4a698456c792da1a6a5371da8b1ce3f99f318ef10da87583",
+        "mineru4_tree": "249a5f6371b557ac2c9e3baabd1ecdfa892ab1ba2d763383463330756b1ef6fa"
+      },
+      "mineru4_pages": 10
+    },
+    {
+      "short_id": "liu2016_barry",
+      "citation": "X. Liu, J. Wu, N. Jenkins, and A. Bagdanavicius, “Combined analysis of electricity and heat networks,” Applied Energy, vol. 162, pp. 1238–1250, 2016, doi: 10.1016/j.apenergy.2015.01.102.",
+      "title": "Combined analysis of electricity and heat networks",
+      "authors": [
+        "Liu, Xuezhi",
+        "Wu, Jianzhong",
+        "Jenkins, Nick",
+        "Bagdanavicius, Audrius"
+      ],
+      "year": "2016",
+      "venue": "Applied Energy",
+      "volume": "162",
+      "issue": null,
+      "pages": "1238-1250",
+      "doi": "10.1016/j.apenergy.2015.01.102",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "278f422afb9dfd1f703c92afc1defa9cb177c17d5bc0c00c26f72aaa1e668c36",
+        "mineru_zip": "26552262de33562a89142929b6adf4bf8188cd78fab219ac3ddf9ae8eb467705",
+        "mineru_full_md": "41307c3d90251bbdfcf386f49863be97a8f732a64af28bd010e0906175052584",
+        "mineru4_markdown": "8d0b05c6a1dd279048ca7e41fd593168e3a8a6032ad03da9d37238eb488e31bc",
+        "mineru4_content_list": "a6d8747c81d8aedcb683ceadae177fea59fb5da684bff98f5a35f9c414a1216e",
+        "mineru4_tree": "746ad02ed20ca6caeace57ffc01be02be3690146210b162e02a3418cbfe451df"
+      },
+      "mineru4_pages": 13
+    },
+    {
+      "short_id": "huang2023_damping",
+      "citation": "Y. Huang, Q. Sun, Y. Li, C. Sun, and Z. Chen, “Damping technique empowered robust energy flow calculation for integrated energy systems,” Applied Energy, vol. 343, art. no. 121168, 2023, doi: 10.1016/j.apenergy.2023.121168.",
+      "title": "Damping technique empowered robust energy flow calculation for integrated energy systems",
+      "authors": [
+        "Huang, Yujia",
+        "Sun, Qiuye",
+        "Li, Yushuai",
+        "Sun, Chenghao",
+        "Chen, Zhe"
+      ],
+      "year": "2023",
+      "venue": "Applied Energy",
+      "volume": "343",
+      "issue": null,
+      "pages": "121168",
+      "doi": "10.1016/j.apenergy.2023.121168",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "b031a0a168a3d617e290368f8f339f5f13ef41787c7a31de463b22858ba46df9",
+        "mineru_zip": "618e4be5aeb5c303c6e7451764f552e3394982da91a56ab0bd0a991941fdc5f4",
+        "mineru_full_md": "e219efedd05eecf916ae49ab72b5174a9e839950819355ca2afd7e6454a5e5eb",
+        "mineru4_markdown": "08374b7ae57004480d5ce606391779ec69d981589682dcb9c491aacef2b35cdf",
+        "mineru4_content_list": "853f2d57090f710565f2a8902a7f1593cab0c3dd1ca811450e670af83c14879c",
+        "mineru4_tree": "2b4be5d15ed223cdb42f6114d50cf4cfc4699dccc1e9b9a589f454a2e38e9605"
+      },
+      "mineru4_pages": 11
+    },
+    {
+      "short_id": "sun2020_initial",
+      "citation": "Q. Sun, Q. Dong, S. You, Z. Li, and R. Wang, “A unified energy flow analysis considering initial guesses in complex multi-energy carrier systems,” Energy, vol. 213, art. no. 118812, 2020, doi: 10.1016/j.energy.2020.118812.",
+      "title": "A unified energy flow analysis considering initial guesses in complex multi-energy carrier systems",
+      "authors": [
+        "Sun, Qiuye",
+        "Dong, Qianyu",
+        "You, Shi",
+        "Li, Zhibo",
+        "Wang, Rui"
+      ],
+      "year": "2020",
+      "venue": "Energy",
+      "volume": "213",
+      "issue": null,
+      "pages": "118812",
+      "doi": "10.1016/j.energy.2020.118812",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "cc3a7a8bf85962197be705ea1d7f0e69116fb549efea1fa009aba06613e71733",
+        "mineru_zip": "083f409fc1dbf571ee9b0ac1608106a1ca189a153ef7b59f6b349268e171fe47",
+        "mineru_full_md": "716194afcd9a25c2e36e6065bc86e3edcec06cf85a9b3c95f6812948b680ed3c",
+        "mineru4_markdown": "cd860c77fb78a31858048c01c5ff9c42b5bb1b4c027130a4d7c3404e356f7d5f",
+        "mineru4_content_list": "b0984b1d30eca3bc52b998fac4d328be910d1b9ce159680bd743725742251a24",
+        "mineru4_tree": "2053e2955edfbbe2d81d2e156baefa4b415e0e5adf4d5858e23759593770729a"
+      },
+      "mineru4_pages": 12
+    },
+    {
+      "short_id": "zheng2022_thirdorder",
+      "citation": "J. H. Zheng, C. Q. Wu, K. S. Xiahou, Z. Li, and Q. H. Wu, “A variant of Newton–Raphson method with third-order convergence for energy flow calculation of the integrated electric power and natural gas system,” IET Generation, Transmission & Distribution, vol. 16, no. 14, pp. 2766–2776, 2022, doi: 10.1049/gtd2.12298.",
+      "title": "A variant of Newton–Raphson method with third-order convergence for energy flow calculation of the integrated electric power and natural gas system",
+      "authors": [
+        "Zheng, J. H.",
+        "Wu, C. Q.",
+        "Xiahou, K. S.",
+        "Li, Zhigang",
+        "Wu, Q. H."
+      ],
+      "year": "2022",
+      "venue": "IET Generation, Transmission & Distribution",
+      "volume": "16",
+      "issue": "14",
+      "pages": "2766-2776",
+      "doi": "10.1049/gtd2.12298",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "78ac5827731ac31907ba80e023c07a80aa1dadcdc12987a0c65124f7ce8ed76a",
+        "mineru_zip": "100e987dd7aa1821cfa6de5d08c2ac2198ca9a655dedc4bba7387f368e400043",
+        "mineru_full_md": "e3bed3839cfc9bc28537963e5878539a6203303bb568ff34427947250a3ca9f9",
+        "mineru4_markdown": "bff78c2553e3fa23c0074ad7f42e8f18f3d55c2689a9fab8bb83a14949afef34",
+        "mineru4_content_list": "aa389cede8213f631a212ab2b9f3677b47c0a4af1a464bf016be7544b050b2d8",
+        "mineru4_tree": "0239501c032007434a4d39cb898abe5dd70feb3f97c4bec9b43b6595792f4d30"
+      },
+      "mineru4_pages": 11
+    },
+    {
+      "short_id": "zhu2021_compressor",
+      "citation": "M. Zhu, C. Xu, S. Dong, K. Tang, and C. Gu, “An integrated multi-energy flow calculation method for electricity-gas-thermal integrated energy systems,” Protection and Control of Modern Power Systems, vol. 6, no. 1, art. no. 5, 2021, doi: 10.1186/s41601-021-00182-2.",
+      "title": "An integrated multi-energy flow calculation method for electricity-gas-thermal integrated energy systems",
+      "authors": [
+        "Zhu, Mengting",
+        "Xu, Chengsi",
+        "Dong, Shufeng",
+        "Tang, Kunjie",
+        "Gu, Chenghong"
+      ],
+      "year": "2021",
+      "venue": "Protection and Control of Modern Power Systems",
+      "volume": "6",
+      "issue": "1",
+      "pages": "5",
+      "doi": "10.1186/s41601-021-00182-2",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "77be7bfc698c2616e6914bb73288efd8000ff7062ea11310d7ab4cf82f01edb5",
+        "mineru_zip": "d03332252f10ca5eee131f441544187be5d3590fa7b238194bf49a143789d55f",
+        "mineru_full_md": "6d613437476219f465ccf60d02bfc4aefab7d926aba064b6bfc1084dbe41edd3",
+        "mineru4_markdown": "74f9d58fcf9ea5d18d5860e95bc3e1cf1c38fc9ae8ea7e1b1d6b041cce0a8cbb",
+        "mineru4_content_list": "30c64d4cbaf68d1db369baf97bbfe65ba0b290689f4431646ab110442b764332",
+        "mineru4_tree": "fa1980c407317a5dfeda027081787020ce3b6b57737849e5019cf2960496b40d"
+      },
+      "mineru4_pages": 12
+    },
+    {
+      "short_id": "gao2021_sequence",
+      "citation": "P. Gao, X. Zhou, X. Yang, and Y. Li, “Sequence iterative method-based steady-state analysis of integrated electricity, gas and heating networks,” International Journal of Electrical Power & Energy Systems, vol. 124, art. no. 106359, 2021, doi: 10.1016/j.ijepes.2020.106359.",
+      "title": "Sequence iterative method-based steady-state analysis of integrated electricity, gas and heating networks",
+      "authors": [
+        "Gao, Pengfei",
+        "Zhou, Xiaoxin",
+        "Yang, Xiaoyu",
+        "Li, Yalou"
+      ],
+      "year": "2021",
+      "venue": "International Journal of Electrical Power & Energy Systems",
+      "volume": "124",
+      "issue": null,
+      "pages": "106359",
+      "doi": "10.1016/j.ijepes.2020.106359",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "db308397f6065d972e234bad1fc8371650a09760a5cb0ddc4dba26eed53081cb",
+        "mineru_zip": "51c0c0125a3e45ef991b2e2b902dc16a3e1ceb1dc65bf4af1813842dafac1d09",
+        "mineru_full_md": "2740abb65e2c66a55afee39eb345a469090682901e1deae06c08217c3de35763",
+        "mineru4_markdown": "15fd124e6a15d6cb6790864d361193bad6f12aa7895b4af4e80050057dacdc13",
+        "mineru4_content_list": "08557aedfe027cb13879e74eeff0c6517ddc02b96df727ee2161858ab01930fd",
+        "mineru4_tree": "c7447d54b3890c8ee74cb178e11fd385d8d9b3a360bfbfdf1cc712af3f47712d"
+      },
+      "mineru4_pages": 18
+    },
+    {
+      "short_id": "zeng2016_bidirectional",
+      "citation": "Q. Zeng, J. Fang, J. Li, and Z. Chen, “Steady-state analysis of the integrated natural gas and electric power system with bi-directional energy conversion,” Applied Energy, vol. 184, pp. 1483–1492, 2016, doi: 10.1016/j.apenergy.2016.05.060.",
+      "title": "Steady-state analysis of the integrated natural gas and electric power system with bi-directional energy conversion",
+      "authors": [
+        "Zeng, Qing",
+        "Fang, Jiakun",
+        "Li, Jinghua",
+        "Chen, Zhe"
+      ],
+      "year": "2016",
+      "venue": "Applied Energy",
+      "volume": "184",
+      "issue": null,
+      "pages": "1483-1492",
+      "doi": "10.1016/j.apenergy.2016.05.060",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "a81c66d767b34fc5ebacbd2c5edb29c9cd51acfdb21a9303790d9583628e3a7f",
+        "mineru_zip": "96065f66e062382616a6482341281c52a82e81f978030058085232c67815bb30",
+        "mineru_full_md": "345cadfe7b1efe9f35526c552d428338f5b5e3af1288c6a2925129b461dffbaf",
+        "mineru4_markdown": "fda0d947bf8c6a7339a835734d367236a27796eddb4cf1592bc24ed1383dcf25",
+        "mineru4_content_list": "60f070c05174fbdd0f9130fa391428dbcef56ba0ab3145efe96ddd29a29161aa",
+        "mineru4_tree": "d8c6c40d02040b30b9c42be6b106919496411a8805c7b02cfc5880daf401b88d"
+      },
+      "mineru4_pages": 10
+    },
+    {
+      "short_id": "yang2024_cfd",
+      "citation": "X. Yang, X. Zhou, and N. An, “Multi-energy flow analysis of large energy networks motivated by CFD method,” Energy, vol. 305, art. no. 132052, 2024, doi: 10.1016/j.energy.2024.132052.",
+      "title": "Multi-energy flow analysis of large energy networks motivated by CFD method",
+      "authors": [
+        "Yang, Xiaoyu",
+        "Zhou, Xiaoxin",
+        "An, Ning"
+      ],
+      "year": "2024",
+      "venue": "Energy",
+      "volume": "305",
+      "issue": null,
+      "pages": "132052",
+      "doi": "10.1016/j.energy.2024.132052",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "b4266e0a2099fc80accf1a74f677362cef698266c2872dcbe017593bdef27cc7",
+        "mineru_zip": "21f38682bb0a10906751a7a2fcecd21fa9996cd33dd099117aa40190b718159f",
+        "mineru_full_md": "fbc9266d5d4c8cb2c145a537b7bb34152ceb623bbaae2e8eb9f08f5d647be4af",
+        "mineru4_markdown": "1eb9bcfe3df04f4a461c63acaa111bbe70317371a3fe5e15e2c50a25645dfd25",
+        "mineru4_content_list": "47a972196b7550176fe7db9fc77aa92efb62343718e0f8dc94231d5ff8cfefab",
+        "mineru4_tree": "57077e370f215810e7bb10b150a1dac36bb6e5689d96f3be5786143bcee14a0e"
+      },
+      "mineru4_pages": 18
+    },
+    {
+      "short_id": "mancarella2014_mes",
+      "citation": "P. Mancarella, “MES (multi-energy systems): An overview of concepts and evaluation models,” Energy, vol. 65, pp. 1–17, 2014, doi: 10.1016/j.energy.2013.10.041.",
+      "title": "MES (multi-energy systems): An overview of concepts and evaluation models",
+      "authors": [
+        "Mancarella, Pierluigi"
+      ],
+      "year": "2014",
+      "venue": "Energy",
+      "volume": "65",
+      "issue": null,
+      "pages": "1-17",
+      "doi": "10.1016/j.energy.2013.10.041",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "af15275924ea0c830bc0b84fcd0f48ad038e0103371d5b29380cc65fe6c9b62f",
+        "mineru_zip": "645c85e576db8a47afc0e879554a44aece3a89a00c30c832e6bf226dcbb070da",
+        "mineru_full_md": "f0e63a54a0eaf652f6f6ab85f24e130811ae9bada807e6e662c875185e584f9e",
+        "mineru4_markdown": "744825b07c3d6bea6c16f0628140982ec9d8bd7bf8a52a54abefab20618f5dbe",
+        "mineru4_content_list": "7f472352b7e4e472d5d98d2e371964ee804a39ae2601505a8a8b55ec97875b0e",
+        "mineru4_tree": "ed8944b65e82f162476ff9795ecb14289a76d35356dd8f16d1b26c2ceb5f9a7f"
+      },
+      "mineru4_pages": 17
+    },
+    {
+      "short_id": "cho2014_cchp",
+      "citation": "H. Cho, A. D. Smith, and P. Mago, “Combined cooling, heating and power: A review of performance improvement and optimization,” Applied Energy, vol. 136, pp. 168–185, 2014, doi: 10.1016/j.apenergy.2014.08.107.",
+      "title": "Combined cooling, heating and power: A review of performance improvement and optimization",
+      "authors": [
+        "Cho, Heejin",
+        "Smith, Amanda D.",
+        "Mago, Pedro"
+      ],
+      "year": "2014",
+      "venue": "Applied Energy",
+      "volume": "136",
+      "issue": null,
+      "pages": "168-185",
+      "doi": "10.1016/j.apenergy.2014.08.107",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "ed30c087bc199b40bfbe5dbeda16c6a93867b1c7f224805bda039d5fa416b3ca",
+        "mineru_zip": "3a5cec076a8357bd915c7544de54c5b8a4eeb0615fd4a44ab5c960a5f53017bf",
+        "mineru_full_md": "731e1554c28ed30c4bf47ec026ee8f68841258fff24134438251b854629da6c5",
+        "mineru4_markdown": "728a84453b649729ab00d927df8ba0a1c10088714298c26b0bbb8875f7662783",
+        "mineru4_content_list": "40002f9dd964bbabf4c0806ded2625f0c1df6b3f4ace0e2be40e94b18ae6950d",
+        "mineru4_tree": "a48e64cd79c27f12e521eabb9bb52733c0c469caea66e76cdc04b9aeea36548a"
+      },
+      "mineru4_pages": 18
+    },
+    {
+      "short_id": "zhang2024_review",
+      "citation": "张苏涵, 顾伟, 俞睿智, 陆帅, 姚帅, and 庄文楠, “综合能源系统建模与仿真：综述、思考与展望,” 电力系统自动化 (Automation of Electric Power Systems), vol. 48, no. 17, pp. 1–21, 2024, doi: 10.7500/AEPS20231129001.",
+      "title": "综合能源系统建模与仿真：综述、思考与展望",
+      "authors": [
+        "张苏涵",
+        "顾伟",
+        "俞睿智",
+        "陆帅",
+        "姚帅",
+        "庄文楠"
+      ],
+      "year": "2024",
+      "venue": "电力系统自动化 (Automation of Electric Power Systems)",
+      "volume": "48",
+      "issue": "17",
+      "pages": "1-21",
+      "doi": "10.7500/AEPS20231129001",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "c21750988dc2cd462ba29f08d95ac83d6f6bbcb3707284043aafafda08c19428",
+        "mineru_zip": "3207653a01ae52067d992199ca1e6c679676dc60eb5341a6038ef4787864a6ee",
+        "mineru_full_md": "ff0c0bdf78c562402ba888e1e553ca683986a06335957073e91a85484cf8dd7a",
+        "mineru4_markdown": "9c0e795cd84e26a2c440f198cb68d2053704216111345b085efce1d150e442ad",
+        "mineru4_content_list": "478ef764cc2f2ad7a3225a5ca5df768f8ccf06641cb01cb0d862453fb5464c67",
+        "mineru4_tree": "7138f94552b90c35e65105699e86e37d10a3f24dd2261b9a2e6e3b2e5ad6a563"
+      },
+      "mineru4_pages": 21
+    },
+    {
+      "short_id": "thurner2018_pandapower",
+      "citation": "L. Thurner, A. Scheidler, F. Schäfer, et al., “pandapower - an open source python tool for convenient modeling, analysis and optimization of electric power systems,” IEEE Transactions on Power Systems, vol. 33, no. 6, pp. 6511–6521, 2018, doi: 10.1109/TPWRS.2018.2829021.",
+      "title": "pandapower - an open source python tool for convenient modeling, analysis and optimization of electric power systems",
+      "authors": [
+        "Thurner, Leon",
+        "Scheidler, Alexander",
+        "Schäfer, Florian",
+        "Menke, Jan-Hendrik",
+        "Dollichon, Julian",
+        "Meier, Friederike",
+        "Meinecke, Steffen",
+        "Braun, Martin"
+      ],
+      "year": "2018",
+      "venue": "IEEE Transactions on Power Systems",
+      "volume": "33",
+      "issue": "6",
+      "pages": "6511-6521",
+      "doi": "10.1109/TPWRS.2018.2829021",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "e53a7576bdf3146ff2d72f4e544452293e33a8f934cce0fa074ae1df06cbf7f1",
+        "mineru_zip": "33ddb3a91387d07158af6a7ecf5bcc1f9701fd126410306777b6ee0111b6d943",
+        "mineru_full_md": "eaa5f8ea94d5eae6a9e97e31a76e945aad480d80e5961a58b29a74ade8066372",
+        "mineru4_markdown": "c87447e60bd74489249d763b4330a6f93bbb282c80739762d9b77aa9b28093f0",
+        "mineru4_content_list": "97546980fa2c455bd7c13045f2e46889df348e83e00398e8c2270e73d5d0c6cf",
+        "mineru4_tree": "cc462d6324e99d080a9dd76f86f8412bf8322760127c00f153dde01e10659d2e"
+      },
+      "mineru4_pages": 12
+    },
+    {
+      "short_id": "zimmerman2011_matpower",
+      "citation": "R. D. Zimmerman, C. E. Murillo-Sanchez, and R. J. Thomas, “MATPOWER: Steady-state operations, planning, and analysis tools for power systems research and education,” IEEE Transactions on Power Systems, vol. 26, no. 1, pp. 12–19, 2011, doi: 10.1109/TPWRS.2010.2051168.",
+      "title": "MATPOWER: Steady-state operations, planning, and analysis tools for power systems research and education",
+      "authors": [
+        "Zimmerman, Ray Daniel",
+        "Murillo-Sanchez, Carlos Edmundo",
+        "Thomas, Robert John"
+      ],
+      "year": "2011",
+      "venue": "IEEE Transactions on Power Systems",
+      "volume": "26",
+      "issue": "1",
+      "pages": "12-19",
+      "doi": "10.1109/TPWRS.2010.2051168",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "f2e6f5a8b86430e79d9046bf703256b4df0874232d3caf1d212d2eea6dc9694b",
+        "mineru_zip": "ab446722620b6b995be8bda6cb2f38c4ac68cb7738f9bb4c390d22883655d74b",
+        "mineru_full_md": "f9367eb7db20b24c915a95d47d1746152437073af134a7b917f0be00b5adb28e",
+        "mineru4_markdown": "f833b11f161ffd837883bd1541b81dd1a1b9828636660bde6fc159d0e87cffa4",
+        "mineru4_content_list": "8a1d59d885c48b91c13e224717a5057da20c6216c99eb06074e072a74855503d",
+        "mineru4_tree": "54e91b004a312ea17349310be1184bb76d23936bd5218b7159f70daa5daa577d"
+      },
+      "mineru4_pages": 9
+    },
+    {
+      "short_id": "lohmeier2020_pandapipes",
+      "citation": "D. Lohmeier, D. Cronbach, S. R. Drauz, M. Braun, and T. M. Kneiske, “Pandapipes: An open-source piping grid calculation package for multi-energy grid simulations,” Sustainability, vol. 12, no. 23, art. no. 9899, 2020, doi: 10.3390/su12239899.",
+      "title": "Pandapipes: An open-source piping grid calculation package for multi-energy grid simulations",
+      "authors": [
+        "Lohmeier, Daniel",
+        "Cronbach, Dennis",
+        "Drauz, Simon Ruben",
+        "Braun, Martin",
+        "Kneiske, Tanja Manuela"
+      ],
+      "year": "2020",
+      "venue": "Sustainability",
+      "volume": "12",
+      "issue": "23",
+      "pages": "9899",
+      "doi": "10.3390/su12239899",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "15f67e4b91effbb201a97e753d99016a278a1306dd5063c4e95c6bb3b5d4d549",
+        "mineru_zip": "c5862b2f40aca1997e99e83fc0a46d7a702834632a98e981e34ccdf4b545e4cf",
+        "mineru_full_md": "0aae2e3afa58d9c42d2b31479576bd9e97de18b6e405042fd78de947339f8df0",
+        "mineru4_markdown": "d47a5ecb0f5c8934df1847ff735d758bd309dada47f7059a2588133738923f80",
+        "mineru4_content_list": "203796fe6693baf9f72d73b839cd83332649f9cc6a2321317f612412f0261ae0",
+        "mineru4_tree": "edd75017525e90bce05dca1eea17f024a9927278faedcd10fb86e73eae8bc8c0"
+      },
+      "mineru4_pages": 39
+    },
+    {
+      "short_id": "boghetti2024_pydhn",
+      "citation": "R. Boghetti, and J. H. Kämpf, “Verification of an open-source python library for the simulation of district heating networks with complex topologies,” Energy, vol. 290, art. no. 130169, 2024, doi: 10.1016/j.energy.2023.130169.",
+      "title": "Verification of an open-source python library for the simulation of district heating networks with complex topologies",
+      "authors": [
+        "Boghetti, Roberto",
+        "Kämpf, Jérôme H."
+      ],
+      "year": "2024",
+      "venue": "Energy",
+      "volume": "290",
+      "issue": null,
+      "pages": "130169",
+      "doi": "10.1016/j.energy.2023.130169",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "46f3bdd4d09271302f74546e96b1b4b0baa76e31f2388cea48b5ace3789b8d64",
+        "mineru_zip": "f984a2fd2f638c52cf8efbf42aa181355ae25bedda51dde4ba3b3f65c0b13149",
+        "mineru_full_md": "d978388bb2ca3e79d031acf7888c82c0da9384a21d6c4fcda3cd842fed7efa72",
+        "mineru4_markdown": "e0f24af0dca72aac8b2c321ee74f2121b8c46f81d2898a246d6b525ed059eb07",
+        "mineru4_content_list": "5bbe340f8b5b14629005ea590a26cd35768beb33ac5bc53640ae9d2aced4acb0",
+        "mineru4_tree": "86e699a78d31b6147c95a0cd6bea1ee56c9feaac18aae9088e5c8dd3974494e5"
+      },
+      "mineru4_pages": 10
+    },
+    {
+      "short_id": "niu2025_mineru25",
+      "citation": "J. Niu, Z. Liu, Z. Gu, et al., “MinerU2.5: a decoupled vision-language model for efficient high-resolution document parsing,” arXiv preprint, 2025, doi: 10.48550/arXiv.2509.22186.",
+      "title": "MinerU2.5: a decoupled vision-language model for efficient high-resolution document parsing",
+      "authors": [
+        "Niu, Junbo",
+        "Liu, Zheng",
+        "Gu, Zhuangcheng",
+        "Wang, Bin",
+        "Ouyang, Linke",
+        "Zhao, Zhiyuan",
+        "Chu, Tao",
+        "He, Tianyao",
+        "Wu, Fan",
+        "Zhang, Qintong",
+        "Jin, Zhenjiang",
+        "Liang, Guang",
+        "Zhang, Rui",
+        "Zhang, Wenzheng",
+        "Qu, Yuan",
+        "Ren, Zhifei",
+        "Sun, Yuefeng",
+        "Zheng, Yuanhong",
+        "Ma, Dongsheng",
+        "Tang, Zirui",
+        "Niu, Boyu",
+        "Miao, Ziyang",
+        "Dong, Hejun",
+        "Qian, Siyi",
+        "Zhang, Junyuan",
+        "Chen, Jingzhou",
+        "Wang, Fangdong",
+        "Zhao, Xiaomeng",
+        "Wei, Liqun",
+        "Li, Wei",
+        "Wang, Shasha",
+        "Xu, Ruiliang",
+        "Cao, Yuanyuan",
+        "Chen, Lu",
+        "Wu, Qianqian",
+        "Gu, Huaiyu",
+        "Lu, Lindong",
+        "Wang, Keming",
+        "Lin, Dechen",
+        "Shen, Guanlin",
+        "Zhou, Xuanhe",
+        "Zhang, Linfeng",
+        "Zang, Yuhang",
+        "Dong, Xiaoyi",
+        "Wang, Jiaqi",
+        "Zhang, Bo",
+        "Bai, Lei",
+        "Chu, Pei",
+        "Li, Weijia",
+        "Wu, Jiang",
+        "Wu, Lijun",
+        "Li, Zhenxiang",
+        "Wang, Guangyu",
+        "Tu, Zhongying",
+        "Xu, Chao",
+        "Chen, Kai",
+        "Qiao, Yu",
+        "Zhou, Bowen",
+        "Lin, Dahua",
+        "Zhang, Wentao",
+        "He, Conghui"
+      ],
+      "year": "2025",
+      "venue": "arXiv preprint",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.48550/arXiv.2509.22186",
+      "arxiv": "2509.22186",
+      "sha256": {
+        "pdf": "e681f945960bb311a3fe6421a2847145528918626096b794c10305e90c95a413",
+        "mineru_zip": "4322c26aa237d8eb812edb69fca93fa3f3cb185a308637d1ca57c02a5d970b21",
+        "mineru_full_md": "a65d450eff727f4dbec90ec4608753e60ffebe07753fc17a3fc6a3374f8b2df8",
+        "mineru4_markdown": "f74c567cafad9dd32ae6ee221759b34c3ec582a4eb745be261090c64a3520268",
+        "mineru4_content_list": "d48eebf7fb41d4d906b7d4fe84778c069f5d56eae7993c2c16a034d0401acfbe",
+        "mineru4_tree": "a23776b664915bc3cd25570fef58b21a5247efe50826635cb4fc36fd435cf4eb"
+      },
+      "mineru4_pages": 57
+    },
+    {
+      "short_id": "starace2025_paperbench",
+      "citation": "G. Starace, O. Jaffe, D. Sherburn, et al., “PaperBench: evaluating AI's ability to replicate AI research,” arXiv preprint, 2025, doi: 10.48550/arXiv.2504.01848.",
+      "title": "PaperBench: evaluating AI's ability to replicate AI research",
+      "authors": [
+        "Starace, Giulio",
+        "Jaffe, Oliver",
+        "Sherburn, Dane",
+        "Aung, James",
+        "Chan, Jun Shern",
+        "Maksin, Leon",
+        "Dias, Rachel",
+        "Mays, Evan",
+        "Kinsella, Benjamin",
+        "Thompson, Wyatt",
+        "Heidecke, Johannes",
+        "Glaese, Amelia",
+        "Patwardhan, Tejal"
+      ],
+      "year": "2025",
+      "venue": "arXiv preprint",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.48550/arXiv.2504.01848",
+      "arxiv": "2504.01848",
+      "sha256": {
+        "pdf": "2f58f1a6581af9d99432422dccf3cf61f5c263377c1e4550e7333c4a22d7184d",
+        "mineru_zip": "a51120fee98e20eb4ea3b9d44a8ed1ff7bb8b9b272d80660fe660c563d74b43c",
+        "mineru_full_md": "3cc9493c1368f8087840523fc189fb7b7698e249d73fbc03d9a19a372c624d4d",
+        "mineru4_markdown": "fcb94a42127895f2305e12c826df53cb626cf8ae70034fc5ed4758b18ec4efc7",
+        "mineru4_content_list": "7e394bfcade8bb94c113ccd1c6b598205046aae369fef2d732eb9a08c8331fdb",
+        "mineru4_tree": "e31998ee1e37b2cef8a9f0170b7c5024a08b9441200143d6044008396cdfac58"
+      },
+      "mineru4_pages": 30
+    },
+    {
+      "short_id": "li2026_autosota",
+      "citation": "Y. Li, C. Shao, X. Liu, et al., “AutoSOTA: an end-to-end automated research system for state-of-the-art AI model discovery,” arXiv preprint, 2026, doi: 10.48550/arXiv.2604.05550.",
+      "title": "AutoSOTA: an end-to-end automated research system for state-of-the-art AI model discovery",
+      "authors": [
+        "Li, Yu",
+        "Shao, Chenyang",
+        "Liu, Xinyang",
+        "Zhao, Ruotong",
+        "Liu, Peijie",
+        "Su, Hongyuan",
+        "Chen, Zhibin",
+        "Yang, Qinglong",
+        "Xu, Anjie",
+        "Fang, Yi",
+        "Zeng, Qingbin",
+        "Li, Tianxing",
+        "Xu, Jingbo",
+        "Xu, Fengli",
+        "Li, Yong",
+        "Liu, Tie-Yan"
+      ],
+      "year": "2026",
+      "venue": "arXiv preprint",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.48550/arXiv.2604.05550",
+      "arxiv": "2604.05550",
+      "sha256": {
+        "pdf": null,
+        "mineru_zip": null,
+        "mineru_full_md": null,
+        "mineru4_markdown": null,
+        "mineru4_content_list": null,
+        "mineru4_tree": null
+      },
+      "mineru4_pages": null
+    },
+    {
+      "short_id": "miao2026_paper2agent",
+      "citation": "J. Miao, J. R. Davis, Y. Zhang, J. K. Pritchard, and J. Zou, “Reimagining research papers as interactive and reliable AI agents,” Nature, 2026, doi: 10.1038/s41586-026-11044-y.",
+      "title": "Reimagining research papers as interactive and reliable AI agents",
+      "authors": [
+        "Miao, Jiacheng",
+        "Davis, Joe R.",
+        "Zhang, Yaohui",
+        "Pritchard, Jonathan K.",
+        "Zou, James"
+      ],
+      "year": "2026",
+      "venue": "Nature",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.1038/s41586-026-11044-y",
+      "arxiv": null,
+      "sha256": {
+        "pdf": "6727ef9ca72cfffb1e032a2f07c7b9a4a2b235154bdd779b135c3518433677bf",
+        "mineru_zip": "282590ba3e3b9931519b43b6dbce1a104bf5aac14de8cbd534575c821ee83679",
+        "mineru_full_md": "98dce505bf5d08bc7fa27392f35fc26cef5129197a4df00d3472ff8ecbf3b2bb",
+        "mineru4_markdown": "116799b646e7079dc9142cd5b6ea7e165b36064c84a9d57fb5c487d9890ed9bd",
+        "mineru4_content_list": "6c43e9b465835b53a1ce9af2a577d818e72fb45b1242e09b03ba0606733809eb",
+        "mineru4_tree": "ca020bb597f311cf621079c0458acc53ecde75bd619fcdb8eb053faf178816b5"
+      },
+      "mineru4_pages": 18
+    },
+    {
+      "short_id": "seo2026_paper2code",
+      "citation": "M. Seo, J. Baek, S. Lee, and S. J. Hwang, “Paper2Code: automating code generation from scientific papers in machine learning,” arXiv preprint (ICLR 2026), 2026, doi: 10.48550/arXiv.2504.17192.",
+      "title": "Paper2Code: automating code generation from scientific papers in machine learning",
+      "authors": [
+        "Seo, Minju",
+        "Baek, Jinheon",
+        "Lee, Seongyun",
+        "Hwang, Sung Ju"
+      ],
+      "year": "2026",
+      "venue": "arXiv preprint (ICLR 2026)",
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": "10.48550/arXiv.2504.17192",
+      "arxiv": "2504.17192",
+      "sha256": {
+        "pdf": "94d8b239d9121902d57f5fdab5daa7e10d7311b8425e90095470c58f1ae1dca4",
+        "mineru_zip": "d5667763fd60259af661a1df39d0f4c1d63787c2ece15101f8a85246cf51e799",
+        "mineru_full_md": "1252fb8e44133164570898ccd3a8f4ecf0ed2d1c5e54dafc9a5aecd0a8a6f557",
+        "mineru4_markdown": "7670d9eb7cf3febd1511bf81e6899062d11bd8e792eb443605480e74c2988c8d",
+        "mineru4_content_list": "68888721c61ea8834bece1ba4d016bd576763aef3b0a5b31e6903fef03a80180",
+        "mineru4_tree": "02f439aaf909525d43df6a940b62623a96a9fc61cc8ae5a87c014080adbb08ed"
+      },
+      "mineru4_pages": 66
+    }
+  ]
+}

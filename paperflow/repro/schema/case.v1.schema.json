@@ -1,0 +1,347 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 resolved case",
+ "description": "Written only by inputs/case.py. Never holds reported results, gate ids, benchmark markers or solved states (no property name starting with res_, result, reported, gate, benchmark, solved, solution, expected or sealed, at any depth).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "case_id",
+  "paper_id",
+  "kind",
+  "derived_from",
+  "assumption_set",
+  "carriers",
+  "params",
+  "starts"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-s9-case/1"
+  },
+  "case_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+  },
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{2,63}$"
+  },
+  "kind": {
+   "enum": [
+    "original",
+    "derived",
+    "ies134"
+   ]
+  },
+  "derived_from": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    }
+   ]
+  },
+  "assumption_set": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,95}$"
+  },
+  "carriers": {
+   "type": "object",
+   "properties": {
+    "electric": {
+     "$ref": "#/$defs/electric"
+    },
+    "heat": {
+     "$ref": "#/$defs/thermal"
+    },
+    "cold": {
+     "$ref": "#/$defs/thermal"
+    },
+    "gas": {
+     "$ref": "#/$defs/thermal"
+    },
+    "coupling": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/unit"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "minProperties": 1
+  },
+  "params": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "pattern": "^(?:(?:electric|gas|heat|cold)\\.(?:[a-z_]+\\[[^\\[\\]]+\\]\\.)?|coupling\\[[^\\[\\]]+\\]\\.|operating_point\\[[^\\[\\]]+\\]\\.|solver\\.)[a-z][a-z0-9_]*$"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": [
+         "number",
+         "string",
+         "boolean",
+         "null"
+        ]
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": [
+          "number",
+          "string",
+          "boolean",
+          "null"
+         ]
+        }
+       }
+      ]
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "string",
+        "maxLength": 32
+       }
+      ]
+     },
+     "ledger_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,47}$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "value",
+     "unit",
+     "ledger_id"
+    ]
+   }
+  },
+  "starts": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[A-Za-z0-9_]{1,32}$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "propertyNames": {
+     "not": {
+      "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/clean"
+    }
+   }
+  },
+  "notes": {
+   "type": "string",
+   "maxLength": 2000
+  }
+ },
+ "$defs": {
+  "clean": {
+   "anyOf": [
+    {
+     "type": [
+      "number",
+      "string",
+      "boolean",
+      "null"
+     ]
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/clean"
+     }
+    },
+    {
+     "type": "object",
+     "propertyNames": {
+      "not": {
+       "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+      }
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/clean"
+     }
+    }
+   ]
+  },
+  "electric": {
+   "type": "object",
+   "required": [
+    "baseMVA",
+    "bus",
+    "gen",
+    "branch",
+    "bus_ids"
+   ],
+   "propertyNames": {
+    "not": {
+     "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+    }
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/clean"
+   },
+   "properties": {
+    "version": {
+     "const": "2"
+    },
+    "baseMVA": {
+     "type": "number"
+    },
+    "bus": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "gen": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "branch": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "gencost": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "bus_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "gen_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "branch_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "thermal": {
+   "type": "object",
+   "required": [
+    "nodes",
+    "pipes"
+   ],
+   "propertyNames": {
+    "not": {
+     "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+    }
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/clean"
+   },
+   "properties": {
+    "nodes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "propertyNames": {
+       "not": {
+        "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+       }
+      },
+      "additionalProperties": {
+       "$ref": "#/$defs/clean"
+      },
+      "required": [
+       "id"
+      ]
+     }
+    },
+    "pipes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "propertyNames": {
+       "not": {
+        "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+       }
+      },
+      "additionalProperties": {
+       "$ref": "#/$defs/clean"
+      },
+      "required": [
+       "id",
+       "from",
+       "to"
+      ]
+     }
+    }
+   }
+  },
+  "unit": {
+   "type": "object",
+   "propertyNames": {
+    "not": {
+     "pattern": "^(res_|result|reported|gate|benchmark|solved|solution|expected|sealed)"
+    }
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/clean"
+   },
+   "required": [
+    "id",
+    "kind",
+    "role"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "role": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

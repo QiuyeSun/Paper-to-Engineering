@@ -1,0 +1,13 @@
+[
+ {
+  "type": "text",
+  "text": "An agent benchmark",
+  "page_idx": 0,
+  "text_level": 1
+ },
+ {
+  "type": "text",
+  "text": "The density of agents per task is 3.",
+  "page_idx": 0
+ }
+]

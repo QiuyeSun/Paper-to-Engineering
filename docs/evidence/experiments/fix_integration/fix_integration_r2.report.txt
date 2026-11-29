@@ -1,0 +1,258 @@
+fix_integration - integration track, round 2 (2026-10-26)
+=========================================================
+
+Nothing was committed or pushed. Evidence is in design_claude_2026-10-25/experiments/fix_integration/:
+- round2/ (logs, scripts, manifests);
+- the patches for other tracks' files;
+- fix_integration.report.txt (round 1; corrected in place, marked [corrected r2]).
+Evidence tags: [F] file, [R] our run, [S] inference.
+
+0. RESULT
+---------
+Status: all 7 re-review findings are handled.
+- 5 are fixed in this track's files.
+- 2 need the parent or the user, and their patches or decision lists are ready:
+  - apply the vsi2019 and postprocess patches;
+  - decide the release licence (draft NOTICE.patch).
+
+Final tree (other tracks quiet from 00:28; checked at 00:34 and again after the runs):
+- Local full suite (macOS, Python 3.9.12, pytest 7.1.1): 551 passed, 44 skipped, 0 failed
+  [R round2/pytest_local_final.log]. The skips are Octave, absent design data, the year npz, the C.ISO-8859-1 locale
+  and the opt-in layout run.
+- compute-host full suite (ai4r-ies-core, Python 3.11.17, pytest 9.1.1; one host-wide slot, own TMPDIR, BLAS 1 thread):
+  575 passed, 15 skipped, 0 failed, Octave tests included [R round2/efts/out_pytest_final/pytest_efts.log].
+  - The snapshot was synced with rsync -a --checksum and checked with a full sha256 manifest: 434 files identical
+    [R round2/manifest_*_final.sha256].
+  - The holdout file research/rqa/split_D-H2000.json was deliberately left off the server (RQ-A protocol). Without
+    it the suite passes; the tests that need it skip.
+- compute-host, README pip-only selection with matplotlib, openpyxl, pandas, pandapower and jsonschema hidden:
+  474 passed, 10 skipped, 0 failed [R round2/efts/out_pytest_final/pytest_efts_piponly.log].
+  Local: 445 passed, 39 skipped [R round2/pytest_local_piponly_final.log].
+- compute-host public-release layout run (AI4R_LAYOUT_TEST=1; a copy without legacy/ and data/external/): the opt-in test
+  passes. Inside the copy: 408 passed, 100 skipped, 82 errors, all in methods/vsi2019 (the pending patch)
+  [R round2/efts/out_pytest_final/layout_inner_pytest.log]. Local: 399 passed, 114 skipped, the same 82 vsi2019
+  errors [R round2/layout_final_inner_local.log].
+- Final tree with the two patches applied (local copy):
+  - layout run: 399 passed, 197 skipped, 0 errors [R round2/layout_final_inner_with_patches.log];
+  - pip-only whole suite: 440 passed, 128 skipped, 0 errors [R round2/pytest_piponly_whole_suite_with_patches.log].
+- compute-host end to end [R round2/efts/out_e2e_final/e2e.log]: all 9 steps exit 0.
+  - `all --abc 1` gives LEGACY, 47/47 key numbers bitwise equal to R1.
+  - `registry build-report` gives ACCEPT (COMPLETED/PASS). The JSON decodes as strict UTF-8 and contains non-ASCII text.
+  - `registry` (no argument) and `registry --check-paths` (options only, now = all) are OK, with one "not checked"
+    warning: 93 paths, because the design tree is absent on the server.
+  - `registry --help` prints "usage: python -m ies134 registry".
+  - run-ref info, iescore --help and research --help each exit 0.
+- Clean-up:
+  - compute-host ~/code/ai4r-ies134/work/fix_integration_r2 (123 MB) deleted;
+  - local scratch deleted;
+  - the shared slot dir was kept;
+  - gpu-host was not used.
+
+1. RE-REVIEW FINDINGS AND FIXES
+-------------------------------
+[medium] F1 validate_cases.py wrote --out JSON in the locale encoding
+- Fix:
+  - new write_json(): UTF-8, LF line ends, trailing newline. It uses open(..., encoding="utf-8", newline="\n"),
+    because Path.write_text(newline=) needs Python 3.10.
+  - Used for both derive-provenance --out and build-report --out.
+- Reproduction of the review [R round2/locale_build_report.log]: `python -m ies134 registry build-report
+  <env_cli efts_chain_abc1> --out x.json` under LC_ALL=en_US.ISO8859-1 and LC_ALL=zh_CN.GBK.
+  - Exit code 0 under both.
+  - The file decodes as strict UTF-8 and contains the gates' '耦合设备配置' text.
+- Tests:
+  - test_json_outputs_are_written_as_utf8 shadows open and Path.write_text, so any text write without an explicit
+    encoding fails, then decodes the outputs strictly;
+  - test_build_report_under_a_non_utf8_locale runs a subprocess for zh_CN.GBK, en_US.ISO8859-1 and C.ISO-8859-1.
+    It skips where the locale is not installed (compute-host has none).
+  - Mutation check: with the old writer restored, 3 of these tests fail.
+- Related: build-report now gives T1 not_run, instead of a traceback, when the class-reference snapshot is missing,
+  for example in a public tree without it (test_missing_t1_reference_is_not_run).
+
+[medium] F2 README pip-only quick start promised a green `python -m pytest -q`
+- The README now installs `numpy scipy pyyaml pytest` and runs the selection that collects with only those packages:
+  `python -m pytest -q iescore/tests cases/tests evaluator/tests ies134/tests ies134/research/tests providers/tests
+  adapters/octave/ref_v1/tests`.
+- It says that the whole suite also needs matplotlib (postprocess) and openpyxl plus the Mendeley data (vsi2019),
+  and what happens without them until the skip guards are applied.
+- Verification: a pip-only emulation, round2/pip_only_sitecustomize.py. It blocks the five packages at import and
+  makes importlib.util.find_spec return None for them, as a real absence does. Results on the final tree are in §0.
+  Without the patches, the whole suite stops at 1 collection error (postprocess) and gives 82 vsi2019 errors, as the
+  review found.
+- Skip guards for files outside this track, as patches:
+  - postprocess_optional_matplotlib.patch: pytest.importorskip("matplotlib") before ies134post.legacy_figs is
+    imported;
+  - vsi2019_mendeley_policy.patch, updated: the conftest hook also skips the vsi2019 tests when openpyxl is missing
+    (_skip_reason). It uses item.path with an fspath fallback (pytest 7-9) and a directory prefix with a trailing
+    separator. case.py and drivers.py are unchanged from the round-1 patch (fca82f9a / f6aed2c1).
+  - Both pass `git apply --check` on the final tree.
+- pyproject.toml comment: the pip-only selection, and "must skip" (a requirement, not a claim).
+- Test: test_readme_pip_only_test_selection. The pytest line must list exactly the testpaths minus postprocess and
+  vsi2019, and must name `matplotlib openpyxl`.
+
+[medium] F3 public-release layout (legacy/ and Mendeley data removable)
+- test_rqa.py: fixed by the runner track at 00:04. It uses DEMO = $IES134_DEMO_DIR, else legacy/demo_mef, with
+  needs_demo and a skipping demo fixture. I had a patch ready, but it is no longer needed and is not delivered.
+- vsi2019: the updated patch above; not yet applied (parent).
+- Registry E-Q5:
+  - `policy` now begins "REQUIRED (not yet achieved, see policy_status)".
+  - New `policy_status` gives the measured state: as-is before the runner fix, 396 passed / 111 skipped / 86 errors
+    (82 vsi2019 + 4 test_rqa); with the guards, 0 errors. It names the open item and the guards.
+  - New `licence_status` (see F6).
+- New tests in cases/tests/test_repo_layout.py:
+  - An AST scanner, layout_violations(), checks every .py file under the testpaths. It flags:
+    (a) a hard-coded `"legacy"/"demo_mef"` path passed to a call, which ignores $IES134_DEMO_DIR and cannot skip;
+    (b) load_legacy() in a function with no skip guard;
+    (c) a Mendeley file or directory name passed to a read, outside text and regex operations, with no skip guard.
+    A self-test covers the positive and negative patterns.
+  - DATA_PACKAGES: methods/vsi2019/tests reads its data inside library code, so its conftest must carry a skip guard.
+  - PENDING_LAYOUT lists the open items (now only methods/vsi2019/tests/). While an open item exists, the registry
+    must say "not yet achieved" and name it. Once all are fixed, a warning reminds the reader to update the registry
+    and the list.
+  - test_public_release_layout_full_suite is opt-in (AI4R_LAYOUT_TEST=1, about a minute). It copies the repository
+    without legacy/ and data/external/, unsets the data variables and runs the whole suite. Failures may come only
+    from PENDING_LAYOUT items. Results in §0.
+
+[low] F4 `python -m ies134 registry --check-paths` was a usage error; usage showed `__main__.py`
+- ies134/cli.py registry_argv():
+  - `validate` = all;
+  - no arguments, or options only = all;
+  - a command after options (`--engine builtin gates`) is kept;
+  - -h/--help is passed through.
+- The delegate gets prog="python -m ies134 registry" when its signature accepts `prog` (inspect.signature). Other
+  delegates are called as before.
+- validate_cases.main(argv=None, prog=None) applies the same default_command() rule when run standalone, for
+  example `python cases/validate_cases.py --check-paths`.
+- Tests:
+  - test_registry_options_without_a_command_mean_all;
+  - test_registry_usage_names_the_ies134_command (also a usage error now names the command);
+  - test_prog_is_passed_only_to_delegates_that_accept_it;
+  - test_default_command_and_prog.
+- The round-1 report wording is corrected: its compute-host script ran `registry registry --check-paths`.
+
+[low] F5 iescore cards said 0.2.0
+- The iescore/legacy and iescore/corrected engine.version now name package iescore 0.3.0, and which version the
+  results came from: round 2 with 0.2.0, every key result re-run with 0.3.0 and identical (fix_iescore_r2b §2: 225
+  legacy rows with 0 differences, the same T2 worst ratios, the same year summaries and ladder census).
+- The year key_results say "0.2.0, re-run with 0.3.0 identical".
+- New evidence: fix_iescore_r2b.report.txt, as report key fix_iescore_r2b, used_by on both cards.
+- Notes updated: identity from content with the dataset base derived/legacy-inject/<ts>/<wtpv>/<q>@<digest>[+<hash>];
+  $AI4R_GATES_FILE; gate engine only from the repository's cases/.
+- New validator check: engine_versions() reads __version__ from iescore/iescore/__init__.py by regex, without
+  importing it. Every card whose engine.id is iescore must contain "iescore <version>", else it is an error. It
+  caught both stale cards before the fix.
+- Test: test_engine_cards_name_the_current_package_version.
+
+[low] F6 NOTICE / licence gaps
+- New registry block release_licensing:
+  - decided: case9_electric.json (MATPOWER case data, recorded in iescore/NOTICE; root NOTICE still to add).
+  - pending (status UNDECIDED):
+    - adapters/octave/ref_v1/ref_v1_engine.m (derived from MAIN.m, line 2);
+    - cases/reference/iescore_legacy_abc1-4.json (legacy output; the file itself says it is not Apache-2.0);
+    - cases/reference/R1_abc1_key_numbers.json (legacy output; the T1 reference);
+    - adapters/octave/ref_v1/tests/fixtures (6 IES-134 rows);
+    - research/dryrun_20261026 and research/dryrun_r2_20261026 (legacy abc1 run outputs).
+  - Each entry says why and whether it is removable without breaking code. Not removable: ref_v1_engine.m, and
+    R1_abc1_key_numbers.json without test changes.
+  - Options: (a) keep under Apache-2.0 after the owners agree; (b) list as an exception in NOTICE; (c) remove.
+- E-Q5 licence_status: UNDECIDED.
+- The root README licence section lists the same files.
+- NOTICE.patch (draft, for the parent or user):
+  - adds case9 and the iescore legacy reference as Apache exceptions (both already stated as such by the iescore
+    track);
+  - lists the undecided files as "not released under Apache-2.0 until the owners decide".
+- Test: test_release_policy_is_stated_as_required_and_licences_pending.
+
+[low] F7 report accuracy
+- The round-1 report is corrected in place:
+  - test_validate_cases.py had 94 collected tests (110 was the whole of cases/tests);
+  - the compute-host snapshot of 23:12 did not cover the final tree;
+  - the --check-paths wording.
+- In this report, every count is a pytest-collected number, and the full suite was re-run on compute-host after the other
+  tracks went quiet (§0).
+- registry `root` is now "$AI4R_ROOT" (default: the directory above the repository), not a personal absolute path
+  (tested). No code reads it.
+
+2. FOUND WHILE COORDINATING (other tracks' changes this round)
+--------------------------------------------------------------
+- RQ-A split v2 (runner track, 23:43):
+  - New split sha256 9ef74396...bb1197, with a holdout drawn with a secret salt (commit-reveal).
+  - The split file is kept out of git (research/.gitignore) and off the servers until finalization.
+  - The registry still named v1 (a200fc1b...) and listed repo:research/rqa/split_D-H2000.json as local evidence. In a
+    clone or server copy without the file, `--check-paths` and test_repo_prefix_paths_are_clone_independent failed.
+    This was one of the review's 3 compute-host failures.
+  - Now:
+    - data_ref, H1 and status_basis name v2, the salted holdout and v1 superseded;
+    - the evidence points at the tracked commitment split_D-H2000.json.sha256 and at D-H2000_dev.json;
+    - test_rqa_card_names_the_frozen_split_commitment checks the card against the spec's split_sha256 and the
+      .sha256 file.
+- M0 year baseline: fix_octave_ref recomputed profile asis entirely on gpu-host.
+  - Result: 477/14,381 (3.32 %) = 432 FAILED + 45 SILENT_BAD_STATE.
+  - Round 0 on mixed hosts gave 479 (3.33 %): the compute-host rows differ at round-off, with 17 borderline class flips.
+  - Updated in the ref-v1/legacy key_results, the RQ-A expected rates and the README status line. The ref-v1 test
+    count is now 56.
+- research/dryrun_r2_20261026 (runner) was added to release_licensing.pending.
+- research/.gitignore (nested) was added by the runner track for the split file. The shared convention reserves
+  .gitignore edits for the integration track. I left that file in place; the parent may move the rule into the root
+  .gitignore.
+- Comments in pyproject.toml and cases/tests/conftest.py now say that only methods/vsi2019/tests uses
+  `from conftest import`. iescore and ref-v1 use helper modules now.
+- Registry version 2.1.1 (header note), date 2026-10-26, new report key fix_integration_r2.
+- gates_v1.yaml and the schemas are unchanged this round. scan/ref_gate.py and iescore/evaladapter.py still use
+  validate_cases.load_gates / state_conventions / apply_t2_gates. Their suites pass on both hosts.
+
+3. TESTS (cases/tests, pytest-collected)
+----------------------------------------
+- test_validate_cases.py: 103 (94 + 9 new): UTF-8 writes, 3 locales, default command/prog, engine versions, missing T1
+  reference, release policy, split commitment.
+- test_cli_delegation.py: 13 (10 + 3).
+- test_repo_layout.py: 10 (6 + 4): scanner self-test, static layout check, README pip-only line, opt-in layout run.
+- Total 126. Locally 124 passed, 2 skipped (the opt-in layout run, C.ISO-8859-1). On compute-host the 3 locale cases skip.
+- Full-suite results: §0.
+
+4. FOR THE PARENT / USER
+------------------------
+1. Apply from the repository root with `git apply -p1 <patch>`:
+   - design_claude_2026-10-25/experiments/fix_integration/vsi2019_mendeley_policy.patch;
+   - design_claude_2026-10-25/experiments/fix_integration/postprocess_optional_matplotlib.patch.
+   Then:
+   - remove "methods/vsi2019/tests/" from PENDING_LAYOUT in cases/tests/test_repo_layout.py;
+   - change registry E-Q5 `policy` from "REQUIRED (not yet achieved ...)" to achieved, and update `policy_status`;
+   - update the README licence paragraph and pip-only paragraph.
+   The static test warns until this is done.
+2. Licence decision for release_licensing.pending (user). Then apply or adapt NOTICE.patch and move the entries to
+   `decided`.
+3. Text writes without an explicit encoding that can carry non-ASCII (ensure_ascii=False), outside this track:
+   - ies134/legacy.py:37 (run.json, which build-report reads as UTF-8);
+   - ies134/doctor.py:150;
+   - evaluator/ies134eval/run_eval.py:558;
+   - postprocess/scripts/dump_pdf_vectors.py:63.
+   Same risk as F1 on a Chinese or Western Windows locale.
+4. Unchanged from round 1:
+   - Windows is untested (fix_octave_ref CI yml has no home yet);
+   - docs/evidence copies of the build_* / fix_* reports;
+   - CLI tests live in cases/tests;
+   - policy questions (T2-HC-TEMP-EXACT 1e-2 -> 1e-3; build-report default --require-all-gates; the E-4 dispatch rule).
+5. On compute-host, `doctor` resolved the legacy Demo from ~/code/ai4r-ies134/legacy/demo_mef, outside the synced work copy.
+   It is hash-identical, so run-legacy is LEGACY. This is ies134/config.py's candidate search, not this track's code.
+   Worth knowing for server-side layout tests.
+
+5. FILES CHANGED (this round)
+-----------------------------
+- <ROOT>/ai4r-ies134/cases/validate_cases.py
+- <ROOT>/ai4r-ies134/cases/registry.yaml
+- <ROOT>/ai4r-ies134/cases/tests/test_validate_cases.py
+- <ROOT>/ai4r-ies134/cases/tests/test_cli_delegation.py
+- <ROOT>/ai4r-ies134/cases/tests/test_repo_layout.py
+- <ROOT>/ai4r-ies134/cases/tests/conftest.py (comment only)
+- <ROOT>/ai4r-ies134/ies134/cli.py
+- <ROOT>/ai4r-ies134/ies134/README.md
+- <ROOT>/ai4r-ies134/README.md
+- <ROOT>/ai4r-ies134/pyproject.toml (comments only; testpaths/pythonpath unchanged)
+- Report directory <ROOT>/design_claude_2026-10-25/experiments/fix_integration/:
+  - fix_integration_r2.report.txt (this report);
+  - fix_integration.report.txt (corrections);
+  - vsi2019_mendeley_policy.patch (updated);
+  - postprocess_optional_matplotlib.patch (new);
+  - NOTICE.patch (new);
+  - round2/.
+Not changed: cases/gates_v1.yaml, cases/schema/*, .gitignore, env/.

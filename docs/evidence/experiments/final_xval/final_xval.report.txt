@@ -1,0 +1,265 @@
+Track xval, final round: review lows of round 1 fixed, dataset ies134_2019_steady_v1 revised to revision 1
+==========================================================================================================
+Date: 2026-10-26. Repository: <ROOT>/ai4r-ies134. Nothing was committed or pushed.
+Report directory: <ROOT>/design_claude_2026-10-25/experiments/final_xval/
+  (this file; server_checks.log; manifest_rev1_summary.json; sync_server.sh).
+Evidence tags: [R] run in this round, [F] file, [S] inference. No individual 2019 timestamp is printed in this
+report or in the repository files of this track (RQ-A holdout hygiene).
+
+0. 中文摘要
+- 评审提出的低级别问题已全部修复：
+  (1) 数据卡第 9 节的复现命令重写：多解检索改用 branch_multi_gated_* 作为 --alternate 输入，并补上 select、legacy 紧容差 cap 重算与 merge 等漏掉的步骤。每条命令都在服务器上核对过。
+  (2) manifest 的代码来源分成三份记录：值计算时的代码、交叉校核时的代码、构建或修订时实际加载的代码。原始构建没有记录自己的脚本，现在明确写为 null。修订 1 记录了它实际运行的代码 sha256。
+  (3) xval_compare 的结构差异列表不再截断，带行号完整列出。xval_summarize 改为按行号剔除分支行；gates 和 ref_run 中的同类截断也一并去掉。
+  (4) ref-v1 续算现在核对 cfg、引擎、输入的 hash：每个块写 key 文件，不一致的块移开重算；合并前再查引擎 sha256、行号和 cfg_json。用真实 Octave 测了 7 种场景。
+  (5) T3-L-GASP 按 gates_v1 的要求同时报表压和绝对压力两种口径。表压口径 0 个越限；绝对压力口径两个 profile 都是 35,040/35,040 全部越过 400 kPa，因为平衡节点 N62 本身是 300 kPa 表压，即 401.325 kPa 绝对压力。数据卡中"没有其他强制限值越限"的说法已更正。
+  (6) 报告和数据卡里的措辞与数字错误已列入勘误（第 4 节）。
+  (7) 数据卡补上了 ref-v1 紧容差热网迭代上限的说明：legacy 有 2 行来自 cap.H 50000 的重算。
+- 数据集只重建改动的部分。值没有重算；8 个分网文件逐字节不变；两个 system.npz 只有 limit_bits 增加了第 7 位，原有各位逐位复现。manifest 升为 revision 1。两台服务器上 12 个文件的 sha256 一致，docs/dataset/dataset_sha256.txt 已更新。修订前的文件备份在 gpu-host 证据目录的 dataset_backup/rev0。
+- 另修了 release_hygiene R2-2 指出的问题：docs/dataset/tables 里的逐时刻条目改为月份。仓库内含 holdout 时刻的文件从 4 个降为 0 个（只统计数量）。
+- 测试：
+  - 新增 xval_selfcheck.py，8 项检查在本地、gpu-host、compute-host 全部通过；
+  - 本地 pytest 631 通过 / 49 跳过 / 1 失败，compute-host 659 通过 / 16 跳过 / 1 失败；
+  - 两个失败都是其他轨道同时在改的 slot 测试，与本轨文件无关。
+- 服务器临时目录已清理，本地临时文件只剩 12 KB 日志。
+
+1. Review lows: what was fixed
+L1 README section 9 reproduce commands [F docs/dataset/README.md section 9; R]
+   - The build line used `--alternate branch_legacy.json branch_corrected.json`. Those are the first 10-timestamp
+     two-branch test files: their records have no n_solutions_found, so the build would stop with a KeyError.
+     The dataset was built from branch_multi_gated_{legacy,corrected}.json (the --gate reruns of the
+     multiple-solution timestamps).
+   - Section 9 now lists the full chain:
+     - year inputs and the three tight specs;
+     - default and tight runs of both engines;
+     - the legacy tight cap rerun and merge;
+     - both comparisons with --per-row;
+     - select -> screen -> select --screen -> --gate rerun;
+     - build --alternate branch_multi_gated_*, then verify, the summarize CSVs and report.
+     Every multiple-solution step names its inputs. Demo data: ${IES134_DEMO_DIR:-$R/legacy/demo_mef}.
+   - Two steps had been ad hoc in round 1, so both are now script code:
+     - xval_ref_run.py merge (the cap-50000 rows);
+     - xval_branch.py select (probe list, donors, multiple-solution list).
+   - Checks [R]:
+     - select reproduces round 1 exactly in both profiles: probe set = the 14,438 screened timestamps, the
+       7 donors in the same order, and the 26 / 29 multiple-solution timestamps;
+     - merge reproduces the evidence ref_legacy_tight_merged.npz array for array;
+     - the cap-rows one-liner finds the 2 rows.
+   - scan/xval_2019/README.txt lists the same order.
+L2 Manifest provenance [F scan/xval_2019/xval_dataset.py, xval_common.py; R]
+   - Round 1 copied the iescore run's code record into manifest code_sha256. That record dates from the values
+     run, before the build script was finished: it lists xval_dataset.py 0cac1a09 and xval_branch.py 70f04ccd,
+     while the files at build time were 455d3a78 (saved 8 s before the build, so very likely the one that ran [S])
+     and 80837d72.
+   - New:
+     - xval_common.loaded_code_hashes(): the LF sha256 of every repository module actually loaded, plus extras;
+     - build records build.code_sha256 (that function, plus cases/gates_v1.yaml) and build.inputs_read_sha256
+       (every file it reads: inputs npz, values and cross-check states, cmp per-row files, alternate files);
+     - code_sha256_values_run and code_sha256_crosscheck_run are kept separately.
+   - Revision 1 of the existing dataset:
+     - the old key is renamed to code_sha256_values_run;
+     - code_sha256_crosscheck_run is read from the evidence ref-v1 state;
+     - build.code_sha256 = null with an explanation;
+     - revisions[1].code_sha256 = the code that produced revision 1 (xval_dataset.py e9cef8dd, xval_common.py
+       b919f62e, gates_v1.yaml e26a7c08, equal to the final repository files), plus evidence_sha256 of the 8
+       cross-check files used.
+L3 Truncation in xval_compare structural lists [F xval_compare.py, xval_summarize.py, xval_gates.py, xval_ref_run.py]
+   - Structural disagreements (validity, MH1 pruning, heat-flow direction, pipes) are listed in full with 0-based
+     rows. The outlier set is built from the full row arrays: before, it was built from the lists cut at 50.
+   - --top 0 lists every outlier; n_outliers always counts all of them.
+   - Stdout no longer prints timestamps of maxima.
+   - xval_summarize excludes branch rows from the structural 'rows'. An old-format file is mapped through its
+     listed outliers, and the run stops if that cannot account for every branch row (before, it silently
+     under-excluded when the branch rows were not among the top 40).
+   - The same kind of cut was removed from xval_gates' failed list (the full records were kept anyway) and from
+     xval_ref_run's rows_not_run (cut at 1000).
+   - Round-1 outputs were not affected: every structural list had ≤ 7 entries.
+L4 Resume must verify cfg/engine/input hashes [F xval_ref_run.py; R]
+   - A finished chunk is kept only if its key file equals the current key. The key holds:
+     - the inputs .mat sha256;
+     - the spec validated by ies134.refv1.load_spec;
+     - the LF sha256 of every adapters/octave/ref_v1/*.m file and of xval_ref_dump.m;
+     - the Demo sha256;
+     - the Octave executable and MATPOWER root;
+     - the chunk rows and the workspace options.
+   - A chunk without a key or with a foreign key is moved aside (cNNNNN.stale.mat) and rerun.
+   - Before the merge, every chunk must report the current ref_v1_engine.m sha256 and its own rows, and all chunks
+     must share one cfg_json, Octave and MATPOWER version. Otherwise: exit 2, nothing written, the odd chunks are
+     set aside.
+   - The meta record holds resume counts and the run key.
+   - Real-Octave test on gpu-host, 7 scenarios: same command -> kept; spec, inputs or key changed -> rerun;
+     foreign engine sha in a kept chunk -> exit 2, then a clean rerun [server_checks.log 7].
+L5 T3-L-GASP on both bases, and the data-card claim [F gates_v1.yaml T3-L-GASP "gauge vs absolute unresolved, DI-21:
+   report both"; xval_dataset.py; R]
+   - limit_bits now evaluates T3-L-GASP twice. Bit 1 stays the stored (gauge) value; the new last bit 7 is
+     absolute = gauge + p_offset_kPa 101.325, read from gates_v1 model_conventions.exact.
+   - Earlier bit positions do not move. The bit table carries basis, n_below / n_above and the observed range.
+   - Results (both profiles, 35,040 states each):
+
+     | basis | corrected | legacy |
+     |---|---|---|
+     | gauge | 0 violations, 247.9-329.5 kPa | 0, 223.9-339.4 kPa |
+     | absolute | 35,040 above 400, 349.2-430.8 kPa | 35,040, 325.2-440.8 kPa |
+
+   - Cause: the slack N62 is 300.0 kPa gauge in every state, i.e. 401.325 kPa absolute, and the highest node is
+     N134 in every state [R].
+   - The data card's "No other enforced limit is violated" holds only on the gauge basis. It now says so, with a
+     table of all 8 bits and the DI-21 caveat.
+   - The evaluator's own T3-L-GASP row checks the reported value only [F cases/validate_cases.py].
+L6 Wording fixes in the report: section 4 (errata).
+L7 ref-v1 tight-cap note in the data card [F docs/dataset/README.md sections 2, 6, 7.6; manifest]
+   - In the legacy profile, 2 of 35,040 cross-check rows come from the cap.H 50000 rerun. Their
+     xval_tight_year_absdiff compares iescore with that rerun.
+   - The corrected profile, the default runs and the stored values are unaffected.
+   - This is a configuration limit (ref_v1_config.m, tight cap.H 1000), handed off to the octave track.
+   - manifest profiles.legacy.crosscheck_engine.note states it next to the existing crosscheck_file.merged.
+Also fixed: holdout hygiene of docs/dataset/tables (release_hygiene R2-2, medium)
+   - annual_summary.csv and the four xval_*.csv now name the month of an extreme, not its timestamp. All numeric
+     columns are identical to round 1 [R].
+   - New limits_summary.csv.
+   - Counts-only scan with the repository helper of cases/tests/test_repo_layout.py: 0 repository files with salt
+     or holdout timestamps (round 2: 4 files, all in docs/dataset/tables).
+
+2. Dataset revision 1 (only what changed was rebuilt; no engine was rerun for the dataset)
+- Command (gpu-host): python -I scan/xval_2019/xval_dataset.py revise --dataset ~/code/ai4r-ies134/datasets/ies134_2019_steady_v1
+  --backup-dir .../ies134_2019_steady_v1_xval/dataset_backup --evidence-dir .../ies134_2019_steady_v1_xval (3.5 s).
+- What revise does:
+  - verifies every file against the manifest first;
+  - recomputes the limit bits from the dataset's own arrays and requires every earlier bit to come out
+    identical;
+  - rewrites system.npz only if limit_bits change, then checks every other array equal after the write;
+  - verifies again afterwards.
+  A second revise prints "nothing to revise" and changes no byte. numpy writes fixed zip dates, so the new
+  system.npz is byte-reproducible (same sha256 in both runs).
+- Unchanged: corrected and legacy electric, gas, heat and cold .npz (byte-identical).
+- Changed: corrected/system.npz 51e7102c..., legacy/system.npz e09c5720... (limit_bits only); manifest.json
+  b17dbf82...; schema.json 7c6c2143... (adds revision, build, revisions and the limit-bit layout).
+- The sha256 of all 12 files is identical on gpu-host and compute-host; docs/dataset/dataset_sha256.txt is updated and
+  docs/dataset/schema.json is the new copy.
+- Revision-0 copies of the 4 replaced files: gpu-host .../ies134_2019_steady_v1_xval/dataset_backup/rev0/
+  (sha256 = revision-0 dataset_sha256.txt).
+- Evidence README.txt notes the backup. SHA256SUMS.txt was regenerated without its self-entry (the old file listed
+  itself and always failed sha256sum -c): 66 files, OK.
+- Order of work: a first trial revise ran with an earlier code version. I then restored revision 0 from the backup
+  (hashes checked) and revised again with the final code, so revisions[1].code_sha256 names the code now in the
+  repository.
+- A fresh build in the current code is revision 0 in the new layout (both bases, build provenance). The synthetic
+  build check shows that a revise of such a build changes nothing.
+
+3. Other verification [R, server_checks.log]
+- iescore default vs tight on the 600-row stratified subset (to check data card 7.7):
+  - electric powers up to 5.6e-8 MW and V 6.2e-11 p.u. (the default electric tolerance 1e-10 p.u.);
+  - heat m 4.7e-9 t/h, gas f 8.5e-10 m3/h, HS1 3.1e-10 MW;
+  - dispatch flags identical.
+- Round-1 probe criterion confirmed on the full screens before select existed: non-MH1, or MH1 with smallest
+  non-zero heat flow < 1 t/h, by the converged ref-v1 tight state.
+
+4. Errata: wording and number fixes to the round-1 report (xval_dataset.report.txt, report_r1.md) and the data card
+E1 O5 and the Chinese summary (4):
+   - "按常数换算后差 2e-10 kPa" and "leaves 1.3e-10 to 4.2e-10 kPa (iescore) and 5e-7 to 8.6e-7 kPa (ref-v1)": the
+     evidence gives per-profile maxima. iescore ≤ 2.2e-10 (corrected) / 4.2e-10 kPa (legacy); ref-v1 ≤ 5.0e-7 /
+     8.6e-7 kPa.
+   - There is no basis for the lower end "1.3e-10" (the medians are 3.3e-11 / 3.9e-11).
+   - The data card table now gives both profiles.
+E2 Chinese summary (2) says "交父会话处理", report_r1 says "交 octave 轨处理": the hand-off is the octave track.
+E3 Section 5 and data card section 5: "no other enforced limit is violated" holds on the gauge basis only (L5).
+E4 Data card 7.7, "iescore's default and tight states agree to about 1e-9": wrong for electric quantities. The
+   measured figures are in section 3; the card now quotes them.
+E5 Data card 7.2:
+   - "H9 flows forward (0.02-0.05 and 0.08-0.15 t/h)": the true ranges are 0.024-0.040 / 0.030-0.051 and
+     0.089-0.148 / 0.075-0.148 t/h (legacy / corrected).
+   - "small reversed flow of 0.002-0.054" is the corrected range; legacy is 0.002-0.049.
+   - Missing: in 2 of the flagged timestamps per profile the near-zero pipe is H8 (about +0.05 against -0.003 to
+     -0.012 t/h) while H9 is strongly reversed.
+   - HS1 between solutions differs by 2.9-18.2 kW.
+   [R from branch_multi_gated_*.json]
+E6 Report 5 and data card 2, "manifest.json records the LF-normalised sha256 of every engine and script file used":
+   not true of the build scripts (L2). Corrected in the card.
+E7 Data card 6, the legacy pandapipes cell "similar": replaced by the numbers (gas f 4.5e-8 / 1.7e-6 m3/h, gas P
+   4.2e-10 / 8.6e-7 kPa after rescaling, heat m 4.0e-13 / 5.4e-8 t/h).
+E8 Data card 6, pandapower: added that pandapower and iescore at default tolerance follow the same Newton iteration,
+   so their 1e-14 agreement does not measure iescore's stopping error.
+E9 Data card 3: xval_default_absdiff was described as a deviation from ref-v1 like the tight one. It compares both
+   engines at default tolerance and is not a deviation of the stored values; the manifest meanings and the schema
+   now say so.
+E10 xval_common DIAG text gave ref-v1's DISPATCH_INVALID rule for both engines. iescore's is heat slack < 0 or cold
+   slack < 0 (identical outcome on every timestamp). This is text only and touches no output.
+E11 The evidence ref_legacy_tight_merged.npz meta still lists its 2 replaced rows under 'errors' (stale). The new
+   merge drops them. The evidence file was not rewritten; the data card and manifest note explain the rows.
+
+5. Tests
+- New scan/xval_2019/xval_selfcheck.py: synthetic, no Octave or solve, about 1 s; exits 1 on any failure.
+  - Checks:
+    - compare: 73 > 50 structural rows, outliers, summarize exclusion, refusal of an old file;
+    - limits: both bases, bit order;
+    - resume: key match and mismatch on inputs, spec, rows, engine and Demo; check_chunks on engine, rows and cfg;
+    - merge: rows replaced, inputs mismatch refused;
+    - select: probe rule and donors;
+    - revise: carrier files byte-identical, only limit_bits changed, revision 1 provenance, backup, verify,
+      idempotence, tamper refused;
+    - build: build code and input sha256 recorded, both bases, un-gated or old-format --alternate refused, a
+      revise of a fresh build is a no-op;
+    - csv: months only.
+  - Result: all ok locally (macOS, Python 3.9.12), on gpu-host and on compute-host (Python 3.11.17).
+- Engine paths on gpu-host:
+  - real-Octave resume, 7 scenarios;
+  - merge and select reproductions;
+  - revise, verify and idempotence on the real dataset;
+  - table regeneration;
+  - 600-row iescore run.
+- pytest, local (live tree): 631 passed, 49 skipped, 1 failed. The failure is
+  ies134/research/tests/test_protocol.py::test_ref_slot_host_count_uses_getconf_like_jobrun (scan/ref_slot.sh,
+  edited by another track during this round).
+  - An earlier -x run also failed test_server_leak_scan_finds_the_salt_without_sending_it once. It passes alone
+    and in the full rerun.
+- pytest, compute-host (ai4r-ies-core, IESCORE_NPZ set, rsync --checksum snapshot with 0 differences, split absent):
+  659 passed, 16 skipped, 1 failed. The failure is
+  cases/tests/test_slot_convention.py::test_bash_helper_and_jobrun_follow_the_same_rule (a non-ASCII digit slot
+  count given to jobrun.sh; the test file was edited by another track during this round).
+- Neither failure involves scan/xval_2019 or docs/dataset. No test files were added: the root testpaths are not
+  this track's file.
+- Windows: not run. The new code uses only os.replace, pathlib and the existing refv1 helpers; xval_selfcheck.py is
+  the engine-free check to run there.
+
+6. Not fixed / hand-offs
+- Octave track: tight cap.H 1000 in ref_v1_config.m is too low for 2 legacy rows under NREL omega 1/16 (1,239-1,616
+  iterations). Not this track's code.
+- DI-21 (gas pressure basis) is undecided. Under the absolute reading, every 2019 state violates T3-L-GASP by
+  construction (the slack alone is at 401.325 kPa). The evaluator's T3-L-GASP row (cases/validate_cases.py) reports
+  the gauge basis only; gates_v1 asks for both. Evaluator/registry track.
+- Multiple solutions vs the RQ-A ALTERNATE_SOLUTION = A1-failure rule: still a parent decision (unchanged since
+  round 1).
+- Revision 0 never recorded its own build scripts. This cannot be recovered, and the manifest says so; 455d3a78 is
+  the likely version [S].
+- The 2 slot-convention test failures belong to the tracks editing scan/ref_slot.sh and cases/tests/test_slot_convention.py.
+
+7. Files (all in this track's directories)
+- scan/xval_2019:
+  - xval_common.py: provenance helpers, DIAG text;
+  - xval_compare.py: full structural lists;
+  - xval_summarize.py: row-based exclusion, month-only CSV;
+  - xval_ref_run.py: verified resume, merge;
+  - xval_branch.py: select, --donors-file;
+  - xval_dataset.py: both GASP bases, build provenance, alternate validation, revise, verify, holdout-safe tables,
+    limits table, --tables-only;
+  - xval_gates.py: no truncation;
+  - xval_selfcheck.py: new;
+  - README.txt.
+- docs/dataset:
+  - README.md (data card, revision 1);
+  - schema.json;
+  - dataset_sha256.txt;
+  - tables: annual_summary.csv, monthly_summary.csv (unchanged), limits_summary.csv (new), xval_*.csv (4). The
+    figures are unchanged.
+- Servers:
+  - the dataset on gpu-host and compute-host (4 files replaced, revision 1);
+  - gpu-host evidence: dataset_backup/rev0, README.txt, SHA256SUMS.txt.
+- legacy/ was not touched, and the RQ-A split file was neither read nor copied.
+
+8. Cleanup
+- Deleted:
+  - ~/code/ai4r-ies134/work/final_xval on gpu-host (59 MB: repo copy, Octave resume test, 600-row runs, tables);
+  - the same directory on compute-host (15 MB);
+  - compute-host's temporary revision-0 copy (the gpu-host backup is kept);
+  - the local relay copies.
+- The local scratch keeps 12 KB of logs. The slot directories were left in place.

@@ -1,0 +1,2005 @@
+# AI4R-IES134 S6 acceptance policy, version 3: tiers, tolerances, per-case conventions, stages and sign-off items
+# for the generic-engine stage S6 (cross-checks against other code bases on public benchmarks).
+#
+# REGISTERED 2026-10-29. Supersedes cases/s6/policy_v2.yaml (sha256 0295d6a2..., committed in 6e83098), which stays
+# unchanged and registered (rule R13). Version 3 follows the S6a-2b gate runs of 2026-10-29 (S6a: 32 of the 38 forced
+# gates passed; design_claude_2026-10-25/experiments/s6_xval/s6a2b_result.json) and the S6a-2c fixes they led to. It
+# changes exactly seven gates (supersedes.changed_gates; check_supersession):
+#  - the four Barry Island electric gates BARRY-A-EL-MATPOWER, BARRY-A-EL-PANDAPOWER, BARRY-A-EL-INDEP and
+#    BARRY-C-EL-IPSA. Version 2 ran their engine at iescore_electric_tight (ElectricOptions(tol=1e-12)); on the 1 MVA
+#    base of barry_liu2016/paper 1e-12 p.u. lies below the double-precision floor of the power mismatch (eps times the
+#    largest absolute row sum of Ybus, 3.3e-12 p.u.), the engine's Newton stalled just above it and all four complete
+#    first runs failed. They now run the engine at the NEW setting iescore_electric_tight_floor and their external
+#    codes at the NEW modifier external_tight_floor: tol_eff = max(1e-12, 10 eps S), S from case data or from the
+#    external code's own state, never from the engine's solution or a reference (BARRY-C-EL-IPSA has no external code);
+#  - IES134-A-SOLUTIL, whose one version-2 run is partial because SolUtil's own residual (max|F| 1.82e-12) exceeds
+#    external_tight's 1e-12 through round-off in its flow-weighted mixing rows; SolUtil now runs at
+#    external_tight_floor (S_h about 3.5e4 in SolUtil's units, tol_eff about 7.8e-11);
+#  - IES134-SEASON-DEFAULT and IES134-SEASON-TIGHT, whose sample season60 holds two times at which the default legacy
+#    heat loop does not converge (2019-02-28 15:00 and 2019-12-26 23:45: the two deviations of the version-2
+#    SEASON-DEFAULT record, FAILED in the k4080-ts as-is census written before policy_v1). Under season60's deviation
+#    rule they block SO-5 until a later version removes them with the reason: the NEW sample season58
+#    (cases/s6/season_sample_v2.txt) is season60 without them, the removal decided from the census alone.
+# Every comparison tolerance (bounds, quantities, states, tiers, stages) is version 2's. The run settings, samples,
+# tiers and case entries of version 2 are carried word for word, so no other gate changes and every other gate keeps
+# its execution history (R13). The two new settings are round-off floors of tier settings (run_settings.<name>.floor_of,
+# rule R9): each counts as its base wherever a tier lists the base, so the tiers' registration is unchanged. The case
+# entry of ies134/legacy is carried word for word: its data_source still describes samples.season60, which stays
+# registered (changing it would change the registration of every gate of that case); its two season gates name
+# samples.season58 (notes N6). The engine fix of decision D1 (a non-converged electric Newton reports the injections
+# and generator powers of its final iterate; converged solves bitwise unchanged) and the harness fixes (D2 an engine
+# setting reporting converged False makes the execution partial; D3 the floors; D5 imported executions; D6 private
+# records; D7 external env identity) are in registered_against.repo_commit, committed before this file. When this file
+# was written no S6 result record citing version 3 existed. No gate has run at iescore_electric_tight_floor.
+# IES134-A-SOLUTIL's computation is unchanged by version 3 (only the acceptance of SolUtil's residual changes), so its
+# version-2 partial run (values in its scouting_seen) previews its version-3 run. The version-2 SEASON-DEFAULT run
+# compared all 60 times; of it only gate-level aggregates were read (max|diff| with its worst elements at the two
+# removed times; 112, 206 and 95 of 6240 elements outside, consistent with but not establishing no failure elsewhere
+# [S]). No per-state result on the other 58 times was read, and no comparison was made after that run (decision D4's
+# blind rule). scouting_disclosure.seen_before_registration lists everything seen that informed this version; notes
+# holds decisions D2, D5, D6, D7 and D8 and the S6a-2c review's corrections to the wording of D3 (N7). Validated by cases/s6/policy.schema.json and cases/tests/test_s6_policy.py.
+#
+# Immutability (rules R2 and R11): this file and its sidecar cases/s6/policy_v3.yaml.sha256 (the LF-normalised
+# sha256) are committed in a dedicated registration commit (R11 for a later version: the file, its sidecar and the
+# import it registers, nothing else) before any S6 result record that cites it. The same sha256 is a literal in
+# cases/tests/test_s6_policy.py, and that test checks with git that the committed blob of this file never changes
+# after its first commit. A gate changed after a run is a NEW registration: copy to policy_v<N+1>.yaml, bump
+# policy_version, name this file's sha256 in `supersedes` with the reason and the changed gates, leave this file
+# unchanged. A later version inherits the execution history of every gate it carries unchanged (rule R13). Every S6
+# result record cites policy_version and that sha256 (rule R1); cases/s6/s6_policy.py computes it.
+#
+# Honesty: the scouting results (and the engine round's D1 and slack-mix numbers) were SEEN before version 1; the
+# import of version 2 read the imported data themselves (SolUtil's stored answers, the pandapipes reference values,
+# the loop census); version 3 was written with the S6a-2b gate records, the verifiers' recomputes and the S6a-2c
+# probes in view. Gates whose numbers, report-only status, run setting or sample were chosen with that knowledge carry
+# informed_by_scouting: true and the value seen; the list is repeated in scouting_disclosure.informed_gates.
+#
+# Units: every tolerance key is a quantity name that carries its unit (definitions.quantities). Numbers are written
+# with a decimal point (1.0e-9) because YAML 1.1 reads 1e-9 as a string.
+
+policy: ai4r-s6-acceptance
+policy_version: 3.0.0
+registered_date: "2026-10-29"
+status: registered
+supersedes:
+  policy_version: 2.0.0
+  sha256: 0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f
+  reason: "S6a-2b (2026-10-29) ran every S6a gate of policy_v2 through the xval harness: 32 of the 38 forced gates passed; BARRY-A-EL-MATPOWER, BARRY-A-EL-PANDAPOWER, BARRY-A-EL-INDEP, BARRY-C-EL-IPSA and IES134-SEASON-DEFAULT failed their complete first runs, which stay their version-2 verdicts (R3), and IES134-A-SOLUTIL has only a partial run (no version-2 verdict). Version 3 changes exactly those six gates and IES134-SEASON-TIGHT (S6b, never run), which shares the season sample. (1) The Barry electric gates move to the round-off floor. On the 1 MVA base of barry_liu2016/paper the bus admittances reach 7460 p.u. and the largest absolute row sum of Ybus is S_el = 1.4920e4 p.u., so round-off alone keeps the computed mismatch of a solution near eps * S_el = 3.3e-12 p.u.: the 1e-12 p.u. of iescore_electric_tight (1e-12 MW on this base, a hundred times tighter in MW than on the 100 MVA cases) lies below that floor. On ef-ts the engine's Newton reached 2.0e-12 p.u. after 5 iterations, wandered between 1.07e-12 and 3.0e-12 p.u. up to its 30th and returned converged False (on k4080-ts 1.33e-12; on the Mac the same solve converges in 6 iterations at 6.05e-13: the stall depends on the host), and the engine then left the generator powers at their inputs (iescore/iescore/electric.py:277-280 before the fix of decision D1), so slack P (0 against 0.8118 MW) and PV Q failed while Vm and Va agreed with MATPOWER, pandapower and ANDES to 1.3e-15 p.u. and 7.3e-13 deg; the external codes got below 1e-12 only by round-off (MATPOWER's re-evaluated mismatch on k4080-ts was 1.21e-12). The NEW settings iescore_electric_tight_floor (engine) and external_tight_floor (every external code of the gate) replace 1e-12 by tol_eff = max(1e-12, 10 eps S), S from case data (S_el) or from the external code's own state (S_h), never from the engine's solution or a reference: 3.3129e-11 p.u. on Barry, exactly 1e-12 wherever 10 eps S <= 1e-12. They are floors of iescore_electric_tight and external_tight (floor_of, rule R9), so the tiers and every other gate are unchanged; BARRY-C-EL-IPSA, which has no external code, takes the engine floor only. (2) IES134-A-SOLUTIL moves from external_tight to external_tight_floor: SolUtil's own residual max|F| is 1.82e-12 on 7 of its 8 states (9.1e-13 on corrected/abc1), above 1e-12 only through round-off in its flow-weighted mixing rows Tr_1/Tr_2 (kg K/s at about 500 kg/s; 2.5e-14 K per unit flow weight), while S_h of SolUtil's rows is 3.49e4 to 3.58e4 (row Ts_1) and tol_eff 7.76e-11 to 7.94e-11. (3) IES134-SEASON-DEFAULT and IES134-SEASON-TIGHT move from samples.season60 to the NEW sample samples.season58, season60 without 2019-02-28 15:00 and 2019-12-26 23:45, the only two of the 60 that the k4080-ts as-is census (written 2026-10-26 02:06 +0800, before policy_v1) records as FAILED: 2019-02-28 15:00 as HEAT_NOT_CONVERGED (failed_rows row 5629); 2019-12-26 23:45 with no listed reason (21073 of the 21075 FAILED rows are HEAT_NOT_CONVERGED). The version-2 legacy run shows the heat loop at its cap at both times: they are the two deviations of the version-2 SEASON-DEFAULT record (Iter_H 100, MAX_mERROR_H 16.86 and 20.30 t/h > 0.01). season60's deviation rule foresaw this ('it blocks SO-5 until a policy_v<N+1> removes that time with the reason'); the times to remove were decided from census data alone. The version-2 SEASON-DEFAULT run had compared the engine with the legacy states on all 60 times; of it only gate-level aggregates were read (max|diff| with its worst elements at the two removed times; 112, 206 and 95 of 6240 elements outside), no per-state result on the other 58 times was read, and no comparison was made after that run (decision D4). Each changed gate keeps version 2's tolerances, quantities, states, tier and stage and starts a new record; the runs of its version-2 entry (the S6a-2b runs and the verifiers' recomputes) stay in the SO-7 manifest under policy_v2 and do not count toward the new record (R3, R13). Every other gate, run setting, sample, tier and case entry of version 2 is carried word for word (check_supersession), so every other gate keeps its execution history, its imported executions included (the GitHub Actions run on 9c6fbf7 under policy_v1 and the S6a-2b verifiers' recomputes under policy_v2; notes N2). The engine fix (decision D1) and the harness fixes (D2, D3, D5, D6, D7) are in registered_against.repo_commit and change no registered setting."
+  changed_gates:
+  - {gate_id: BARRY-A-EL-MATPOWER, reason: "run settings: the engine from iescore_electric_tight to the NEW iescore_electric_tight_floor and MATPOWER runpf at external_tight_floor (pf.tol = tol_eff) (tol_eff = max(1e-12, 10 eps S_el), 3.3129e-11 p.u. on this 1 MVA-base case); note, informed_by_scouting true, informed_aspects [run_setting] and scouting_seen added. The tolerances, quantities, states, tier, stage and compared text are version 2's. Its version-2 complete first run (20261029T170903Z-efts-9658aee8, ef-ts: engine converged False after 30 iterations at 1.07e-12 p.u., slack P 0.812 MW and PV Q 3.24 Mvar outside their bounds, Vm 1.33e-15 p.u. and Va 5.96e-13 deg inside) stays its version-2 verdict (fail) and stays logged under policy_v2 with the verifiers' recomputes; they do not count toward this new record (R3, R13)"}
+  - {gate_id: BARRY-A-EL-PANDAPOWER, reason: "run settings: the engine from iescore_electric_tight to the NEW iescore_electric_tight_floor and pandapower at external_tight_floor (tolerance_mva = tol_eff, its per-unit mismatch) (tol_eff = max(1e-12, 10 eps S_el), 3.3129e-11 p.u. on this 1 MVA-base case); note, informed_by_scouting true, informed_aspects [run_setting] and scouting_seen added. The tolerances, quantities, states, tier, stage and compared text are version 2's. Its version-2 complete first run (20261029T170904Z-efts-49fc68b1, ef-ts: engine converged False after 30 iterations at 1.07e-12 p.u., slack P 0.812 MW and PV Q 3.24 Mvar outside their bounds, Vm 1.33e-15 p.u. and Va 6.96e-13 deg inside) stays its version-2 verdict (fail) and stays logged under policy_v2 with the verifiers' recomputes; they do not count toward this new record (R3, R13)"}
+  - {gate_id: BARRY-A-EL-INDEP, reason: "run settings: the engine from iescore_electric_tight to the NEW iescore_electric_tight_floor and the independent Newton-Raphson code at external_tight_floor (mismatch <= tol_eff) (tol_eff = max(1e-12, 10 eps S_el), 3.3129e-11 p.u. on this 1 MVA-base case); note, informed_by_scouting true, informed_aspects [run_setting] and scouting_seen added. The tolerances, quantities, states, tier, stage and compared text are version 2's. Its version-2 complete first run (20261029T170904Z-efts-0884ed1f, ef-ts: engine converged False after 30 iterations at 1.07e-12 p.u., slack P 0.812 MW and PV Q 3.24 Mvar outside their bounds, Vm 1.33e-15 p.u. and Va 7.25e-13 deg inside) stays its version-2 verdict (fail) and stays logged under policy_v2 with the verifiers' recomputes; they do not count toward this new record (R3, R13)"}
+  - {gate_id: BARRY-C-EL-IPSA, reason: "run setting: the engine from iescore_electric_tight to the NEW iescore_electric_tight_floor (tol_eff 3.3129e-11 p.u. on this case); the gate compares the engine with the published 0.8118 MWe and runs no external code, so external_tight_floor is not registered on it. note, informed_aspects [tolerances, report_only, run_setting] (its tolerance and report-only status were already informed before version 1) and scouting_seen extended. The tolerance, quantities, states, tier, stage and compared text are version 2's. Its version-2 complete first run (20261029T170905Z-efts-c751f217: engine converged False, slack Pg left at its input 0, |0 - 0.8118| = 0.8118 MW against 1e-3) stays its version-2 verdict (fail) and stays logged under policy_v2 with the verifiers' recomputes; they do not count toward this new record (R3, R13)"}
+  - {gate_id: IES134-A-SOLUTIL, reason: "run setting: the modifier external_tight to the NEW external_tight_floor (S_h of SolUtil's own rows; tol_eff 7.76e-11 to 7.94e-11 on the eight states); note, informed_aspects [tolerances, report_only, run_setting] (the first two informed before version 1) and scouting_seen extended. The tolerances, quantities, states, tier, stage, compared text and the settings iescore_M2_tight and solutil_polish are version 2's. Its one version-2 run (20261029T170635Z-k4080ts-8047a929) is partial (external_tight achieved_residual 1.82e-12 > 1e-12; every quantity within its bound), so version 2 has no verdict for it; it stays logged under policy_v2 and does not count toward this new record (R13)"}
+  - {gate_id: IES134-SEASON-TIGHT, reason: "sample: season60 to the NEW season58 (season60 without the two times that the k4080-ts as-is census records as FAILED, the default legacy heat loop at its cap at both in the version-2 legacy run; samples.season58.removed), with compared naming it; informed_by_scouting true, informed_aspects [sample], scouting_seen. The tolerances, quantities, states, tier, stage (S6b) and run settings are version 2's. Never run under any version, so no execution is left under its version-2 entry"}
+  - {gate_id: IES134-SEASON-DEFAULT, reason: "sample: season60 to the NEW season58, as IES134-SEASON-TIGHT, with compared naming it; informed_by_scouting true, informed_aspects [sample], scouting_seen. The tolerances, quantities, states, tier, stage, run settings and run_setting_exception are version 2's. Its version-2 complete first run (20261029T165529Z-efts-7cfefef1, failed with the two recorded deviations 2019-02-28 15:00 and 2019-12-26 23:45) stays its version-2 verdict (fail) and stays logged under policy_v2; it does not count toward this new record (R3, R13)"}
+registered_against:
+  repo_commit: 84317dc
+  repo_commit_note: "HEAD of the repository when this file is registered: the commit that holds the S6a-2c fixes (the engine fix of decision D1 in iescore/iescore/electric.py with its tests, and the S6 harness xval/ with the fixes of D2, D3, D5, D6 and D7, its result log and the imported records), made on top of 6e61ab2 before this file. The file is committed directly on top of it in a dedicated registration commit (rule R11: this file, its sidecar and the import it registers, nothing else), before any S6 result record that cites version 3; every such record's commit descends from that commit."
+  engine: "iescore as of repo_commit (version 0.4.0.dev0: opt-in friction laws, slack_mode, vendored M3 'unified', case v2, and the S6a-2c electric fix of decision D1: when the Newton iteration does not converge, solve_power_flow still computes Sinj = V conj(Ybus V) at the final iterate and fills the generator Pg and Qg (_distribute_q), converged stays False and no further Q-limit round runs; converged solves are bitwise unchanged, iescore/iescore/electric.py sha256 0d28deb7fe2729c3dae94289e62ddbf5557652e53638251b93f4fae2a8a01c97 when this file was written); every S6 result record names the iescore version and commit it ran; frozen M3 methods/rqa_m3/unified_newton.py sha256 ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3"
+  scouting_record: design_claude_2026-10-25/experiments/s6_xval/scout_result.json
+  scouting_record_sha256: 02dd3ffc298b13cb13f952a2abdac7d0c381b1056e2b5f2b784f0e1ec65ec98b
+  plan_reference: "B_最终整体方案.md §S6: agreement with the legacy heating-season solution at stopping-error level (default tolerance) and <= 1e-9 at tight tolerance (line 172); no unlicensed material in a public release (lines 173, 177)"
+files:
+  policy_schema: cases/s6/policy.schema.json
+  benchmark_case_schema: cases/s6/benchmark_case.schema.json
+  hash_file: cases/s6/policy_v3.yaml.sha256
+  helper: cases/s6/s6_policy.py
+  converter: cases/s6/tools/build_s6_benchmarks.py
+
+rules:
+- id: R1-hash
+  rule: "Every S6 result record names policy_version and the LF-normalised sha256 of this file (cases/s6/s6_policy.py policy_sha256()); a record without both is not an S6 result."
+- id: R2-new-registration
+  rule: "A gate (tolerance, tier, quantity set, states or sample, report-only flag, sign-off eligibility, stage, run setting or case convention) changed after any run under this file is a new registration: policy_v<N+1>.yaml with a bumped policy_version and `supersedes` naming this file's sha256, the reason and the changed gates (R13). This file is never edited in place once committed; a result is judged under the version it cites. Adding a case or gate, or importing a to_be_imported case (its file and numbers), is also a new version."
+- id: R3-fixed-before-run
+  rule: "Tolerances are fixed before the run and never tuned to a result. A tolerance that fails is reported as failed; it is not widened in the same version. A gate's verdict is that of its first complete run on the registered states and settings; a later run counts only after a recorded engine or harness fix (commit named in the manifest), and the failed run stays recorded. For a gate carried unchanged into a later version, the first complete run under any version counts (R13)."
+- id: R4-report-only
+  rule: "A report-only gate is computed and recorded with the same metric, but never decides pass or fail and never satisfies a sign-off item."
+- id: R5-every-gate-runs
+  rule: "Before S6 sign-off, every non-report-only gate of every case whose data_status is not to_be_imported must have been run and must pass; a gate recorded not_run blocks sign-off, as does a failed one. Gates of a to_be_imported case are forced by the sign-off items that name them and, once the case is imported (a policy_v<N+1> registers its file), by this rule as well. Every execution of a gate under this file, exploratory and repeated runs included, is logged in the S6 result manifest (SO-7) with its outcome; for a gate carried unchanged into a later version the log counts across versions (R13). A gate cannot be dropped, made report-only, re-staged or replaced after a run (R2)."
+- id: R6-labels
+  rule: "Every gate record carries its label (definitions.record_labels): 'code-vs-code, public data', 'vs published answers', 'vs exact re-solve (evaluator)', 'same model, different implementation (private)', 'same model family' or 'code-vs-code, private data'. Only public data counts toward the public cross-check items."
+- id: R7-evaluator-independence
+  rule: "Exact re-solvers and residual checks used by gates of kind vs_exact_resolve live in the evaluator (evaluator/), which never imports iescore (grep test); converters for external codes are stdlib or numpy only and read the neutral case JSON, not engine code."
+- id: R8-common-inputs
+  rule: "Inputs shared by both sides of a code-vs-code gate (frozen K, flow directions, assembled node demands phi) are recorded with their sha256 and origin in the result record; a gate whose shared input comes from the engine under test says so (critic gap G9)."
+- id: R9-run-settings
+  rule: "No flow-weighted or low-flow metric is registered, and a node that fails a gate fails it. Every gate that runs the engine names an engine run setting for each carrier it compares (run_settings with lineage engine and that carrier). Tier A gates, and Tier C gates against published answers, run the engine tight (tiers.A.run_settings / tiers.C.run_settings: iescore_M2_tight or iescore_M3 for heat, iescore_gas_tight, iescore_electric_tight); Tier B gates use tiers.B.run_settings. A gate that runs the engine at another setting declares run_setting_exception with the reason: IES134-LEG-DEFAULT, IES134-SEASON-DEFAULT and IES134-R-FAIL21, which by the plan check the engine at its defaults against the default-tolerance legacy states, and IES134-LEG-TIGHT for its electric quantities, whose reference is the legacy MATPOWER Newton iterate. A run setting with purpose same_algorithm_iterate reproduces the iterate at which a reference solution stopped, with the same algorithm; a gate that names it makes a same-algorithm iterate check, not a physically tight check, and its reason says so. cases/s6/s6_policy.py check_policy enforces this: an exception is accepted only on a gate that no SO-1..SO-4 item names and only for a setting outside its tier's list; an ordinary exception only on a Tier B gate; a same_algorithm_iterate setting on a gate of any tier, but only on a vs_reference_solution gate, with a reason that declares the iterate check and no other engine setting of its carrier, and never in a tier's list. (The 2.3-2.6e-9 K low-flow gap of M2 at default options closes to 1.6e-11 K with iescore_M2_tight [R scouting probe_mh1_tight.json].) Version 3: a run setting with floor_of names the tier setting it is a round-off floor of (iescore_electric_tight_floor of iescore_electric_tight, external_tight_floor of external_tight): the same solve with its stopping tolerance raised to tol_eff = max(1e-12, c * eps * S) where double-precision round-off keeps the computed residual of the case above 1e-12 (c = 10, eps the float64 machine epsilon, S from case data or from the external code's own state, never from the engine's solution or a reference; tol_eff is 1e-12 wherever 10 eps S <= 1e-12). A floor counts as its base wherever a tier lists the base, so it is a tier setting, not an exception, and registering it changes no tier; it has its base's lineage and carrier, its base is neither a floor nor a same-algorithm iterate setting, and a gate never names a floor and its base together (check_policy). A run at a floor reports S, c, eps, tol_eff, its achieved residual and convergence; the harness recomputes tol_eff, and a run whose achieved residual exceeds tol_eff, or whose solve does not converge, is not a run at that setting (partial, R13)."
+- id: R10-friction-sensitive
+  rule: "Against published answers whose friction law is not published, only friction-insensitive quantities are gated; friction-sensitive ones are report-only (critic step 4(a)). The case lists them in friction_sensitive_quantities (elements all or loop_pipes); a gated vs_published gate on such a case may hold a loop_pipes quantity only for elements non_loop_pipes (checked by check_policy and, against the case file's loops, by check_case_file)."
+- id: R11-dedicated-commit
+  rule: "This file and its .sha256 sidecar are committed in a dedicated commit before any S6 result record that cites this version is written (registered_against.repo_commit_note), directly on top of registered_against.repo_commit. For version 1 that commit changed nothing else; for a later version it holds, besides the file and its sidecar, only the import the version registers: the data of the cases it imports or newly registers, the sample files it registers (version 3: cases/s6/season_sample_v2.txt of samples.season58) and the case files rebuilt because their converter changed, with their data unchanged (cases/benchmarks/, cases/reference/honglin_d1/; cases/tests/test_s6_policy.py test_carried_case_files_keep_their_data), the converter and generator (cases/s6/tools/), the release-licensing lines (RELEASE_LICENSING.yaml, NOTICE), the registration tests (cases/tests/test_s6_policy.py, cases/tests/test_s6_benchmarks.py), the policy checker and schema where the version's rules change what they check (cases/s6/s6_policy.py, cases/s6/policy.schema.json; version 2: the same-algorithm iterate settings of R9 and the informed aspects of a gate; version 3: the round-off floors of R9 (floor_of), the informed aspect sample and the derived samples of R13, and the top-level notes) and the gate-run guards of the repository tests that compute a registered gate (signoff item SO-7: iescore/tests/test_iescore_friction.py, test_iescore_electric.py, test_iescore_legacy_reference.py); no engine change, no other policy file and no result record (cases/tests/test_s6_policy.py REGISTRATION_COMMIT_EXTRA). From that commit on, every case file of an in_repo case keeps the content registered with this version (cases/tests/test_s6_policy.py REGISTERED_CASE_FILES: the sha256 of the canonical JSON with the build record masked, i.e. provenance.converter.sha256, provenance.converter.python, provenance.converter.command and provenance.built_date, so that a rebuild that leaves the data unchanged keeps it under another converter version, CPython, command or date, while the sources and the readers' hashes stay pinned; checked on the working tree and on every later commit; test_carried_case_files_keep_their_data masks the same fields); a change is accepted only from the registration of a later version that lists that case's gates in supersedes.changed_gates (R2, R13). The SO-7 manifest checks that every record's repository commit descends from that commit (git merge-base --is-ancestor), and cases/tests/test_s6_policy.py checks that the committed blob of this file never changes after its first commit."
+- id: R12-stages-and-eligibility
+  rule: "Every gate belongs to stage S6a or S6b (stages). A stage is complete when every non-report-only gate of that stage that R5 forces has passed; S6 is signed off only when BOTH stages are complete and every sign-off item is met. A gate with signoff_eligible false is still run and, unless report-only, must pass (R5), but it can never satisfy a sign-off item."
+- id: R13-cross-version-history
+  rule: "A later version inherits the execution history of every gate it carries unchanged. A gate is unchanged in policy_v<N+1> when its gate_id and its whole entry (tier, tolerances, quantities, elements, states or sample, report-only flag, sign-off eligibility, stage, run settings and texts) are identical, and so are the definitions of its run settings, its sample and its tier, and its case entry (conventions, data status and source, carriers, loops). For an unchanged gate, R3's first complete run and R5's execution log count across versions: its verdict is that of its first complete run under any version, a later run counts only after a recorded engine or harness fix, and the SO-7 manifest lists its executions under every version, each with the policy_version and sha256 it cited. A passing record citing v<N> satisfies the sign-off of v<N+1> for a gate unchanged in v<N+1>; a gate that failed under v<N> cannot be re-registered unchanged to erase the failure, since the failed first run stays its verdict. supersedes.changed_gates of v<N+1> lists, each with its reason, every gate of v<N> that v<N+1> changes or drops, and nothing else (cases/s6/s6_policy.py check_supersession); only a listed gate starts a new record, and the runs of its earlier entry stay in the manifest. A partial execution (a run that evaluates part of a gate's comparison, or that holds the engine at another setting to the gate's reference at its bounds) is logged like any execution, with its outcome and under the version in force when it ran; it is not a complete run, so it never sets R3's verdict, and for a gate that a later version changes it stays under the earlier entry. An earlier file is never edited when it is superseded (its status stays registered; the later file's supersedes is the record). Version 3: an imported execution (a record built from evidence of a run made outside the S6 harness, never a harness execution; flagged imported, with its evidence class and source; S6a-2c decision D5, notes N2) is logged under the version in force when the run happened and counts like the run it documents: a partial one never sets a verdict; a complete one is R3's first complete run when it is the earliest (D1-NEG: the ubuntu-latest job of the GitHub Actions run on 9c6fbf7 under policy_v1, evidence class S, with its caveat); a verifier's recompute outside the harness is exploratory and never decides. A run whose engine solve reports that it did not converge is not a run at its registered setting: it is partial, as a run of an external code that misses its registered residual is (decision D2). A registered sample changed with the results in view (informed aspect sample) is an earlier registered sample, carried unchanged, without times that the earlier sample's deviation rule makes deviations (the legacy loop did not converge), the times to remove decided from legacy-side data alone (no engine-vs-reference result selects them; any such result seen is disclosed); it names that sample in derived_from and lists each removed time under removed with its reason and its legacy-side source (the sha256 of the census file or legacy run output that decides it; check_policy, check_supersession), and it is not a loosened tolerance."
+
+evidence_classes:
+  F: "file:line in a repository or source file"
+  R: "a run: command and output path"
+  S: "inference"
+  W: "web or literature source"
+
+scouting_disclosure:
+  statement: "This policy was registered after the S6 scouting round (five scouts and a critic, 2026-10-26) and after the S6a engine round had run D1 and the IES134 slack-mix cross-check; all of those results were read before registration. The Tier A/B/C numbers come from the critic's step 1, which itself was written after the scouts' runs; the Tier A target of 1e-9 is the project plan's (plan_reference) and the electric thresholds are those of the existing test iescore/tests/test_iescore_electric.py::test_pandapower_cross_check_case9 (registered before S6). The gates listed in informed_gates had their tolerance, their report-only status or their run setting chosen with the achieved values in view (each gate's scouting_seen says what was seen). The engine round's numbers changed no gate: every gate they bear on (D1-*, IES134-A-*) was already flagged informed in the first draft, and the revision after the reviews added gates only from the tier rules and the critic's numbers (the added informed gates say so). No gate was set tighter than a value the scouting round achieved. Two gates are looser than the Tier C rule (WGU-HS1-C, WGU-HS3-C: informed by scouting, weak, signoff_eligible false). The IES134 legacy gates keep the project's pre-existing legacy tolerances (cases/reference/iescore_legacy_abc1-4.json, critic step 7), which are mixed relative to Tiers A/B (tier_rule_exception direction mixed) and were not informed by scouting (the version-2 electric run setting of IES134-LEG-TIGHT was; see below). Version 2 (2026-10-26): the import read the imported data themselves (SolUtil's K export and the internal consistency of its stored bench sheets, the OpenModelica values shipped with pandapipes and the pandapipes test code, the loop census of every pandapipes reference net); no engine was run on any imported case. The only registered-gate computations during the import were partial runs of two version-1 gates by repository regression tests that were not yet guarded: of IES134-LEG-DEFAULT by two tests and by the heat entries of the tight comparison of a third, whose bounds together with the reference's own default-tight gaps decide the gate, and of IES134-LEG-TIGHT by that tight comparison as a whole, which holds the engine at its defaults to that gate's reference at its bounds (listed in seen_before_registration; all passed, only the pass/fail outcome was reported); they are logged as executions under policy_v1. IES134-LEG-DEFAULT is carried word for word with the tolerances fixed before them (test_tolerances.default, registered 2026-10-25). IES134-LEG-TIGHT is changed (supersedes.changed_gates) with engine-only values of the import's review in view (informed, run setting only): its electric quantities are compared with the engine's electric solve at iescore_electric_matpower_iterate, a same-algorithm iterate check, and its tolerances stay those fixed on 2026-10-25 (test_tolerances.tight). The new gate BARRYSU-R-BENCH is report-only with the Tier B numbers and is informed (the xsolvers scout compared iescore with those bench sheets before v1). The new gate PPD-HEAT-C is report-only by rule R10, because the friction law of the OpenModelica results is not stated in the shipped data (case convention friction_law not_published), and it is informed: its reference values were read, and a draft of the converter once compared its section temperatures with the exponential heat law (that comparison was removed from the converter; its numbers are listed below). PPD-HEAT-A-PANDAPIPES follows from pandapipes' source code and the net's tables, not from any result; the synthetic grids are new and nobody has solved them. No number of a version-1 gate was changed, and the version-1 gates of the still to_be_imported case pandapipes/heat_multiloop are carried unchanged. Version 3 (2026-10-29) was written after the S6a-2b gate runs, the three verifiers' recomputes and the S6a-2c fixes and probes, all read before registration (seen_before_registration). It changes seven gates, each flagged informed with informed_aspects saying what was chosen with those results in view: BARRY-A-EL-MATPOWER, BARRY-A-EL-PANDAPOWER, BARRY-A-EL-INDEP, BARRY-C-EL-IPSA and IES134-A-SOLUTIL through their run setting (the round-off floors were chosen after their version-2 runs had failed, or stayed partial, at 1e-12; their tolerances are Tier A defaults or the Tier C rule, version 2's, untouched; BARRY-C-EL-IPSA and IES134-A-SOLUTIL keep the tolerance and report-only aspects informed before version 1), and IES134-SEASON-DEFAULT and IES134-SEASON-TIGHT through their sample (season58 drops the two times at which the default legacy heat loop does not converge; the removal follows samples.season60.deviation_rule and uses the census alone). No tolerance was changed, and no gate was made report-only or sign-off ineligible. The floor's formula and its constant c = 10 were fixed by decision D3 with the engine's stall (1.07e-12 to 3.0e-12 p.u.), the external codes' achieved residuals (4.5e-13 to 1.5e-12 p.u.) and eps * S_el = 3.3e-12 p.u. on Barry and SolUtil's 1.82e-12 in view. No gate has run at iescore_electric_tight_floor; the runs at the electric floors before registration were engine-only or external-only, nothing compared with a reference. IES134-A-SOLUTIL's computation is unchanged by version 3 (only the acceptance of SolUtil's residual changes: external_tight_floor adds no stopping rule to solutil_polish), so its version-2 partial run, whose every quantity was read (its scouting_seen), previews its version-3 run. The version-2 SEASON-DEFAULT run compared all 60 times; of it only gate-level aggregates were read (max|diff| with its worst elements at the two removed times; 112, 206 and 95 of 6240 elements outside, consistent with but not establishing no failure elsewhere [S]) and its two deviations. No per-state result on the other 58 times was read, and no comparison was made after that run (decision D4)."
+  seen_before_registration:
+  - "honglin: D1 M2 3.9e-11 kg/s / 2.0e-12 K, M3 2.3e-12 kg/s / 5.7e-14 K, native law 0.0363 kg/s (out/iescore_check.json)"
+  - "iescore_generic: M2 vs M3 <= 9e-11 kg/s; MH1 low-flow gap 2.6e-9 K at default, 1.6e-11 K tight (out/probe_mh1_*.json)"
+  - "benchmarks_barry: slack 0.81004 vs 0.8099 MW, loss 0.0810, reversed {6, 24, 27}, tree flows 5e-4 kg/s, loop flows 0.019 (Altshul) / 0.0023 kg/s (Colebrook, nu 4.13e-7), supply temperatures 0.0096 K, electric slack 0.811825 vs 0.8118 MW, coupled 6.2e-5 MW (json/*_check.json)"
+  - "benchmarks_wgu101: GS1-GS3 1.5e-10 MPa / 6.2e-9 kg/s; HS2 1.3e-13 K; HS1 9.6e-3 K, HS3 2.58e-2 K and 2.2e-3 MW; conditional 9.95e-4 K (out/sweep_summary.json)"
+  - "xsolvers: IES134 abc1 heat with slack pin TESPy/SolUtil vs iescore 9.4e-12 kg/s, 1.3e-12 K, 2.4e-12 MW; shipped SolUtil 4.2e-5 kg/s, 9.1e-6 K; mix convention 0.0837 kg/s, 0.030 K; SolUtil Barry workbook variant iescore vs TESPy 1.0e-11 kg/s, 2.6e-13 K, 1.7e-12 MW and vs SolUtil polished 1.0e-11 kg/s, 2.4e-13 K (out/consolidated/consolidated.json, out/barry/xcheck_barry_island.json)"
+  - "engine round ENG, D1 against polished_root_clamond with the opt-in Colebrook law and Picard on K (design_claude_2026-10-25/experiments/s6_xval/eng/d1_numbers.json, 13:31; an earlier Mac run of the same comparison, d1_mac.json in the session scratchpad, 13:23): M2 default 1.1e-13 kg/s, 5.7e-14 K (Ts), 2.8e-13 K (Tr), 5.7e-14 MW; M2 tight 5.4e-12 kg/s, 5.7e-14 K, 2.8e-13 K, 5.7e-14 MW; M3 1.7e-12 kg/s, 7.1e-14 K, 4.3e-14 K, 0 MW; 7 Picard iterations each; native-law negative control 0.0363 kg/s, 5.4e-5 K (Ts), 1.5e-4 K (Tr); Swamee-Jain 0.0223 kg/s (informative)"
+  - "engine round ENG, IES134 abc1 heat slack_mode (eng/slack_mix_xcheck.json): 'mix' vs SolUtil polished and TESPy mix <= 9.4e-12 kg/s and <= 1.7e-12 K (legacy and corrected profiles); 'pin' vs SolUtil-adapted / TESPy pin 9.9e-12 kg/s, 1.6e-12 K; M3 vs M2 on IES134 abc1-4 heat 1.0e-11 kg/s and on 4x4/5x5 grids 7.8e-11 kg/s (ENG report)"
+  - "import for policy_v2, SolUtil workbook (no engine run; cases/benchmarks/barry_solutil/barry_solutil_test_workbook.json evidence): SolUtil's load_hs K re-derived by the converter with 0 relative difference; its stored bench sheets meet SolUtil's own equations to 1.0e-6 kg/s (junction balance), 2.0e-6 MW (loads), 8.4e-7 MW (sources), 3.7e-8 MW (slack); reversed pipes {3, 5, 20, 23}; no supply inflow at the slack or the sources"
+  - "import for policy_v2, pandapipes 0.16.0 (no engine run; census and reference-data checks in cases/benchmarks/pandapipes/pandapipes_heat_delta_2sinks.json evidence): every one of its 8 reference nets with temperature results has at most one independent loop, its multi-loop nets are water or gas nets without a heat side; the OpenModelica section velocities of delta_2sinks vary by 1.1 % along a pipe at constant mass flow, and converted with the file's density they meet the prescribed withdrawals to 1.1e-2 kg/s. Seen once, in a draft of the converter (the comparison was then removed): the five section temperatures of pipe 0 fall per volume as 1/(1 + NTU) within 2.6e-3 and as exp(-NTU) within 4.0e-2, NTU with the file's constants and OpenModelica's section velocities"
+  - "import for policy_v2, verification runs of the import's fix rounds (2026-10-26, policy_v1 in force; AI4R_S6_GATE_RUN unset), in which tests of iescore/tests/test_iescore_legacy_reference.py that were not yet guarded executed parts of two version-1 gates with the engine at its defaults (profile legacy, topology DEMO): IES134-LEG-DEFAULT and IES134-LEG-TIGHT. (1) The IMPORT-fix round (its report: design_claude_2026-10-25/experiments/s6_xval/s6a2a_result.json, third entry; Mac, pytest on iescore/tests/test_iescore_friction.py, test_iescore_electric.py and test_iescore_legacy_reference.py, run(s) recorded there: 69 passed, 6 skipped): test_default_differences_equal_the_legacy_stopping_error (heat flows abc 1-4: |engine - tight| < 1e-8 t/h and 1e-5 < max |tight - default| < 1e-2 t/h, which puts the engine within the gate's 0.01 t/h of the default states), test_r1_key_numbers_snapshot (abc 1: heat flows within 0.01 t/h and HS1 within 1e-4 MW of cases/reference/R1_abc1_key_numbers.json, whose m_pipeH and HS1_H equal the default abc 1 state of cases/reference/iescore_legacy_abc1-4.json exactly) and the whole tight comparison of test_legacy_profile_reproduces_octave_state (abc 1-4 against the tight states at the bounds of test_tolerances.tight, which are IES134-LEG-TIGHT's): the heat entries of the tight comparison of test_legacy_profile_reproduces_octave_state (m_pipeH within 1e-8 t/h, Ts_H and Tr_H within 1e-9 K on the active nodes and HS1_H within 1e-9 MW of the tight states; the reference's own default-tight gaps are at most 4.0e-3 t/h, 1.3e-11 K, 2.6e-13 K and 3.6e-5 MW, so each passing entry puts the engine within IES134-LEG-DEFAULT's bound of the default states and decides that quantity of that gate) and its cold, gas, electric (Vm, Va, gen_Pg, gen_Qg), CCHP and GS1 entries. (2) The next fix round (its report: design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix3_result.json, first entry; Mac, the same three files, run(s) recorded there: 67 passed, 8 skipped, the first two tests guarded by then): the same tight heat entries of test_legacy_profile_reproduces_octave_state again, with the rest of its tight comparison. (3) The interrupted attempt of the following round (no report; ef-ts root suite on a snapshot, logs ~/code/ai4r-ies134-s6/logs/ifix4/root_suite.txt and logs/ifix4_final/root_suite.txt, 960 passed and 36 skipped each; its scratch records no Mac run of the file) and (4) the round after it (its report: design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix4b_result.json, first entry; ef-ts root suite, logs/fix4b/root_suite.txt: 947 passed, 28 skipped, 21 deselected): the tight comparison of test_legacy_profile_reproduces_octave_state with its heat entries guarded, i.e. its cold, gas, electric, CCHP and GS1 entries. All passed; pytest reported only the outcome, no metric value. The SO-7 manifest logs these runs as partial executions under policy_v1 (passed): of IES134-LEG-DEFAULT (rounds 1 and 2), carried unchanged into version 2 with that history, and of IES134-LEG-TIGHT (rounds 1 to 4; the engine at its defaults, not at v1's registered tight settings, so none is a complete run of that gate), which version 2 changes, so they stay under v1's entry and do not count toward the new record (R3, R13). The first two tests now run only with AI4R_S6_GATE_RUN=1, and so do the tight comparison of test_legacy_profile_reproduces_octave_state as a whole and the heat entries of its default comparison (SO-7)"
+  - "review of the import (recheck r5, 2026-10-26) and IMPORT-fix5, engine only (no reference file read, no gate evaluated, nothing compared with a reference), IES134 abc 1-4, profile legacy, topology DEMO: the engine's electric solve at ElectricOptions() (tol 1e-10) stops after 3 Newton iterations at a mismatch of 2.0e-11 to 4.8e-11 p.u. and at ElectricOptions(tol=1e-12) after 4 (2.8e-14 to 6.7e-14 p.u.); the engine at its defaults and at the settings of v1's IES134-LEG-TIGHT (iescore_M2_tight, iescore_gas_tight, iescore_electric_tight) differ by Vm 6.0e-12 to 1.5e-11 p.u., Va 1.4e-9 to 3.9e-9 deg, gen Pg 5.7e-9 to 1.8e-8 MW, gen Qg 3.4e-9 to 1.2e-8 Mvar, gas P 5.7e-14 to 8.0e-13 kPa, gas f 5.5e-12 to 7.3e-11 m3/h, cold m 5.8e-12 to 3.2e-10 t/h, cold T at most 2.1e-14 K, CCHP C and E at most 4.3e-13 MW, CCHP G and GS1 at most 7.3e-11 m3/h; the heat gap was not computed (design_claude_2026-10-25/experiments/s6_xval/review_s6a2a/r5/out/eng_electric_isolated.txt and eng_default_vs_tight.txt, Mac, and the same values on ef-ts in efts_eng_electric_isolated.txt and efts_eng_default_vs_tight.txt). With heat and cold at iescore_M2_tight, gas at iescore_gas_tight and the electric at ElectricOptions(), the electric solve stops after 3 iterations at 2.0e-11 to 4.8e-11 p.u. on abc 1-4 (IMPORT-fix5, Mac and ef-ts, iteration counts and mismatch only). These values informed the version-2 electric run setting of IES134-LEG-TIGHT (iescore_electric_matpower_iterate; with the passes of its regression test above, they imply that v1's entry fails its electric quantities at iescore_electric_tight)"
+  - "review of the import (recheck r6, 2026-10-27), engine only (no reference file read, no gate evaluated, nothing compared with a reference), IES134 abc 1-4, profile legacy, topology DEMO: the engine at version 2's combined setting of IES134-LEG-TIGHT (iescore_M2_tight, iescore_gas_tight, iescore_electric_matpower_iterate) and the engine at its defaults (what the regression test's tight comparison runs) differ in the electric outputs by Vm at most 1.5e-14 p.u., Va at most 1.6e-12 deg, gen Pg at most 6.8e-12 MW and gen Qg at most 8.3e-12 Mvar (the electric injections differ through the default vs tight thermal solve: CCHP_E by 2.0e-14 to 2.9e-13 MW); the electric solve at ElectricOptions(tol=1e-8), the legacy runpf stopping rule, is bitwise equal to the one at tol 1e-10 (both stop after iteration 3; mismatch after iteration 2 is 3.8e-6 to 6.1e-6 p.u., after iteration 3 2.0e-11 to 4.8e-11 p.u.). With the basis of test_tolerances.tight (V 1.2e-14 against the engine at its defaults) these values imply that the version-2 electric quantities of IES134-LEG-TIGHT lie within about 2.7e-14 p.u. of the reference, well inside the 1e-12 p.u. bound; they were seen before registration (design_claude_2026-10-25/experiments/s6_xval/review_s6a2a/r6/out/, Mac and ef-ts)"
+  - "policy_v3, the S6a-2b records of the gates version 3 changes (2026-10-29, policy_v2, xval harness; design_claude_2026-10-25/experiments/s6_xval/s6a2b_result.json and xval/results/s6/records/): BARRY-A-EL-MATPOWER, BARRY-A-EL-PANDAPOWER, BARRY-A-EL-INDEP and BARRY-C-EL-IPSA, complete first runs on ef-ts, failed: the engine at iescore_electric_tight did not converge (30 Newton iterations, mismatch between 1.07e-12 and 3.0e-12 p.u.; electric.py:277-280 then left slack Pg and PV Qg at their inputs 0); max |diff| Vm 1.33e-15 p.u., Va 5.96e-13, 6.96e-13 and 7.25e-13 deg (MATPOWER, pandapower, ANDES), slack P 0.812 MW and PV Q 3.24 Mvar (BARRY-C-EL-IPSA: |0 - 0.8118| = 0.8118 MW against 1e-3); MATPOWER runpf 5 iterations, re-evaluated mismatch 6.9e-13 p.u.; pandapower 11 iterations; ANDES residual 4.5e-13 (the MATPOWER-defined mismatch at its solution 1.5e-12); the external codes' slack P 0.8118250 MW, 2.5e-5 MW from the published 0.8118; ELEC's engine-only diagnostic: |Ybus| up to 7460 p.u. and eps * max row-sum |Ybus| = 3.3e-12 p.u. on Barry (1.8e-14 on case9). IES134-A-SOLUTIL, one run on k4080-ts, partial: every quantity within its bound (m 1.99e-13 kg/s, Ts 1.42e-13 K, Tr 4.26e-13 K, slack 5.33e-14 MW), external_tight achieved_residual 1.82e-12 (SolUtil's max|F| on 7 of 8 states, 9.1e-13 on corrected/abc1; worst rows Tr_1/Tr_2 in kg K/s, 2.5e-14 to 3.1e-14 K per unit flow weight; loop row 7e-16 m); before that run HEAT had passed SolUtil its K in SolUtil's own head unit after a SolUtil-only selfcheck (max|F| 4.9e-12 with K in Pa). IES134-SEASON-DEFAULT, complete first run on ef-ts, failed: gate-level heat_m_t_h 22.80 t/h (worst element 2019-12-26 23:45:H8), heat_Ts_K 6.66 K and heat_Tr_K 5.23 K (worst 2019-02-28 15:00:N37), 112, 206 and 95 of 6240 elements outside their bounds, two recorded deviations (the default legacy heat loop at Iter_H 100, MAX_mERROR_H 16.86 and 20.30 t/h > 0.01, cold loops converged; the other 58 legacy runs converged); LEG noted that the counts fit within 2 x 104 elements, consistent with no failure on the other times but not established [S], and ran no subset comparison; no per-state metric of the other 58 times was read (decision D4). The records of every other S6a gate were read as well; version 3 carries those gates unchanged with their verdicts"
+  - "policy_v3, the three S6a-2b verifiers (2026-10-29; s6a2b_result.json verifications; scripts and outputs in design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/heat, elec and leg): outside the harness they recomputed gates at their registered settings and bounds against the gates' references: the heat verifier 22 times on ef-ts and k4080-ts (the Barry heat and electric, BARRYSU, SYN, IES134-A-TESPY, D1, IES134 legacy and MATPOWER-case electric gates), the elec verifier 13 times on k4080-ts (the electric gates) and the leg verifier 8 times on k4080-ts (verify_log.json: the D1 gates, IES134-LEG-TIGHT, IES134-LEG-DEFAULT and IES134-M3-REG30); every recompute agreed with the harness verdict. For the gates version 3 changes: the four Barry electric fails reproduced (engine converged False after 30 iterations at 1.33e-12 p.u. on k4080-ts; runpf 7 iterations there with a re-evaluated mismatch of 1.21e-12 p.u.; pandapower 17 iterations; ANDES on the case rescaled to 100 MVA 5 iterations, slack P 0.8118249757718 MW; the external codes 2.4976e-5 MW from the published 0.8118); IES134-A-SOLUTIL was not recomputed with SolUtil (the heat verifier's own numpy solver, not the gate's reference, gave m 3.98e-13 kg/s, Ts 2.27e-13 K, Tr 5.97e-13 K, slack 7.8e-14 MW: not a gate execution); IES134-SEASON-DEFAULT on the legacy side only (the 240 legacy files hashed in the record match; the census classes 58 of the 60 times CONVERGED_VALID with Iter_H identical to LEG's runs and HS1_H within 1.4e-7 MW; the engine comparison deliberately not recomputed). The leg verifier's engine-only probe (out_probe_m3_k4080ts.json): M3 at ThermalOptions() converges on D1 (25 Newton steps, within 2.7e-12 kg/s of M2 tight), at the option values of iescore_M2_tight it does not (Newton iteration limit; notes N1). The SO-7 manifest logs the 43 gate recomputes (heat 22, elec 13, leg 8) as imported exploratory executions under policy_v2 flagged 'verifier recompute outside the harness' (decision D5, notes N2); comparisons against a reference that is not the gate's are not gate executions and are not logged"
+  - "policy_v3, the S6a-2c FIX probes, engine only or external only (no reference read, nothing compared; design_claude_2026-10-25/experiments/s6_xval/s6a2c/FIX/probes/out/): (a) the engine fix of decision D1 leaves every converged solve bitwise unchanged (Vm, Va, Pg, Qg and the bus, gen and branch arrays; all 22 solves on the Mac and the 25 converged of 26 on ef-ts: case9, wgu101/PS118 and, on ef-ts, case118 at tol 1e-12 and at the defaults with case and flat starts; IES134 legacy abc 1-4 at SolveOptions(), at IES134-LEG-TIGHT's combined setting and at electric tol 1e-12; Barry at tol_eff); the only solve that differs is Barry at tol 1e-12 on ef-ts (not converged, 30 iterations, 1.07e-12 p.u.; only Pg, Qg and gen change), and on the Mac that solve converges (6 iterations, 6.05e-13 p.u.). (b) S_el and tol_eff from case data: case9 79.18 p.u., tol_eff 1e-12; case118 and wgu101/PS118 774.19 p.u., tol_eff 1.7190e-12; barry_liu2016/paper 14920.104227228763 p.u. on ef-ts (14920.10422722876 on the Mac), tol_eff 3.3129286485753e-11; IES134 abc 1 347.57 p.u., tol_eff 1e-12; the engine at tol_eff converges on Barry in 5 iterations on both hosts. (c) The external codes alone on the Barry IPSA state at the floor (ef-ts): MATPOWER 8.1 runpf at pf.tol = tol_eff 5 iterations, 6.9e-13 p.u.; pandapower 3.5.6 at tolerance_mva = tol_eff * baseMVA 5 iterations, 1.6e-12 p.u.; ANDES 2.0.0 at tol = tol_eff 5 iterations, 2.1e-12 p.u.; all within tol_eff. (d) SolUtil 0.1.0 alone on the eight IES134 heat states (k4080-ts; the network exported from the engine's assembly, no engine value read): S_h 3.493e4 to 3.578e4 in SolUtil's units (row Ts_1 every time), tol_eff 7.756e-11 to 7.944e-11, max|F| 1.82e-12 (9.09e-13 on corrected/abc1), the signed terms rebuilding SolUtil's F to within 0.71 eps S_row; and a read-only audit of SolUtil's source: its K is metres of head per (kg/s)^2 from SolUtil's own density and g, so the head-unit K the harness passes is the K SolUtil's own parser would produce, and only the size of the loop row in max|F| depends on the K scale"
+  - "policy_v3, the k4080-ts as-is legacy census, census data only (S6a-2c FIX probe census_season60.py and POLICY probe census_check.py, both read only; design_claude_2026-10-25/experiments/s6_xval/s6a2c/FIX/probes/out/k4080/census_season60.json and s6a2c/POLICY/probes/out/census_check_k4080.json): ~/code/ai4r-ies134/work/ref_v1/census_asis/census_summary.json sha256 b527c8d5437020850315c1fc586a40d544ed4e0a45a99f044b2a754b391c9810 and census_rows_asis_Y25.csv.gz sha256 5f1e3da5a53abdb31279b4be7fd13285e224bd0e2bf543916178af0fa42d2d20, both modified 2026-10-26 02:06:18 +0800 (before policy_v1); configuration asis_Y25 over the 35040 15-minute times of 2019: CONVERGED_VALID 13917, SILENT_BAD_STATE 46, FAILED 21075, CONVERGED_DISPATCH_INVALID 2 (fail reasons HEAT_NOT_CONVERGED and NONFINITE_HEAT; the census has no cold-loop field). Of the 60 times of season60, 58 are CONVERGED_VALID (season HEAT, Iter_H 16 to 30) and 2 FAILED: 2019-02-28 15:00 (failed_rows row 5629, HEAT_NOT_CONVERGED) and 2019-12-26 23:45 (absent from the 13965 non-FAILED rows; the 200 listed failed_rows do not include it, so its reason is not shown); none is SILENT_BAD_STATE or CONVERGED_DISPATCH_INVALID. These two are exactly the deviations of the version-2 SEASON-DEFAULT record and exactly what samples.season58 removes"
+  - "policy_v3, policy_v1 executions that no earlier log held (decision D5): GitHub Actions run 40392195847 on 9c6fbf7 (2026-10-26T20:03Z, policy_v1 registered and in force), log copied to design_claude_2026-10-25/experiments/s6_xval/s6a2c/FIX/evidence/ci_9c6fbf7.log (sha256 965b4222c8007c2c6d0a8d00de00d5535cd4e070ceaac2da50e17e6092664a60). Its python jobs on ubuntu-latest (933 passed, 38 skipped, 21 deselected) and windows-latest (802 passed, 168 skipped, 21 deselected) ran pytest -m 'not slow and not server', which at 9c6fbf7 selected the then unguarded D1 tests of iescore/tests/test_iescore_friction.py and the case-9 tests of iescore/tests/test_iescore_electric.py, their data tracked [F git show 9c6fbf7, read only]; test_pandapower_cross_check_case9 is named in both jobs' logs (its pandapower warning), the D1 tests are not (pytest -rfE lists no passes). Imported as policy_v1 executions, all pass: D1-A-M2 and D1-A-M3 partial on both runners (their tests compare the enthalpy-exact slack power, not slack_nodal), D1-NEG complete on both runners with evidence class S (the file ran unguarded with tracked data; the log does not name the test), so the ubuntu-latest job is D1-NEG's first complete run (R3, R13: D1-NEG is carried unchanged since version 1) with that caveat, its verdict pass; MP9-A-MATPOWER partial (Vm and Va against the stored runpf output) and MP9-A-PANDAPOWER partial (the engine at ElectricOptions() and pandapower at tolerance_mva 1e-10, not the gate's settings). The import's fix rounds skipped the D1 and case-9 tests (their reports list them skipped), so they ran no part of those gates. The same CI jobs very probably also ran the then unguarded legacy reference tests of iescore/tests/test_iescore_legacy_reference.py [S]; decision D5 does not import them (notes N2)"
+  - "policy_v3, the S6a-2c review of the fixes and of this file (2026-10-29; scratch design_claude_2026-10-25/experiments/s6_xval/s6a2c/REVIEW-CODE and REVIEW-POLICY), engine only, external only, case data only or census data only; no reference file read, nothing compared with a gate reference: REVIEW-CODE re-ran the D1 bitwise probe on ef-ts (engine only: every solve converged before and after the fix bitwise identical), MATPOWER, pandapower and ANDES alone on the Barry IPSA state at the floor on ef-ts (achieved residuals only; pandapower 5 iterations, 1.59e-12 p.u.), S_el of case9, case118, PS118 and Barry with its own numpy makeYbus (79.18, 774.19, 774.19, 14920.104227228761; within 1.5e-16 relative of iescore's build), the eight IES134 heat xcases exported by the engine's assembly on k4080-ts and SolUtil alone on them (S_h recomputed from SolUtil's own symbolic equations equal to term_scales' 3.493e4 to 3.578e4, reconstruction within 0.6 eps S), and synthetic harness checks; REVIEW-POLICY read the census for the 60 times on k4080-ts (2019-12-26 23:45 FAILED with no listed reason; census-wide 21075 FAILED of which 21073 HEAT_NOT_CONVERGED) and built S_el of Barry, case9 and PS118 (Mac) and case118 (ef-ts, pip matpower case118.m) from case data with its own builder. Their findings (this file's wording of the 58 times and of the census, S built with engine code and not pinned, the checker's acceptance of floors and derived samples, the season gates' sample at the harness commit, pandapower's tolerance unit, work logs on failure paths, imported entry names) were fixed by S6a-2c FIX2, which ran no gate and compared nothing: xval/floor.py's own makeYbus (Barry S_el 14920.104227228761 on the Mac and on ef-ts, from case data only; registered in iescore_electric_tight_floor), harness tests on synthetic policies, and reads of the registered policy files"
+  informed_gates: [D1-A-M2, D1-A-M3, D1-A-FROZENK, D1-NEG, BARRY-C-SLACK, BARRY-C-LOSS, BARRY-C-REVERSED, BARRY-C-TREE, BARRY-C-LOOP, BARRY-C-T-ROUTE, BARRY-C-EL-IPSA, BARRY-C-COUPLED, BARRY-A-FROZENK-TESPY, BARRY-A-FROZENK-SOLUTIL, BARRYSU-A-TESPY, BARRYSU-A-SOLUTIL, BARRYSU-B-SOLUTIL-SHIPPED, WGU-HS1-C, WGU-HS1-C-COND, WGU-HS2-C, WGU-HS3-C, WGU-HS3-C-COND, WGU-GS1-C, WGU-GS2-C, WGU-GS3-C, IES134-A-TESPY, IES134-A-SOLUTIL, IES134-B-SOLUTIL-SHIPPED, BARRYSU-R-BENCH, PPD-HEAT-C, IES134-LEG-TIGHT, BARRY-A-EL-MATPOWER, BARRY-A-EL-PANDAPOWER, BARRY-A-EL-INDEP, IES134-SEASON-DEFAULT, IES134-SEASON-TIGHT]
+  not_informed_note: "Gates not listed were fixed from the tier rules, the plan, the critic's step numbers or pre-existing repository tolerances (cases/reference/iescore_legacy_abc1-4.json test_tolerances, registered 2026-10-25) without a scouting or engine-round value that bears on them, or have never been run by anyone (to_be_imported cases, the gates added after the reviews except those listed). The engine round's M3-vs-M2 numbers bear on IES134-M3-REG30 and SYN-A-M3 only indirectly (other states); both keep the Tier A defaults they had before those runs. Version 2: SYN-A-TESPY, SYN-A-M3, SYN5-A-TESPY and SYN5-A-M3 run on grids generated for this import and never solved by anyone (Tier A defaults); PPD-HEAT-A-PANDAPIPES has the Tier A defaults, and its frozen K, its missing Tr and its stage follow from pandapipes' source code and the net's tables, not from a result; PP-HEAT-C and PP-HEAT-A-PANDAPIPES are version 1's entries, unchanged. IES134-LEG-TIGHT is informed only through its version-2 electric run setting (informed_aspects); its tolerances are the pre-existing ones. Version 3: every gate it carries unchanged keeps version 2's flag and scouting_seen; each of the seven changed gates is informed (informed_aspects says what). No gate was un-flagged."
+
+definitions:
+  metric: "max over the compared elements (all pipes, nodes or buses of all compared states) of |engine - reference|; with rel_floor r the bound is abs * max(r, |reference|) per element; rel bounds |engine - reference| / max(|reference|, tiny) with tiny = 1e-12 in the quantity's unit; exact compares values or sets for equality. min_abs is a negative control evaluated at gate level only: the gate passes when the maximum over its elements of |engine - reference| is at least min_abs (cases/s6/s6_policy.py gate_passes; never applied element by element). A NaN never passes."
+  independent_loops: "cyclomatic number E - V + C (pipes - nodes + connected components) of the case's pipe network: the heat network, or the gas network for a gas case; counted on the case file where one exists (check_case_file), declared otherwise; null only for an electric-only case or a to_be_imported case, which then states independent_loops_min, the minimum every imported net must have to stay in that case"
+  slack_power:
+    nodal: "cp m (Ts - Tr) at the slack node from the solved flows (MAIN.m:391; gates_v1.yaml hs1_definitions.nodal); with supply inflow into the slack (IES134 N1) it excludes the reheating of that inflow"
+    enthalpy_exact: "enthalpy-exact slack power: total load + supply and return losses - fixed injections (ref-v1 patch R11, ies134eval 'src_exact'; gates_v1.yaml hs1_definitions.enthalpy_exact); differs from nodal by -1.22e-4 vs +0.0175 MW under the mix convention on IES134 [R critic spot check 1]"
+  slack_conventions:
+    pin: "the slack holds Ts_set at its node; supply water flowing into the slack is reheated to Ts_set (iescore, legacy Demo)"
+    mix: "supply inflow into the slack mixes with the slack's own injection at Ts_set (SolUtil, TESPy natural set-up)"
+    no_supply_inflow: "the slack receives no supply inflow, so pin and mix coincide"
+  record_labels:
+    code_vs_code_public: "code-vs-code, public data"
+    vs_published: "vs published answers"
+    vs_exact_resolve: "vs exact re-solve (evaluator)"
+    same_model_private: "same model, different implementation (private)"
+    same_model_family: "same model family"
+    code_vs_code_private: "code-vs-code, private data"
+  quantities:
+    heat_m_kg_s: "pipe mass flow, kg/s, signed in the case's pipe orientation"
+    heat_m_t_h: "pipe mass flow, t/h (legacy IES134 units)"
+    heat_Ts_K: "supply temperature difference, K, every node with a reference value"
+    heat_Tr_K: "return temperature difference, K"
+    heat_slack_nodal_MW: "slack heat power, MW, definitions.slack_power.nodal"
+    heat_slack_enthalpy_exact_MW: "slack heat power, MW, definitions.slack_power.enthalpy_exact"
+    heat_source_MW: "heat power of a non-slack source, MW"
+    heat_total_loss_MW: "total heat loss, MW"
+    heat_reversed_pipe_set: "set of pipes whose solved flow opposes the case orientation"
+    heat_phi_assembly_MW: "node heat demand phi assembled from the raw tables, MW"
+    heat_p_rel_Pa: "node pressure relative to the slack, Pa"
+    heat_v_mean_m_s: "pipe mean velocity, m/s, signed in the case's pipe orientation: v = m / (rho pi D^2 / 4) with the case's rho (the case file of pandapipes/heat_delta_2sinks carries the OpenModelica velocities as m = rho pi D^2 / 4 v_om, so v_om is recovered exactly)"
+    cold_m_t_h: "cold-network pipe mass flow, t/h"
+    cold_Ts_K: "cold supply temperature difference, K"
+    cold_Tr_K: "cold return temperature difference, K"
+    gas_p_MPa: "node pressure, MPa"
+    gas_q_kg_s: "node withdrawal and pipe mass flow, kg/s"
+    gas_P_kPa: "node pressure, kPa (IES134 units)"
+    gas_f_m3_h: "pipe flow, m3/h (IES134 units)"
+    el_Vm_pu: "bus voltage magnitude, p.u."
+    el_Va_deg: "bus voltage angle, degrees"
+    el_slack_P_MW: "slack-bus active generation, MW"
+    el_PV_Q_Mvar: "reactive generation of PV generators, Mvar"
+    el_P_MW: "active generation of a named unit, MW"
+    iterations: "iteration counts (report only: not comparable across methods)"
+    dispatch: "optimal-dispatch results (report only, outside S6 scope)"
+
+run_settings:
+  iescore_M2_tight:
+    lineage: engine
+    carrier: heat
+    what: "iescore decoupled solver (M2) with ThermalOptions(tol_hyd_mass=1e-15, tol_q=1e-14, tol_T=1e-13, max_outer=2000, stall_outer=400), other fields default"
+    source: "iescore_generic scouting plan T7 and probe_mh1_tight.py (the tight set that closes the low-flow gap); tol_hyd_mass=1e-16 fails to converge under 'corrected' [R]"
+  iescore_M2_default:
+    lineage: engine
+    carrier: heat
+    what: "iescore decoupled solver at its default ThermalOptions (tol_q 1e-11 kg/s, tol_T 1e-10 K, tol_hyd_mass 1e-12 kg/s)"
+    source: "iescore/iescore/thermal.py ThermalOptions defaults"
+  iescore_M3:
+    lineage: engine
+    carrier: heat
+    what: "frozen RQ-A unified Newton methods/rqa_m3/unified_newton.py loaded hash-pinned (sha256 ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3), registered as solver 'unified'"
+    source: "methods/rqa_m3/README.md; iescore_generic scouting (probe_unified_registry.py); the byte-identical copy iescore/iescore/solvers/rqa_m3_unified.py"
+  iescore_gas_tight:
+    lineage: engine
+    carrier: gas
+    what: "iescore gas solver with GasOptions(tol_flow=1e-11, tol_law_rel=1e-14, max_it=200), other fields default (iescore/iescore/gas.py; tol_flow in the solver's flow unit, m3/h today and kg/s in the S6b gas mode); the S6b gas mode (several fixed-pressure nodes, nodal compressors, constant lambda) keeps these fields and meanings, and a new stopping field is a new registration (R2)"
+    source: "review of the first draft (no engine gas setting was registered); defaults tol_flow 1e-9, tol_law_rel 1e-13, max_it 60"
+  iescore_electric_tight:
+    lineage: engine
+    carrier: electric
+    what: "iescore electric solve_power_flow with ElectricOptions(tol=1e-12) (infinity norm of the p.u. power mismatch), other fields default (no Q limits, start 'case', max_it 30)"
+    source: "iescore/tests/test_iescore_electric.py (tol=1e-12 in the case-9 and promoted-slack tests)"
+  iescore_electric_matpower_iterate:
+    lineage: engine
+    carrier: electric
+    purpose: same_algorithm_iterate
+    what: "iescore electric solve_power_flow with ElectricOptions() at its defaults (tol 1e-10, the infinity norm of the p.u. power mismatch; no Q limits, start 'case', max_it 30) inside the S6 system solve, whose other carriers run at the gate's other settings: the full Newton iteration of MATPOWER newtonpf from the same start, stopped at its default tolerance. On IES134 abc 1-4 it stops after 3 iterations (mismatch 2.0e-11 to 4.8e-11 p.u., with heat, cold and gas tight), the iterate that the legacy Demo's runpf with its default options (pf.tol 1e-8, legacy/demo_mef/MAIN.m:460) returned [S: same algorithm and start; the basis of test_tolerances.tight records V 1.2e-14 against the engine at that stop]. A same-algorithm iterate check, not a physically tight solve: it reproduces the reference's iterate, not the converged power flow (iescore_electric_tight takes a 4th iteration)"
+    source: "policy_v2, for IES134-LEG-TIGHT; iescore/iescore/electric.py ElectricOptions defaults; the engine-only iteration counts and differences in scouting_disclosure.seen_before_registration"
+  external_tight:
+    lineage: modifier
+    what: "each external code converged to <= 1e-12 in its own residual (kg/s, K, MW or p.u. as it reports them); the achieved residual is recorded. A code that cannot reach it runs under Tier B and says so."
+    source: "critic step 1"
+  tespy:
+    lineage: external_independent
+    what: "TESPy 0.11.3 (env ai4r-ies-xval on k4080-ts): constant-property IncompressibleFluidWrapper water, zeta_d4 = K pi^2 rho / 8, UA = U pi D L / mass_factor, min_iter >= 12, scaled residual <= 1e-14; flow directions from a flip-on-negative-flow loop, not from iescore"
+    source: "xsolvers scouting (tespy_driver.py) and critic step 4"
+  solutil_polish:
+    lineage: external_gu_group
+    what: "SolUtil 0.1.0 + Solverz 0.11.1 with K override and a Newton polish to ite_tol 1e-10 (Gu-group lineage: never counted as independent of wgu-101/PaperDT)"
+    source: "xsolvers scouting (solutil_driver.py)"
+  solutil_shipped:
+    lineage: external_gu_group
+    what: "SolUtil DhsFlow run() as shipped (stop max|F| < 1e-5 in mixed units, IPOPT hydraulics)"
+    source: "xsolvers scouting"
+  solutil_gasflow:
+    lineage: external_gu_group
+    what: "SolUtil 0.1.0 GasFlow (rzyu45/SolUtil, MIT; Solverz 0.11.1) on the same neutral JSON, Newton to <= 1e-12 (external_tight), compressors as nodal ratios and constant lambda where SolUtil can express them (Gu-group lineage: never independent of wgu-101)"
+    source: "critic step 5"
+  matpower_runpf:
+    lineage: external_independent
+    what: "MATPOWER 8.1 runpf under GNU Octave 10.3 with mpoption('pf.tol', 1e-12), no Q limits unless the case says so"
+    source: "critic step 6"
+  pandapower:
+    lineage: external_matpower_derived
+    what: "pandapower runpp with tolerance_mva = 1e-12 MVA (derives from PYPOWER/MATPOWER: not independent of MATPOWER)"
+    source: "critic gap G5; iescore/iescore/xcheck.py"
+  independent_nr:
+    lineage: external_independent
+    what: "one Newton-Raphson power-flow code that does not derive from MATPOWER (ANDES or VeraGrid), converged to <= 1e-12 p.u. mismatch"
+    source: "critic step 6"
+  pandapipes:
+    lineage: external_independent
+    what: "pandapipes (BSD-3) in its own locked env; for gas, ext_grid at every fixed-pressure node, compressors as nodal ratios, a friction set-up equal to constant lambda where possible, Z R T / M = 340^2"
+    source: "critic steps 4(d) and 5"
+  frozen_K_barry:
+    lineage: modifier
+    what: "per-pipe K = 8 f L / (pi^2 rho D^5) with Colebrook-White f(Re), rho 977.8 kg/m3, nu 4.13e-7 m2/s, roughness 0.4 mm, evaluated ONCE at the engine's converged Colebrook solution and given unchanged to every code (sha256 of the K vector in the record)"
+    source: "critic step 4(a); constants of barry_liu2016/paper (assumed, physical water near 70 degC; not the scouting best fit 2.9e-7)"
+  frozen_K_pandapipes:
+    lineage: modifier
+    what: "per-pipe K = 8 f L / (pi^2 rho D^5) with pandapipes' own converged Colebrook-White friction factor (k / (3.71 D), pandapipes/pf/derivative_toolbox.py) at pandapipes' solution of the case, given unchanged to the engine (friction 'fixed_K'); the shared input comes from the external code (rule R8: the K vector's sha256 and origin in the record)"
+    source: "policy_v2 case pandapipes/heat_delta_2sinks: iescore's Colebrook-White uses k / (3.7 D), so the two codes' friction laws differ unless K is frozen; the heat laws agree (both the exact exponential)"
+  solutil_bench_sheet:
+    lineage: external_gu_group
+    what: "the bench_m / bench_Ts / bench_Tr / bench_phi_slack sheets of the SolUtil 0.1.0 Barry Island workbook: SolUtil's own stored regression output at its shipped stop, printed with 6 decimals, read from the case file and not re-run (Gu-group lineage)"
+    source: "policy_v2 import of barry_solutil/test_workbook (SolUtil/energyflow/test/test_dhs_flow.py compares its run() with these sheets)"
+  iescore_electric_tight_floor:
+    lineage: engine
+    carrier: electric
+    floor_of: iescore_electric_tight
+    what: "iescore electric solve_power_flow with ElectricOptions(tol=tol_eff, max_it=30), other fields default (no Q limits, start 'case'; tol bounds the infinity norm of the p.u. power mismatch, as in iescore_electric_tight), with tol_eff = max(1e-12, c * eps * S_el), c = 10, eps = 2.220446049250313e-16 (the float64 machine epsilon), S_el = max_i sum_j |Y_ij| of the case's Ybus in p.u. on the case base: the largest absolute row sum of the bus admittance matrix, a function of the case data alone (the matrix of MATPOWER makeYbus, built by xval/floor.py s_el_arrays, an own numpy implementation of makeYbus that imports no engine code, on the shared case arrays; the harness recomputes it from the shared arrays of every run), never of the engine's solution or a reference. Round-off alone keeps the computed mismatch of a solution near eps * S_el, so a fixed 1e-12 p.u. is not reachable where eps * S_el approaches it; tol_eff is exactly 1e-12 wherever 10 eps S_el <= 1e-12 (S_el up to about 450 p.u.: case9 79.2, IES134 abc 1 347.6) and above it elsewhere (case118 and wgu101/PS118 S_el 774.19, tol_eff 1.72e-12, gates that stay at iescore_electric_tight; barry_liu2016/paper on its 1 MVA base S_el 1.4920e4, tol_eff 3.3129e-11). Registered case value, checked by the harness: barry_liu2016/paper S_el = 1.4920104227228761e4 p.u. within 1e-12 relative (its case file as registered; the shared conversion of xval/gates/elec.py). A run reports tol, max_it, S_el, c, eps, tol_eff, its achieved mismatch and converged; the harness recomputes S_el from the shared case arrays (to 4 ulp) and tol_eff from S_el, c and eps and requires tol == tol_eff, the achieved mismatch <= tol_eff and converged True (otherwise the run is partial). The round-off floor of iescore_electric_tight (floor_of, rule R9): it counts as that setting wherever a tier lists it"
+    source: "policy_v3 (S6a-2c decision D3), for the Barry electric gates, whose engine solve at iescore_electric_tight stalled at 1.07e-12 to 3.0e-12 p.u. against 1e-12 (S6a-2b records; scouting_disclosure); xval/floor.py and xval/registered.py SETTING_CHECKS"
+  external_tight_floor:
+    lineage: modifier
+    floor_of: external_tight
+    what: "every external code of the gate stops at, and is checked against, the same kind of floor in its own residual: tol_eff = max(1e-12, c * eps * S) with c = 10 and eps = 2.220446049250313e-16; electric codes use S_el above (the S_el of iescore_electric_tight_floor, the same case data and builder; MATPOWER pf.tol = tol_eff, pandapower tolerance_mva = tol_eff, which pandapower compares with the infinity norm of its per-unit mismatch on sn_mva = baseMVA (pandapower/pypower/newtonpf.py), independent_nr mismatch <= tol_eff, each in place of the 1e-12 of the code's own setting, whose other text applies); heat codes use S_h = the largest, over the code's own residual equations, of the sum of the absolute values of that equation's terms, in the code's own units, at the code's returned solution (the terms are the additive monomials of the equation as the code writes it, products distributed over sums, sign and step functions evaluated at that solution; for SolUtil the rows of its full model, the pin adapter's slack row included, in kg/s, m of head, kg K/s, K and MW: xval/drivers/heat_ext_solutil.py term_scales, which also checks that the signed terms rebuild SolUtil's F; SolUtil's rows are those of the network built from the R8 shared input the engine exported, the xcase). S uses only case data and the external code's own state, never the engine's solution or a reference. An S_h entry carries its per-row table (S_rows); the harness checks that S is its maximum and that reconstruction_ok is True (for a case that is not public the record keeps the table's sha256, row count and maximum). A code whose own registered setting fixes its stopping rule independently of the residual's scale (solutil_polish: the Newton polish to ite_tol 1e-10) keeps it; the floor then bounds the residual it achieves. Each code reports S, S_kind (S_el or S_h), c, eps, tol_eff, its achieved residual and converged; the harness recomputes tol_eff and requires the achieved residual <= tol_eff and converged True (otherwise the run is partial). The round-off floor of external_tight (floor_of, rule R9)"
+    source: "policy_v3 (S6a-2c decision D3), for the Barry electric gates and IES134-A-SOLUTIL, whose SolUtil residual max|F| 1.82e-12 exceeds external_tight's 1e-12 by round-off (S6a-2b record; scouting_disclosure); xval/floor.py, xval/registered.py SETTING_CHECKS and FLOOR_OVERRIDES"
+
+tiers:
+  A:
+    title: "same declared law, both codes converged tight"
+    applies_when: "both sides solve the same declared equations (friction law or frozen K, heat-loss law, slack and load-return conventions, constants of the case) and both run with the tight settings (iescore_M2_tight or iescore_M3, iescore_gas_tight, iescore_electric_tight; external_tight)"
+    run_settings: [iescore_M2_tight, iescore_M3, iescore_gas_tight, iescore_electric_tight, external_tight]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+      heat_slack_enthalpy_exact_MW: {abs: 1.0e-9}
+      heat_source_MW: {abs: 1.0e-9}
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    note: "heat: critic step 1 (the slack definition is named per gate); gas: the critic's step-3 wgu gas numbers, used for code-vs-code too; electric: test_pandapower_cross_check_case9 thresholds (critic step 6)"
+  B:
+    title: "external code at its shipped stop"
+    applies_when: "the external code runs with its own default stopping rule (for example SolUtil run() without the polish); the engine side runs tight"
+    run_settings: [iescore_M2_tight, iescore_M3]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-4}
+      heat_Ts_K: {abs: 1.0e-4}
+      heat_Tr_K: {abs: 1.0e-4}
+      heat_slack_nodal_MW: {abs: 1.0e-4}
+      heat_slack_enthalpy_exact_MW: {abs: 1.0e-4}
+    note: "critic step 1; xsolvers observed 4.2e-5 kg/s and 9.1e-6 K for shipped SolUtil on Barry Island"
+  C:
+    title: "published tables and figures"
+    rule: "per quantity, tolerance abs = max(half a unit of the last printed digit, the authors' stated eps); each gate lists both inputs (half_unit_last_digit, authors_eps). half_unit_last_digit equals 0.5 * 10^-printed_decimals of the gate's answer set in the case file, the answer set's own half_unit_last_digit for a derived answer, or the digitization residual for a digitized figure; for values printed at full double precision it is negligible (<= 1e-6 authors_eps). A gate that departs from the rule carries tier_rule_exception (direction stricter or looser, reason). Every constant the comparison needs but the source does not state is listed in the case's inferred_constants with its evidence."
+    run_settings: [iescore_M2_tight, iescore_M3, iescore_gas_tight, iescore_electric_tight]
+    note: "values printed at full double precision have a negligible half unit; digitized figure values use the digitization residual as their 'half unit'; the engine runs tight against published answers too"
+
+stages:
+  S6a:
+    scope: "now: the engine's opt-in friction laws and slack_mode (and the vendored M3), D1, Barry Island heat (paper configuration and the SolUtil workbook variant), the IES134 code-vs-code and legacy abc1-4 gates, the IES134 default-tolerance season sample and M3 vs M2 on REG30, the electric cross-checks (case9, case118, the wgu 118-bus data, the Barry 9-bus), and the TESPy / SolUtil / pandapipes heat cross-checks (pandapipes multi-loop heat nets, synthetic grids)"
+  S6b:
+    scope: "later: the quality-regulation heat mode (prescribed node withdrawals or pipe flows, type-II sources) for wgu HS1-HS3 and the pandapipes OpenModelica heat net delta_2sinks (prescribed withdrawals with a hydraulic split; PPD-HEAT-*, policy_v2); the gas mode with several fixed-pressure nodes, nodal compressors and constant lambda for wgu GS1-GS3 and the pandapipes STANET gas nets; the tight Octave legacy states of the season sample (IES134-SEASON-TIGHT, IES134-R-FAIL21); the optional coupling and dispatch rows of Barry Island (report only)"
+
+samples:
+  season60:
+    file: cases/s6/season_sample_v1.txt
+    sha256: bb1caba8f6715bd2939a36392f232ca5ca44d0f8312b98663743c226423a702d
+    count: 60
+    report_only: false
+    composition: "REG30 (research/rqa/reg30_timestamps.txt, sha256 6b3af10b4c083614ac43515ac34ceb9742ab5939202f2d354f45a7f5721a330e) plus the 30 'smoke_random' members of part smoke40 of research/rqa/split_D-H2000.json (sha256 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197, split v2, revealed), i.e. smoke40 minus research/rqa/known_failures_21.txt (sha256 39e75d718b00a47ec70466e8ab9f2157f14bca9f5913fc3481b32b7d8be8c761); no known legacy-loop failure is in it; the sha256 is LF-normalised"
+    converged: "a time is converged in a legacy run when the heat loop of MAIN.m (for Iter_H=1:100, MAIN.m:153) breaks on MAX_mERROR_H <= Tol_ERROR_H before its cap of 100 iterations, the cold loop (for Iter_C=1:100, MAIN.m:56) likewise on Tol_ERROR_C, and the run completes without an Octave error; tight run: Tol_ERROR_H = Tol_ERROR_C = 1e-9 t/h, Tol_ERROR_G = 1e-8; default run: the shipped 0.01 t/h and 0.001"
+    deviation_rule: "every one of the 60 times is gated; the minimum count is 60. A time where the legacy loop does not converge (converged above) is a recorded deviation, not an exclusion: it blocks SO-5 until a policy_v<N+1> removes that time with the reason. Nothing is dropped silently."
+  smoke_fail10:
+    file: cases/s6/season_smoke_fail_v1.txt
+    sha256: 07d6ff5bc7322109e1442382b51565980d8b79a4b1ecab66b7992f67bf8bb0e3
+    count: 10
+    report_only: true
+    composition: "the 10 'smoke_fail' members of part smoke40 of research/rqa/split_D-H2000.json: smoke40 intersected with research/rqa/known_failures_21.txt; the other 11 known failures are not in the season sample; the sha256 is LF-normalised"
+    converged: "as samples.season60.converged; these times are known not to converge in the default legacy loop"
+    deviation_rule: "report only (IES134-R-FAIL21): engine outcome and legacy outcome recorded for every one of the 10, never gated"
+  season58:
+    file: cases/s6/season_sample_v2.txt
+    sha256: 18f71802b7c3cbeb8605a55ed5355dbfc468a44ec260ac953df0603c20e058ba
+    count: 58
+    report_only: false
+    derived_from: season60
+    removed:
+    - {state: "2019-02-28 15:00", reason: "FAILED in the census as HEAT_NOT_CONVERGED (failed_rows row 5629); the version-2 legacy run shows the heat loop at its cap (the version-2 IES134-SEASON-DEFAULT record's deviation: Iter_H 100, MAX_mERROR_H 16.86 t/h > 0.01)", source: "census_asis_Y25 of the k4080-ts as-is legacy census: census_summary.json sha256 b527c8d5437020850315c1fc586a40d544ed4e0a45a99f044b2a754b391c9810, census_rows_asis_Y25.csv.gz sha256 5f1e3da5a53abdb31279b4be7fd13285e224bd0e2bf543916178af0fa42d2d20 (written 2026-10-26 02:06 +0800, before policy_v1)"}
+    - {state: "2019-12-26 23:45", reason: "FAILED in the census with no listed reason (absent from the 13965 non-FAILED rows of the 35040 and not among the 200 listed failed_rows; 21073 of the 21075 FAILED rows are HEAT_NOT_CONVERGED); the version-2 legacy run shows the heat loop at its cap (the version-2 record's deviation: Iter_H 100, MAX_mERROR_H 20.30 t/h > 0.01)", source: "census_asis_Y25 of the k4080-ts as-is legacy census: census_summary.json sha256 b527c8d5437020850315c1fc586a40d544ed4e0a45a99f044b2a754b391c9810, census_rows_asis_Y25.csv.gz sha256 5f1e3da5a53abdb31279b4be7fd13285e224bd0e2bf543916178af0fa42d2d20 (written 2026-10-26 02:06 +0800, before policy_v1)"}
+    composition: "samples.season60 (cases/s6/season_sample_v1.txt, sha256 bb1caba8f6715bd2939a36392f232ca5ca44d0f8312b98663743c226423a702d) without the two times listed under removed, in season60's order with its part labels: REG30 (research/rqa/reg30_timestamps.txt, sha256 6b3af10b4c083614ac43515ac34ceb9742ab5939202f2d354f45a7f5721a330e, all 30) and 28 of the 30 'smoke_random' members of part smoke40 of research/rqa/split_D-H2000.json (sha256 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197, split v2, revealed; smoke40 minus research/rqa/known_failures_21.txt, sha256 39e75d718b00a47ec70466e8ab9f2157f14bca9f5913fc3481b32b7d8be8c761). The removal uses census data only: the k4080-ts as-is legacy census ~/code/ai4r-ies134/work/ref_v1/census_asis/census_summary.json (sha256 b527c8d5437020850315c1fc586a40d544ed4e0a45a99f044b2a754b391c9810) with its rows census_rows_asis_Y25.csv.gz (sha256 5f1e3da5a53abdb31279b4be7fd13285e224bd0e2bf543916178af0fa42d2d20), both written 2026-10-26 02:06 +0800, before policy_v1 (configuration asis_Y25: the as-shipped legacy MAIN.m on all 35040 15-minute times of 2019), classes the 60 times of season60 as 58 CONVERGED_VALID and 2 FAILED and flags no other of them; it has no cold-loop field. Neither removed time is in known_failures_21.txt, which covers the ts_scan sample only, so policy_v2's 'no known legacy-loop failure is in it' did not hold for season60. The times to remove were decided from census data alone; the version-2 SEASON-DEFAULT run had compared all 60 times, of which only gate-level aggregates and its two deviations were read, and no per-state result on the other 58 times (decision D4). The sha256 is LF-normalised"
+    converged: "a time is converged in a legacy run when the heat loop of MAIN.m (for Iter_H=1:100, MAIN.m:153) breaks on MAX_mERROR_H <= Tol_ERROR_H before its cap of 100 iterations, the cold loop (for Iter_C=1:100, MAIN.m:56) likewise on Tol_ERROR_C, and the run completes without an Octave error; tight run: Tol_ERROR_H = Tol_ERROR_C = 1e-9 t/h, Tol_ERROR_G = 1e-8; default run: the shipped 0.01 t/h and 0.001"
+    deviation_rule: "every one of the 58 times is gated; the minimum count is 58. A time where the legacy loop does not converge (converged above) is a recorded deviation, not an exclusion: it blocks SO-5 until a policy_v<N+1> removes that time with the reason. Nothing is dropped silently."
+
+lineage:
+  gu_group: ["wgu-101/IES-benchmark-cases (Zhang, Gu et al.)", "rzyu45/PaperDT_supplementary_materials", "rzyu45/SolUtil", "Solverz"]
+  independent_of_gu_group: ["TESPy (MIT)", "pandapipes (BSD-3) and the STANET / OpenModelica reference results it ships", "ANDES", "VeraGrid", "MATPOWER", "PSS SINCAL and IPSA (the Barry Island paper's own validation, not rerun)"]
+  not_independent:
+  - "pandapower derives from PYPOWER/MATPOWER: it never counts as independent of MATPOWER"
+  - "iescore M2 and M3 share the model and its assembly: label same_model_family"
+  - "Honglin main.m (D1) implements the same heat model: label same_model_private"
+  - "wgu HS1, the PaperDT workbook and the SolUtil workbook all derive from Liu's Barry Island network (critic gap G2)"
+
+cases:
+- case_id: honglin_d1/heat
+  file: cases/reference/honglin_d1/honglin_d1_heat.json
+  data_status: in_repo
+  public: false
+  counts_for_public_crosscheck: false
+  label: same_model_private
+  carriers: [heat]
+  independent_loops: 1
+  conventions:
+    friction_law: colebrook_white_clamond
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: fixed_To
+    constants_source: case_file
+    units: "kg/s, degC (K for differences), MW, m, mm; 1-based node and pipe numbers of E37G1H37data.m; the constants (Ta, Ts, To, cp, rho, nu, g) are the private case file's model.heat values, not repeated in this Apache file"
+  inferred_constants: []
+  friction_insensitive: ["the 46 tree-pipe flows (mass balance; coupled to friction only through the load temperatures, 1.5e-4 K apart under the native law)", "slack heat power"]
+  friction_sensitive: ["the 12 loop-pipe flows (0.0363 kg/s apart under the native Shifrinson law)", "pressures"]
+  gates:
+  - gate_id: D1-A-M2
+    tier: A
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_private
+    report_only: false
+    compared: "S6 engine M2 (iescore_M2_tight) with the opt-in Colebrook/Clamond friction law at the case file's constants (model.heat nu, rho and the pipes' roughness; laminar 64/Re < 2300, linear 2300-4000) vs polished_root_clamond"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: stricter, reason: "absolute 1e-9 kg/s instead of 1e-9 max(1, |m|) (D1 flows reach several hundred kg/s), as in the critic's step-3 acceptance and the Honglin scout's proposal"}
+    informed_by_scouting: true
+    scouting_seen: "scouting: M2 3.9e-11 kg/s, 2.0e-12 K (frozen K and Colebrook fixed point), M2 tight 3.4e-13; engine round: M2 tight with Picard 5.4e-12 kg/s, 5.7e-14 K (Ts), 2.8e-13 K (Tr), 5.7e-14 MW (eng/d1_numbers.json)"
+  - gate_id: D1-A-M3
+    tier: A
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_private
+    report_only: false
+    compared: "S6 engine M3 (iescore_M3) with the same friction option vs polished_root_clamond"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M3]
+    tier_rule_exception: {direction: stricter, reason: "absolute 1e-9 kg/s instead of 1e-9 max(1, |m|)"}
+    informed_by_scouting: true
+    scouting_seen: "scouting: M3 2.1-2.3e-12 kg/s, 5.7e-14 K; engine round: M3 with Picard 1.7e-12 kg/s, 7.1e-14 K (Ts), 4.3e-14 K (Tr), 0 MW (eng/d1_numbers.json)"
+  - gate_id: D1-A-FROZENK
+    tier: A
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_private
+    report_only: false
+    compared: "S6 engine M2 (iescore_M2_tight) with the per-pipe K fixed to K_frozen_Pa_s2_kg2 of the case file (friction law removed from the comparison) vs polished_root_clamond"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: stricter, reason: "absolute 1e-9 kg/s instead of 1e-9 max(1, |m|)"}
+    informed_by_scouting: true
+    scouting_seen: "frozen-K M2 3.88e-11 kg/s, 2.0e-12 K"
+    note: "passes even with a wrong Colebrook implementation, so it never replaces D1-A-M2 (Honglin scout risk)"
+  - gate_id: D1-NEG
+    tier: A
+    stage: S6a
+    kind: negative_control
+    label: same_model_private
+    report_only: false
+    compared: "S6 engine M2 with the native Shifrinson law (lambda = 0.11 (k/D)^0.25, alpha 0) vs polished_root_clamond: the maximum flow difference over all pipes must be at least min_abs (gate level, gate_passes; the tree-pipe flows alone differ far less)"
+    states: all
+    quantities: [heat_m_kg_s]
+    tolerances:
+      heat_m_kg_s: {min_abs: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "native law misses by 0.0363 kg/s on a loop pipe (scouting and engine round)"
+  - gate_id: D1-R-TOTALS
+    tier: A
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_private
+    report_only: true
+    compared: "source power, load and losses of the exported X1 state (report only)"
+    states: all
+    quantities: [heat_slack_nodal_MW, heat_total_loss_MW]
+    tolerances:
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+      heat_total_loss_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: false
+
+- case_id: barry_liu2016/paper
+  file: cases/benchmarks/barry_liu2016/barry_liu2016_paper.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat, electric]
+  independent_loops: 1
+  conventions:
+    friction_law: not_published
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: mix
+    Ta_C: 10.0
+    cp_J_kgK: 4182.0
+    rho_kg_m3: null
+    units: "kg/s, degC, MWth / MWe, m, mm, W/(m K); paper node and pipe numbers (1-based); electric 1 MVA base, 11 kV"
+  inferred_constants:
+  - {name: Ta_C, value: 10.0, evidence: "[W] not in the paper; PaperDT workbook 'Outdoor Temp.' 10; slack heat fit 10.07 +/- 0.03, supply fit 10.37 (benchmarks_barry/json/thermalnet_check.json)"}
+  - {name: local_loss_alpha_dimless, value: 0.0, evidence: "[S] Eq. 3 has no local-loss factor"}
+  - {name: rho_kg_m3, value: 977.8, evidence: "[S] water near 70 degC; only for run setting frozen_K_barry"}
+  - {name: nu_m2_s, value: 4.13e-7, evidence: "[S] physical kinematic viscosity near 70 degC; only for frozen_K_barry; NOT the fitted 2.9e-7"}
+  - {name: transformer_z_pu, value: 0.012, evidence: "[S] 18 % on 15 MVA, X/R 15, on the 1 MVA base (r 7.98e-4, x 0.01197 p.u.)"}
+  - {name: pump_power_MW, value: 0.0, evidence: "[S] Pp of Eq. 20 is never given"}
+  friction_insensitive: ["slack heat (Source 2)", "total heat loss", "reversed-pipe set {6, 24, 27}", "tree flows p1 and p4", "electric slack power"]
+  friction_sensitive: ["the ten loop flows p6, p10, p12, p13, p18, p21, p24, p27, p30, p31 (0.019 kg/s Altshul vs 0.0023 kg/s Colebrook offset)", "route temperatures (through the loop split; also Ta-sensitive)"]
+  friction_sensitive_quantities:
+  - {quantity: heat_m_kg_s, elements: loop_pipes}
+  - {quantity: heat_Ts_K, elements: all}
+  - {quantity: heat_Tr_K, elements: all}
+  - {quantity: heat_p_rel_Pa, elements: all}
+  gates:
+  - gate_id: BARRY-C-SLACK
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine, SINCAL heat-only state, slack heat of node 1 vs Fig. 12(a) 0.8099 MWth"
+    states: [sincal_heat_only]
+    quantities: [heat_slack_nodal_MW]
+    tolerances:
+      heat_slack_nodal_MW: {abs: 1.0e-3, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "slack 0.81004 vs 0.8099 MW with Ta = 10, the inferred ambient temperature that the scouting fitted to this slack heat (10.07 +/- 0.03); d(slack)/dTa about -2e-3 MW/K"
+  - gate_id: BARRY-C-LOSS
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "total heat loss vs 1.0553 + 0.8099 + 0.3797 - 2.164 = 0.0809 MW"
+    states: [sincal_heat_only]
+    quantities: [heat_total_loss_MW]
+    tolerances:
+      heat_total_loss_MW: {abs: 1.0e-3, half_unit_last_digit: 6.5e-4, authors_eps: 1.0e-3, note: "half units of the four printed terms added (3 x 5e-5 + 5e-4; the answer set's half_unit_last_digit)"}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "loss 0.0810 vs 0.0809 MW with the fitted Ta = 10"
+  - gate_id: BARRY-C-REVERSED
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "set of pipes flowing against the Table 4 orientation vs {6, 24, 27}"
+    states: [sincal_heat_only]
+    quantities: [heat_reversed_pipe_set]
+    tolerances:
+      heat_reversed_pipe_set: {exact: true}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "reversed set {6, 24, 27} reproduced (Altshul and Colebrook laws)"
+  - gate_id: BARRY-C-TREE
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "tree flows p1 (4.7977) and p4 (3.2708 kg/s) vs Fig. 12(c)"
+    states: [sincal_heat_only]
+    quantities: [heat_m_kg_s]
+    elements: non_loop_pipes
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-3, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "tree flows within 5e-4 kg/s with Ta = 10"
+  - gate_id: BARRY-C-LOOP
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    compared: "the ten loop flows of Fig. 12(c) (friction-sensitive; the friction law is not published)"
+    states: [sincal_heat_only]
+    quantities: [heat_m_kg_s]
+    elements: loop_pipes
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-3, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "0.019 kg/s with the Altshul rough limit, 0.0023 kg/s with Colebrook nu 4.13e-7, 0.0005 kg/s with the fitted nu 2.9e-7"
+  - gate_id: BARRY-C-T-ROUTE
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    compared: "Fig. 12(d) route supply and return temperatures (digitized; Ta inferred; node-1 return contradicts the paper's own numbers)"
+    states: [sincal_heat_only]
+    quantities: [heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-3, half_unit_last_digit: 6.4e-5, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 1.0e-3, half_unit_last_digit: 9.0e-6, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "supply within 0.0096 K (Altshul, Ta 10); return within 0.0018 K except node 1 (+0.0425 K)"
+  - gate_id: BARRY-C-EL-IPSA
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "electric-only IPSA state: slack P at bus ix vs 0.8118 MWe"
+    states: [ipsa_electric_only]
+    quantities: [el_slack_P_MW]
+    tolerances:
+      el_slack_P_MW: {abs: 1.0e-3, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    run_settings: [iescore_electric_tight_floor]
+    note: "policy_v3: the engine runs at iescore_electric_tight_floor, tol_eff = max(1e-12, 10 eps S_el) = 3.3129e-11 p.u. on this case (S_el = 1.4920e4 p.u. on the 1 MVA base), because 1e-12 p.u. lies below the double-precision floor of its power mismatch; the gate runs no external code, so external_tight_floor is not registered on it. The Tier C bound is version 2's"
+    informed_by_scouting: true
+    informed_aspects: [tolerances, report_only, run_setting]
+    scouting_seen: "electric slack 0.811825 vs 0.8118 MW (transformer impedance inferred); version 3: the run setting was chosen with this gate's version-2 S6a-2b record in view (the engine at iescore_electric_tight did not converge and left slack Pg at its input 0, |0 - 0.8118| = 0.8118 MW against 1e-3; the external codes' converged slack P 0.8118250 MW lies 2.5e-5 MW from the published value) and with the engine-only probe at tol_eff (converged in 5 iterations, no slack P read); its tolerance and report-only status were informed before version 1 and are version 2's"
+  - gate_id: BARRY-C-COUPLED
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    scope: optional_step9
+    compared: "islanded combined power flow (P1, Phi1, P2, Phi2, Phi3) vs Fig. 12(a); generic coupling is not declared in S6 scope by this policy (critic step 9)"
+    states: [islanded_coupled_power_flow]
+    quantities: [el_P_MW, heat_source_MW]
+    tolerances:
+      el_P_MW: {abs: 1.0e-4, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+      heat_source_MW: {abs: 1.0e-4, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    tier_rule_exception: {direction: stricter, reason: "critic step 9 acceptance: within 1e-4 MW of the published 4-digit values, tighter than the Tier C rule value 1e-3"}
+    run_settings: [iescore_M2_tight, iescore_electric_tight]
+    informed_by_scouting: true
+    scouting_seen: "the barry scout's ad-hoc outer loop reached 6.2e-5 MW (margin 1.6x); the critic's 1e-4 was written with that value in view"
+  - gate_id: BARRY-R-ITER
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    compared: "iteration counts 33/14 (power flow) and 43/15 (optimal dispatch): not comparable across methods"
+    states: [islanded_coupled_power_flow]
+    quantities: [iterations]
+    tolerances:
+      iterations: {exact: true}
+    run_settings: [iescore_M2_tight, iescore_electric_tight]
+    informed_by_scouting: false
+  - gate_id: BARRY-R-OPF
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    scope: out_of_scope
+    compared: "optimal dispatch of Fig. 12(b) (S6 covers power flow only)"
+    states: [optimal_dispatch]
+    quantities: [dispatch]
+    tolerances:
+      dispatch: {abs: 1.0e-3, half_unit_last_digit: 5.0e-5, authors_eps: 1.0e-3}
+    informed_by_scouting: false
+  - gate_id: BARRY-A-FROZENK-TESPY
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine (iescore_M2_tight) vs TESPy (run setting tespy) on the SINCAL heat-only state, both with the same per-pipe K (frozen_K_barry), U = lambda / (pi D), Ta 10, load_return mix"
+    states: [sincal_heat_only]
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight, frozen_K_barry]
+    informed_by_scouting: true
+    scouting_seen: "on the SolUtil workbook variant (not this configuration) iescore vs TESPy 1.0e-11 kg/s, 2.6e-13 K; nu 4.13e-7 chosen as the physical value after the friction sweep"
+  - gate_id: BARRY-A-FROZENK-SOLUTIL
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil (solutil_polish), same frozen K (Gu-group lineage: does not satisfy SO-1)"
+    states: [sincal_heat_only]
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, solutil_polish, external_tight, frozen_K_barry]
+    informed_by_scouting: true
+    scouting_seen: "SolUtil workbook variant: iescore vs SolUtil polished 1.0e-11 kg/s, 2.4e-13 K, 1.7e-12 MW"
+  - gate_id: BARRY-R-OWNLAW
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: true
+    compared: "each code with its own friction law (different laws: report only)"
+    states: [sincal_heat_only]
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, solutil_polish, external_tight]
+    informed_by_scouting: false
+  - gate_id: BARRY-A-EL-MATPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs MATPOWER runpf on the IPSA state converted to MATPOWER arrays (one shared conversion, recorded with its sha256)"
+    states: [ipsa_electric_only]
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight_floor, matpower_runpf, external_tight_floor]
+    note: "policy_v3: the engine runs at iescore_electric_tight_floor and MATPOWER at pf.tol = tol_eff (external_tight_floor), tol_eff = max(1e-12, 10 eps S_el) = 3.3129e-11 p.u. on this case (S_el = 1.4920e4 p.u. on the 1 MVA base): 1e-12 p.u. lies below the double-precision floor of the power mismatch here (about eps S_el = 3.3e-12 p.u.). Engine and external code share S_el (the same case data); the bounds are version 2's"
+    informed_by_scouting: true
+    informed_aspects: [run_setting]
+    scouting_seen: "the version-3 run settings were chosen with this gate's version-2 S6a-2b record in view (seen_before_registration): the engine at iescore_electric_tight did not converge (30 iterations, 1.07e-12 p.u. on ef-ts, 1.33e-12 on k4080-ts) and left its generator powers at their inputs, so slack P and PV Q failed by 0.812 MW and 3.24 Mvar while Vm (1.33e-15 p.u.) and Va 5.96e-13 deg passed; MATPOWER runpf 5 iterations, re-evaluated mismatch 6.9e-13 p.u. (7 iterations and 1.21e-12 p.u. on k4080-ts); eps * S_el = 3.3e-12 p.u. on this 1 MVA-base case. Engine only and external only at the floor (nothing compared): the engine at tol_eff 3.3129e-11 p.u. converges in 5 iterations; runpf at pf.tol = tol_eff 5 iterations, 6.9e-13 p.u.. The tolerances, quantities and states are version 2's Tier A defaults (informed_aspects: run_setting)"
+  - gate_id: BARRY-A-EL-PANDAPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs pandapower on the same converted IPSA state (not independent of MATPOWER)"
+    states: [ipsa_electric_only]
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight_floor, pandapower, external_tight_floor]
+    note: "policy_v3: the engine runs at iescore_electric_tight_floor and pandapower at tolerance_mva = tol_eff (its per-unit mismatch) (external_tight_floor), tol_eff = max(1e-12, 10 eps S_el) = 3.3129e-11 p.u. on this case (S_el = 1.4920e4 p.u. on the 1 MVA base): 1e-12 p.u. lies below the double-precision floor of the power mismatch here (about eps S_el = 3.3e-12 p.u.). Engine and external code share S_el (the same case data); the bounds are version 2's"
+    informed_by_scouting: true
+    informed_aspects: [run_setting]
+    scouting_seen: "the version-3 run settings were chosen with this gate's version-2 S6a-2b record in view (seen_before_registration): the engine at iescore_electric_tight did not converge (30 iterations, 1.07e-12 p.u. on ef-ts, 1.33e-12 on k4080-ts) and left its generator powers at their inputs, so slack P and PV Q failed by 0.812 MW and 3.24 Mvar while Vm (1.33e-15 p.u.) and Va 6.96e-13 deg passed; pandapower 11 iterations at tolerance_mva 1e-12 (17 on k4080-ts); eps * S_el = 3.3e-12 p.u. on this 1 MVA-base case. Engine only and external only at the floor (nothing compared): the engine at tol_eff 3.3129e-11 p.u. converges in 5 iterations; pandapower at tolerance_mva = tol_eff (= tol_eff * baseMVA on this 1 MVA base) 5 iterations, 1.6e-12 p.u.. The tolerances, quantities and states are version 2's Tier A defaults (informed_aspects: run_setting)"
+  - gate_id: BARRY-A-EL-INDEP
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs ANDES or VeraGrid (independent Newton-Raphson) on the same converted IPSA state"
+    states: [ipsa_electric_only]
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight_floor, independent_nr, external_tight_floor]
+    note: "policy_v3: the engine runs at iescore_electric_tight_floor and ANDES with its mismatch <= tol_eff (external_tight_floor), tol_eff = max(1e-12, 10 eps S_el) = 3.3129e-11 p.u. on this case (S_el = 1.4920e4 p.u. on the 1 MVA base): 1e-12 p.u. lies below the double-precision floor of the power mismatch here (about eps S_el = 3.3e-12 p.u.). Engine and external code share S_el (the same case data); the bounds are version 2's"
+    informed_by_scouting: true
+    informed_aspects: [run_setting]
+    scouting_seen: "the version-3 run settings were chosen with this gate's version-2 S6a-2b record in view (seen_before_registration): the engine at iescore_electric_tight did not converge (30 iterations, 1.07e-12 p.u. on ef-ts, 1.33e-12 on k4080-ts) and left its generator powers at their inputs, so slack P and PV Q failed by 0.812 MW and 3.24 Mvar while Vm (1.33e-15 p.u.) and Va 7.25e-13 deg passed; ANDES 2.0.0 residual 4.5e-13 (the MATPOWER-defined mismatch at its solution 1.5e-12); eps * S_el = 3.3e-12 p.u. on this 1 MVA-base case. Engine only and external only at the floor (nothing compared): the engine at tol_eff 3.3129e-11 p.u. converges in 5 iterations; ANDES at tol = tol_eff 5 iterations, 2.1e-12 p.u.. The tolerances, quantities and states are version 2's Tier A defaults (informed_aspects: run_setting)"
+
+- case_id: barry_solutil/test_workbook
+  file: cases/benchmarks/barry_solutil/barry_solutil_test_workbook.json
+  data_status: in_repo
+  data_source: "imported by policy_v2 (2026-10-26): the SolUtil 0.1.0 wheel (PyPI 'SolUtil', MIT, Copyright (c) 2024 Ruizhi Yu; the workbook equals rzyu45/SolUtil commit cfe3f09) SolUtil/energyflow/test/test_dhs_flow/BarryIsland.xlsx, sha256 448b9d7b5ad6e632239fa24f71e3863346b61eb3505566cdbc41efb6308fe662 (= the hash policy_v1 registered = the wheel's RECORD entry), copied read-only from env ai4r-ies-xval on k4080-ts (design_claude_2026-10-25/experiments/s6_xval/import_v2/MANIFEST.json), with its 4x diameters and per-node load factors exactly as shipped (each node's phi times its load_fac, as SolUtil's own test does, the two fixed-power sources included). The load factors are 0.778766-9.769412: policy_v1's description 'per-node load factors 4.1-5.8' was a misreading (the range of the first three entries); the workbook with the registered sha256 holds these values, and the data are unchanged. The per-pipe K is SolUtil's own (its parser load_hs run on the server, nothing solved; re-derived by the converter from the workbook with SolUtil's formulas and constants to 0 relative difference) and is given unchanged to every code (shared input, R8; sha256 of the K vector in the case file's evidence). The workbook's bench sheets are SolUtil's own output and are the report-only answer set of BARRYSU-R-BENCH. Converter cases/s6/tools/build_s6_benchmarks.py barry_solutil (its sha256 in the case file); RELEASE_LICENSING item s6-benchmark-barry-solutil (MIT AND CC-BY-4.0, keep_notice, removable)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [heat]
+  independent_loops: 1
+  conventions:
+    friction_law: colebrook_white
+    regulation: hydraulic_solve
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: mix
+    Ta_C: 10.0
+    cp_J_kgK: 4182.0
+    rho_kg_m3: null
+    units: "kg/s, degC, MW, m, mm, W/(m K) per metre of pipe; K in Pa/(kg/s)^2 (K_frozen_Pa_s2_kg2 = SolUtil's head K times its rho g); 0-based node and pipe idx of the workbook. Friction: one K per pipe frozen by SolUtil (Colebrook-White by Clamond's algorithm at the workbook's initial flows) and used unchanged by every code; heat loss exp(-lambda L / (cp |m|)); load return 'mix'; no supply inflow at the slack or the sources; rho null because no gate needs it (SolUtil's density and g are the case file's constants density_kg_m3 and g_m_s2, for a code working in head units)"
+  inferred_constants: []
+  friction_insensitive: ["tree flows (mass balance)", "slack power"]
+  friction_sensitive: ["the ten loop flows (1 loop); every code gets SolUtil's frozen K, so the law is identical"]
+  gates:
+  - gate_id: BARRYSU-A-TESPY
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine (iescore_M2_tight) vs TESPy on the SolUtil Barry variant with the same frozen K (critic step 4(b))"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: true
+    scouting_seen: "xsolvers: TESPy pin vs iescore 1.0e-11 kg/s, 2.6e-13 K, 1.7e-12 MW"
+  - gate_id: BARRYSU-A-SOLUTIL
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil polished (solutil_polish) on its own Barry variant (Gu-group lineage: satisfies no public sign-off item)"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, solutil_polish, external_tight]
+    informed_by_scouting: true
+    scouting_seen: "xsolvers: SolUtil polished vs iescore 1.0e-11 kg/s, 2.4e-13 K, 1.7e-12 MW"
+  - gate_id: BARRYSU-B-SOLUTIL-SHIPPED
+    tier: B
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil run() as shipped on its own Barry variant"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-4}
+      heat_Ts_K: {abs: 1.0e-4}
+      heat_Tr_K: {abs: 1.0e-4}
+    run_settings: [iescore_M2_tight, solutil_shipped]
+    informed_by_scouting: true
+    scouting_seen: "xsolvers: shipped SolUtil vs iescore 4.2e-5 kg/s, 9.1e-6 K"
+  - gate_id: BARRYSU-R-BENCH
+    tier: B
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: true
+    compared: "S6 engine (iescore_M2_tight) with SolUtil's frozen K vs the workbook's stored bench sheets (run setting solutil_bench_sheet: SolUtil's own regression output at its shipped stop, 6 decimals, not re-run; Gu-group lineage): report only, never deciding (R4)"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-4}
+      heat_Ts_K: {abs: 1.0e-4}
+      heat_Tr_K: {abs: 1.0e-4}
+      heat_slack_nodal_MW: {abs: 1.0e-4}
+    run_settings: [iescore_M2_tight, solutil_bench_sheet]
+    informed_by_scouting: true
+    scouting_seen: "xsolvers (before policy_v1): iescore vs these bench sheets 4.2e-5 kg/s, 8.9e-6 K (Ts), 4.9e-7 K (Tr), 7.2e-6 MW; shipped SolUtil vs the bench sheets 4.9e-7 kg/s (out/barry/xcheck_barry_island.json)"
+
+- case_id: wgu101/HS1
+  file: cases/benchmarks/wgu101/wgu101_hs1.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat]
+  independent_loops: 1
+  conventions:
+    friction_law: not_used_prescribed_flows
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: computed_from_prescribed_flow
+    regulation: quality_prescribed_pipe_flows
+    Ta_C: 0.0
+    cp_J_kgK: 4182.0
+    rho_kg_m3: null
+    units: "kg/s, degC, MW, m, m K/W (R); 1-based numbers of the HS1 sheets"
+  inferred_constants:
+  - {name: Ta_C, value: 0.0, evidence: "[R] only Ta = 0 reproduces HS2 to 1e-13 K (scouting verify_steady.py); paper eq. 21 relative to ambient"}
+  - {name: cp_J_kgK, value: 4182.0, evidence: "[R] implied by every published load to 1e-13 K (build_s6_benchmarks.py)"}
+  - {name: R_column_unit_mK_W, value: null, evidence: "[R] 'lamda' read as a thermal resistance (eq. 25); as a conductance it misses by 36 K"}
+  friction_insensitive: ["every quantity: flows are prescribed (quality regulation)"]
+  friction_sensitive: []
+  gates:
+  - gate_id: WGU-HS1-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    signoff_eligible: false
+    signoff_note: "looser than the Tier C rule and chosen with the scouting values in view: weak evidence"
+    compared: "S6 engine (quality-regulation mode, prescribed pipe flows) vs published Model2 Ts/Tr at sources and loads and the type-I source power, all 5 states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 0.03, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 0.03, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_slack_nodal_MW: {abs: 3.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: looser, reason: "the authors' eps (1e-3 degC) bounds the last decoupled increment, not the error: the published HS1/HS3 values sit up to 0.0096 K (HS1) / 0.0258 K (HS3) from the exact solution, so the rule value would fail a correct engine. The critic's 0.03 K / 3e-3 MW is post hoc; this gate is weak evidence and satisfies no sign-off item. The decisive HS1 gate is WGU-HS1-A-EXACT."}
+    informed_by_scouting: true
+    scouting_seen: "HS1 9.6e-3 K, 3.3e-4 MW (exact re-solve vs published)"
+  - gate_id: WGU-HS1-C-COND
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    signoff_eligible: false
+    signoff_note: "conditional gate designed after the scouting values were seen (0.5 % margin on HS3): still run and must pass (R5), but satisfies no sign-off item"
+    compared: "conditional check: type-II source Ts pinned to the published values, all other published Ts/Tr"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 1.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "<= 9.2e-4 K (HS1), 9.95e-4 K (HS3): the rule value leaves a margin of 0.5 % on HS3; with prescribed flows and pinned Ts the computation is a deterministic forward solve, so a correct engine reproduces that number"
+  - gate_id: WGU-HS1-A-EXACT
+    tier: A
+    stage: S6b
+    kind: vs_exact_resolve
+    label: vs_exact_resolve
+    report_only: false
+    compared: "S6 engine vs the evaluator's exact re-solve (verify_steady.py-style, evaluator/ only) of the same declared law, all states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: false
+  - gate_id: WGU-HS1-A-TESPY
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs TESPy with fixed mass flows (prescribed HS1 pipe flows), same law, all states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/HS2
+  file: cases/benchmarks/wgu101/wgu101_hs2.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat]
+  independent_loops: 0
+  conventions:
+    friction_law: not_used_prescribed_flows
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: computed_from_prescribed_flow
+    regulation: quality_prescribed_node_withdrawals
+    Ta_C: 0.0
+    cp_J_kgK: 4182.0
+    rho_kg_m3: null
+    units: "kg/s, degC, MW, m, m K/W (R); 1-based numbers of the HS2 sheets"
+  inferred_constants:
+  - {name: Ta_C, value: 0.0, evidence: "[R] only Ta = 0 reproduces HS2 to 1e-13 K"}
+  - {name: cp_J_kgK, value: 4182.0, evidence: "[R] implied by every published load"}
+  - {name: R_column_unit_mK_W, value: null, evidence: "[R] HS2 has lamda = 1 everywhere, so resistance and conductance coincide here"}
+  friction_insensitive: ["every quantity: tree with prescribed node withdrawals"]
+  friction_sensitive: []
+  gates:
+  - gate_id: WGU-HS2-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine (quality-regulation mode, prescribed withdrawals) vs published Model2 Ts/Tr and the type-I source power, all 11 states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 1.0e-9, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_slack_nodal_MW: {abs: 1.0e-9, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: stricter, reason: "values printed at full double precision and shown to be an exact solution of the declared law (1.3e-13 K); the critic's step-3 acceptance gates HS2 at 1e-9"}
+    informed_by_scouting: true
+    scouting_seen: "1.3e-13 K, 7.8e-14 MW"
+  - gate_id: WGU-HS2-A-TESPY
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs TESPy with fixed mass flows, all states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/HS3
+  file: cases/benchmarks/wgu101/wgu101_hs3.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat]
+  independent_loops: 0
+  conventions:
+    friction_law: not_used_prescribed_flows
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: computed_from_prescribed_flow
+    regulation: quality_prescribed_node_withdrawals
+    Ta_C: 0.0
+    cp_J_kgK: 4182.0
+    rho_kg_m3: null
+    units: "kg/s, degC, MW, m, m K/W (R); 1-based numbers of the HS3 sheets"
+  inferred_constants:
+  - {name: Ta_C, value: 0.0, evidence: "[R] as HS2; HS3 best fit resistance law with Ta = 0"}
+  - {name: cp_J_kgK, value: 4182.0, evidence: "[R] implied by every published load"}
+  - {name: R_column_unit_mK_W, value: null, evidence: "[R] thermal resistance (eq. 25)"}
+  friction_insensitive: ["every quantity: tree with prescribed node withdrawals"]
+  friction_sensitive: []
+  gates:
+  - gate_id: WGU-HS3-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    signoff_eligible: false
+    signoff_note: "looser than the Tier C rule and chosen with the scouting values in view: weak evidence"
+    compared: "S6 engine vs published Model2 Ts/Tr and the type-I source power, all 4 states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 0.03, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 0.03, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_slack_nodal_MW: {abs: 3.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: looser, reason: "as WGU-HS1-C: the published values carry the authors' stopping error (0.0258 K, 2.2e-3 MW from the exact solution); post hoc, weak, satisfies no sign-off item"}
+    informed_by_scouting: true
+    scouting_seen: "2.58e-2 K, 2.2e-3 MW"
+  - gate_id: WGU-HS3-C-COND
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    signoff_eligible: false
+    signoff_note: "conditional gate designed after the scouting values were seen (0.5 % margin): still run and must pass (R5), but satisfies no sign-off item"
+    compared: "conditional check: type-II source Ts pinned to the published values, all other published Ts/Tr"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+      heat_Tr_K: {abs: 1.0e-3, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "9.95e-4 K (margin 0.5 %)"
+  - gate_id: WGU-HS3-A-EXACT
+    tier: A
+    stage: S6b
+    kind: vs_exact_resolve
+    label: vs_exact_resolve
+    report_only: false
+    compared: "S6 engine vs the evaluator's exact re-solve, all states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: false
+  - gate_id: WGU-HS3-A-TESPY
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs TESPy with fixed mass flows, all states"
+    states: all
+    quantities: [heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/GS1
+  file: cases/benchmarks/wgu101/wgu101_gs1.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [gas]
+  independent_loops: 1
+  conventions:
+    friction_law: constant_darcy
+    pipe_law: "(r_f p_f)^2 - p_t^2 = lambda c^2 L q|q| / (D S^2) with r_f the compression ratio of the pipe's fnode, lambda 0.03, c 340 m/s; fixed-pressure nodes 1 and 2, compressors at 4 and 7"
+    units: "MPa, kg/s, m"
+  inferred_constants:
+  - {name: sound_speed_m_s, value: 340.0, evidence: "[R] implied by every Model6 pipe (339.9999986-340.0000003); stored nowhere"}
+  friction_insensitive: ["withdrawals at the fixed-pressure sources (total mass balance)"]
+  friction_sensitive: ["pressures", "the loop flows (1 loop)"]
+  gates:
+  - gate_id: WGU-GS1-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine (gas mode with several fixed-pressure nodes, nodal compressors, constant lambda) vs published Model6 node p, withdrawals and pipe flows, all states"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8, half_unit_last_digit: 1.0e-15, authors_eps: 1.0e-3}
+      gas_q_kg_s: {abs: 1.0e-7, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_gas_tight]
+    tier_rule_exception: {direction: stricter, reason: "values printed at full double precision and reproduced by an independent Newton solve far below the authors' eps; the critic's step-3 acceptance gates them at 1e-8 MPa / 1e-7 kg/s"}
+    informed_by_scouting: true
+    scouting_seen: "1.5e-10 MPa, 6.2e-9 kg/s (margin >= 16x)"
+  - gate_id: WGU-GS1-A-PANDAPIPES
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs pandapipes on the same JSON (laws made identical: constant lambda, Z R T / M = 340^2); if pandapipes cannot express constant lambda exactly, the fallback applies and the gate does NOT count as Tier A"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "pandapipes cannot represent the declared law exactly (recorded with the reason)", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, pandapipes, external_tight]
+    informed_by_scouting: false
+  - gate_id: WGU-GS1-A-SOLUTIL
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil GasFlow on the same JSON (critic step 5; Gu-group lineage: satisfies no public sign-off item); if SolUtil cannot express the declared law exactly, the fallback applies"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "SolUtil GasFlow cannot represent the declared law exactly (recorded with the reason)", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, solutil_gasflow, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/GS2
+  file: cases/benchmarks/wgu101/wgu101_gs2.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [gas]
+  independent_loops: 1
+  conventions:
+    friction_law: constant_darcy
+    pipe_law: "as GS1; fixed-pressure nodes 1 and 20, compressors at 19 and 23"
+    units: "MPa, kg/s, m"
+  inferred_constants:
+  - {name: sound_speed_m_s, value: 340.0, evidence: "[R] implied by every Model6 pipe"}
+  friction_insensitive: ["withdrawals at the fixed-pressure sources"]
+  friction_sensitive: ["pressures", "the loop flows (1 loop)"]
+  gates:
+  - gate_id: WGU-GS2-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine vs published Model6, all states"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8, half_unit_last_digit: 1.0e-15, authors_eps: 1.0e-3}
+      gas_q_kg_s: {abs: 1.0e-7, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_gas_tight]
+    tier_rule_exception: {direction: stricter, reason: "as WGU-GS1-C"}
+    informed_by_scouting: true
+    scouting_seen: "2.8e-11 MPa, 4.1e-9 kg/s"
+  - gate_id: WGU-GS2-A-PANDAPIPES
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs pandapipes, as WGU-GS1-A-PANDAPIPES"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "as WGU-GS1-A-PANDAPIPES", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, pandapipes, external_tight]
+    informed_by_scouting: false
+  - gate_id: WGU-GS2-A-SOLUTIL
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil GasFlow, as WGU-GS1-A-SOLUTIL"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "as WGU-GS1-A-SOLUTIL", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, solutil_gasflow, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/GS3
+  file: cases/benchmarks/wgu101/wgu101_gs3.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [gas]
+  independent_loops: 0
+  conventions:
+    friction_law: constant_darcy
+    pipe_law: "as GS1; tree; fixed-pressure nodes 1, 20 and 79, compressor at 84; L from the first 'Length (m)' column"
+    units: "MPa, kg/s, m"
+  inferred_constants:
+  - {name: sound_speed_m_s, value: 340.0, evidence: "[R] implied by every Model6 pipe with column E lengths (column G implies up to 1075 m/s)"}
+  friction_insensitive: ["withdrawals at the fixed-pressure sources", "flows on branches that hold no fixed-pressure node downstream"]
+  friction_sensitive: ["pressures", "the split between the three fixed-pressure sources"]
+  gates:
+  - gate_id: WGU-GS3-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine vs published Model6, all states"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8, half_unit_last_digit: 1.0e-15, authors_eps: 1.0e-3}
+      gas_q_kg_s: {abs: 1.0e-7, half_unit_last_digit: 1.0e-13, authors_eps: 1.0e-3}
+    run_settings: [iescore_gas_tight]
+    tier_rule_exception: {direction: stricter, reason: "as WGU-GS1-C"}
+    informed_by_scouting: true
+    scouting_seen: "1.6e-12 MPa, 2.8e-10 kg/s"
+  - gate_id: WGU-GS3-A-PANDAPIPES
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs pandapipes, as WGU-GS1-A-PANDAPIPES"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "as WGU-GS1-A-PANDAPIPES", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, pandapipes, external_tight]
+    informed_by_scouting: false
+  - gate_id: WGU-GS3-A-SOLUTIL
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs SolUtil GasFlow, as WGU-GS1-A-SOLUTIL"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    fallback: {condition: "as WGU-GS1-A-SOLUTIL", tolerances: {gas_p_MPa: {rel: 1.0e-6}, gas_q_kg_s: {rel: 1.0e-6}}, counts_as_tier: none}
+    run_settings: [iescore_gas_tight, solutil_gasflow, external_tight]
+    informed_by_scouting: false
+
+- case_id: wgu101/PS118
+  file: cases/benchmarks/wgu101/wgu101_ps118.json
+  data_status: in_repo
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [electric]
+  independent_loops: null
+  conventions:
+    formulation: "MATPOWER case format 2, AC power flow, baseMVA 100 (inferred), no Q limits"
+    units: "MATPOWER units (MW, Mvar, p.u., degrees, kV)"
+  inferred_constants:
+  - {name: base_MVA, value: 100.0, evidence: "[S] not stated in the workbook; IEEE 118-bus / MATPOWER case118 standard"}
+  friction_insensitive: []
+  friction_sensitive: []
+  gates:
+  - gate_id: WGU-PS118-A-MATPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs MATPOWER runpf on this file's data (tap ratio 0 on branches 86-87 and 68-116, unlike MATPOWER 8.1 case118)"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, matpower_runpf]
+    informed_by_scouting: false
+  - gate_id: WGU-PS118-A-PANDAPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs pandapower (not independent of MATPOWER)"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, pandapower]
+    informed_by_scouting: false
+  - gate_id: WGU-PS118-A-INDEP
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs ANDES or VeraGrid (independent Newton-Raphson)"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, independent_nr]
+    informed_by_scouting: false
+
+- case_id: matpower/case9
+  file: iescore/iescore/examples/case9_electric.json
+  data_status: in_repo_elsewhere
+  data_source: "MATPOWER 8.1 data/case9.m as iescore-case v1 JSON (sha256 bd197af9eaef77c723f51cac25b31ec2ac5f2ddbd559ad8cd8da8b4facddbf9d); RELEASE_LICENSING item matpower-case9-data (keep_notice, removable)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [electric]
+  independent_loops: null
+  conventions:
+    formulation: "MATPOWER 8.1 data/case9.m (iescore-case v1 JSON; RELEASE_LICENSING item matpower-case9-data)"
+    units: "MATPOWER units"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: []
+  gates:
+  - gate_id: MP9-A-MATPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs MATPOWER runpf"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, matpower_runpf]
+    informed_by_scouting: false
+  - gate_id: MP9-A-PANDAPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs pandapower (the existing test_pandapower_cross_check_case9; must run, not skip, on at least one server)"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, pandapower]
+    informed_by_scouting: false
+  - gate_id: MP9-A-INDEP
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs ANDES or VeraGrid"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, independent_nr]
+    informed_by_scouting: false
+
+- case_id: matpower/case118
+  file: null
+  data_status: external_package
+  data_source: "MATPOWER 8.1 data/case118.m (pip matpower 8.1.0.2.3.0), sha256 bc2e6f22b4b9e776572885ee4b50e4f4ab2ee0c5577e9126e86d906f14c4b5f7; not copied into the repository"
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [electric]
+  independent_loops: null
+  conventions:
+    formulation: "MATPOWER case format 2 as shipped"
+    units: "MATPOWER units"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: []
+  gates:
+  - gate_id: MP118-A-MATPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs MATPOWER runpf"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, matpower_runpf]
+    informed_by_scouting: false
+  - gate_id: MP118-A-PANDAPOWER
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs pandapower"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, pandapower]
+    informed_by_scouting: false
+  - gate_id: MP118-A-INDEP
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "iescore electric vs ANDES or VeraGrid (independent Newton-Raphson)"
+    states: all
+    quantities: [el_Vm_pu, el_Va_deg, el_slack_P_MW, el_PV_Q_Mvar]
+    tolerances:
+      el_Vm_pu: {abs: 1.0e-10}
+      el_Va_deg: {abs: 1.0e-8}
+      el_slack_P_MW: {abs: 1.0e-8}
+      el_PV_Q_Mvar: {abs: 1.0e-8}
+    run_settings: [iescore_electric_tight, independent_nr]
+    informed_by_scouting: false
+
+- case_id: ies134/abc1_4
+  file: null
+  data_status: in_repo_elsewhere
+  data_source: "legacy Demo (legacy/demo_mef or $IES134_DEMO_DIR) through iescore.ies134 at abc = 1..4, profiles legacy and corrected (load_return fixed_To in legacy, mix in corrected: identical here because every IES134 load is a leaf [R xsolvers]); node demands phi rebuilt independently of iescore (gate IES134-A-PHI)"
+  public: false
+  counts_for_public_crosscheck: false
+  label: code_vs_code_private
+  carriers: [heat]
+  independent_loops: 1
+  conventions:
+    friction_law: shifrinson_rough
+    slack_convention: pin
+    slack_power_definition: nodal
+    load_return: fixed_To
+    Ta_C: -5.0
+    cp_J_kgK: 4186.0
+    rho_kg_m3: 943.0
+    units: "kg/s (t/h in legacy outputs, factor 3.6 * 0.278 in the legacy profile), degC, MW"
+  inferred_constants: []
+  friction_insensitive: ["tree flows", "slack power"]
+  friction_sensitive: ["the loop flows (1 loop); both sides use the same Shifrinson law with alpha 0.3, so the law is identical"]
+  gates:
+  - gate_id: IES134-A-TESPY
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_private
+    report_only: false
+    compared: "S6 engine (iescore_M2_tight) vs TESPy in pin topology (slack holds Ts at N1 despite the 47.32 kg/s supply inflow), abc 1-4, profiles legacy and corrected; the 9-node cold network is compared with the same quantities in cooling mode"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW, heat_slack_enthalpy_exact_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+      heat_slack_enthalpy_exact_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: true
+    scouting_seen: "abc1 9.4e-12 kg/s, 1.2e-12 K, 2.4e-12 MW nodal, 2.3e-12 MW enthalpy-exact (pin); the mix convention would miss by 0.0837 kg/s and 0.030 K; engine round: pin vs TESPy pin 9.9e-12 kg/s, 1.6e-12 K"
+  - gate_id: IES134-A-SOLUTIL
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_private
+    report_only: false
+    compared: "S6 engine vs SolUtil polished with K override and the slack-supply equation replaced by the pin (Gu-group lineage)"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, solutil_polish, external_tight_floor]
+    note: "policy_v3: SolUtil runs at external_tight_floor instead of external_tight: its achieved residual max|F| over its full model is checked against tol_eff = max(1e-12, 10 eps S_h) of each state, S_h the largest sum of absolute term values over SolUtil's own rows at its polished solution (about 3.5e4, row Ts_1; tol_eff about 7.8e-11), because its flow-weighted mixing rows (kg K/s at about 500 kg/s) carry round-off above 1e-12; SolUtil's Newton polish keeps solutil_polish's ite_tol 1e-10. The bounds are version 2's"
+    informed_by_scouting: true
+    informed_aspects: [tolerances, report_only, run_setting]
+    scouting_seen: "abc1 9.35e-12 kg/s, 1.26e-12 K, 2.3e-12 MW; engine round: pin vs SolUtil-adapted 9.9e-12 kg/s, 1.6e-12 K; version 3: the run setting external_tight_floor was chosen with this gate's version-2 S6a-2b run in view (partial: every quantity within its bound, m 1.99e-13 kg/s, Ts 1.42e-13 K, Tr 4.26e-13 K, slack 5.33e-14 MW; SolUtil max|F| 1.82e-12 > 1e-12, 9.1e-13 on corrected/abc1) and with SolUtil alone on the eight states (S_h 3.493e4 to 3.578e4, tol_eff 7.756e-11 to 7.944e-11, max|F| within it on all 8). Version 3 changes only the acceptance of SolUtil's residual (external_tight_floor adds no stopping rule to solutil_polish), so that version-2 run, at iescore_M2_tight, solutil_polish ite_tol 1e-10 and the same head-unit K, is the computation of this gate's version-3 run and previews it; its tolerances and report-only status were informed before version 1 and are version 2's"
+  - gate_id: IES134-B-SOLUTIL-SHIPPED
+    tier: B
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_private
+    report_only: false
+    compared: "S6 engine vs SolUtil run() as shipped (pin adapter)"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-4}
+      heat_Ts_K: {abs: 1.0e-4}
+      heat_Tr_K: {abs: 1.0e-4}
+    run_settings: [iescore_M2_tight, solutil_shipped]
+    informed_by_scouting: true
+    scouting_seen: "shipped SolUtil 3e-5 kg/s continuity on IES134; 4.2e-5 kg/s on Barry Island"
+  - gate_id: IES134-A-PHI
+    tier: A
+    stage: S6a
+    kind: consistency
+    label: code_vs_code_private
+    report_only: false
+    compared: "node heat demands phi rebuilt from nodeH and the device tables without iescore vs iescore's case assembly (critic gap G9, step 4)"
+    states: all
+    quantities: [heat_phi_assembly_MW]
+    tolerances:
+      heat_phi_assembly_MW: {abs: 1.0e-12}
+    informed_by_scouting: false
+
+- case_id: ies134/legacy
+  file: null
+  data_status: in_repo_elsewhere
+  data_source: "abc 1-4: cases/reference/iescore_legacy_abc1-4.json (sha256 8ab2f5482445a2b52ad73c4f03c8d4b6c1b9952e294c15e8796751c30f988faa); season sample: samples.season60 (the 60 timestamps of cases/s6/season_sample_v1.txt: REG30 + the 30 smoke_random members of smoke40, each source file pinned there); report only: samples.smoke_fail10 (the 10 smoke_fail members of smoke40); the other 11 of research/rqa/known_failures_21.txt are not in the sample. Tight Octave legacy states (Tol_ERROR_C/H 1e-9, Tol_ERROR_G 1e-8) for the season sample are to be produced in S6b (the default-tolerance states exist on the servers)."
+  public: false
+  counts_for_public_crosscheck: false
+  label: same_model_family
+  carriers: [heat, gas, electric]
+  independent_loops: 1
+  conventions:
+    friction_law: shifrinson_rough
+    slack_convention: pin
+    slack_power_definition: nodal
+    load_return: fixed_To
+    Ta_C: -5.0
+    cp_J_kgK: 4186.0
+    rho_kg_m3: 943.0
+    pipe_law: "heat and cold: the Shifrinson rough-pipe law (friction_law); gas: the legacy Demo's squared-pressure law with the Altshul friction factor, the legacy Reynolds number Re = rho v d / nu (legacy/demo_mef/MAIN.m:527) and the gauge pressure used in the P^2 law (iescore profile 'legacy', iescore/iescore/gas.py)"
+    units: "legacy outputs: t/h, degC, MW, p.u., kPa (gauge), m3/h; the reference tables also cover the cold and gas networks"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: []
+  gates:
+  - gate_id: IES134-LEG-TIGHT
+    tier: A
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_family
+    report_only: false
+    compared: "S6 engine, profile legacy, topology DEMO, Demo control, vs the tight Octave legacy states abc 1-4: heat and cold at iescore_M2_tight and gas at iescore_gas_tight (tight), and the electric quantities (el_Vm_pu, el_Va_deg and the table's gen_Pg and gen_Qg entries) from the engine's electric solve at iescore_electric_matpower_iterate (run_setting_exception), a same-algorithm iterate check and not a physically tight check, because the electric part of the tight states is the legacy MATPOWER Newton iterate (runpf with its default options; the tight states tightened only Tol_ERROR_C/H/G). The full table test_tolerances.tight of cases/reference/iescore_legacy_abc1-4.json applies (the heat, cold, gas and voltage entries below; its gen_Pg, gen_Qg, CCHP_C, CCHP_E, CCHP_G and GS1_G entries at the table's values). One element exception, taken from that table: gas_f_m3_h is gated at 1e-7 m3/h on every gas pipe except the pipes of the two zero-demand leaves G78 and G87 (test_tolerances.zero_demand_gas_leaves), which are gated at the table's f_pipeG_zero_demand_leaves 1e-6 m3/h, because the legacy tight state itself violates continuity there by 1.6e-7 m3/h (test_tolerances.basis); no other element has an exception (R9)"
+    states: all
+    quantities: [heat_m_t_h, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW, cold_m_t_h, cold_Ts_K, cold_Tr_K, gas_P_kPa, gas_f_m3_h, el_Vm_pu, el_Va_deg]
+    tolerances:
+      heat_m_t_h: {abs: 1.0e-8}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+      cold_m_t_h: {abs: 1.0e-8}
+      cold_Ts_K: {abs: 1.0e-9}
+      cold_Tr_K: {abs: 1.0e-9}
+      gas_P_kPa: {abs: 1.0e-8}
+      gas_f_m3_h: {abs: 1.0e-7, note: "1.0e-6 m3/h on the pipes of the zero-demand leaves G78 and G87 (test_tolerances.f_pipeG_zero_demand_leaves; compared)"}
+      el_Vm_pu: {abs: 1.0e-12}
+      el_Va_deg: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, iescore_gas_tight, iescore_electric_matpower_iterate]
+    run_setting_exception: {setting: iescore_electric_matpower_iterate, reason: "same-algorithm iterate check of the electric quantities (el_Vm_pu, el_Va_deg, gen_Pg, gen_Qg): the tight legacy states hold the legacy MATPOWER Newton iterate (runpf with its default options, pf.tol 1e-8, legacy/demo_mef/MAIN.m:460; 3 iterations), which the engine's same Newton iteration reproduces at its default stop (iescore_electric_matpower_iterate), while iescore_electric_tight takes a 4th iteration that moves Vm by up to 1.5e-11 p.u., more than the 1e-12 p.u. bound (scouting_seen); it checks that the engine reproduces the legacy iterate, not that the power flow is converged tight"}
+    tier_rule_exception: {direction: mixed, reason: "pre-existing tolerances (test_tolerances.tight, registered 2026-10-25): heat and cold m 1e-8 t/h absolute is looser than Tier A's 1e-9 max(1, |m|) kg/s below 2.8 kg/s and stricter above; Vm 1e-12 p.u. is stricter than 1e-10, Va 1e-9 deg stricter than 1e-8 and gas P 1e-8 kPa stricter than 1e-8 MPa; Tier A has no entry for the volume flow m3/h or the cold temperatures"}
+    note: "pre-existing tolerances (test_tolerances.tight, registered 2026-10-25). The regression test iescore/tests/test_iescore_legacy_reference.py runs the same comparison with the engine at its defaults (its tight comparison): its electric solve uses this gate's electric setting (iescore_electric_matpower_iterate) with heat, cold and gas at the engine defaults, so its electric outputs lie within 1.5e-14 p.u. and 1.6e-12 deg of the gate's (recheck r6), and its heat, cold and gas entries hold the engine at its defaults to this gate's reference at its bounds, so it runs only with AI4R_S6_GATE_RUN=1 and every run is logged (SO-7). A complete run of this gate runs heat, cold and gas tight (R9)"
+    informed_by_scouting: true
+    informed_aspects: [run_setting]
+    scouting_seen: "the version-2 electric run setting was chosen with the engine-only values of the import's review in view (seen_before_registration): at ElectricOptions() the electric solve stops after 3 Newton iterations (mismatch 2.0e-11 to 4.8e-11 p.u., also with heat, cold and gas at the tight settings), at iescore_electric_tight after 4, and the two differ by Vm 6.0e-12 to 1.5e-11 p.u., Va 1.4e-9 to 3.9e-9 deg, gen Pg up to 1.8e-8 MW and Qg up to 1.2e-8 Mvar on abc 1-4, above this gate's bounds; with the passes of the regression test's tight comparison at the engine defaults (seen_before_registration), they imply that v1's entry fails its electric quantities at iescore_electric_tight [S]. The cold and gas default-vs-tight gaps seen lie 2 to 4 orders of magnitude below their bounds; the heat gap was not computed. The tolerances, quantities, states and the heat, cold and gas settings are v1's (informed_aspects: run_setting)"
+  - gate_id: IES134-LEG-DEFAULT
+    tier: B
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_family
+    report_only: false
+    compared: "S6 engine at its default options vs the default-tolerance Octave legacy states abc 1-4 (legacy stopping error; test_tolerances.default). Only the four heat quantities below are gated; the gas, cold and electric entries of test_tolerances.default are checked by the regression test iescore/tests/test_iescore_legacy_reference.py, not by this gate"
+    states: all
+    quantities: [heat_m_t_h, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_t_h: {abs: 0.01}
+      heat_Ts_K: {abs: 1.0e-6}
+      heat_Tr_K: {abs: 1.0e-6}
+      heat_slack_nodal_MW: {abs: 1.0e-4}
+    tier_rule_exception: {direction: mixed, reason: "the legacy Demo's shipped stop is 0.01 t/h (2.8e-3 kg/s), looser than Tier B's 1e-4 kg/s, while its temperatures are gated at 1e-6 K, stricter than 1e-4 K; pre-existing tolerances registered 2026-10-25 (cases/reference/iescore_legacy_abc1-4.json test_tolerances.default)"}
+    run_settings: [iescore_M2_default]
+    run_setting_exception: {setting: iescore_M2_default, reason: "the plan's default-tolerance agreement (plan_reference line 172) checks the engine at its default options against the legacy states at the legacy default stop"}
+    informed_by_scouting: false
+  - gate_id: IES134-SEASON-TIGHT
+    tier: A
+    stage: S6b
+    kind: vs_reference_solution
+    label: same_model_family
+    report_only: false
+    compared: "S6 engine (iescore_M2_tight) vs tight Octave legacy states on every one of the 58 times of samples.season58 (minimum count 58; samples.season60 without the two times at which the default legacy heat loop does not converge, policy_v3); a time where the tight legacy loop does not converge (samples.season58.converged) is a recorded deviation that blocks SO-5 until a policy_v<N+1> removes it"
+    states: all
+    sample: season58
+    quantities: [heat_m_t_h, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_t_h: {abs: 1.0e-8}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight]
+    tier_rule_exception: {direction: mixed, reason: "critic step 7: <= 1e-8 t/h absolute (looser than Tier A below 2.8 kg/s, stricter above) and <= 1e-9 K, in the legacy output units"}
+    informed_by_scouting: true
+    informed_aspects: [sample]
+    scouting_seen: "version 3: the sample season58 was chosen with the version-2 S6a-2b record of IES134-SEASON-DEFAULT in view (its two deviations, the default legacy heat loop not converged at 2019-02-28 15:00 and 2019-12-26 23:45) and decided from the k4080-ts as-is census alone (those two FAILED, the other 58 CONVERGED_VALID); this gate has never run and no tight legacy state of the season sample exists yet. The tolerances, quantities, states, tier, stage and run settings are version 2's (informed_aspects: sample)"
+  - gate_id: IES134-SEASON-DEFAULT
+    tier: B
+    stage: S6a
+    kind: vs_reference_solution
+    label: same_model_family
+    report_only: false
+    compared: "S6 engine at default options vs the default-tolerance legacy states on every one of the 58 times of samples.season58 (minimum count 58: samples.season60 without the two times at which the default legacy heat loop does not converge, policy_v3; none is a known failure of research/rqa/known_failures_21.txt or of the k4080-ts as-is census, and a non-converged time is a recorded deviation as for IES134-SEASON-TIGHT)"
+    states: all
+    sample: season58
+    quantities: [heat_m_t_h, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_t_h: {abs: 0.01}
+      heat_Ts_K: {abs: 1.0e-6}
+      heat_Tr_K: {abs: 1.0e-6}
+    tier_rule_exception: {direction: mixed, reason: "legacy stopping error, as IES134-LEG-DEFAULT"}
+    run_settings: [iescore_M2_default]
+    run_setting_exception: {setting: iescore_M2_default, reason: "as IES134-LEG-DEFAULT: the plan's default-tolerance agreement checks the engine at its defaults"}
+    informed_by_scouting: true
+    informed_aspects: [sample]
+    scouting_seen: "version 3: the sample season58 was chosen with this gate's version-2 S6a-2b record in view at gate level only (decision D4): failed, heat_m_t_h 22.80 t/h, heat_Ts_K 6.66 K, heat_Tr_K 5.23 K, the worst elements at 2019-12-26 23:45 and 2019-02-28 15:00, 112, 206 and 95 of 6240 elements outside, two deviations (the default legacy heat loop not converged at those two times); the removal of exactly those two times was decided from the k4080-ts as-is census alone (FAILED; the other 58 CONVERGED_VALID). That run compared all 60 times; its aggregates are consistent with, but do not establish, no failure on the other 58 [S]. No per-state result on the other 58 times was read, and no comparison was made after that run. The tolerances, quantities, states, tier, stage, run settings and run_setting_exception are version 2's (informed_aspects: sample)"
+  - gate_id: IES134-M3-REG30
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: same_model_family
+    report_only: false
+    compared: "M3 (iescore_M3) vs M2 (iescore_M2_tight) on REG30 (research/rqa/reg30_timestamps.txt), heat"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, iescore_M3]
+    informed_by_scouting: false
+  - gate_id: IES134-R-FAIL21
+    tier: B
+    stage: S6b
+    kind: vs_reference_solution
+    label: same_model_family
+    report_only: true
+    compared: "the 10 known legacy-loop failures in the season sample (samples.smoke_fail10): engine outcome (tight and default) and legacy outcome reported, never gated; the other 11 of the 21 known failures are not in the sample"
+    states: all
+    sample: smoke_fail10
+    quantities: [heat_m_t_h, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_t_h: {abs: 0.01}
+      heat_Ts_K: {abs: 1.0e-6}
+      heat_Tr_K: {abs: 1.0e-6}
+    tier_rule_exception: {direction: mixed, reason: "legacy stopping error, as IES134-LEG-DEFAULT (report only)"}
+    run_settings: [iescore_M2_tight, iescore_M2_default]
+    run_setting_exception: {setting: iescore_M2_default, reason: "reported at the engine's defaults too, to compare with the default legacy outcome"}
+    informed_by_scouting: false
+
+- case_id: pandapipes/heat_multiloop
+  file: null
+  data_status: to_be_imported
+  data_source: "pandapipes (BSD-3) validation networks with reference results from OpenModelica (heat_transfer) and STANET/OpenModelica water meshed nets for the hydraulics (critic gap G3, critic/out/pandapipes_validation_tree.txt); at import: version, commit, file sha256 and each test's own tolerance quoted with file:line. Only nets with at least independent_loops_min independent loops (counted on the imported net, definitions.independent_loops) belong to this case: the heat_transfer nets named so far (delta, delta_2sinks, t_cross, section_variation, heights) appear to have at most one loop [S review of the first draft], so they qualify only if the import shows two or more, and the meshed water nets need the S6 harness to add the heat side at import (recorded)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat]
+  independent_loops: null
+  independent_loops_min: 2
+  conventions:
+    friction_law: colebrook_white
+    units: "as the pandapipes validation files (recorded at import)"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: ["loop flows and pressures (laws as declared by each validation net)"]
+  gates:
+  - gate_id: PP-HEAT-C
+    tier: C
+    stage: S6a
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine vs the shipped reference results of each multi-loop validation net"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_p_rel_Pa]
+    tolerance_rule: "each validation test's own declared tolerance, quoted verbatim (file:line, file sha256) at import; no other tolerance may be used"
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: false
+  - gate_id: PP-HEAT-A-PANDAPIPES
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs pandapipes on the same nets with identical laws"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, pandapipes, external_tight]
+    informed_by_scouting: false
+
+- case_id: pandapipes/heat_delta_2sinks
+  file: cases/benchmarks/pandapipes/pandapipes_heat_delta_2sinks.json
+  data_status: in_repo
+  data_source: "registered by policy_v2 (2026-10-26) as a NEW case: the pandapipes 0.16.0 wheel (PyPI 'pandapipes', BSD 3-Clause, e2nIEE/pandapipes) pandapipes/networks/network_files/openmodelica_test_networks/heat_transfer_cases/delta_2sinks.json, sha256 c317951325be853c1b977c967b2b092ff7872286d2cad2001e23604addfd63a7 (= the wheel's RECORD entry), with the OpenModelica reference results it ships, copied read-only from env ai4r-ies-pp on k4080-ts (import_v2/MANIFEST.json). Census by the converter over all 90 OpenModelica and STANET reference nets of the package (definitions.independent_loops, counted on each net's pipes): the 8 nets with temperature results (heat_transfer_cases/) have at most ONE independent loop (delta, delta_2sinks and section_variation one each), and the analytic temperature tests build at most a one-loop mesh in code. So NO pandapipes net qualifies for policy_v1's case pandapipes/heat_multiloop (independent_loops_min 2), which stays to_be_imported with its gates unchanged. The other route policy_v1 named for that case, a meshed water net with the heat side added by the S6 harness, was not taken: water one_valve_stanet (3 loops on its pipes) has two fixed-pressure nodes and a valve and is used by no pandapipes test, so it has no declared tolerance; water versatility has loops only through its valves and pump (none on its pipes); STANET gas parallel_N and parallel_PC (2 loops) are gas nets; a harness-added heat side would have no reference temperatures, so such a net could carry only code-vs-code gates, which the synthetic grids provide. This case holds the one-loop net delta_2sinks (rather than delta or section_variation: two prescribed withdrawals, the stricter test pressure tolerance, no near-stagnant pipe) with its own gates PPD-HEAT-C and PPD-HEAT-A-PANDAPIPES; it is not eligible for SO-2. Converter cases/s6/tools/build_s6_benchmarks.py pandapipes; RELEASE_LICENSING item s6-benchmark-pandapipes (BSD-3-Clause, keep_notice, removable)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [heat]
+  independent_loops: 1
+  conventions:
+    friction_law: not_published
+    regulation: quality_prescribed_node_withdrawals
+    slack_convention: no_supply_inflow
+    slack_power_definition: nodal
+    load_return: computed_from_prescribed_flow
+    Ta_C: 20.0
+    cp_J_kgK: 4184.777801948556
+    rho_kg_m3: 998.2060924679472
+    units: "kg/s, m/s, degC, m, W/(m K) per metre of pipe (lambda = alpha pi D from the file's alpha_w_per_m2k), bar gauge in the file (pressures are not gated); pandapipes 0-based junction and pipe indices. An OPEN supply network fed by one external grid at fixed p and T (junction 0, no supply inflow), two sinks with prescribed mass withdrawals and no return side: load_return names the prescribed withdrawals and is otherwise not applicable, no Tr exists. Friction: the wall-friction model of the OpenModelica reference results is not stated in the shipped data (friction_law not_published, rule R10). The code-vs-code gate PPD-HEAT-A-PANDAPIPES uses pandapipes' Colebrook-White 1/sqrt(f) = -2 log10(2.51 / (Re sqrt(f)) + k / (3.71 D)) for every Re (the law pandapipes' own OpenModelica comparison runs) through one per-pipe K frozen at pandapipes' solution (frozen_K_pandapipes), as barry_liu2016/paper does with frozen_K_barry. Heat: the exact exponential with U = alpha on pi D and the uniform ambient 20 degC; constant fluid (rho, eta 0.001001605325647912 Pa s, cp) of the file"
+  inferred_constants: []
+  friction_insensitive: ["the external grid's total outflow (the sum of the prescribed withdrawals)"]
+  friction_sensitive: ["every pipe flow and velocity (all three pipes are in the loop)", "junction temperatures (through the split)", "pressures"]
+  friction_sensitive_quantities:
+  - {quantity: heat_v_mean_m_s, elements: all}
+  - {quantity: heat_m_kg_s, elements: all}
+  - {quantity: heat_Ts_K, elements: all}
+  gates:
+  - gate_id: PPD-HEAT-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: true
+    compared: "S6 engine (quality-regulation mode: the prescribed withdrawals and the hydraulic split by the engine's opt-in Colebrook-White law at the file's roughness and constant viscosity, iescore_M2_tight) vs the OpenModelica pipe-mean velocities shipped in delta_2sinks.json (quantity heat_v_mean_m_s). Report only by rule R10: the friction law of the OpenModelica results is not published (case convention friction_law not_published) and every pipe is in the loop, so every velocity is friction-sensitive. OpenModelica's section temperatures and junction pressures are not gated: format version 1 has no answer field for them, and the case file keeps them in its notes"
+    states: all
+    quantities: [heat_v_mean_m_s]
+    tolerances:
+      heat_v_mean_m_s: {abs: 0.05, half_unit_last_digit: 5.0e-16, authors_eps: 0.05, note: "authors_eps quoted verbatim (as policy_v1's tolerance_rule for PP-HEAT-C asks of a pandapipes net) from pandapipes 0.16.0 pandapipes/test/openmodelica_comparison/test_heat_transfer_openmodelica.py:48, test_case_delta_2sinks: 'assert np.all(v_diff_abs < 0.05)' (file sha256 95e073ad0aa3f6309187fb3ec2b2f51eb1b478ea11286120f15567018df5256e), with v_diff_abs = |v_om - round(v_mean, 4)| (pipeflow_openmodelica_comparison.py:176); the policy metric is unrounded with <=. Half unit: the OpenModelica values are printed with 15 decimals. The same test's 'assert np.all(p_diff < 0.02)' (line 47) and 'assert np.all(temp_diff_mean < 0.007)' (line 46, a metric on integer-truncated kelvin means, pipeflow_openmodelica_comparison.py:241-249) are not registered: not representable in format version 1"}
+    run_settings: [iescore_M2_tight]
+    informed_by_scouting: true
+    scouting_seen: "no engine was run on this net; the import read the OpenModelica values (section velocities vary by up to 1.1 % along a pipe at constant mass flow) and the test code, and a draft of the converter once compared the section temperatures of pipe 0 with the heat law (per volume 1/(1 + NTU) within 2.6e-3, exp(-NTU) within 4.0e-2; removed from the converter). The report-only status follows rule R10 from the case's friction_law not_published (OpenModelica's wall-friction model is not stated in the shipped data); the temperatures are not gated because format version 1 has no field for pipe section temperatures"
+  - gate_id: PPD-HEAT-A-PANDAPIPES
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine (quality-regulation mode with the prescribed withdrawals, iescore_M2_tight) vs pandapipes 0.16.0 (run setting pandapipes, converged to external_tight, its Colebrook tolerance option set accordingly) on this net with identical laws: the per-pipe K frozen from pandapipes' converged solution with its own Colebrook-White law (frozen_K_pandapipes; pandapipes' Colebrook uses 3.71, iescore's 3.7), the exact exponential heat law with U = alpha on pi D (pandapipes' steady law, so its 5 sections do not change the pipe-end values), the constant fluid of the file; supply side only (the net has no return network, so no Tr is compared)"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, pandapipes, external_tight, frozen_K_pandapipes]
+    informed_by_scouting: false
+
+- case_id: pandapipes/stanet_gas
+  file: null
+  data_status: to_be_imported
+  data_source: "pandapipes STANET gas validation nets (meshed: delta, square, two_valves, versatility, two_pressure_junctions; Nikuradse and Prandtl-Colebrook friction); at import: version, commit, file sha256, tolerances quoted with file:line"
+  public: true
+  counts_for_public_crosscheck: true
+  label: vs_published
+  carriers: [gas]
+  independent_loops: null
+  independent_loops_min: 1
+  conventions:
+    friction_law: colebrook_white
+    units: "as the pandapipes validation files (recorded at import)"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: ["pressures and loop flows"]
+  gates:
+  - gate_id: PP-GAS-C
+    tier: C
+    stage: S6b
+    kind: vs_published
+    label: vs_published
+    report_only: false
+    compared: "S6 engine vs the STANET reference results shipped with pandapipes"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerance_rule: "pandapipes' own STANET test tolerances, quoted verbatim at import"
+    run_settings: [iescore_gas_tight]
+    informed_by_scouting: false
+  - gate_id: PP-GAS-A-PANDAPIPES
+    tier: A
+    stage: S6b
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs pandapipes on the same nets with identical laws"
+    states: all
+    quantities: [gas_p_MPa, gas_q_kg_s]
+    tolerances:
+      gas_p_MPa: {abs: 1.0e-8}
+      gas_q_kg_s: {abs: 1.0e-7}
+    run_settings: [iescore_gas_tight, pandapipes, external_tight]
+    informed_by_scouting: false
+
+- case_id: synthetic/grid_multisource
+  file: cases/benchmarks/synthetic/synthetic_grid_multisource_4x4.json
+  data_status: in_repo
+  data_source: "imported by policy_v2 (2026-10-26): the 4 x 4 grid (seed 1) of cases/s6/tools/gen_s6_synthetic_grids.py (generator version 1: a 64-bit linear congruential generator in integer arithmetic, standard library only, every value rounded to its printed precision before use; its LF-normalised sha256 is pinned in the converter and recorded in the case file), converted by cases/s6/tools/build_s6_benchmarks.py synthetic: 16 nodes, 24 pipes, 9 independent loops (the unit squares are listed as the cycle basis), slack at node 1, fixed-power sources at nodes 16 (A, both of its pipes oriented into it, so at least one carries a reversed flow) and 4 (B), loads at the other 13 nodes; every parameter is in the file and there are no reference answers (code-vs-code gates only). policy_v1 registered the 4 x 4 and 5 x 5 grids as one case; a case holds one file, so policy_v2 keeps the v1 id for the 4 x 4 grid and registers the 5 x 5 grid as synthetic/grid_multisource_5x5. RELEASE_LICENSING item s6-benchmark-synthetic (Apache-2.0, the project's own data)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [heat]
+  independent_loops: 9
+  conventions:
+    friction_law: shifrinson_rough
+    regulation: hydraulic_solve
+    slack_convention: pin
+    slack_power_definition: nodal
+    load_return: mix
+    Ta_C: 5.0
+    cp_J_kgK: 4186.0
+    rho_kg_m3: 970.0
+    units: "kg/s, degC, MW, m, mm, W/(m K) per metre of pipe, K in Pa/(kg/s)^2; 1-based node and pipe numbers of the generator; supply 85 degC at the slack and the sources, load outlet 45 degC, roughness 0.5 mm and local-loss alpha 0.2 on every pipe; the Shifrinson K = (1 + alpha) 8 lambda L / (pi^2 rho D^5) is written per pipe (case file constants and pipes)"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: ["all loop flows (9 independent loops); both codes use the same Shifrinson K (written per pipe), so the law is identical"]
+  gates:
+  - gate_id: SYN-A-TESPY
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs TESPy (directions from a flip-on-negative-flow loop), identical law"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: false
+  - gate_id: SYN-A-M3
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: same_model_family
+    report_only: false
+    compared: "M3 vs M2 tight on the same grids"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, iescore_M3]
+    informed_by_scouting: false
+
+- case_id: synthetic/grid_multisource_5x5
+  file: cases/benchmarks/synthetic/synthetic_grid_multisource_5x5.json
+  data_status: in_repo
+  data_source: "imported by policy_v2 (2026-10-26): the 5 x 5 grid (seed 2) of cases/s6/tools/gen_s6_synthetic_grids.py (generator version 1: a 64-bit linear congruential generator in integer arithmetic, standard library only, every value rounded to its printed precision before use; its LF-normalised sha256 is pinned in the converter and recorded in the case file), converted by cases/s6/tools/build_s6_benchmarks.py synthetic: 25 nodes, 40 pipes, 16 independent loops (the unit squares are listed as the cycle basis), slack at node 1, fixed-power sources at nodes 25 (A, both of its pipes oriented into it, so at least one carries a reversed flow) and 5 (B), loads at the other 22 nodes; every parameter is in the file and there are no reference answers (code-vs-code gates only). policy_v1 registered the 4 x 4 and 5 x 5 grids as one case; a case holds one file, so policy_v2 keeps the v1 id for the 4 x 4 grid and registers the 5 x 5 grid as synthetic/grid_multisource_5x5. RELEASE_LICENSING item s6-benchmark-synthetic (Apache-2.0, the project's own data)"
+  public: true
+  counts_for_public_crosscheck: true
+  label: code_vs_code_public
+  carriers: [heat]
+  independent_loops: 16
+  conventions:
+    friction_law: shifrinson_rough
+    regulation: hydraulic_solve
+    slack_convention: pin
+    slack_power_definition: nodal
+    load_return: mix
+    Ta_C: 5.0
+    cp_J_kgK: 4186.0
+    rho_kg_m3: 970.0
+    units: "kg/s, degC, MW, m, mm, W/(m K) per metre of pipe, K in Pa/(kg/s)^2; 1-based node and pipe numbers of the generator; supply 85 degC at the slack and the sources, load outlet 45 degC, roughness 0.5 mm and local-loss alpha 0.2 on every pipe; the Shifrinson K = (1 + alpha) 8 lambda L / (pi^2 rho D^5) is written per pipe (case file constants and pipes)"
+  inferred_constants: []
+  friction_insensitive: []
+  friction_sensitive: ["all loop flows (16 independent loops); both codes use the same Shifrinson K (written per pipe), so the law is identical"]
+  gates:
+  - gate_id: SYN5-A-TESPY
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: code_vs_code_public
+    report_only: false
+    compared: "S6 engine vs TESPy (directions from a flip-on-negative-flow loop), identical law, on the 5 x 5 grid"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, tespy, external_tight]
+    informed_by_scouting: false
+  - gate_id: SYN5-A-M3
+    tier: A
+    stage: S6a
+    kind: code_vs_code
+    label: same_model_family
+    report_only: false
+    compared: "M3 vs M2 tight on the 5 x 5 grid"
+    states: all
+    quantities: [heat_m_kg_s, heat_Ts_K, heat_Tr_K, heat_slack_nodal_MW]
+    tolerances:
+      heat_m_kg_s: {abs: 1.0e-9, rel_floor: 1.0}
+      heat_Ts_K: {abs: 1.0e-9}
+      heat_Tr_K: {abs: 1.0e-9}
+      heat_slack_nodal_MW: {abs: 1.0e-9}
+    run_settings: [iescore_M2_tight, iescore_M3]
+    informed_by_scouting: false
+
+signoff:
+  rule: "S6 is signed off only when BOTH stages (S6a and S6b, rule R12) are complete under rule R5 (every non-report-only gate of every case whose data is available has run and passed; not_run blocks) and every item below is met by passing result records that cite this policy (R1) or, for a gate unchanged since, an earlier version (R13). A missing item blocks S6; it is not waived. SO-2 needs TESPy to pass Tier A on BOTH synthetic grids that policy_v2 imports (all_of SYN-A-TESPY and SYN5-A-TESPY: 9 and 16 independent loops), as v1's SYN-A-TESPY covered both grids. pandapipes/heat_multiloop stays to_be_imported (no pandapipes reference net with temperature results has two loops), so v1's alternative PP-HEAT-A-PANDAPIPES is not an SO-2 gate in this version (a later version that imports a qualifying net may name it again); the pandapipes heat net this version registers (pandapipes/heat_delta_2sinks) has one loop. Records citing policy_v1 or policy_v2 count toward this version's sign-off for the gates it carries unchanged (R13). Reading registered here: the critic's step-8 phrase is read strictly, i.e. a non-Gu-group code (TESPy or pandapipes) must pass Tier A on a public heat case, on a multi-loop heat case AND on a gas case (SO-1..SO-3). A gate with signoff_eligible false, a report-only gate and (for SO-1..SO-4) any gate looser than its tier rule never satisfy an item."
+  items:
+  - id: SO-1
+    requirement: "a non-Gu-group code (TESPy or pandapipes) passes a Tier A gate on a PUBLIC heat case"
+    any_of: [BARRY-A-FROZENK-TESPY, WGU-HS1-A-TESPY, WGU-HS2-A-TESPY, WGU-HS3-A-TESPY, PP-HEAT-A-PANDAPIPES]
+  - id: SO-2
+    requirement: "a non-Gu-group code passes a Tier A gate on a public multi-loop heat case (two or more independent loops, definitions.independent_loops)"
+    all_of: [SYN-A-TESPY, SYN5-A-TESPY]
+  - id: SO-3
+    requirement: "a non-Gu-group code passes a Tier A gate on a public gas case (a pandapipes gate under its fallback does not count)"
+    any_of: [WGU-GS1-A-PANDAPIPES, WGU-GS2-A-PANDAPIPES, WGU-GS3-A-PANDAPIPES, PP-GAS-A-PANDAPIPES]
+  - id: SO-4
+    requirement: "D1 <= 1e-9: D1-A-M2, D1-A-M3 and D1-A-FROZENK pass and the negative control D1-NEG passes, i.e. the native law misses by at least 1e-3 kg/s (private record; the public tree carries only its hash)"
+    all_of: [D1-A-M2, D1-A-M3, D1-A-FROZENK, D1-NEG]
+  - id: SO-5
+    requirement: "IES134 legacy gates: abc 1-4 at tight and default tolerance, the registered 58-time season sample (samples.season58, policy_v3) at tight and default tolerance (no unresolved deviation), and M3 vs M2 on REG30"
+    all_of: [IES134-LEG-TIGHT, IES134-LEG-DEFAULT, IES134-SEASON-TIGHT, IES134-SEASON-DEFAULT, IES134-M3-REG30]
+  - id: SO-6
+    requirement: "release hygiene: cases/public_release_sim.py passes with every removable item absent (D1 included); the evaluator never imports iescore (grep test); every file under cases/benchmarks/ and cases/reference/honglin_d1/ validates and carries its licence and source sha256 (cases/tests/test_s6_benchmarks.py)"
+    checks: ["cases/public_release_sim.py", "evaluator-independence grep test", "cases/tests/test_s6_benchmarks.py"]
+  - id: SO-7
+    requirement: "one S6 result manifest (JSON) lists EVERY execution of a gate under this policy and under every other version (R13), exploratory and repeated runs included: gate_id, stage, tier, kind, label, pass/fail/not_run, evidence class, metric value, source hashes, policy_version and sha256, repository commit, env lock file and server; it checks that every record's commit descends from the commit that added this policy file (R11) and that no gate R5 forces is missing. A run of a repository test, or of a test entry, that computes a registered gate (its reference, run setting and bound, another reference and a bound that decide its outcome, or its reference at its bounds with the engine at another setting) is such an execution: the D1 tests of iescore/tests/test_iescore_friction.py (D1-A-M2, D1-A-M3, D1-NEG), test_case9_against_matpower_reference (MP9-A-MATPOWER, Vm and Va against the stored runpf output) and test_pandapower_cross_check_case9 (MP9-A-PANDAPOWER, run at the gate's settings: the engine at iescore_electric_tight, ElectricOptions(tol=1e-12), and pandapower runpp with tolerance_mva 1e-12) of iescore/tests/test_iescore_electric.py, and, in iescore/tests/test_iescore_legacy_reference.py, the tight comparison of test_legacy_profile_reproduces_octave_state as a whole (IES134-LEG-TIGHT: it holds the engine at its defaults to that gate's reference at its bounds; its electric solve is the gate's iescore_electric_matpower_iterate, and its heat entries, with the reference's default-tight gaps of at most 4.0e-3 t/h, 1.3e-11 K, 2.6e-13 K and 3.6e-5 MW, decide IES134-LEG-DEFAULT as well), the heat entries m_pipeH, Ts_H, Tr_H and HS1_H of its default comparison (IES134-LEG-DEFAULT's own comparison; the other entries of the default comparison are the regression test's own), test_default_differences_equal_the_legacy_stopping_error (IES134-LEG-DEFAULT: engine-default heat flows abc 1-4 against the default states) and test_r1_key_numbers_snapshot (IES134-LEG-DEFAULT: abc 1 heat flows and HS1 against cases/reference/R1_abc1_key_numbers.json, sha256 b75032e08e578539fbd51722bb4b078e445d36e0c6abfd73ca20141bba0a8fbf, equal to the default abc 1 state) skip unless AI4R_S6_GATE_RUN=1 (the default heat entries inside the test), and every run with it set is logged here. The partial runs that these tests made under policy_v1 during the import of this version, before they were guarded (of IES134-LEG-DEFAULT: the last two tests and the tight heat entries of the first; of IES134-LEG-TIGHT: the tight comparison of the first), are logged as executions under policy_v1 (scouting_disclosure.seen_before_registration). Version 3: the manifest also lists the imported executions (records built from evidence of runs made outside the harness, flagged imported, under the version in force when they ran; decision D5, notes N2): the GitHub Actions run on 9c6fbf7 under policy_v1 (D1-A-M2, D1-A-M3, MP9-A-MATPOWER and MP9-A-PANDAPOWER partial, D1-NEG complete with evidence class S, on ubuntu-latest and windows-latest) and the S6a-2b verifiers' recomputes under policy_v2 (exploratory, flagged 'verifier recompute outside the harness'); for every external interpreter of a record, the sha256 of 'conda list --explicit' and of 'pip freeze', and the sha256 (or a copy) of every server work log, kept before the work directory is deleted (decision D7, notes N5); for a private case (honglin_d1/heat) the public manifest carries only the gate id, the outcome, the flags and the record sha256, and the records with the rest of their entries sit in xval/results/s6/private/ (decision D6, notes N3)."
+    checks: ["S6 result manifest"]
+  - id: SO-8
+    requirement: "the S6 record states whether generic coupling (critic step 9, BARRY-C-COUPLED) is in scope; this policy registers it as optional and report-only"
+    checks: ["scope statement in the S6 record"]
+
+notes:
+- id: N1-iescore-M3-options
+  note: "Decision D8: the run setting iescore_M3 registers the frozen unified Newton by its sha256 but no ThermalOptions values, and M3 depends on them (the leg verifier's engine-only probe: on D1 with Colebrook it converges at ThermalOptions() and does not at the option values of iescore_M2_tight). The S6a-2b runs of D1-A-M3 and IES134-M3-REG30 used ThermalOptions() (the stop min(tol, 1e-11)), as the D1 test and RQ-A do. Naming the M3 options is an OPEN item for the policy version that registers the S6b runs; version 3 does not change iescore_M3, so every gate that names it keeps its registration and history."
+- id: N2-imported-executions
+  note: "Decision D5, how imported executions count (rule R13): a record imported from evidence documents a run made outside the S6 harness; it is not a harness execution and says so (flags imported, record_kind imported_execution, evidence class and source). It is logged under the version in force when the run happened and counts like the run it documents: partial imports never set a verdict; a complete import is R3's first complete run when it is the earliest; verifier recomputes outside the harness are exploratory and never decide. Imported: the GitHub Actions run 40392195847 on 9c6fbf7 under policy_v1 (ubuntu-latest and windows-latest; D1-A-M2 and D1-A-M3 partial, D1-NEG complete with evidence class S, MP9-A-MATPOWER partial on Vm and Va, MP9-A-PANDAPOWER partial at other settings; all pass), so D1-NEG's first complete run is that run's ubuntu-latest job, with its caveat, and its verdict stays pass; and the 43 gate recomputes of the three S6a-2b verifiers under policy_v2 (heat 22, elec 13, leg 8; outcomes as the harness verdicts), none earlier than its gate's first complete run. The import fix rounds of version 2 skipped the D1 and case-9 tests, so nothing of those gates is imported from them. The same CI run very probably also ran the then unguarded legacy reference tests (a partial IES134-LEG-TIGHT run and possibly a complete IES134-LEG-DEFAULT run under policy_v1, evidence class S); decision D5 does not import them, and an import would count by this rule (IES134-LEG-DEFAULT's verdict pass unchanged)."
+- id: N3-private-records
+  note: "Decision D6: the records of the private case honglin_d1/heat (D1-A-M2, D1-A-M3, D1-A-FROZENK, D1-NEG, D1-R-TOTALS, their shard lines and their imported records) sit in xval/results/s6/private/, a removable item of RELEASE_LICENSING.yaml (s6-xval-private-records, checked by cases/public_release_sim.py); the public manifest carries, for a private case, only the gate id, the outcome, the flags and the record sha256 (no metric, no case-file hash, no path into private/), and a private manifest supplement holds the rest. This is how SO-4's 'the public tree carries only its hash' is met; SO-6's public-release simulation removes the private tree with the other removable items."
+- id: N4-engine-convergence
+  note: "Decision D2: an engine run setting whose solve reports converged False (or a False among per-state flags) makes the execution partial, as an external code that misses its registered residual already does; this applies to every engine setting that reports convergence (rule R13). The version-2 records are judged as they were written: the four Barry electric runs stay complete failed runs, their version-2 verdicts."
+- id: N5-external-env
+  note: "Decision D7: every record of the harness from xval 1.2.0 on carries, for each external interpreter, the sha256 of 'conda list --explicit' and of 'pip freeze' (codes.<code>.env_identity), and the sha256 (or a copy up to 2 MB) of every server work log before the work directory is deleted. The version-2 heat records carry no env identity; the manifest's external_env_notes record the values measured for ai4r-ies-xval on k4080-ts by the heat verifier and again by S6a-2c FIX: conda list --explicit sha256 4ed00211b2a7a7831e3d9e189188dd2c23c21aef7ddaab1abdbd23aff623e366, pip freeze sha256 8c8898a7f14dc631e66da0a5c0dc4e0f419b6b1a29ac2505a76bffff884f6e22 (conda-meta/history and site-packages last changed 2026-10-26 15:56-15:58Z, before the S6a-2b runs)."
+- id: N6-legacy-case-entry
+  note: "The case entry ies134/legacy is carried word for word from version 2, so its data_source still says 'season sample: samples.season60'. Changing it would change the registration of every gate of that case (R13); samples.season60 stays registered and unchanged, and the two season gates name samples.season58 in their own entries (sample, compared). IES134-M3-REG30 (REG30, all 30 of which are in season58) and IES134-R-FAIL21 (smoke_fail10) are unchanged."
+- id: N7-d3-wording
+  note: "The S6a-2c review corrected three points of decision D3's wording, without changing a number of any registered gate. (a) pandapower: D3 wrote tolerance_mva = tol_eff * baseMVA, but pandapower compares tolerance_mva with the infinity norm of its per-unit mismatch on sn_mva = baseMVA (pandapower/pypower/newtonpf.py), so the floor is tolerance_mva = tol_eff; on barry_liu2016/paper (baseMVA 1), the only case at a floor, the two are the same number. (b) S_el is built by xval/floor.py's own numpy makeYbus, which imports no engine code (D3: S from case data, never from the engine), the harness recomputes it from the shared case arrays of every run, and Barry's value is registered (iescore_electric_tight_floor); iescore's own builder gives the same S_el to 1 ulp. (c) SolUtil: D3 says every external code stops at, and is checked against, the floor; S_h is evaluated at the code's returned solution, so it cannot set the stop of the solve that returns it. external_tight_floor therefore keeps solutil_polish's registered stop (ite_tol 1e-10, within a factor 1.3 of tol_eff) and bounds the residual SolUtil achieves by tol_eff, the check D3 asks for."

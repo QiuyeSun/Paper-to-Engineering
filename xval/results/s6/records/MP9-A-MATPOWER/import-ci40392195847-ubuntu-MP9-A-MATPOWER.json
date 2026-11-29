@@ -1,0 +1,169 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "imported_execution",
+ "execution_id": "import-ci40392195847-ubuntu-MP9-A-MATPOWER",
+ "gate_id": "MP9-A-MATPOWER",
+ "area": "imported_ci",
+ "policy": {
+  "file": "cases/s6/policy_v1.yaml",
+  "sha256": "966b8f6cf448661ef3f415c3ef8d5a89015cd02e0dc41c84d6bee3b58685bcc4",
+  "policy_version": "1.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "484f670e2f7a2a75639feeb93a4924b19b1d31eb4f268f8682d86a0ae36f94c5",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "matpower/case9",
+  "file": "iescore/iescore/examples/case9_electric.json",
+  "data_status": "in_repo_elsewhere",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-26T20:03:43.778860Z",
+ "ended_utc": "2026-10-26T20:05:32.517942Z",
+ "command": "python -m pytest -q -p no:cacheprovider -m \"not slow and not server\" -rfE --durations=15 (GitHub Actions python (ubuntu-latest))",
+ "cwd": null,
+ "host": {
+  "alias": "github-actions-ubuntu",
+  "runner": "python (ubuntu-latest)",
+  "image": "ubuntu-24.04",
+  "python": "3.11.17"
+ },
+ "env": {
+  "note": "GitHub Actions runner: actions/setup-python 3.11, pip install -r .github/ci-requirements.txt (pandapower 3.5.6); not a conda env"
+ },
+ "repo": {
+  "source": "ci",
+  "commit": "9c6fbf78326977791a6addbdc024ef911376d61b",
+  "commit_short": "9c6fbf7",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "note": "actions/checkout of the pushed commit (clean tree)"
+ },
+ "codes": {},
+ "run_settings": {
+  "iescore_electric_tight": {
+   "tol": 1e-12,
+   "max_it": 30,
+   "source": "[F] git show 9c6fbf7:iescore/tests/test_iescore_electric.py:91"
+  },
+  "matpower_runpf": {
+   "note": "not run: the reference is MATPOWER 8.1 runpf(case9) output (pf.tol 1e-12) stored in the test, 12 decimals"
+  }
+ },
+ "states": {
+  "declared": [
+   "base"
+  ],
+  "declared_count": 1,
+  "verified": false,
+  "basis": "declared by the importer from the evidence"
+ },
+ "quantities": {
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-10
+   },
+   "metric": null,
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": null,
+   "passed": true
+  }
+ },
+ "not_evaluated": [
+  "el_slack_P_MW",
+  "el_PV_Q_Mvar"
+ ],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "imported outcome (no metric value in the evidence)",
+  "evaluated": [
+   "el_Vm_pu",
+   "el_Va_deg"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "S",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": false,
+  "invalid": null,
+  "imported": true,
+  "verifier_recompute": false
+ },
+ "partial_reasons": [
+  "partial execution under policy_v1 (rule R13): Vm (< 1e-11 p.u.) and Va (< 1e-9 deg) of the engine at ElectricOptions(tol=1e-12) against the stored runpf output; slack P against a 6-decimal value at 1e-5 MW, PV Q not compared"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "policy_v1 in force (registered in 625f616, 2026-10-26T19:56:49Z); imported by decision D5",
+ "extra": {},
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "imported from evidence: not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.2.0"
+ },
+ "results_root_default": null,
+ "private": false,
+ "run_date": "2026-10-26",
+ "evidence": [
+  "[R] GitHub Actions run 40392195847 (push of 9c6fbf7, 2026-10-26T20:03:11Z, conclusion success), job python (ubuntu-latest): `python -m pytest -q -p no:cacheprovider -m \"not slow and not server\" -rfE --durations=15` -> '933 passed, 38 skipped, 21 deselected, 1 warning in 107.63s (0:01:47)' (log copy design_claude_2026-10-25/experiments/s6_xval/s6a2c/FIX/evidence/ci_9c6fbf7.log, sha256 965b4222c8007c2c6d0a8d00de00d5535cd4e070ceaac2da50e17e6092664a60, lines 1797-1850)",
+  "[F] git show 9c6fbf7:iescore/tests/test_iescore_electric.py:89-98 (no AI4R_S6_GATE_RUN guard at that commit)",
+  "[S] the log (-rfE) names no passing test; the test file ran unguarded with its data tracked and nothing failed, so this test ran and passed"
+ ],
+ "tests": [
+  "iescore/tests/test_iescore_electric.py::test_case9_against_matpower_reference"
+ ],
+ "import": {
+  "kind": "ci_run",
+  "caveat": "imported from the CI log and the test source, not executed by xval; a partial execution (it never sets R3's verdict)",
+  "source": {
+   "ci_run": 40392195847,
+   "job": "python (ubuntu-latest)",
+   "log": "design_claude_2026-10-25/experiments/s6_xval/s6a2c/FIX/evidence/ci_9c6fbf7.log",
+   "log_sha256": "965b4222c8007c2c6d0a8d00de00d5535cd4e070ceaac2da50e17e6092664a60",
+   "log_lines": [
+    1797,
+    1850
+   ]
+  },
+  "not_an_xval_execution": true,
+  "imported_by": "xval.imported (xval 1.2.0)"
+ }
+}

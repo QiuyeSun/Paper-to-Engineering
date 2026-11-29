@@ -1,0 +1,99 @@
+[
+ {
+  "type": "header",
+  "text": "Toy Letters 2 (2026) 1-3",
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "A toy gas and electricity case",
+  "text_level": 1,
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "2. Model",
+  "text_level": 2,
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "In the general model, Source 1 is the gas slack unit [12].",
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "3. Case study",
+  "text_level": 2,
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "3.1. Gas network",
+  "text_level": 3,
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "The gas network has 3 pipes. The compressibility factor is $Z = 0 . 8$ [45], as listed in Table 2.",
+  "page_idx": 0
+ },
+ {
+  "type": "table",
+  "img_path": "images/t2.jpg",
+  "table_caption": [
+   "Table 2",
+   "Gas pipe data."
+  ],
+  "table_footnote": [],
+  "table_body": "<table><tr><td rowspan=\"2\">Pipe</td><td rowspan=\"2\">From</td><td rowspan=\"2\">To</td><td colspan=\"2\">Parameters</td></tr><tr><td>Length (km)</td><td>Diameter (mm)</td></tr><tr><td>1</td><td>1</td><td>2</td><td>12.5</td><td>300</td></tr><tr><td>2</td><td>2</td><td>3</td><td>8</td><td>250</td></tr><tr><td>3</td><td>2</td><td>4</td><td>6.4</td><td>250</td></tr></table>",
+  "page_idx": 0
+ },
+ {
+  "type": "page_number",
+  "text": "1",
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "3.2. Coupling",
+  "text_level": 3,
+  "page_idx": 1
+ },
+ {
+  "type": "text",
+  "text": "In the case study, Source 2 (gas slack) feeds node 1.",
+  "page_idx": 1
+ },
+ {
+  "type": "text",
+  "text": "The gas turbine CHP produces $P = 0 . 3 \\mathrm { M W } _ { e }$ and $\\Phi = 0 . 4 \\mathrm { M W } _ { t h }$ .",
+  "page_idx": 1
+ },
+ {
+  "type": "table",
+  "img_path": "images/t3.jpg",
+  "table_caption": [
+   "Table 3",
+   "Gas loads."
+  ],
+  "table_footnote": [],
+  "table_body": "<table><tr><td>Zone</td><td>Node</td><td>Load (MW)</td></tr><tr><td rowspan=\"2\">North</td><td>2</td><td>1.5</td></tr><tr><td>3</td><td>2,5</td></tr><tr><td>South</td><td>4</td><td>0.8</td></tr></table>",
+  "page_idx": 1
+ },
+ {
+  "type": "image",
+  "img_path": "images/f4.jpg",
+  "image_caption": [
+   "Fig. 4. Gas network topology."
+  ],
+  "image_footnote": [],
+  "content": "",
+  "page_idx": 1
+ },
+ {
+  "type": "page_number",
+  "text": "2",
+  "page_idx": 1
+ }
+]

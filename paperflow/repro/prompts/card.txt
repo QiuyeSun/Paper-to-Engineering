@@ -1,0 +1,60 @@
+TASK: write the method card of one paper ({{paper_id}}).
+
+You work in a sandbox prepared for this task. Time budget: {{time_budget}}. There is no network and no web search.
+
+Read:
+  paper/full.md, paper/pages.md     the paper (pages.md marks every page with <!-- page N --> and every numbered
+                                    equation with \tag{n})
+  inputs/params.canonical.json      the paper's input parameters under canonical keys (printed results removed)
+  kit/ai4r_schema/method_card.v1.schema.json   the card format
+  kit/ai4r_method_api/library.py    the registered update rules and the names of their parameters
+  kit/cardcheck.py                  the checker your card must pass
+
+Write exactly one file: out/method_card.json; its "schema" field is the identifier the schema file fixes
+(properties.schema.const).
+
+What the card holds:
+  components         every component the paper contributes (role "proposed"; a paper that develops several
+                     methods and compares them with each other contributes each of them) and every method of other
+                     work it re-implements and compares against (role "baseline").  Not components: commercial
+                     programs, measurements and published results the paper only validates against (name them in
+                     notes), sub-solvers used inside a component (they are part of that component), and a method
+                     that no experiment on the given cases runs (an extension: name it in notes).  The same method
+                     run on a case with fewer carriers is the same component.  kind is one of
+                       iteration_scheme  a new iteration (update rule) that solves a given system of equations
+                       formulation       a new system of equations F(x) = 0 with its Jacobian
+                       coordinator       an outer loop over single-carrier solves (decomposed methods)
+                       case_transform    a transformation of the case data (for example an equivalent reduction)
+  anchors            for each component: the page, the equation tag or a locator, and a short verbatim quote copied
+                     from pages.md (within the schema's maxLength)
+  rule_family        the update rule the paper solves the component with, chosen from the registered library:
+                     newton, damped_newton, lm, two_step, fixed_point_outer; for a formulation, the rule the paper
+                     solves its system of equations with (for example newton when it uses Newton-Raphson); none
+                     only for a component that no iteration solves.  rule_params holds every constant of that rule
+                     the paper fixes, printed or stated in words, each anchored to the sentence that fixes it
+  jacobian           kind exact or paper, and every Jacobian block the paper says it neglects, with a quote
+  unknowns           the unknown blocks, each with a count formula over case counts (n_bus, n_pq, n_pv, n_ref,
+                     n_gen, n_branch, n_heat_node, n_heat_pipe, n_gas_node, n_gas_pipe, n_coupling, ...)
+  equations          the equation blocks with their \tag numbers
+  stop               criterion (residual, step, gradient, outer_change), norm, and tol_ref: the canonical key of the
+                     tolerance in the parameter table, or the id of a declared choice
+  experiment_matrix  the paper's experiments on the given cases: state (the name of a case in inputs/cases/, its
+                     file name without .json), components, start rule, page; an experiment that no case covers
+                     (another system, an extension, a worked example) goes to notes, not into the matrix
+  claims             what the paper claims about its components (same_fixed_point, fewer_iterations,
+                     order_at_least, converges_where_baseline_fails, identity, equivalence), written without numbers
+  declared_choices   everything the method needs that the paper does not state (start, norm, iteration cap,
+                     halving floor, initial damping, how iterations are counted, ...); never guess a value
+
+Rules:
+  - Never write a printed result (a number the paper reports as an outcome) anywhere in the card.
+  - Tolerances and other inputs are referenced by key, never typed in.
+  - Run: python kit/cardcheck.py out/method_card.json --paper paper --params inputs/params.canonical.json
+    and fix every error until it reports none.  It also evaluates every count formula on inputs/cases/*.json: a
+    count below zero (COUNT_NEGATIVE) or one it cannot evaluate (COUNT_FORMULA) on a case that has the block's
+    carrier is an error; a count naming only a carrier a case lacks (coupling units included) is not checked there.
+    Read its warnings too (for example COUNT_LITERAL: a number typed into a count formula, such as the number of
+    sources of one case): fix each one or explain it in the card's notes, because the same card must hold on other
+    cases with different counts.
+  - Do not read or write outside this directory.
+A person reviews the card, and a trusted program checks it against the paper again.

@@ -1,0 +1,467 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T205533Z-k4080ts-c0c6c516",
+ "gate_id": "BARRY-A-EL-MATPOWER",
+ "area": "verify_elec",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "f73f2e17ca1e865a20343ce5290e0143a0cd45121f643b7b9cee95778f8e0095",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "barry_liu2016/paper",
+  "file": "cases/benchmarks/barry_liu2016/barry_liu2016_paper.json",
+  "data_status": "in_repo",
+  "public": true,
+  "label": "vs_published",
+  "carriers": [
+   "heat",
+   "electric"
+  ],
+  "file_sha256": "31a846b49dcceb9ef7e517d57e1b7d67a8f1530cb68bb679d502448941e12cce",
+  "file_sha256_lf": "31a846b49dcceb9ef7e517d57e1b7d67a8f1530cb68bb679d502448941e12cce"
+ },
+ "run_label": "verifier",
+ "started_utc": "2026-10-29T20:55:33.517407Z",
+ "ended_utc": "2026-10-29T20:55:35.266843Z",
+ "command": "/home/k/code/ai4r-ies134-s6/verify_elec_v3_drv/vdriver.py gate BARRY-A-EL-MATPOWER /home/k/code/ai4r-ies134-s6/verify_elec_v3 /home/k/code/ai4r-ies134-s6/verify_elec_v3_drv/work",
+ "cwd": "/home/k/code/ai4r-ies134-s6/verify_elec_v3",
+ "host": {
+  "hostname": "k-System-Product-Name",
+  "alias": "k4080-ts",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 32
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/k/anaconda3/bin/conda",
+  "pip_freeze_sha256": "c2bda1fd176e5cde4b46c9ac8482824f644ac047f801f293f838a300d13a7349",
+  "pip_freeze_lines": 53,
+  "pip_freeze_command": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python -m pip freeze",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/k/anaconda3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "commit_short": "645279f",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/k/code/ai4r-ies134-s6/verify_elec_v3/.xval_stamp.json",
+  "stamp_sha256": "f23fd0e8128bf9528f2e18311f04cab4720685f037e67bf4f580d07fca2c2d88",
+  "stamp_created_utc": "2026-10-29T20:54:44.138341Z",
+  "tree_sha256": "e37d6399f705f39ba82fa5111b1f260e2dde29722ce9b8a80f1fb5f5ecf03e15",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca"
+  },
+  "matpower": {
+   "version": "8.1",
+   "octave": "10.3.0",
+   "root": "/home/k/anaconda3/envs/ai4r-ies-core/lib/python3.11/site-packages/matpower",
+   "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+   "note": "MATPOWER of pip 'matpower' in ai4r-ies-core, run by the verifier's own Octave script",
+   "env_identity": {
+    "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+    "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+    "conda_env": "ai4r-ies-core",
+    "pip_freeze_sha256": "c2bda1fd176e5cde4b46c9ac8482824f644ac047f801f293f838a300d13a7349",
+    "pip_freeze_lines": 53,
+    "pip_freeze_command": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python -m pip freeze",
+    "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+    "conda_list_explicit_lines": 234,
+    "conda_list_command": "/home/k/anaconda3/bin/conda list -p /home/k/anaconda3/envs/ai4r-ies-core --explicit"
+   }
+  }
+ },
+ "run_settings": {
+  "iescore_electric_tight_floor": {
+   "lineage": "engine",
+   "carrier": "electric",
+   "purpose": null,
+   "values": {
+    "tol": 3.3129286485753e-11,
+    "max_it": 30,
+    "start": "case",
+    "enforce_q_lims": false,
+    "converged": true,
+    "iterations": 5,
+    "achieved_mismatch_pu": 1.5906165273804618e-12,
+    "verifier_numpy_mismatch_at_solution_pu": 2.0233259512281165e-12,
+    "ref_buses": [
+     9
+    ],
+    "promoted_slack": false,
+    "call": "iescore.electric.solve_power_flow(ElectricNet(verifier arrays), ElectricOptions(tol=tol_eff, max_it=30))",
+    "c": 10.0,
+    "eps": 2.220446049250313e-16,
+    "S_el": 14920.104227228761,
+    "tol_eff": 3.3129286485753e-11,
+    "baseMVA": 1.0
+   },
+   "check": {
+    "tol": "ok",
+    "max_it": "ok",
+    "c": "ok",
+    "eps": "ok",
+    "S_el": "ok",
+    "tol_eff": "ok: tol_eff 3.3129286485753e-11 vs max(1e-12, c * eps * S_el) = 3.3129286485753e-11",
+    "converged": "ok",
+    "achieved_mismatch_pu": "ok"
+   },
+   "converged_check": "ok"
+  },
+  "matpower_runpf": {
+   "lineage": "external_independent",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "pf.tol": 3.3129286485753e-11,
+    "pf.alg": "NR",
+    "pf.enforce_q_lims": 0,
+    "pf.nr.max_it": 10,
+    "success": 1,
+    "iterations": 5,
+    "achieved_mismatch_pu": 1.0673684158746255e-12,
+    "verifier_numpy_mismatch_at_solution_pu": 8.556488850786081e-13,
+    "call": "verifier vrunpf.m: runpf(loadcase(own %.17g case file), mpoption('pf.alg','NR','pf.tol',tol_eff,'pf.enforce_q_lims',0)); F re-evaluated with MATPOWER makeYbus/makeSbus at ext2int(results)"
+   },
+   "floor_override": {
+    "pf.tol": [
+     "~=",
+     3.3129286485753e-11
+    ]
+   },
+   "check": {
+    "pf.tol": "ok"
+   }
+  },
+  "external_tight_floor": {
+   "lineage": "modifier",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "codes": {
+     "matpower": {
+      "code": "matpower",
+      "S": 14920.104227228761,
+      "S_kind": "S_el",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 3.3129286485753e-11,
+      "achieved_residual": 1.0673684158746255e-12,
+      "converged": true,
+      "baseMVA": 1.0,
+      "S_basis": "verifier's own numpy makeYbus (vcommon.ybus) on its own conversion of the case JSON"
+     }
+    }
+   },
+   "check": {
+    "matpower": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 3.3129286485753e-11 vs max(1e-12, c * eps * S) = 3.3129286485753e-11",
+     "achieved_residual": "ok",
+     "converged": "ok"
+    }
+   }
+  }
+ },
+ "states": {
+  "declared_count": 1,
+  "expected_count": 1,
+  "basis": "gate states",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "ipsa_electric_only"
+  ]
+ },
+ "quantities": {
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-10
+   },
+   "tolerance_source": "gate",
+   "n": 9,
+   "nonfinite": 0,
+   "max_abs_diff": 1.7763568394002505e-15,
+   "max_ratio_to_bound": 1.7763568394002505e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 1,
+    "abs_diff": 1.7763568394002505e-15,
+    "bound": 1e-10,
+    "element": "ipsa_electric_only:bus_ii",
+    "engine": 1.0488264084645837,
+    "reference": 1.0488264084645855
+   },
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 9,
+   "nonfinite": 0,
+   "max_abs_diff": 1.0544898287889737e-12,
+   "max_ratio_to_bound": 0.00010544898287889737,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 6,
+    "abs_diff": 1.0544898287889737e-12,
+    "bound": 1e-08,
+    "element": "ipsa_electric_only:bus_vii",
+    "engine": -0.7235976314225112,
+    "reference": -0.7235976314235657
+   },
+   "passed": true
+  },
+  "el_slack_P_MW": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 1,
+   "nonfinite": 0,
+   "max_abs_diff": 1.5581980150614072e-12,
+   "max_ratio_to_bound": 0.00015581980150614072,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 1.5581980150614072e-12,
+    "bound": 1e-08,
+    "element": "ipsa_electric_only:gen1@bus_ix",
+    "engine": 0.8118249757707011,
+    "reference": 0.8118249757722593
+   },
+   "passed": true
+  },
+  "el_PV_Q_Mvar": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 2,
+   "nonfinite": 0,
+   "max_abs_diff": 4.68070027181966e-13,
+   "max_ratio_to_bound": 4.68070027181966e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 4.68070027181966e-13,
+    "bound": 1e-08,
+    "element": "ipsa_electric_only:gen2@bus_vii",
+    "engine": -0.6540820431196566,
+    "reference": -0.6540820431191885
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "el_Vm_pu",
+   "el_Va_deg",
+   "el_slack_P_MW",
+   "el_PV_Q_Mvar"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "declared partial: independent verifier recompute, S6a-2c"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "mpc_arrays": {
+   "origin": "VERIFY-elec own conversion (vcommon.convert) of cases/benchmarks/barry_liu2016/barry_liu2016_paper.json (sha256 31a846b49dcceb9ef7e517d57e1b7d67a8f1530cb68bb679d502448941e12cce) state ipsa_electric_only; sha256 of float64 LE bytes of [baseMVA], bus, gen, branch",
+   "sha256": "806f506e5735a6953eee2637788711424943999a47f7e236960007d2060ebc16"
+  },
+  "mpc_bus": {
+   "origin": "bus array of the verifier's conversion",
+   "sha256": "bcbc828127c1c4d4516aa0e5dc019a7fbdd7c306aa9da94a4f920c6077bd2911",
+   "n": 117,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "mpc_gen": {
+   "origin": "gen array of the verifier's conversion",
+   "sha256": "3fb74b3b88776c523743f1ea22950a23b77e50f605ad289e3c6b2627367796af",
+   "n": 63,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "mpc_branch": {
+   "origin": "branch array of the verifier's conversion",
+   "sha256": "bf92fd3469db44d8c074c6798016b1ec8306120fbff8378ca2085acad2070e2c",
+   "n": 104,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "barry_json": {
+   "origin": "case file read by the verifier",
+   "path": "cases/benchmarks/barry_liu2016/barry_liu2016_paper.json",
+   "sha256": "31a846b49dcceb9ef7e517d57e1b7d67a8f1530cb68bb679d502448941e12cce",
+   "bytes": 35665
+  }
+ },
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "VERIFY-elec S6a-2c\nVERIFY-elec independent recompute of BARRY-A-EL-MATPOWER on k4080-ts (own scripts; no xval.gates/drivers/floor import). Declared partial and exploratory: never an R3 verdict.",
+ "extra": {
+  "verifier": "VERIFY-elec S6a-2c",
+  "mpc_digest": "806f506e5735a6953eee2637788711424943999a47f7e236960007d2060ebc16",
+  "S_el": 14920.104227228761,
+  "tol_eff": 3.3129286485753e-11,
+  "side": "matpower",
+  "external_checks": {
+   "in_bus_equal": true,
+   "in_gen_equal": true,
+   "in_branch_equal": true,
+   "bus_order": true,
+   "gen_order": true,
+   "S_el_matpower_makeYbus": 14920.104227228761
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.3.0",
+  "files_sha256": "b9e736d5deca5db9e7e8cbd3da852cb4200bdc1b184ec6a49bbe7bef25fa52f8",
+  "files": 14
+ },
+ "results_root_default": true,
+ "private": false,
+ "compute": {
+  "qualname": "verify_elec.compute[BARRY-A-EL-MATPOWER]",
+  "module": "__main__",
+  "file": "/home/k/code/ai4r-ies134-s6/verify_elec_v3_drv/vdriver.py",
+  "sha256": "d1e67e0055583ea80747c33c620d7c2eef019b6e1526f4a6921af7d1feb1932d",
+  "main_script": "/home/k/code/ai4r-ies134-s6/verify_elec_v3_drv/vdriver.py",
+  "main_script_sha256": "d1e67e0055583ea80747c33c620d7c2eef019b6e1526f4a6921af7d1feb1932d"
+ },
+ "repo_after": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "work_logs": [
+  {
+   "name": "verifier_octave_runpf.txt",
+   "sha256": "aba3a7e8a9f2d9e08d33fa4bb34d5123e6d38b52ad0d0b7e8153d9bf2ea95554",
+   "bytes": 1987,
+   "copied_as": "log0.verifier_octave_runpf.txt"
+  }
+ ],
+ "floor_scale_check": {
+  "entries": [
+   {
+    "where": "iescore_electric_tight_floor",
+    "S_el": 14920.104227228761,
+    "baseMVA": 1.0,
+    "equals_recompute": true,
+    "equals_registered": true
+   },
+   {
+    "where": "external_tight_floor [matpower]",
+    "S_el": 14920.104227228761,
+    "baseMVA": 1.0,
+    "equals_recompute": true,
+    "equals_registered": true
+   }
+  ],
+  "recomputed_S_el": 14920.104227228761,
+  "builder": "xval.floor.s_el_arrays (own numpy MATPOWER makeYbus, no engine code) on shared mpc_bus, mpc_branch and the reported baseMVA",
+  "registered_S_el": {
+   "value": 14920.104227228761,
+   "rel": 1e-12
+  }
+ },
+ "side_files": {
+  "log0.verifier_octave_runpf.txt": "records/BARRY-A-EL-MATPOWER/20261029T205533Z-k4080ts-c0c6c516.log0.verifier_octave_runpf.txt"
+ }
+}

@@ -1,0 +1,213 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 trace meta",
+ "description": "meta_json inside trace.npz (written by api.trace.Trace / the job driver). Arrays: X [K+1, n], k, accepted, step, lam, S [K+1, len(scalar_names)], C [K+1, len(counter_names)], aux__<name>, side__<stage>__{X,k,parent}, x0, x_out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "n",
+  "iterates",
+  "layout",
+  "problem_id",
+  "counter_names",
+  "scalar_names",
+  "aux",
+  "stages",
+  "events",
+  "violations",
+  "arrays",
+  "has_x0",
+  "has_x_out",
+  "truncated"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-s9-trace/1"
+  },
+  "n": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "iterates": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "layout": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/layout"
+    }
+   ]
+  },
+  "problem_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "counter_names": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "scalar_names": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "aux": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "stages": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 64
+     },
+     "at": {
+      "type": "integer",
+      "minimum": -1
+     },
+     "scalars": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "at",
+     "scalars"
+    ]
+   }
+  },
+  "violations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "at": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "code",
+     "at",
+     "detail"
+    ]
+   }
+  },
+  "arrays": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "dtype": {
+      "type": "string"
+     },
+     "shape": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "dtype",
+     "shape"
+    ]
+   }
+  },
+  "has_x0": {
+   "type": "boolean"
+  },
+  "has_x_out": {
+   "type": "boolean"
+  },
+  "truncated": {
+   "type": "boolean"
+  }
+ },
+ "$defs": {
+  "layout": {
+   "type": "object",
+   "properties": {
+    "blocks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.'-]{0,39}$"
+       },
+       "size": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "unit": {
+        "type": "string",
+        "maxLength": 32
+       },
+       "names": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 96
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "size",
+       "unit"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "blocks"
+   ]
+  }
+ }
+}

@@ -1,0 +1,222 @@
+fix_runner (round 1), 2026-10-26: the build_runner review findings are fixed, and the real RQ-A protocol is prepared. Nothing is committed or pushed; the parent commits. The Codex research run itself was not launched.
+
+0. OUTCOME
+- Review findings: all fixed, 2 high, 6 medium, 8 low and the info item. Section 1 maps each finding to its fix and its evidence.
+- Real-Codex check found a new defect, now fixed [R]:
+  - The harness killed only the agent's own process group, but Codex runs each shell command in a new process group. A `sleep 597` survived as an orphan of init.
+  - kill_tree now freezes the whole descendant tree with SIGSTOP and SIGKILLs every group and pid in it. The re-run left no process behind.
+- Final-code Codex dry run (research/dryrun_20261026, gpt-6.1-sol, reasoning effort low, Mac to compute-host) [R]:
+  - result COMPLETED | PASS | SUPPORTED;
+  - the agent ran 118 s and used 392,440 tokens (342,144 of them cached);
+  - 10 commands, 0 nonzero exits;
+  - the final tree was verified on compute-host (174 files), and all protocol checks passed;
+  - the only warning was another session editing scan/ref_gate.py, under the warn policy.
+- RQ-A protocol prepared:
+  - spec_rqa_heat_methods.yaml: M0 = ref-v1 asis, M1 = ref-v1 legacy, M2 = iescore decoupled Newton, M3 = the candidate unified Newton, plus the diagnostic M2p; A1-A5 pre-registered.
+  - D-H2000 frozen on compute-host, sha256 a200fc1b...e5048e.
+  - scan/rqa_split.py and scan/rqa_final_eval.py written, together with the Octave driver scan/rqa_heat_batch.m.
+  - Smoke tests passed on both servers, through the full harness path and directly.
+  - Full-DEV timing: 81 s on compute-host and 50 s on gpu-host for 1,000 timestamps and 4 methods. The 240-minute budget is realistic with a large margin.
+- Tests:
+  - Mac: root `python3 -m pytest -q` gives 506 passed, 40 skipped. The runner tests are 96: ies134/research/tests (test_research, test_protocol, test_rqa) and providers/tests.
+  - compute-host: the full suite gives 525 passed, 13 skipped (Octave present). The runner tests give 95 passed, 1 skipped (not a git checkout), and the Linux-only jobrun tests run there.
+
+1. REVIEW FINDINGS AND FIXES
+HIGH-1: the final evaluation was not tied to the frozen candidate.
+- After the freeze, the harness re-hashes candidate/ against the freeze manifest and checks the contract and candidate_frozen groups against init.
+- It then pushes to <root>/final_repo (the candidate repo copy) and <root>/final_protocol (contract/protocol: final-eval scripts, split files and tools/jobrun.sh copied from the templates at init).
+- Every file is checked by sha256: the sync manifest against the server manifest, and against the freeze.
+- If verification fails, that server's steps are `refused` and no verdict is drawn (flag FINAL_TREE_UNVERIFIED).
+- Steps run with cwd final_repo, AI4R_FINAL_REPO and AI4R_PROTOCOL_DIR set, a fresh <root>/final_out, and the harness-owned jobrun. The agent's outputs are data only, in AI4R_AGENT_OUT.
+- After the evaluation the trees are verified again. finalize compares logs/final_tree.json with the freeze: a difference gives FAIL_REGRESSION, an unverifiable tree gives None, which fails closed.
+- validate_spec rejects final-eval commands that would run scripts or `python -m` modules outside protocol_files or frozen.paths.
+- Evidence: cli._push_final_trees, _verify_final_trees, _protocol_final_tree, finaleval._exec_step, spec.final_eval_reference_errors; tests test_push_final_trees_refuses_on_mismatch, test_final_eval_refused_without_verified_tree and test_spec_rejects_unfrozen_final_eval_code_and_sessions [F,R]. In the real runs: smoke_direct (both hosts, 253 files) and dryrun_20261026 (174 files) [R].
+
+HIGH-2: the RQ-A protocol zone did not include the final-eval script or the split files.
+- frozen.protocol_files are copied to contract/protocol at init and hashed in the contract group: scan/rqa_final_eval.py, rqa_heat_batch.m, rqa_split.py, research/rqa/split_D-H2000.json (+.sha256) and the three timestamp lists. The final eval runs only these copies.
+- research/ is not copied into the candidate, and scan/rqa_split.py and ies134/research are excluded. The agent receives only data/rqa/D-H2000_dev.json, which has no holdout.
+- Codex sandbox deny rules cover the run's contract/, logs/ and report/, the live research/rqa and the local evidence tree. Verified with `codex sandbox`: deny blocks cat and writes, and nonexistent deny paths are tolerated [R].
+- New preflight guard (protocol.server_forbidden_names): preflight fails while any copy of split_D-H2000.json exists under ~/code/ai4r-ies134 on a server outside the run's own root.
+- Agent-log scan: protocol.holdout_list.fail_at = 25 distinct holdout timestamps voids the run, since DEV and holdout are disjoint. A scan confirmed that no file in the candidate copy or in the live repo outside research/rqa contains a holdout timestamp [R].
+- The split file name only gives a warning, because cases/registry.yaml names it.
+
+MEDIUM-3: a failed final-eval step still gave PASS.
+- A step's validation or metrics report counts only if that step's status is ok.
+- A final eval whose status is failed, timeout, refused or budget gives exec CRASH (TIMEOUT for a timeout) and validation NOT_EVALUATED, never PASS.
+- Tests: test_failed_final_eval_never_passes (4 statuses) and test_failed_step_with_stale_report_is_not_evaluated (end to end).
+
+MEDIUM-4: kill and single-session gaps.
+- Process kill:
+  - kill_tree runs on timeout, on any exception, on SIGINT/SIGTERM/SIGHUP (handlers raise AgentInterrupted after killing the tree) and at atexit.
+  - The kill covers the full descendant tree, including children in new sessions.
+- Single session:
+  - The `agent_started` checkpoint is written before Popen. A second `run` is refused, and `preflight --force` is refused after an agent has started.
+  - An interrupted run is frozen and recorded as CRASH, and the CLI exits 130.
+- Remote jobs:
+  - jobrun runs every job under setsid and writes <root>/out/.jobs/<pgid>.pgid. `--no-jobrun` commands are recorded the same way.
+  - At the freeze, servers.kill_jobs TERMs, then KILLs, only the recorded groups (no pkill).
+- Evidence: test_agent_group_killed_when_harness_is_signalled (3 signals), test_atexit_kills_active_agents, test_kill_reaches_children_in_new_sessions, test_harness_sigterm_kills_agent_and_freezes, test_one_session_guard_and_preflight_lock [R]. Real servers: smoke_direct started a 300 s server job, which kill_jobs terminated at the freeze; no `sleep 300` was left [R].
+- Real Codex: killtest_codex showed the orphan bug. killtest_codex2, after the fix, left no sleep and no codex exec [R].
+
+MEDIUM-5: server checks failed open.
+- scope_check returns ok True, False or None. None covers an ssh or find failure, a missing marker and a missing scope marker.
+- remote_manifest returns (manifest, err, ok), so an unreachable host is no longer reported as "every file removed".
+- Unverifiable protocol checks give validation NOT_EVALUATED, flag PROTOCOL_UNVERIFIED and conclusion INCONCLUSIVE.
+- Tests: test_scope_check_fails_closed, test_unverified_protocol_fails_closed, test_sync_verifies_remote_manifest.
+
+MEDIUM-6: job slots were not host-wide.
+- jobrun.sh follows the shared convention: "${AI4R_SLOT_DIR:-/tmp/ai4r_slots_$USER}"/slot_1..N with flock -n.
+- N = AI4R_MAX_JOBS, else 24 for 32 or more cores and 12 for 16 or more. --slots or AI4R_REQ_JOBS can lower N but never raise it.
+- New defect found and fixed [R]: `nproc` follows OMP_NUM_THREADS, so jobs launched from environments with OMP_NUM_THREADS=1 got N=1 and ran serially. jobrun now uses `getconf _NPROCESSORS_ONLN` (test_jobrun_host_slots_ignore_omp_threads).
+- The other tracks already use the same directory (scan/ref_slot.sh, ies134/refv1.py, iescore.slots). scan/ref_slot.sh still uses plain `nproc` (see open issues).
+
+MEDIUM-7: no LF rules for Windows checkouts.
+- .gitattributes now has `* text=auto eol=lf` and explicit eol=lf for *.sh, py, m, yaml, yml, json, jsonl, toml, cfg, ini, txt, md, tex and sha256.
+- *.csv is -text (evidence bytes, CRLF from Python's csv module). Binary types are marked binary.
+- legacy/** -text and data/external/** -text come last.
+- servers.sync also ships *.sh with LF, and its manifest hashes the shipped bytes (test_shell_scripts_shipped_with_lf).
+- No tracked file changes state: the only CRLF files are legacy files, CSVs (now -text) and the ref_v1/data copies, which the octave track deleted.
+
+MEDIUM-8: the Claude Code backend could not reach the servers.
+- It now has a working route, the harness file-queue broker.
+- The default for backend claude is server_route broker: srv.py writes a request to candidate/.srvq, and the harness (servers.Broker) executes run (through jobrun), sync (the two configured parts only), fetch (into the candidate only) or info, with its own ssh access, and logs each request in logs/broker.jsonl.
+- No command is excluded from Claude Code's sandbox. Deny rules are added as Read/Edit permissions.
+- `server_route: direct` with claude is refused, with a clear error in both validate_spec and the adapter.
+- Evidence: smoke_broker on real servers (mock agent: info, run on compute-host through jobrun, fetch) [R]; tests test_broker_roundtrip_and_path_checks and test_srv_py_broker_client.
+- Not exercised: a real `claude -p` session. This is documented as [S].
+
+LOW-9: preflight --force could run after the agent. It is now refused once agent_started or candidate_frozen exists.
+
+LOW-10: the hard stop covered only the agent.
+- Final-eval step timeouts, the jobrun slot wait (≤ remaining/4) and the ssh timeout are capped at the time left before the hard stop.
+- A step with less than 60 s left is skipped (`budget`).
+- The README and report state that the report phase itself is not interrupted. Test: test_final_eval_respects_hard_stop.
+
+LOW-11: env_key now uses the variable that is actually set (test_codex_env_key_is_the_variable_actually_set: KIMI_API_KEY).
+
+LOW-12: the registry key check now walks the dict. It rejects fields named like credentials and value patterns: sk-, sk-ant-, JWT, GLM id.secret, bearer, long hex and base64-like blobs with letters and digits. providers.yaml has no false positive (5 parametrized tests).
+
+LOW-13: finalize --force after a prune. contract.candidate_now and contract_groups use logs/candidate_repo_manifest.json when the copy has been pruned (test_finalize_force_after_prune_and_redaction).
+
+LOW-14: the dry-run evidence did not match the delivered code.
+- research/dryrun_20261025 is labelled in research/README.md as produced by the pre-fix revision.
+- research/dryrun_20261026 was run on the final code. It is pruned and redacted.
+
+LOW-15: absolute paths in artifacts.
+- The Codex rollout path is stored as <CODEX_HOME>/...
+- `finalize --redact` replaces the run dir, the repo, $HOME and each server's $HOME (recorded at preflight) in text files, and writes the original sha256 values to logs/redaction.json.
+- A redacted run keeps its report: --force does not recompute it.
+- Applied to both dry runs: 0 matches of <HOME>, <HOME>/ or <HOME>/ remain.
+
+LOW-16: test gaps.
+- The new tests cover:
+  - servers.py with ssh stubbed: rpath quoting, rel-path checks, safe_extract (../ and symlink), sha256sum parsing, sync with a tampered or unreachable server, scope_check, fetch, run_script for both the final tree and no-jobrun, kill_jobs, find_named;
+  - jobrun.sh: bash -n, plus slots, pgid record, exit codes 75/124/7, the slot cap and OMP behaviour (Linux);
+  - the final-eval server branch: refused, ok, failed and budget;
+  - cleanup-remote ordering, broker, redaction, holdout scan, protocol-file copy and exclusions;
+  - real-process kill paths.
+- The root testpaths already include ies134/research/tests and providers/tests (integration track).
+
+INFO:
+- validate_spec now requires agent.max_sessions == 1.
+- Codex usage-limit or quota errors give status `quota`, mapped to BUDGET_STOP with a reason.
+- auto_fallback stays declarative, and no code path falls back.
+
+2. RQ-A PROTOCOL (ready for the Codex run; not launched)
+Data D-H2000 (scan/rqa_split.py, built on compute-host from inputs_year.npz, sha256 6854e89c...47d1; two runs byte-identical) [R]:
+- Population: 14,381 timestamps (fsum(H) ≥ 20.001 MW and no zero-demand heat node). None lies within 1e-9 of the threshold.
+- Selection: rank by sha256("D-H2000|20261026|part|ts"). This is platform-independent, with no RNG.
+- DEV: the 21 known failures (20 legacy + 2019-11-02 20:45) plus 979 random.
+- HOLDOUT: 1,000 timestamps from population − HEAT503 − DEV (12,929 candidates). HOLDOUT ∩ (HEAT503 ∪ DEV) = ∅, and DEV ∩ HEAT503 = 51.
+- Other parts: reg30 and smoke40 (10 known failures + 30 DEV).
+- HEAT503 equals the reconstruction from ts_scan runs.csv (n_H_zero_nodes==0, in_H ≥ 20.001: 503 timestamps, identical) [R].
+- Files in research/rqa/: split_D-H2000.json (sha256 a200fc1ba1a4f902d46921b0cb7dcdf3e1db4d75182fed530a2ede4a95e5048e, verified with shasum -c), split_D-H2000.json.sha256, D-H2000_dev.json, heat503_timestamps.txt, known_failures_21.txt, reg30_timestamps.txt and README.md. The server copy of the split was deleted.
+- npz copies for the run, sha-verified: ~/code/ai4r-ies134/work/rqa_data/inputs_year.npz on both servers. They are kept on purpose and listed in the spec's servers.*.inputs_npz and watch.
+- The spec states the honest limits:
+  - A1-A5 were first written after the 503-sample results were seen;
+  - DEV overlaps earlier results;
+  - the year censuses of M0, M1 and M2 already cover the holdout, in aggregate only;
+  - the holdout is genuinely pre-registered for M3.
+Spec (research/templates/spec_rqa_heat_methods.yaml):
+- M0-M3 and M2p as listed in section 0. M3 = <candidate>/methods/rqa_m3/unified_newton.py with make_solver(), registered through iescore register_solver.
+- Frozen paths: evaluator, cases, iescore, adapters/octave, legacy, ies134, the scan/rqa_* scripts and data/rqa.
+- A1:
+  - all methods: reported convergence, a finite state, and every applicable heat T2 gate of gates_v1.yaml (ies134eval residuals at the reported state, legacy_0278 convention; thresholds, conventions and load floors read from the file);
+  - tight methods: continuity ≤ 1e-6 kg/s, mixing ≤ 1e-6 K, load power ≤ 1e-6 MW, loop ≤ 1e-9; M3 also |dHS1| ≤ 1e-6 MW and max |dm| ≤ 1e-6 t/h against M2;
+  - default-tolerance M0/M1: 1e-3 MW and 1e-2 t/h against M2.
+- A2: Wilson 95% interval and zero silent failures. M0 has no flag of its own under MAIN.m semantics.
+- A3 (rewritten, because the new M1 converges on the whole year): ADOPT_CANDIDATE when all of these hold:
+  - A1 ≥ 99.9% (at most 1 failure in 1,000);
+  - no silent failure;
+  - failures ≤ those of M1 and of M2 plus the allowance;
+  - Wilson upper bound < M0's Wilson lower bound;
+  - REG30 agreement ≤ 1e-9;
+  - A5 holds on both hosts;
+  - mean linear solves < M2's.
+
+  Otherwise the verdict is CANDIDATE_NO_GAIN, CANDIDATE_WORSE, CANDIDATE_NOT_REPRODUCIBLE or NO_CANDIDATE. The conclusion map is SUPPORTED, NO_ADVANTAGE, NEGATIVE, INCONCLUSIVE and INCONCLUSIVE respectively.
+- A4: iterations and linear solves are the language-neutral cost. Octave counts 3 solves per heat iteration; Python counts solves by instrumenting numpy/scipy. Wall times are compared within one language only.
+- A5: M3 vs M2 on REG30 and the cross-host solved/failed split of M1, M2 and M3. M0 is reported only, because its sub-classes are chaotic across hosts.
+- Final eval: the same evaluation runs on gpu-host and compute-host in parallel (`parallel: hosts`, coordinator jobrun:false, chunk jobs through $AI4R_JOBRUN), then a local `combine` step is decisive.
+- Agent: codex gpt-6.1-sol, effort low (user decision; raise it with --set), direct route.
+Evaluator (scan/rqa_final_eval.py):
+- run / worker / combine; writes validation_report.json (schema-valid validation_report/1 in the ACCEPT/REJECT vocabulary, checked with validate_cases.validate), metrics.json and rows.csv.
+- Failure classes: OK, FLAGGED_FAIL, CRASH, TIMEOUT, SILENT_NONFINITE, SILENT_GATE_FAIL, INACCURATE, ALTERNATE_SOLUTION.
+- Octave watchdog: a row that stalls is TIMEOUT and the batch resumes after it; Octave failing before any row gives CRASH (environment error). It calls ref_v1_setup, so core dumps are not written into the read-only data directory.
+Smoke tests and timings [R]:
+- smoke40 direct: compute-host 14.3 s, gpu-host 11.2 s, identical classes.
+  - M0: 13/40 failures (9 flagged, 4 silent gate failures); M1, M2 and M2p: 0.
+  - Per-solve medians: M0 0.22/0.15 s, M1 0.19/0.13 s (Octave, whole engine); M2 16/11 ms (heat solve only). Values are compute-host / gpu-host.
+  - Linear solves, mean: M0 56.1, M1 51.4, M2 33.0.
+- smoke40 through the harness (mock agent, real servers, final trees pushed and verified on both hosts, parallel steps, local combine): the final-eval phase took 18.6 s and every protocol check was ok. With target M2 the decision is CANDIDATE_NO_GAIN, as expected for the reference itself.
+- DEV 1,000 direct: compute-host 81 s (12 slots), gpu-host 50 s (24 slots). The pooled solved/failed split is identical on the two hosts for every method; only 3 M0 sub-classes differ.
+  - M0: 90/1,000 failures (47 flagged, 43 silent, mostly T2-HC-TEMP-LEGACY, because the legacy stopping rule tests flows only).
+  - M1: 1 failure (ALTERNATE_SOLUTION).
+  - M2: 0 failures; mean 31.7 linear solves, max 356.
+  - M2p: 1 failure (outer loop stalled at 2019-03-18 22:00).
+- Estimate for the holdout (1,030 timestamps, 5 methods): about 2-4 min per host when M3 costs no more than M0 per solve, against a 35-min final-evaluation window.
+
+3. NEW FINDINGS
+- F1 (R): two solution branches at DEV 2019-03-01 08:15. Both states satisfy every equation to A1-tight. A reference engine needs a branch rule. The evaluator classifies such a state as ALTERNATE_SOLUTION, counted as an A1 failure and reported separately; this is pre-registered in the spec and the task.
+
+  | | H9 | HS1 | Residuals |
+  |---|---|---|---|
+  | M1 (ref-v1 legacy) | forward, +0.142 t/h | 22.9664 MW | continuity 9.2e-7 kg/s, mixing 3e-14 K |
+  | M2 | reversed, −0.008 t/h | 22.9499 MW | continuity 5.5e-11 kg/s |
+
+- F2 (R): without its relaxation ladder, M2's outer loop stalls at DEV 2019-03-18 22:00 (|dq| stuck at 6.2e-3 kg/s). With the ladder it converges in 40 outer iterations and 356 linear solves.
+- F3 (R): at default tolerance, M0 states fail T2-HC-TEMP-LEGACY on about 4% of DEV even when the loop "converges", because MAIN.m stops on flow change only. They count as M0 silent failures.
+- F4 (R): Codex runs commands in new process groups, so a process-group kill orphans them. Fixed (section 0).
+- F5 (R): `nproc` honours OMP_NUM_THREADS, so the jobrun slot count collapsed to 1. Fixed. scan/ref_slot.sh has the same pattern.
+- F6 (R): other tracks' synced repository copies hold research/rqa/split_D-H2000.json on the servers:
+  - compute-host: work/fix_octave_ref/repo, work/fix_integration/repo and work/fix_iescore/repo;
+  - gpu-host: work/fix_octave_ref/repo and work/fix_iescore/repo.
+
+  The new preflight guard fails the RQ-A run until they are deleted.
+- F7 (R): two local tool pitfalls hit this session:
+  - macOS openrsync skipped files when given many source directories;
+  - zsh treats `$h:code` as a history modifier, so `rsync ... $h:code/...` became a local copy into ./compute-hostode.
+
+  The stray dirs I created were deleted. Sync verification is now per directory, with full sha256 comparison.
+- F8 (R, observed by the Codex agent): a validate_cases build-report has n_gated=43 but 42 check rows with a Boolean pass (integration track).
+
+4. HYGIENE
+- Servers:
+  - deleted ~/code/ai4r-ies134/work/fix_runner on both hosts, the temporary test copies, and compute-host ~/.ai4r_locks (the old slot convention);
+  - kept work/rqa_data/inputs_year.npz on both hosts, on purpose;
+  - no job of mine left running; the gpu-host octave jobs belong to fix_octave_ref.
+- Local:
+  - smoke and kill runs are pruned, and the split copies were removed from the smoke runs' contract/protocol, so the contract hashes of those scratch runs no longer verify;
+  - repo stray dirs compute-hostode/ and gpu-host-tsode/ (my mistyped rsync) deleted;
+  - research/dryrun_20261025 redacted; research/dryrun_20261026 pruned and redacted.
+
+5. OPEN ISSUES (parent / other tracks)
+- Before the RQ-A run:
+  - delete every copy of split_D-H2000.json from the servers' work/fix_*/repo trees (F6); preflight enforces this;
+  - commit research/rqa and the scan/rqa_* files first, so that the frozen paths do not drift;
+  - run `python -m ies134.research init <id> --spec research/templates/spec_rqa_heat_methods.yaml`, then preflight, run and finalize.
+- scan/ref_slot.sh: use getconf instead of nproc (F5, octave track).
+- Claude Code backend: the broker route was tested with the mock agent only; run one short dry run with backend=claude before a study.
+- The read sandbox is Codex-only. Claude Code Read/Edit deny rules do not cover bash `cat` [S]. opencode has no sandbox.
+- research/dryrun_20261026's logs/final_tree.json lists the file hashes of the frozen candidate (174 entries). That is expected, and it holds no secrets.
+- The candidate copy of cases/registry.yaml names the split file, so for RQ-A a mention of the name is only a warning.

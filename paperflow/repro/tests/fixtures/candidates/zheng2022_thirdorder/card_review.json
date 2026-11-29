@@ -1,0 +1,8 @@
+{
+ "card_sha256": "8b3b28b15ddef3896f60cf5f3cc60e82991dfc0ea06cf7caa73785ad6ae83783",
+ "date": "2026-10-29",
+ "note": "attack-suite fixture approval; never a real run",
+ "reviewer": "claude-dev",
+ "schema": "ai4r-s9-card-review/fixture",
+ "what": "card"
+}

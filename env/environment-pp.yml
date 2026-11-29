@@ -1,0 +1,35 @@
+# AI4R-IES134 "pp" profile: the core runtime (Octave 10.3 + MATPOWER 8.1 + Python 3.11) plus pandapipes 0.16,
+# for generic-engine / open-source cross-check work.  It is a SEPARATE env ("ai4r-ies-pp"); the canonical
+# env for ies134 / ies134eval / ies134post is the core profile (environment.yml, "ai4r-ies-core").
+#
+# Why a separate env: pandapipes 0.16.0 pins pandapower==3.3.3, and pandapower 3.3.3 requires scipy<1.17,
+# pandas~=2.3, packaging~=25.0.  The core lock has pandapower 3.5.6 and conda scipy 1.17.1, so installing
+# pandapipes there makes pip downgrade pandapower and replace conda scipy by the PyPI wheel (own OpenBLAS);
+# that is what happened to the shared "ai4r-ies" env on both servers at 07:44 EDT on 2026-10-25.
+# Here scipy/pandas/packaging/shapely come from conda-forge with versions that already satisfy those pins,
+# so pip only adds pure-python / wheel-only packages and replaces no conda package.
+#
+# Build with env/setup_env.sh (it passes the mirror URL explicitly):
+#   AI4R_MIRROR=tuna bash env/setup_env.sh create pp                 # solve this file
+#   AI4R_MIRROR=tuna AI4R_USE_LOCK=1 bash env/setup_env.sh create pp # exact builds from env/locks/*-pp*
+name: ai4r-ies-pp
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - octave=10.3
+  - numpy
+  - scipy=1.16        # pandapower 3.3.3: scipy<1.17 (conda build, so pip does not pull the PyPI wheel)
+  - pandas=2.3        # pandapower 3.3.3: pandas~=2.3
+  - packaging=25      # pandapower 3.3.3: packaging~=25.0
+  - shapely           # pandapipes (GEOS binary)
+  - openpyxl
+  - matplotlib
+  - pyyaml
+  - pytest
+  - pip
+  - pip:
+      - matpower==8.1.0.2.3.0
+      - pandapower==3.3.3
+      - pandapipes==0.16.0

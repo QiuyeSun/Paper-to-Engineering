@@ -1,0 +1,50 @@
+{
+ "schema": "ai4r-s9-trace/1",
+ "n": 3,
+ "iterates": 4,
+ "layout": {
+  "blocks": [
+   {
+    "name": "Va",
+    "size": 2,
+    "unit": "rad",
+    "names": [
+     "electric.Va[2]",
+     "electric.Va[3]"
+    ]
+   },
+   {
+    "name": "Vm",
+    "size": 1,
+    "unit": "pu",
+    "names": [
+     "electric.Vm[3]"
+    ]
+   }
+  ]
+ },
+ "problem_id": "toy_pf/1:toy_original",
+ "counter_names": [
+  "F",
+  "J",
+  "factorizations",
+  "solves"
+ ],
+ "scalar_names": [],
+ "aux": {},
+ "stages": {},
+ "events": [],
+ "violations": [],
+ "arrays": {
+  "X": {
+   "dtype": "float64",
+   "shape": [
+    4,
+    3
+   ]
+  }
+ },
+ "has_x0": true,
+ "has_x_out": true,
+ "truncated": false
+}

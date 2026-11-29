@@ -1,0 +1,70 @@
+[
+ {
+  "id": "unknown_kind",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "kind"
+    ],
+    "solver"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "bad_entry",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "entry"
+    ],
+    "toypf/scheme.py"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "missing_card_sha",
+  "ops": [
+   [
+    "del",
+    [
+     "card_sha256"
+    ]
+   ]
+  ],
+  "expect": "missing required property"
+ },
+ {
+  "id": "no_components",
+  "ops": [
+   [
+    "set",
+    [
+     "components"
+    ],
+    []
+   ]
+  ],
+  "expect": "fewer than 1 items"
+ },
+ {
+  "id": "extra_property",
+  "ops": [
+   [
+    "set",
+    [
+     "results"
+    ],
+    []
+   ]
+  ],
+  "expect": "unexpected property"
+ }
+]

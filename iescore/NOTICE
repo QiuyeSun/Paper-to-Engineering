@@ -1,0 +1,13 @@
+iescore (part of AI4R-IES134)
+Copyright 2026 the AI4R-IES134 contributors.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE, shipped with this package), except:
+
+- iescore/examples/case9_electric.json : the IEEE 9-bus test-system data as published in MATPOWER's
+  data/case9.m (Chow 1982; EPRI 1974). MATPOWER's licence states that its case files are not covered by
+  its BSD licence. Provenance and notice: iescore/examples/NOTICE-case9.txt. Not covered by Apache-2.0.
+
+Not part of this package (they live in the repository and keep their own terms):
+- the IES-134 data, read in place from legacy/demo_mef (or $IES134_DEMO_DIR); see legacy/README.md;
+- cases/reference/iescore_legacy_abc1-4.json : numeric results of running the legacy Demo files
+  (terms stated in the file; removable together with legacy/; the tests that use it then skip).

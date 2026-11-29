@@ -1,0 +1,164 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "v1disclosed-IES134-LEG-DEFAULT-round2",
+ "gate_id": "IES134-LEG-DEFAULT",
+ "area": "policy_v1_disclosed",
+ "policy": {
+  "file": "cases/s6/policy_v1.yaml",
+  "sha256": "966b8f6cf448661ef3f415c3ef8d5a89015cd02e0dc41c84d6bee3b58685bcc4",
+  "policy_version": "1.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "ec997ee23a8880cc8af70f63cbe10c58e9ace9530f45baf9f4ce66e338474f72",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "B",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": null,
+ "ended_utc": null,
+ "command": "python3 -m pytest iescore/tests/test_iescore_friction.py iescore/tests/test_iescore_electric.py iescore/tests/test_iescore_legacy_reference.py (AI4R_S6_GATE_RUN unset)",
+ "cwd": null,
+ "host": {
+  "alias": "Mac"
+ },
+ "env": {
+  "note": "not recorded by the disclosure"
+ },
+ "repo": {
+  "source": "disclosure",
+  "commit": "9c6fbf7",
+  "commit_basis": "HEAD of the repository during the policy_v2 import (s6a2a_fix3_result.json and s6a2a_fix4b_result.json record HEAD 9c6fbf7), the import uncommitted on top of it",
+  "dirty": true,
+  "diff_sha256": null,
+  "untracked": null,
+  "untracked_sha256": null,
+  "note": "the diff and the untracked files of the tree that ran were not recorded"
+ },
+ "codes": {},
+ "run_settings": {
+  "engine": "the engine at its defaults (profile legacy, topology DEMO); AI4R_S6_GATE_RUN unset (tests not yet guarded)"
+ },
+ "states": {
+  "declared": [
+   "abc1",
+   "abc2",
+   "abc3",
+   "abc4"
+  ],
+  "declared_count": 4,
+  "verified": false,
+  "basis": "declared by the logger (partial execution)"
+ },
+ "quantities": {
+  "heat_m_t_h": {
+   "tolerance": {
+    "abs": 0.01
+   },
+   "metric": null,
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "metric": null,
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "metric": null,
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 0.0001
+   },
+   "metric": null,
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "reported outcome of the partial run (no metric values)",
+  "evaluated": [
+   "heat_m_t_h",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "F",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "partial execution under policy_v1 (rule R13): the heat entries of the tight comparison of test_legacy_profile_reproduces_octave_state, with the engine at its defaults, at bounds that decide the gate with the reference's default-tight gaps; not the gate's own comparison"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "disclosed round 2; pytest summary: 67 passed, 8 skipped; disclosed in cases/s6/policy_v2.yaml (policy_version 2.0.0, sha256 0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f); imported by xval.disclosed",
+ "extra": {
+  "disclosed_round": "2",
+  "pytest_summary": "67 passed, 8 skipped",
+  "fragments": [
+   "(2) The next fix round (its report: design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix3_result.json, first entry; Mac, the same three files, run(s) recorded there: 67 passed, 8 skipped, the first two tests guarded by then)",
+   "the same tight heat entries of test_legacy_profile_reproduces_octave_state again"
+  ]
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "historical run, not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.1.0"
+ },
+ "results_root_default": null,
+ "run_date": "2026-10-26 (local date the disclosure states)",
+ "evidence": [
+  "[F] cases/s6/policy_v2.yaml:120 (scouting_disclosure.seen_before_registration)",
+  "[F] design_claude_2026-10-25/experiments/s6_xval/s6a2a_fix3_result.json, first entry"
+ ],
+ "tests": [
+  "test_legacy_profile_reproduces_octave_state (heat entries m_pipeH, Ts_H, Tr_H, HS1_H of its tight comparison)"
+ ]
+}

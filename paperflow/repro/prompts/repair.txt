@@ -1,0 +1,27 @@
+TASK: repair round {{round}} of the component(s) of one paper ({{paper_id}}).
+
+You work in a sandbox prepared for this task. Time budget: {{time_budget}}. There is no network and no web search.
+
+Your previous code is in methods/{{paper_id}}/.  {{feedback_file}} lists the checks it failed: the check id, the
+measured value, the threshold and a label naming the reason.  It holds no reference solution, no seed and no printed
+value.  The approved card is fixed: where a check compares the code with the card, change the code.  Labels:
+  JACOBIAN_MISMATCH          J differs from central differences of your own F outside the card's neglected blocks
+  NEGLECTED_NONZERO          J has nonzero entries in a block the approved card declares neglected; J must be zero
+                             in every entry of each declared neglected block (its rows by its columns)
+  TRUSTED_JACOBIAN_MISMATCH  J differs from the Jacobian of the trusted physical equations at the start or an iterate
+  OFF_ROOT_PHYSICS           a residual row does not match a trusted physical equation of the paper
+  NONFINITE, NONFINITE_AT_PROBE   F or J gave NaN or inf at an iterate or at a checked point
+  START_NOT_REGISTERED       the recorded start is not the case start S0 in your unknowns
+  STRUCTURE                  the unknown or residual blocks do not match the approved card
+  UNLEDGERED_INPUT, DEFAULTED_OPTS   an input was read outside the ledger, or with a default or a fallback
+  NOT_CONVERGED              the run did not reach the stop the job asks for
+  NOT_GENERAL (M1 to M4)     on a hidden variant of a case the code failed or gave a different result: loads changed
+                             by a few percent (M1), node, pipe and bus ids relabelled and listed in another order
+                             (M2), another start near the registered one (M3), other units (M4); never rely on the
+                             names, the number or the order of the visible case's elements, and look each element up
+                             by its own id
+
+Read the feedback and notes.txt, fix the code, and run python kit/dev_check.py until it reports no errors.
+Every rule of the implementation task still holds ({{impl_task_file}}): the same files, the same imports, the same
+forbidden calls, no literals for constants, case values or printed results, nothing outside this directory.
+Append to notes.txt what you changed and why.

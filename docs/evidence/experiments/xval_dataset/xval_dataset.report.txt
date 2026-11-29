@@ -1,0 +1,243 @@
+Track xval, round 1: full-year cross-validation of ref-v1 and iescore, and the corrected annual dataset v1
+=========================================================================================================
+Date: 2026-10-26. Repository: <ROOT>/ai4r-ies134 (nothing committed or pushed).
+Report directory: <ROOT>/design_claude_2026-10-25/experiments/xval_dataset/
+  (this file; xval_tables.txt; cmp/ branch/ gates/ thirdparty/ sample/ logs/ meta/).
+Evidence tags: [R] our run, [F] file, [S] inference. Same-model-family caveat: iescore, the ref-v1 patches, the evaluator
+and these scripts were all written by the same model family in this project. ref-v1 is derived from the Demo's MAIN.m.
+Agreement between them shows that the same equations are solved consistently. It is not independent physical truth.
+Every state below is a DERIVED case (derived/legacy-inject 2019, fixed Demo dispatch); no given power was changed.
+
+0. 中文摘要
+- 2019 年全部 35,040 个时刻，ref-v1（Octave）与 iescore（Python）各算两个 profile，输入逐位相同：
+  - legacy：DEMO 拓扑、风光 v2025、Q 规则 qs；
+  - corrected：CFG 拓扑、风光 v2026、qs。
+  每个 profile 都在默认容差和紧容差下各算一遍。四种组合全年全部收敛。唯一例外是 ref-v1 legacy 紧容差下有 2 个时刻撞到热网 1000 次迭代上限，上限放宽后收敛。
+- 默认容差，同一解支：两引擎的差值处在 ref-v1 停止准则的量级。
+  - 电压 8.8e-11 p.u.；
+  - 气压 2.8e-5 kPa，气流 9.9e-4 m3/h（即 ref-v1 的气网停止准则）；
+  - 热网流量 ≤6.7e-5 t/h，温度 ≤1.7e-4 K，HS1 ≤4.3e-6 MW；
+  - 冷网 4.4e-5 t/h。
+- 紧容差，全年同一解支：所有节点、管道、设备量最大差 ≤1.2e-8（原生单位），电压 ≤3e-14。600 个分层样本（含全部难例）上 ≤8.1e-9。状态、可行性标志、MH1 剪枝集合、NaN 分布逐时刻一致。
+- 离群点逐个查清，引擎方程没有发现错误：
+  (1) 多解。每个 profile 有 7 个时刻，两引擎收敛到不同解支，差别在 H9（或 H8）小流量的方向，HS1 差 4–18 kW。iescore 以 ref-v1 的解为初值，能收敛到 ref-v1 那一支（≤1.5e-9 t/h）。两支都通过 iescore 自身的残差检查和评价器 T2 门。
+      进一步以已知第二解为"供体"初值，对 14,438 个时刻做了筛查：legacy 26 个、corrected 29 个时刻有 2–3 个解，共 58+67 个解，全部通过 T2 门。其余时刻只能说没找到第二解，不能算已证明唯一。
+  (2) ref-v1 紧容差配置的热网迭代上限 1000 不够：NREL 把松弛降到 1/16 后，需要 1239–1616 次迭代。属数值局限，交父会话处理。
+  (3) pandapower 与 iescore 在 2019-10-08 12:30 差 5e-11 p.u.、5.2e-8 MW：iescore 电网牛顿法在失配 9.9999e-11 时停止，刚好低于容差 1e-10。属容差约定，不是错误。
+  (4) pandapipes 气压差 0.10–0.16 kPa：来自 Demo 公式常数 1.27e10（精确值 1.2675e10）。按常数换算后差 2e-10 kPa。
+- 评价器门：453 个分层状态 × 2 个引擎 × 2 个 profile，全部通过。
+  - pandapower：全年 2×35,040 个时刻全部收敛；与 iescore 的电压差 ≤3.4e-14（上述 1 个时刻除外），与 ref-v1 ≤8.8e-11。
+  - pandapipes demo-law：133 个时刻上，气网、热网水力与两引擎一致（iescore：气流 4.5e-8，热流 5.7e-13）。
+- 数据集 v1 已写在两台服务器的 ~/code/ai4r-ies134/datasets/ies134_2019_steady_v1/（580 MB，sha256 已核对）。
+  - 格式为压缩 npz：项目环境没有 pyarrow，环境已锁定，未安装。
+  - 数值来自 iescore 0.3.0 紧容差，每个时刻附与 ref-v1 的逐量偏差。
+  - 标志：corrected 为 VALID 14,454 / DISPATCH_INVALID 20,557 / ALTERNATE_SOLUTION 29；legacy 为 14,457 / 20,557 / 26。另有强制 T3 限值位。
+  - 数据卡、schema、汇总表和 5 张图放在 docs/dataset/（424 KB）。IES-134 数据条款未定，请勿公开。
+- 测试：本地 580 通过 / 46 跳过；compute-host 606 通过 / 15 跳过 / 0 失败。服务器上的临时文件已删，数据集与证据保留。
+
+1. Runs (all on gpu-host unless noted; 20-24 host-wide slots, one BLAS thread per process, own TMPDIR, timeouts)
+| run | configuration | result | wall |
+|---|---|---|---|
+| inputs | scan/ref_year_inputs.py from inputs_year.npz (sha256 6854e89c...8d47d1) -> year_Y25.mat, year_Y26.mat | P,Q,H,G,C,WT,PV equal to the round-0 inputs bit for bit [R] | - |
+| ref-v1 default | spec legacy (Y25) / corrected (Y26), 240 chunks of 146 rows | 35,040 / 35,040 converged each [R] | 291 / 295 s |
+| iescore default | --profile legacy DEMO v2025 / corrected CFG v2026 | 35,040 / 35,040 [R] | 66 / 66 s |
+| ref-v1 tight | {"tight": true, "pf_tol": 1e-12} (heat 1e-9 t/h, gas 1e-8 m3/h, T 1e-10 K) | corrected 35,040; legacy 35,038 + 2 HEAT_NOT_CONVERGED at the cap (section 3, O3) [R] | 509 / 498 s |
+| ref-v1 tight, 2 rows | + cap H 50000 | 2 / 2 converged (1616, 1239 iterations); merged into ref_legacy_tight_merged.npz [R] | 10 s |
+| iescore tight | --tight (electric 1e-12 p.u., gas 1e-11 m3/h, heat 1e-13 kg/s, 1e-12 K) | 35,040 / 35,040 each [R] | 75 / 75 s |
+| comparisons | xval_compare.py default and tight, both profiles, every field of every timestamp | section 2 | - |
+| gates | 453 stratified states x 2 engines x 2 profiles (cases/gates_v1.yaml 1.1.0) | 1,812 / 1,812 pass [R] | 15-23 s each |
+| pandapower | 3.3.3 (env ai4r-ies-pp), every timestamp, both profiles | 70,080 / 70,080 converged [R] | 171 / 159 s |
+| pandapipes | 0.16.0 demo-law, 133 timestamps (all hard cases + 40 stratified), both profiles, both engines | 0 errors [R] | 37 / 60 s |
+| multiple solutions | xval_branch.py: 10-timestamp test; 47-candidate probe; full screen of 14,438 timestamps per profile; T2 gates on every solution found | section 3, O1 [R] | 227 s per screen |
+| dataset | xval_dataset.py build + report | section 5 | 25 s |
+Tight-tolerance cost of ref-v1: 0.26 s per row on average (default 0.17 s), heat iterations mean 40 (default 16). NREL
+activates on 139 (legacy) / 145 (corrected) rows at tight tolerance, against 6 / 8 at default [R].
+
+2. Agreement (full tables: xval_tables.txt; CSV: docs/dataset/tables/xval_*.csv)
+Max |ref-v1 - iescore| over every element and timestamp, in native units. Columns: all rows | rows on the same solution branch (7 branch rows excluded).
+2.1 Default tolerance, full year [R cmp/cmp_*_default.json]
+| field | legacy all | legacy same branch | corrected all | corrected same branch |
+| e_Vm p.u. | 8.8e-11 | 8.8e-11 | 8.8e-11 | 8.8e-11 |
+| e_Va deg | 1.4e-7 | 1.4e-7 | 1.4e-7 | 1.4e-7 |
+| e_Pg / Pf / Pt MW | 3.3e-7 | 3.3e-7 | 3.3e-7 | 3.3e-7 |
+| g_P kPa | 2.8e-5 | 2.8e-5 | 1.8e-5 | 1.8e-5 |
+| g_f m3/h, GS1 | 9.9e-4, 1.3e-3 | same | 9.9e-4, 1.3e-3 | same |
+| h_m t/h | 0.19 | 5.9e-5 | 0.19 | 6.7e-5 |
+| h_Ts / h_Tr K | 0.23 / 0.32 | 1.5e-4 / 3.3e-5 | 0.24 / 0.32 | 1.7e-4 / 2.2e-5 |
+| HS1_exact MW | 1.8e-2 | 3.4e-6 | 1.8e-2 | 4.3e-6 |
+| h_loss MW | 1.8e-2 | 2.3e-6 | 1.8e-2 | 2.7e-6 |
+| c_m t/h, c_T K, CCHP_C MW | 4.4e-5, 9e-9, 4.3e-7 | same | 4.4e-5, 9e-9, 4.3e-7 | same |
+Explanation of the default-tolerance level [F ref_v1_config.m, PATCHES.txt; R]:
+  - the gas difference equals ref-v1's stopping rule: increments of 1e-3 m3/h on the damped iteration. The evaluator measures it as T2-G-LAW-REL 0.44-0.48 of the gate on ref-v1, 1e-5 on iescore;
+  - the electric differences come through the coupling: ref-v1's cold loop stops at 0.01 t/h, which gives CCHP_C 4e-7 MW -> CCHP_E 3e-7 MW -> DS_P and branch flows 3e-7 MW;
+  - heat: NSTOP part (b) reports the last hydraulic solve, so the reported heat state is within 7e-5 t/h and 1.7e-4 K of iescore.
+  No row exceeded the default thresholds (10x the stopping rule) except the 7 branch rows.
+2.2 Tight tolerance, full year (ref-v1 tight vs iescore tight) [R cmp/cmp_*_tight_year.json]
+  Same-branch maxima, legacy | corrected:
+  - e_Vm 2.9e-14 | 2.5e-14 p.u.; e_Va 2.9e-12 | 2.8e-12 deg; electric P/Q, DS 1.8e-11 MW;
+  - g_P 6.0e-10 | 4.3e-10 kPa; g_f 1.0e-8 | 1.0e-8 m3/h; GS1 1.16e-8 | 1.16e-8 m3/h (relative 3.4e-12);
+  - h_m 3.5e-9 | 3.8e-9 t/h; h_Ts 7.7e-9 | 1.07e-8 K; h_Tr 1.3e-9 | 1.1e-9 K; HS1 2.5e-10 | 2.9e-10 MW; h_loss 3.3e-10 | 3.1e-10 MW;
+  - cold 2.5e-11 t/h, 4e-14 K; CCHP 1e-13 MW.
+  => agreement at <= 1.2e-8 in native units (relative <= 1e-10) on every field and every same-branch timestamp, in
+  both profiles. The few values just above 1e-8 (GS1, gas f, Ts) are at ref-v1's own tight increments of 1e-8 m3/h.
+  Per class: MH1 (summer, sink slack) h_m <= 2.7e-10 t/h, HS1 <= 1.3e-11 MW; surplus <= 4e-11 t/h.
+2.3 Tight, stratified subset of 600 timestamps [R sample/rows_tight.txt; xval_tables.txt]
+  The subset holds every hard case first: the 21 known failures, the branch and period-2 cases 2019-03-01 08:15 and
+  2019-03-29 00:15, ZERO5, every relaxation row of either engine, the 19 surplus and 18 low-load rows and the
+  default-comparison outliers. It then adds one MH1 summer state per day and month x class strata: 163 heating,
+  418 MH1, 19 surplus. Same-branch maximum <= 8.1e-9 (gas f) in both profiles; the 7 branch rows are part of the subset.
+2.4 Structural agreement (every timestamp, both modes) [R]
+  Validity (VALID / DISPATCH_INVALID) identical (0 differences). MH1 pruned-node counts identical (79 nodes on 20,544
+  rows, 1 node on 96). The NaN pattern of every field is identical. Heat-flow directions are identical except on the
+  7 branch rows.
+  The corrected profiles of the two engines differ in one convention. iescore uses load_return 'mix' (load outlet
+  water mixed into the return network); ref-v1 keeps Tr = To at load nodes. The 1e-8 agreement confirms that the two
+  are identical on IES-134, where every load node is a leaf [R, F gates_v1.yaml model_conventions.exact].
+
+3. Outliers, each one classified
+O1 [multiple solutions; R] The 7 branch rows per profile:
+   - legacy: 2019-01-02 12:30, 01-05 06:45, 01-21 14:00, 03-01 08:15, 03-11 07:15, 03-14 04:45, 12-29 00:15;
+   - corrected: the same, except 2019-01-01 23:45 in place of 03-14 04:45.
+   - In every one, ref-v1 sits on a branch with H9 (or H8) forward at 0.05-0.15 t/h. iescore sits on a branch with
+     a small reversed flow (0.002-0.016 t/h). The differences are h_m <= 0.19 t/h, Ts <= 0.24 K and HS1 4-18 kW.
+   Test (xval_branch.py, branch/branch_{legacy,corrected}.json):
+   - iescore warm-started from the ref-v1 tight temperatures converges to the ref-v1 state within 9e-11 to 1.5e-9 t/h;
+     from its cold start it converges to its own branch;
+   - both states pass iescore.thermal.check_result (continuity, law and mixing at every node);
+   - both pass the evaluator T2 gates: these timestamps are in the 453-state gate sample, and all solutions are gated
+     again in branch_multi_gated_*.json.
+   => Two solutions of the same equations in the same implementation. Neither is an engine bug.
+   The known case 2019-03-01 08:15 (fix_runner F1) is confirmed: the forward branch has HS1 22.9664 MW (legacy) and
+   the reversed branch 22.9499 MW.
+   Full screen: every non-MH1 timestamp plus the MH1 states with an active flow < 1 t/h, 14,438 per profile.
+   - Starts: cold start, ref-v1 warm start, and warm starts from the 7 donors' ref-v1 states.
+   - legacy: 26 timestamps have >= 2 solutions (20 with 2, 6 with 3); corrected: 29 (20 with 2, 9 with 3).
+   - All 58 + 67 distinct solutions pass the T2 gates. No start failed to converge or failed the residual check.
+   - Pattern: H9 reversed by 0.002-0.054 t/h; H9 forward small (0.024-0.051 t/h); H9 forward 0.075-0.15 t/h.
+     This fits an S-shaped solution curve of the H9 flow, so 1 or 3 solutions [S]. Where 2 were found, a third
+     (probably unstable) one is likely [S]. The screen is a probe (warm starts), not continuation or deflation, so
+     uniqueness is NOT established for the other timestamps.
+   - The period-2 case 2019-03-29 00:15 is a convergence difficulty of the fixed-point iterations, not multiple
+     solutions: both engines agree to 5e-12 t/h at tight tolerance, and the probe finds only one solution.
+O2 [convention / numerical, informational; R] At default tolerance, every same-branch difference is at the stopping-rule level (section 2.1).
+O3 [engine limitation, ref-v1, not fixed here; R] ref-v1 legacy tight: 2019-01-01 23:45 and 2019-02-05 19:45 end
+   HEAT_NOT_CONVERGED at the tight heat cap of 1000.
+   - NREL halved the relaxation to its floor of 1/16, and the damped iteration needs 1616 / 1239 iterations.
+   - With cap H = 50000 both converge, to iescore's state (<= 1.0e-9 t/h).
+   - Minimal reproduction: echo 3440 > r.txt; python -I scan/xval_2019/xval_ref_run.py --inputs year_Y25.mat
+     --spec '{"profile": "legacy", "tight": true}' --rows r.txt --out o.npz --work w (row 3440 = 2019-02-05 19:45)
+     -> status FAILED HEAT_NOT_CONVERGED, it_h 1000, omega_min 0.0625. Adding "cap": {"H": 50000} gives CONVERGED in
+     1239 iterations.
+   - Suggested for the octave track: raise cap.H for tight runs (e.g. 5000, as cold already has) or let NREL halve
+     further. The default-tolerance configuration is unaffected (max 142 iterations).
+O4 [tolerance convention, iescore; R] pandapower vs iescore at 2019-10-08 12:30 (corrected): Vm 5.0e-11 p.u., Va 1.1e-8 deg, DS_P 5.2e-8 MW.
+   - Every other timestamp is <= 3e-14 p.u.
+   - Cause: iescore's Newton power flow stopped after 3 iterations at a mismatch of 9.99989e-11 p.u., just below its
+     default tolerance of 1e-10. With tol 1e-13 it takes 4 iterations and agrees with ref-v1 to 7e-10 MW.
+   - Not a bug: the dataset uses the tight options (1e-12).
+O5 [formula constant, both engines vs pandapipes; R] Gas pressures differ from pandapipes by up to 0.10 kPa (corrected) / 0.16 kPa (legacy).
+   - The Demo law uses the rounded constant 1.27e10. The exact value is 16 P_n / (pi^2 3600^2) * 1e12 = 1.2675e10
+     (kPa, km, mm, m3/h).
+   - Rescaling pandapipes' squared-pressure drops by 1.27e10 / exact leaves 1.3e-10 to 4.2e-10 kPa (iescore) and
+     5e-7 to 8.6e-7 kPa (ref-v1, its stopping tolerance).
+   - Flows are not affected: a uniform constant cancels in the flow distribution.
+No other outlier exists in the comparisons. Engine bugs in the equations: none found. Status, validity and MH1
+agree on every timestamp.
+
+4. Gates and third-party checks [R gates/, thirdparty/]
+- Evaluator T2 gates: 453 states per engine and profile (199 heating, 235 MH1, 19 surplus; every hard case of section 2.3 included). Pass: ref-v1 legacy 453, iescore legacy 453, ref-v1 corrected 453, iescore corrected 453.
+  - Worst ratios: ref-v1 T2-G-LAW-REL 0.48 / 0.44 (the gas stopping tolerance), T2-G-BAL 0.10, T2-E-GLOBAL 0.062 / 0.060.
+  - iescore: T2-E-GLOBAL 0.062 / 0.060 (the same value as ref-v1, a property of the evaluator's electric balance row), everything else <= 1e-5.
+- pandapower 3.3.3, electric, every timestamp:
+  - method: template network converted once per worker by from_ppc; per timestamp only the loads and generator set
+    points are updated; Newton, flat start, 1e-10 MVA, no Q limits. The template check against a fresh conversion
+    gave 0.0 on every worker;
+  - result: 35,040 / 35,040 converged per profile;
+  - vs iescore: Vm <= 3.4e-14 p.u., Va <= 4.6e-12 deg, slack P <= 2.3e-11 MW (except O4);
+  - vs ref-v1: Vm <= 8.8e-11 p.u., slack P <= 3.3e-7 MW, i.e. ref-v1's coupling stopping error (section 2.1);
+  - the electric case is built from the same input rows with the iescore coupling (CCHP_E solved). pandapower
+    descends from PYPOWER/MATPOWER, so it confirms the case semantics and arithmetic, not an independent algorithm.
+- pandapipes 0.16.0 demo-law (registry method/pandapipes-demo-law plug-in, here with the Re convention and pressure basis of each profile):
+  - setup: gas and heat-supply hydraulics, node withdrawals from each engine's own flows (continuity); 133 timestamps;
+    no errors;
+  - gas flows: iescore <= 4.5e-8 (legacy) / 3.5e-8 (corrected) m3/h; ref-v1 <= 1.7e-6 / 1.5e-6 m3/h;
+  - gas pressures: see O5;
+  - heat flows: iescore <= 4.0e-13 / 5.7e-13 t/h; ref-v1 <= 5.4e-8 / 5.0e-8 t/h;
+  - temperatures are not checked: the pandapipes thermal solve does not converge on IES134 (oss_ies sec. 7.2).
+
+5. Dataset ies134_2019_steady_v1 [R]
+- Location: gpu-host and compute-host ~/code/ai4r-ies134/datasets/ies134_2019_steady_v1/ (580 MB). The compute-host copy was verified by sha256 against gpu-host (docs/dataset/dataset_sha256.txt).
+  - Per profile (corrected = primary, legacy = comparison): electric.npz (Vm, Va [111]; Pg, Qg [26]; Pf, Qf, Pt, Qt [111]), gas.npz (P [100], f [103]), heat.npz (m, loss_s, loss_r [104]; Ts, Tr [104], NaN at MH1 nodes), cold.npz (m [8], Ts, Tr [9], exch [8]), system.npz (timestamps, slacks, losses, CCHP, flags, limit bits, MH1/reversal counts, identity, xval_default_absdiff and xval_tight_year_absdiff [35040 x 31]).
+  - manifest.json: provenance (inputs sha256, engine versions, options, ref-v1 sha256, Octave/MATPOWER versions, code and Demo sha256, file sha256), counts, limit bits, every multiple solution with HS1, H8/H9 flows and T2 status. schema.json: JSON Schema of the manifest plus the array layout.
+  - Compressed npz, because pyarrow is absent from ai4r-ies-core and ai4r-ies-pp; the environments are lock-pinned, so nothing was installed.
+- Values: iescore 0.3.0 tight. The cross-check is ref-v1 at tight tolerance (legacy: merged file, O3). Host names and absolute paths are not recorded.
+- Flags (precedence ALTERNATE_SOLUTION > DISPATCH_INVALID > VALID):
+  - corrected: VALID 14,454, DISPATCH_INVALID 20,557, ALTERNATE_SOLUTION 29;
+  - legacy: 14,457 / 20,557 / 26;
+  - 14,483 = 14,381 heating + 14 surplus + 88 MH1 states are dispatch-admissible, consistent with the ref-v1 census;
+  - enforced T3 limits: T3-L-V in 694 (corrected) / 269 (legacy) states; T3-L-DS-S (63 MVA) in 2,418 / 2,861; no other
+    enforced limit is violated.
+- docs/dataset/ (424 KB, new):
+  - README.md: the data card (provenance, conventions, units, flags, cross-validation, known limitations, licence note
+    "IES-134 data terms unresolved, do not publish", reproduction);
+  - schema.json and dataset_sha256.txt;
+  - tables/: annual_summary.csv, monthly_summary.csv and xval_{legacy,corrected}_{default,tight}.csv;
+  - figures/: fig1_slack_powers, fig2_min_voltage, fig3_gas_pressure_range, fig4_heat_losses (with the
+    corrected − legacy difference), fig5_flag_map (PNG, 14-163 KB each).
+- Observations from the data [R, docs/dataset/tables]:
+  - HS1 is -19.1 to 31.4 MW and negative (DISPATCH_INVALID) on every summer day;
+  - V_min 0.9435 (corrected) / 0.9459 p.u. (legacy) on 2019-08-12 17:00;
+  - gauge gas pressure 247.9-329.5 kPa (corrected) / 223.9-339.4 kPa (legacy); the lowest node is up to 24 kPa
+    higher in the corrected profile (DI-21; the median over all timestamps of the lowest node pressure is 7.6 kPa higher);
+  - heat losses 0.569-0.948 MW; corrected minus legacy +0.45 to +0.8 kW (1/3.6 vs 0.278).
+
+6. Code (all new, in the track's directories)
+- scan/xval_2019/:
+  - xval_common.py: layout, conventions, provenance;
+  - xval_ref_dump.m: Octave collation of ref_v1_engine states; the engine is untouched;
+  - xval_ref_run.py: chunked, slot-holding, resumable Octave driver with timeouts;
+  - xval_ies_run.py: iescore driver, with --tight;
+  - xval_compare.py, xval_summarize.py: comparison and tables/CSV;
+  - xval_sample.py: stratified samples;
+  - xval_gates.py: evaluator T2 for both engines;
+  - xval_pp.py: pandapower and pandapipes demo-law checks;
+  - xval_branch.py: multiple-solution search with optional T2 on every solution;
+  - xval_dataset.py: dataset build and docs report;
+  - README.txt.
+  No test files were added: the root pytest configuration (not this track's file) lists the test directories, and
+  cases/tests/test_repo_layout.py rejects test directories outside them. The scripts were exercised by the runs above.
+- docs/dataset/: section 5.
+- No file outside these directories was changed. legacy/ was read only.
+
+7. Tests
+- Local (macOS, Python 3.9.12), python3 -m pytest -q from the repository root: 580 passed, 46 skipped. The tree
+  includes other tracks' concurrent edits.
+- compute-host (ai4r-ies-core, Python 3.11, IESCORE_NPZ set): 606 passed, 15 skipped, 0 failed. The snapshot was verified by
+  an rsync --checksum dry run (0 differences) and excludes only research/rqa/split_D-H2000.json.
+  - An earlier compute-host run without research/ failed 30 tests (research templates missing). A run that also excluded
+    the split's .sha256 failed 1 registry-path test. Both runs were incomplete copies, not code problems.
+
+8. For the parent / other tracks
+a. Octave track: the ref-v1 tight heat cap (O3). Not a scan/ one-liner, so not changed here.
+b. RQ-A / runner:
+   - 26 (legacy) / 29 (corrected) heating-season timestamps have 2-3 solutions; lists are in
+     branch/branch_screen_*_multiple.json and in the dataset manifest;
+   - the pre-registered ALTERNATE_SOLUTION rule (counted as an A1 failure) meets these states for any method,
+     depending on which branch the method reaches. A branch rule, or reporting such states separately, needs a
+     decision;
+   - I did not open the RQ-A split files.
+c. Licence: add docs/dataset/ (IES-134-derived tables and figures) to registry release_licensing.pending. It is
+   removable without breaking anything (documentation only).
+d. Registry/README (integration): ref-v1 and iescore are now cross-validated on the full year at tight tolerance
+   (<= 1.2e-8 on the same branch). Multiple solutions exist (section 3). The dataset v1 location is section 5.
+e. iescore: the default electric tolerance of 1e-10 p.u. allows 5e-8 MW slack-power errors at the boundary (O4). It is
+   documented, and no change is needed unless 1e-8 MW agreement is promised at default tolerance.
+
+9. Evidence and cleanup
+- Kept on gpu-host: ~/code/ai4r-ies134/datasets/ies134_2019_steady_v1/ and ~/code/ai4r-ies134/datasets/ies134_2019_steady_v1_xval/ (1.2 GB, with README.txt and SHA256SUMS.txt):
+  - ref-v1 full-year states at default and tight tolerance, plus the cap-50000 rows;
+  - per-row comparisons, the full screens, gates, third-party results, samples, logs and meta.
+- Kept on compute-host: the dataset copy.
+- Deleted: ~/code/ai4r-ies134/work/xval_dataset on both servers (2.8 GB on gpu-host, 85 MB on compute-host: repository copies, inputs, chunks, iescore states that can be re-run in about 75 s, tmp) and my local relay copy.
+- research/rqa/split_D-H2000.json was never copied to a server; the shared slot directories were left in place.
+- This report directory holds 2.6 MB of JSON, logs and tables.

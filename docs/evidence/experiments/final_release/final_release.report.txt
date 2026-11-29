@@ -1,0 +1,248 @@
+final_release, round 1 (2026-10-26). Track: release. Nothing was committed or pushed (the parent commits).
+The real RQ-A study was not started.
+
+Repository: <ROOT>/ai4r-ies134
+Report dir: <ROOT>/design_claude_2026-10-25/experiments/final_release/
+  - this file (final_release.report.txt);
+  - slot_check.sh (Linux check of the slot rule, 10 scenarios) and sync_server.sh;
+  - patches/ (for files outside this track, see FOR THE PARENT);
+  - local/ (local suite and simulation logs, sim_local.json) and efts/ (compute-host suite, simulation and slot logs).
+
+RESULT
+- Every finding of the final release review is fixed or answered. Three small parts need the parent, because the
+  files belong to other tracks: two patches (iescore.slots and scan/rqa_final_eval.py: the AI4R_MAX_JOBS rule;
+  jobrun.sh: ASCII digits) and three outdated doc lines (patches/docs_other_tracks.patch).
+- Tests on the final tree: see TESTS. In short: local suite, compute-host suite (Octave 10.3), public-release simulation
+  (local and compute-host) and the Linux slot check all pass with 0 failures and 0 errors.
+
+FINDINGS AND FIXES
+
+F1 (high) cases/public_release_sim.py --workdir could delete user data.
+   Before: without --keep the run ended in shutil.rmtree(DIR), and an existing DIR/ai4r-ies134 was deleted at the
+   start, so `--workdir ~` or `--workdir .` removed user data.
+   Now:
+   - Every run gets a NEW directory of its own, ai4r_public_release_<random> (tempfile.mkdtemp), in the system temp
+     directory or inside --workdir DIR. It is created with a marker file .ai4r_public_release_sim (O_EXCL,
+     O_NOFOLLOW) holding a magic line, the kind ("run") and the directory's real path.
+   - remove_run_dir() deletes a directory only when its marker is of kind "run", is a regular file (not a link),
+     and names exactly that directory. A directory without the marker, with a copied or moved marker, with a
+     malformed marker, or reached through a symbolic link is never removed.
+   - --workdir DIR: created if missing; an existing DIR must be empty or carry this tool's "workdir" marker (a
+     directory it used before, e.g. holding kept runs). A non-empty foreign DIR, a DIR that is a file or a dangling
+     link, and a DIR that overlaps the repository are refused before anything is created or deleted (WorkdirError;
+     the CLI prints one line and exits 2, no traceback).
+   - At the end only the run's own directory is removed (unless --keep or --tree-only). DIR itself is removed only
+     when this run created it and nothing but its marker is left (os.rmdir, empty directories only); otherwise only
+     the marker is dropped when nothing else is left.
+   - --tree-only builds the tree in a new marked directory inside DIR and prints its path.
+   - Read-only files are handled on removal (Windows); Python 3.12+ uses rmtree(onexc=...).
+   - Tests: cases/tests/test_public_release_sim.py (8 tests): foreign non-empty DIR refused and byte-identical
+     afterwards (including a DIR/ai4r-ies134 the old code deleted); file and repository DIRs refused; new DIR
+     created and removed again; empty DIR left as found; kept runs survive later runs in the same DIR; removal
+     refused for no marker, a copied marker, a workdir marker, a malformed marker, a symlinked directory and a
+     symlinked marker; CLI exit code 2 without traceback; marker content and exclusive creation.
+
+F2 (low) Slot docstring vs jobrun.sh token: nested drivers could double-book.
+   research/templates/jobrun.sh holds the job's slot with flock on fd 9 but exports no AI4R_SLOT_HELD, while the
+   Slot docstring said it did. A refv1 driver under jobrun.sh therefore took a second slot (double booking; with a
+   full pool every job waits for a slot that never frees).
+   jobrun.sh is not this track's file, so I took the second option of the finding (doc and logic):
+   - ies134/refv1.py: inherited_slot() recognises a descriptor this process inherited (os.get_inheritable) on
+     <slot dir>/slot_<n> (st_dev/st_ino match; /proc/self/fd on Linux, /dev/fd on macOS). Every file Python opens
+     itself is non-inheritable (PEP 446), so a sibling thread's or a SlotPool's slot is never taken for the
+     parent's. Slot.token_for(): the inherited descriptor counts as (n, level 1) and wins over an AI4R_SLOT_HELD
+     naming another slot (that token can only be stale or foreign); if the token names the same slot, its level
+     counts. The existing single-claimant-per-level rule then applies unchanged.
+   - scan/ref_slot.sh: the same rule in bash (ai4r_inherited_slot reads /proc/$BASHPID/fd/9 and compares it with
+     the real slot directory). The token slot is now probed on fd 7, so a held fd 9 is never released early (a
+     second ai4r_slot_acquire in the same shell used to drop and retake the lock).
+   - The module and Slot docstrings now say exactly which tools export the token and which only hold the lock.
+   - Result: a job of jobrun.sh -> its bash rider rides at level 1 and passes level 2 on -> the refv1 driver rides
+     at level 2; a second driver takes a pool slot; a stale exported token does not move them to another slot.
+   - Tests: cases/tests/test_slot_convention.py::test_an_inherited_slot_descriptor_counts_as_the_token (POSIX,
+     runs on macOS too) and ::test_jobs_of_jobrun_neither_double_book_nor_bypass (real jobrun.sh, Linux);
+     slot_check.sh scenarios F, G, H, I on compute-host.
+
+F3 (low) AI4R_MAX_JOBS parsing differed between ref_slot.sh, refv1, iescore.slots and jobrun.sh.
+   One rule now: unset or empty -> the jobrun.sh host default on the online CPUs (24 / 12 / 3/4, at least 1); a
+   positive decimal integer of ASCII digits (no blanks) -> that number; anything else (0, a sign, blanks, other
+   characters, non-ASCII digits) -> 12.
+   - ies134/refv1.py: parse_max_jobs(value, cpus) and max_jobs(); _ascii_int() also replaces str.isdigit() in the
+     token parsing ("²".isdigit() is True and int("²") raises).
+   - scan/ref_slot.sh ai4r_host_slots: invalid values gave the CPU rule, now 12; explicit [!0123456789] (a [0-9]
+     range follows the locale: on compute-host jobrun.sh's [0-9] accepted an Arabic-Indic digit); leading zeros normalised
+     (10#).
+   - jobrun.sh: during this round the parent (or the runner track) already changed it to the rule (0 -> 12), and
+     the runner-track test test_ref_slot_host_count_uses_getconf_like_jobrun now expects 12 for "x". One gap
+     remains: its [0-9] accepts non-ASCII digits in a UTF-8 locale (compute-host: AI4R_MAX_JOBS=<Arabic-Indic 3> gave
+     "no free slot of <3>", exit 75). patches/jobrun_ascii_digits.patch fixes it (2 lines).
+   - iescore/iescore/slots.py (not this track): still strips blanks, maps 0 to 1 and accepts non-ASCII digits
+     (and raises on "²"). scan/rqa_final_eval.py host_slots (scan/rqa_* excluded from this track): 0 gives 0
+     workers, invalid values give the CPU rule, and it uses os.cpu_count(). patches/max_jobs_rule_other_tracks.patch
+     fixes both (git apply --check clean).
+   - Tests: test_slot_convention.py checks refv1 on 17 inputs, iescore.slots on the inputs where it agrees, and on
+     Linux scan/ref_slot.sh and jobrun.sh on every input except the listed remaining differences
+     (DIFFERENT_ELSEWHERE; remove an entry when its patch is applied). slot_check.sh scenario J compares bash and
+     Python on compute-host.
+
+F4 (low) Apply the revised scan_ref_slot.patch.
+   Applied to scan/ref_slot.sh (base sha256 d9c4bd51..., matched), then extended by F2 and F3. The README sentence
+   saying that the bash helper does not follow the rule is gone. slot_check.sh (successor of slot_patch_check.sh,
+   now on the applied helper): scenarios A-E of round 2 plus F-J, 10 of 10 PASS on compute-host.
+
+F5 (low) Server scripts must honour $IES134_DEMO_DIR.
+   - scan/run_one.sh, scan/hf_run_variant.sh: the repository is the one holding the script (no ~/code path); the
+     Demo comes from $IES134_DEMO_DIR, else <repo>/legacy/demo_mef (a set value is used as is); a missing Demo
+     gives EXIT=96 with the variable named; the runner run_legacy_demo.m from <repo>/adapters/octave (older server
+     trees keep it in <repo>/legacy; compute-host's ~/code/ai4r-ies134 is such a tree); summarize_one.py gets the Demo
+     directory explicitly; all paths quoted.
+   - scan/eval_sample.sh: evaluator and labels from the script's repository and the same Demo rule; exit 2 when
+     the label files are missing.
+   - methods/ies134_vsi/run_jobs.sh: reads no Demo itself (the jobs' demo/ copies come from scenarios.py; the
+     header gives the command with "${IES134_DEMO_DIR:-legacy/demo_mef}"); it exports the resolved IES134_DEMO_DIR,
+     finds the runner like run_one.sh ($LEGACY still overrides it), and a job without demo/ ends with exit 96.
+   - Also: scan/summarize_one.py's default Demo directory follows the rule (was ~/code/.../legacy/demo_mef);
+     scan/launch.sh and scan/hf_launch.sh call the scripts next to them; scan/collect_local.sh uses
+     home-relative rsync paths instead of /home/<user>.
+   - All pass bash -n. They need Octave jobs on a server to run end to end; I did not start scan runs.
+
+F6 (low) CI selection: no test carried `slow` or `server`, so `-m "not slow and not server"` deselected nothing.
+   - The tests of other packages already state server-only guards in their skip reasons ("(Linux servers)",
+     "(the servers)", "(Linux server tool)") or need server-only data (IES134_WS/IES134_VEC workspaces, the iescore
+     year_npz fixture). cases/tests/conftest.py registers a second global plugin (like the existing conftest
+     router) that adds `server` to those tests, and `octave` to tests whose guard needs GNU Octave (not the POSIX
+     stand-in of the ref-v1 driver tests), before pytest's -m deselection (tryfirst). Result: 18 server tests
+     (test_protocol 6, test_rqa 1, postprocess 6, iescore 1, ref-v1 batch launcher 2, the 2 new slot tests); 28
+     octave tests (all were marked already).
+   - `slow`: test_public_release_layout_full_suite (opt-in full simulation). No other test takes near a minute
+     (compute-host maximum 38 s including setup).
+   - .github/workflows/ci.yml: the python job deselects slow and server; a new Linux-only step runs
+     `-m "server and not slow"`, so the tests that need only Linux tools (flock, setsid, /proc, GNU split/xargs)
+     still run in CI while the data-dependent ones skip. The header comment describes the three selections.
+   - cases/tests/test_ci_selection.py collects the root suite in a subprocess (about 2 s) and checks: every test
+     with a server guard (and any skip reason that says "server") is marked server; Octave guards are marked
+     octave; the three CI selections are disjoint and cover the suite; known members; the workflow uses them.
+   - Markers were already registered in pyproject.toml.
+
+F7 (low) copy_reports completeness and a safer redaction regex.
+   - cases/validate_cases.py LOCAL_PATH_REDACTIONS: a path is rewritten only where a path starts: not inside a URL
+     (https://host/home/...), a relative path (docs/home/...), a longer name or a CLI flag (--home-dir);
+     "file://", "host:", brackets, quotes and non-ASCII text right before it still count. Claude's encoded
+     project names: "-Users-<name>" as a word or after projects/, "-home-<name>" only after projects/ or when more
+     path follows (so "-home-made" stays). New LOCAL_PATH_RESIDUAL for the residual check (same guard).
+   - test_redaction_never_rewrites_normal_text: 6 normal-text lines unchanged, 5 path forms redacted, idempotent.
+     Over the 50 design-tree reports the old and the new rules give identical output, except in this report: the
+     old rules would have rewritten its example URL, relative path and --home-dir flag above.
+   - docs/evidence/copy_reports.py: default patterns add final_*; --check now also reports a report of the
+     patterns without a copy or with a copy that does not match its source (validate_cases.same_report_copy); the
+     residual check uses LOCAL_PATH_RESIDUAL. Before the re-run --check listed 6 missing copies (harden_runner_r2,
+     the parent's report_r*.md files of harden_runner, release_hygiene and xval_dataset).
+   - Re-ran the mirror: all build_*, fix_*, harden_*, xval_*, release_* and final_* reports, including
+     harden_runner_r2.report.txt and this report. copy_reports.py --check: rc 0.
+   - Registry v2.1.4: reports and report_mirrors harden_runner_r2 and final_release.
+
+F8 (low) RELEASE_LICENSING.yaml entries for docs/dataset/, research/dryrun_r3/r4 and new directories.
+   - The items for docs/dataset/, dryrun_r3 and dryrun_r4 exist (round 2); their texts now state the redaction
+     (F10) and the holdout result (F11). No new record directory appeared: research/ holds dryrun_20261025,
+     dryrun_20261026, dryrun_r2/r3/r4 (all covered), rqa and templates; data/external holds the Mendeley item;
+     scan/xval_2019 is this project's code. The coverage test passes. 15 items, 14 removable; NOTICE unchanged
+     (it already names all 15).
+
+F9 (low) Nested research/.gitignore.
+   - Its six rules are now in the root .gitignore, anchored (/research/*/candidate/ai4r-ies134/, ...,
+     /research/rqa/split_D-H2000.json); research/.gitignore is deleted (git shows it as D).
+   - Checked with git check-ignore on 13 paths before and after: identical decisions; the protocol file is ignored
+     by .gitignore:38. `git ls-files -co --exclude-standard` lists the same files.
+   - New test test_one_gitignore_keeps_the_protocol_file_and_run_scratch_out (no nested .gitignore, the rules,
+     check-ignore of protocol and scratch paths, and that the commitment file and dev split are NOT ignored).
+   - cases/registry.yaml mentions updated. research/rqa/README.md line 32 still says research/.gitignore
+     (runner track): patches/docs_other_tracks.patch.
+
+F10 (low) Absolute local paths in committed research/dryrun_* records and docs/design copies.
+   - research/dryrun_r2/r3/r4_20261026: logs/final_eval.json, logs/final_tree.json and report/report.json held the
+     macOS per-user temp directory (under /var/folders) in the final-evaluation stage paths, 12 occurrences per record.
+     Redacted to <TMP> with the harness's own function (ies134.research.contract.redact_tree, the mechanism of
+     `finalize --redact --redact-extra`); a record appended to each logs/redaction.json gives the before/after
+     sha256 of the three files. No other record held an absolute path; dryrun_20261025/20261026 had none.
+   - A scan of all git-visible text files with LOCAL_PATH_RESIDUAL now finds only synthetic test fixtures
+     (<HOME>/..., <HOME>/...) and the regex sources.
+   - docs/design (parent-owned, not edited): one line,
+       docs/design/A1_Pro逐条裁决表.md:124 (PRO-116) contains the absolute path of the user's ARIS PROMPTS.md
+       (/Users/<user>/ARIS/research/PROMPTS.md). Suggested text: <HOME>/ARIS/research/PROMPTS.md or "the ARIS
+       PROMPTS.md".
+
+F11 (low) docs/dataset/tables: no holdout-enriched table.
+   - Every table is a full-year summary: monthly_summary.csv, annual_summary.csv, xval_*.csv (n_rows = 35,040 in
+     every row) and the new limits_summary.csv. There is no per-timestamp excerpt list.
+   - At the start of this round annual_summary.csv (ts_min, ts_max) and xval_*.csv (ts_of_max_same_branch) named
+     the full-year argmin/argmax timestamps. Counts-only check then (local; the protocol file never leaves this
+     machine; no timestamp or salt printed): 4 of the 56 distinct table timestamps that could be holdout stamps
+     (outside dev and HEAT503) were holdout stamps, where up to 4.3 are expected by chance at the heating-season
+     base rate of 1,000/12,929 (P(>=4) = 0.64); at most 2 per file. So no table was enriched.
+   - During this round the xval track (final_xval) replaced those columns by the month (month_of_min,
+     month_of_max, month_of_max_same_branch). Final counts-only scan of all 576 git-visible files: 0 files with a
+     holdout timestamp, 0 files with the salt. I did not edit docs/dataset/ (the xval track owns it this round);
+     the RELEASE_LICENSING.yaml item now describes the month columns.
+
+ALSO UPDATED
+- README.md: status heading; CI row (selections and markers); Demo rule of the server scripts; slot rule (one
+  AI4R_MAX_JOBS rule, token or inherited descriptor; the "does not follow the rule yet" sentence removed); the
+  simulation's work-directory safety; simulation numbers; Registry v2.1.4.
+- RELEASE_LICENSING.yaml: dryrun_r3/r4 texts (redacted), docs/dataset holdout note (month columns).
+
+FILES CHANGED
+- cases/public_release_sim.py; cases/validate_cases.py; cases/registry.yaml; cases/tests/conftest.py;
+  cases/tests/test_repo_layout.py; cases/tests/test_validate_cases.py; new cases/tests/test_public_release_sim.py,
+  cases/tests/test_slot_convention.py, cases/tests/test_ci_selection.py
+- scan/ref_slot.sh, scan/run_one.sh, scan/hf_run_variant.sh, scan/eval_sample.sh, scan/launch.sh,
+  scan/hf_launch.sh, scan/collect_local.sh, scan/summarize_one.py; methods/ies134_vsi/run_jobs.sh
+- ies134/refv1.py
+- .github/workflows/ci.yml; .gitignore; research/.gitignore (deleted); RELEASE_LICENSING.yaml; README.md
+- docs/evidence/copy_reports.py; docs/evidence/experiments/** (re-copied)
+- research/dryrun_r2_20261026, dryrun_r3_20261026, dryrun_r4_20261026: logs/final_eval.json,
+  logs/final_tree.json, report/report.json, logs/redaction.json
+
+TESTS
+All on the final tree (every track's edits as of about 08:00), 0 failed and 0 errors unless stated.
+- Local, macOS, Python 3.9.12, `python -m pytest -q`: 638 passed, 50 skipped (72 s; last run after every change).
+  Before the parent's update of test_ref_slot_host_count_uses_getconf_like_jobrun and before the report copies
+  existed, the same run had 1 and later 2 expected failures (the old "x" -> CPU-rule assertion; the registry's new
+  report mirrors); both are gone.
+- compute-host (ai4r-ies-core, Python 3.11.17, GNU Octave 10.3.0), synced with rsync --checksum (dry run 0 differences,
+  the protocol split file absent), run under research/templates/jobrun.sh (slot 1/12, own TMPDIR, BLAS 1 thread),
+  so the Octave tests' refv1 drivers rode on the jobrun slot: 665 passed, 18 skipped (139 s). After the last
+  change (the octave marker rule, markers only) cases/tests was re-run there: 171 passed, 5 skipped.
+- Public-release simulation (copy marked release_tree: public, 14 of 14 removable items removed, 4 of 4 entry
+  points with the documented exit code and no traceback, run directory removed by its marker):
+  local 476 passed, 212 skipped (57 s); compute-host 480 passed, 203 skipped (42 s).
+- slot_check.sh on compute-host (pool of 3): 10 of 10 scenarios PASS (A-E as in round 2 on the applied helper; F, G, H
+  jobs of the real jobrun.sh: no double booking, a stale token ignored, a direct refv1 driver rides; I re-entry
+  keeps the slot; J AI4R_MAX_JOBS rule bash == Python on 12 inputs).
+- CI selections (collection): python job 669 of 688, Linux server step 18, Octave job 28, slow 1.
+- Windows collection emulation (POSIX-only names removed): 687 collected, 0 errors.
+- `python -m ies134 registry --check-paths --engine builtin`: rc 0, all OK.
+- docs/evidence/copy_reports.py --check: rc 0 (no residual path; no missing or stale copy).
+- Counts-only leak scan of 576 git-visible files: salt in 0 files, holdout timestamps in 0 files.
+- Logs: local/suite_local.log, local/sim_local.log, local/sim_local.json; efts/suite.log, efts/sim.log,
+  efts/sim_efts.json, efts/slot_check.log.
+
+FOR THE PARENT
+- Apply patches/max_jobs_rule_other_tracks.patch (iescore/iescore/slots.py, scan/rqa_final_eval.py) and
+  patches/jobrun_ascii_digits.patch (research/templates/jobrun.sh); then delete the matching entries of
+  DIFFERENT_ELSEWHERE in cases/tests/test_slot_convention.py. jobrun.sh is copied into each run's contract at run
+  time, so the change affects later runs only.
+- Apply patches/docs_other_tracks.patch (research/rqa/README.md: root .gitignore; adapters/octave/ref_v1/README.txt:
+  the slot rule; the ref-v1 test conftest docstring: jobrun.sh exports no token). iescore/README.md "Job slots"
+  can mention the 0/blank difference until the patch is applied.
+- docs/design/A1_Pro逐条裁决表.md:124: redact the absolute path (F10).
+- Commit research/.gitignore's deletion together with the root .gitignore (the protocol file must stay ignored).
+- The new CI step `-m "server and not slow"` runs the flock/setsid/proc tests on ubuntu-latest for the first time;
+  look at it in the first CI run. Windows CI has still not run.
+- Re-run docs/evidence/copy_reports.py (then --check) after any new report in the design tree.
+- Other tracks edited ies134/research/*, scan/xval_2019/* and docs/dataset/README.md during this round. One local
+  run (the first) was killed by SIGTERM partway, with no failure of its own; three later runs of the same
+  tests did not reproduce it. A concurrent track's process sweep is the likely cause; I could not confirm it.
+
+CLEAN-UP
+- compute-host: work/final_release deleted after copying the logs. gpu-host was not used.
+- Local: the simulation's run directories removed themselves (marker-checked); scratch copies for patches deleted.

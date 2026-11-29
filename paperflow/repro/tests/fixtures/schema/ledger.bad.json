@@ -1,0 +1,201 @@
+[
+ {
+  "id": "case_data_assumption",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "status"
+    ],
+    "assumption"
+   ],
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "provenance"
+    ],
+    {
+     "rationale": "a guess at the load"
+    }
+   ],
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "range"
+    ],
+    [
+     180.0,
+     220.0
+    ]
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "assumption_without_range",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     2,
+     "range"
+    ],
+    null
+   ]
+  ],
+  "expect": "expected array"
+ },
+ {
+  "id": "calibrated_without_target",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     3,
+     "calibration_target"
+    ],
+    null
+   ]
+  ],
+  "expect": "expected string"
+ },
+ {
+  "id": "missing_with_value",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     4,
+     "value"
+    ],
+    0.1
+   ]
+  ],
+  "expect": "expected null"
+ },
+ {
+  "id": "result_key_as_input",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "key"
+    ],
+    "result[s1].heat.source[source1].heat_output"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "filled_source_without_quote",
+  "ops": [
+   [
+    "del",
+    [
+     "entries",
+     5,
+     "provenance",
+     "quote"
+    ]
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ },
+ {
+  "id": "range_on_original_value",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "range"
+    ],
+    [
+     190.0,
+     200.0
+    ]
+   ]
+  ],
+  "expect": "expected null"
+ },
+ {
+  "id": "unknown_status",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     0,
+     "status"
+    ],
+    "candidate"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "calibrated_categorical_range",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     3,
+     "range"
+    ],
+    [
+     "low",
+     "high"
+    ]
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ },
+ {
+  "id": "categorical_single_alternative",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     2,
+     "range"
+    ],
+    [
+     "fixed"
+    ]
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ },
+ {
+  "id": "categorical_mixed_corners",
+  "ops": [
+   [
+    "set",
+    [
+     "entries",
+     2,
+     "range"
+    ],
+    [
+     20,
+     "many"
+    ]
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ }
+]

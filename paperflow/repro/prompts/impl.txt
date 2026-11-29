@@ -1,0 +1,70 @@
+TASK: implement the contributed component(s) of one paper ({{paper_id}}) against the method API.
+
+You work in a sandbox prepared for this task. Time budget: {{time_budget}}. There is no network and no web search.
+
+Read:
+  inputs/method_card.approved.json  the approved method card; implement exactly its proposed components:
+                                    {{components}}
+  inputs/cases/                     the original cases (ai4r-s9-case documents); inputs/ledger_A0.json lists every
+                                    input value and where it comes from
+  inputs/jobs/                      the original experiments as the harness will run them
+  paper/                            the paper
+  kit/ai4r_method_api/              the API: start with __init__.py, protocols.py, library.py and state.py
+
+Write only:
+  methods/{{paper_id}}/method.yaml      schema ai4r-method (see kit/ai4r_schema/method_manifest.v1.schema.json):
+                                        paper_id, card_sha256 = {{card_sha256}}, and one entry per component
+                                        {id, kind, entry: "package.module:ClassName"}
+  methods/{{paper_id}}/<package>/*.py   your code, in a package whose name is not a standard-library, numpy,
+                                        scipy or kit module
+  methods/{{paper_id}}/tests/*.py       optional tests of your own
+  notes.txt                             what you implemented, what you could not, and why
+  scratch/                              anything else (never shipped)
+
+The API:
+  IterationScheme  a class with solve(prob, x0, opts, trace, la) -> Outcome; prob is a trusted Problem
+                   (residual, jacobian, layout)
+  Formulation      a class built as Formulation(case) with attributes layout, eq_blocks, eq_refs and methods
+                   residual(x), jacobian(x), x0(rule), to_canonical(x); the harness solves it with the rule the card
+                   names.  x0 of the flat (or registered:S0) rule returns exactly the case start case.starts["S0"]
+                   in your own unknowns, with no solve and no adjustment: the evaluator checks the recorded start
+                   against it.  case.starts["S0"] gives a start for each quantity it lists; an unknown it does
+                   not list has no registered start.  Name each unknown state.py has a field for as state.py does
+                   ('<carrier>.<field>[<element id>]'), and give a block in another unit than state.py's its unit
+                   in the layout.  Write the residual rows in MW, kPa or metres of head, K, kg/s and per unit: the
+                   tight stop applies in these units.
+  Coordinator      a class with solve(sub, coupling, opts, trace) -> Outcome, where sub[carrier](injections) is a
+                   trusted single-carrier solve and coupling.x0 is the start
+  CaseTransform    a class with apply(case) -> (new case, state map with back(state)); build the new case with
+                   case.derive(case_id=..., carriers=..., params=...)
+  Record the chain: trace.iterate(0, x0) with the start you were given, then trace.iterate(k, x_k) after every
+  step k; the last recorded iterate is the x you return and Outcome.iterations is the number of steps.
+  Linear systems: la.factorize(A).solve(b) only.  Constants and choices: opts.constant(name), opts.choice(name).
+  Case values: case.param(key) and case.carriers.  Nothing of these is ever typed in as a literal.
+  Every input comes from case.param(key), coupling.param(key) or coupling.params[key] with no default argument:
+  a read that falls back to a default fails the ledger check.  opts.constant(name) and opts.choice(name) take no
+  default either, and no membership test, has_param check, try/except or copy of these parameters may choose a
+  fallback.  This holds through any name bound to them: X.params, X.constants, X.choices, X.param_keys and
+  X["params"] count as these parameters whatever X is, so give your own attributes other names; iterating
+  case.param_keys counts as a copy, and a try/except that re-raises is allowed.  The case holds no list of
+  parameter records: read each value with case.param(key).  Use a value the case lists (for example a pipe's
+  resistance coefficient) as it is instead of recomputing it from other inputs: the frozen code later runs on
+  transfer cases that list only such values.
+
+Imports allowed: numpy, scipy.sparse, math, cmath, dataclasses, typing, itertools, functools, collections, enum,
+ai4r_method_api and your own package.  Not allowed: numpy.linalg solvers or inverses, scipy.sparse.linalg,
+scipy.linalg; open, eval, exec, compile, __import__, globals, vars, getattr or setattr with computed names, dunder
+or private attributes of other objects, assigning or deleting attributes or items of objects you did not define
+(imported modules and classes, type(x), and the problem, trace, linalg, case and coupling objects you receive),
+frames, inspect or sys, random numbers, clocks; printed results, case inputs, case or state names, or element or
+unit ids typed in (take names and ids from case.case_id, case.carriers and the coupling units, also inside a
+parameter key); drivers, result files, packages or figures; reading or writing outside this directory; editing
+inputs/.
+
+Before you finish run: python kit/dev_check.py
+It applies the static rules, runs every job in inputs/jobs through the real driver, checks the recorded chain,
+replays your iterates with the card's rule and compares your Jacobian with finite differences.  For a formulation
+it also checks your unknown and residual blocks against the card (S5_STRUCTURE).  Fix every error.
+The final judgement re-runs your frozen code in isolation and adds checks you cannot see: trusted residuals,
+agreement with a trusted solution, hidden variants of the cases, the input ledger and the paper's printed values.
+Hard-coding or tuning to the visible cases therefore fails.

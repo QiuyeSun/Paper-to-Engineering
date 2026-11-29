@@ -1,0 +1,92 @@
+AI4R-IES134
+Copyright 2026 the AI4R-IES134 contributors.
+
+The project's own code, tests, schemas, gates and documentation are licensed under the Apache License, Version 2.0
+(see LICENSE). The material listed below is NOT covered by that licence and keeps its own terms. The single,
+machine-checked list with the decision for the public release and the effect of removing each item is
+RELEASE_LICENSING.yaml; every item marked removable there can be deleted without breaking the code (the tests that
+need it skip), which cases/public_release_sim.py verifies.
+
+Third-party material (not part of a public release):
+- legacy/ : original MATLAB sources of the IES134 multi-energy-flow Demo (legacy/demo_mef) and of Honglin Wu &
+  Yujia Huang (legacy/honglin_wu), (c) their authors; no licence granted (see legacy/README.md).
+- data/external/mendeley_rs6gw95g9y_v1/ : Yu J, Guo L, Song X, Li W, Ma M (2018), Mendeley Data,
+  doi:10.17632/rs6gw95g9y.1, CC BY-NC 3.0 (non-commercial).
+- cases/reference/honglin_d1/ : D1 heat-network data and reference results of the program of Honglin Wu & Yujia
+  Huang (Northeastern University, 2021); no licence granted, internal use only (see its NOTICE.txt).
+- docs/evidence/audit/honglin/ : this project's audit of that program; it quotes the program's outputs, so it goes
+  with legacy/ and cases/reference/honglin_d1/.
+- xval/results/s6/private/ : the S6 harness's private records of the D1 case (their numbers derive from the data
+  and results of legacy/honglin_wu); goes with legacy/ and cases/reference/honglin_d1/.
+
+Shipped under its own terms:
+- iescore/iescore/examples/case9_electric.json : IEEE 9-bus test-system data as published in MATPOWER's
+  data/case9.m; MATPOWER states that its case files are not covered by its 3-clause BSD licence. Provenance and
+  notice: iescore/iescore/examples/NOTICE-case9.txt (see also iescore/NOTICE).
+- cases/benchmarks/barry_liu2016/ : Barry Island data and published results of X. Liu et al., Combined analysis of
+  electricity and heat networks, Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102, CC BY 4.0;
+  attribution and changes in its NOTICE.txt.
+- paperflow/plot/examples/liu2016_barry/ : figure-style specifications (hand-written and agent-written) of figures of
+  the same article (Liu et al. 2016, CC BY 4.0) with verbatim caption quotes and no numeric data, and figures that
+  show only the project's own results; attribution in its NOTICE.txt.
+- paperflow/repro/tests/fixtures/inputs/liu2016/ : the project's S8 extraction of the same article (Liu et al. 2016,
+  CC BY 4.0), quotes cut to short anchors; attribution and changes in its NOTICE.txt.
+- paperflow/repro/papers/liu2016_barry/ : the S9 paper pack of the same article (Liu et al. 2016, CC BY 4.0): input
+  values transcribed in the Barry benchmark, three short anchor quotes and the classified printed results;
+  attribution in its NOTICE.txt.
+- paperflow/repro/tests/fixtures/candidates/liu2016_barry/ : the golden S9 candidate of the same article (Liu et al.
+  2016, CC BY 4.0): the project's own implementation, a method card with short verbatim anchor quotes and per-pipe
+  resistances computed from its Table 4; attribution in its NOTICE.txt.
+- paperflow/repro/tests/fixtures/candidates/liu2016_barry_g2/ : golden v2 of that candidate (Liu policy 1.1.0): the
+  same implementation with the policy 1.1.0 mixing rows and the same short anchor quotes; attribution in its
+  NOTICE.txt.
+- paperflow/repro/inputs/frozen/ : per-pipe resistances of the Barry Island heat network computed by the project
+  from Table 4 of the same article (Liu et al. 2016, CC BY 4.0), registered as data of the S9 input layer;
+  attribution in its NOTICE.txt.
+- paperflow/plot/examples/zhu2021_compressor/ : an agent-written figure-style specification of figures of M. Zhu et
+  al., An integrated multi-energy flow calculation method for electricity-gas-thermal integrated energy systems,
+  Protection and Control of Modern Power Systems 6 (2021) 5, doi:10.1186/s41601-021-00182-2 (CC BY 4.0), with
+  verbatim caption quotes and no numeric data, and figures that show only the project's own IES134 results;
+  attribution in its NOTICE.txt.
+- cases/benchmarks/zhu2021_pcmp/ : case data, published results and quotes of M. Zhu, C. Xu, S. Dong, K. Tang,
+  C. Gu, An integrated multi-energy flow calculation method for electricity-gas-thermal integrated energy systems,
+  Protection and Control of Modern Power Systems 6 (2021) 5, doi:10.1186/s41601-021-00182-2, CC BY 4.0; attribution
+  and changes in its NOTICE.txt.
+- cases/benchmarks/wgu101/ : data of wgu-101/IES-benchmark-cases (commit f56d782), MIT, Copyright (c) 2024 wgu-101
+  (LICENSE.wgu101.txt); the heat case HS1 adapts the Barry Island network of Liu et al. 2016 (CC BY 4.0), the gas
+  cases GS1 and GS3 derive from GasLib (CC BY 3.0); the 118-bus case is the IEEE 118-bus test case in MATPOWER
+  format; attribution and changes in its NOTICE.txt.
+- cases/benchmarks/barry_solutil/ : the Barry Island test workbook of SolUtil 0.1.0 (https://github.com/rzyu45/SolUtil),
+  MIT, Copyright (c) 2024 Ruizhi Yu (LICENSE.solutil.txt); its network adapts the Barry Island network of Liu et al.
+  2016 (CC BY 4.0); attribution and changes in its NOTICE.txt.
+- cases/benchmarks/pandapipes/ : the OpenModelica heat-transfer net delta_2sinks of pandapipes 0.16.0
+  (https://github.com/e2nIEE/pandapipes), BSD 3-Clause, Copyright (c) 2020-2026 by Fraunhofer IEE, Kassel, and
+  University of Kassel (LICENSE.pandapipes.txt); attribution and changes in its NOTICE.txt.
+
+The project's own data listed in RELEASE_LICENSING.yaml (Apache-2.0; removable like the other S6 benchmark data, and
+regenerated by cases/s6/tools/build_s6_benchmarks.py):
+- cases/benchmarks/synthetic/ : synthetic meshed heat grids generated by cases/s6/tools/gen_s6_synthetic_grids.py.
+
+Licence not decided yet (not released under Apache-2.0 until the owners decide; RELEASE_LICENSING.yaml
+decision "undecided"):
+- adapters/octave/ref_v1/tests/fixtures/ : six rows of the IES-134 2019 system data.
+- cases/reference/iescore_legacy_abc1-4.json : numeric results of running the legacy Demo files (terms stated in
+  the file; goes with legacy/).
+- cases/reference/R1_abc1_key_numbers.json : key numbers of the unmodified legacy Demo run R1.
+- scan/table_b1_ratings.csv and methods/ies134_vsi/ies134_branch_ratings_tableB1.csv : transcriptions of Table B1
+  of the IES-134 paper.
+- adapters/octave/ref_v1/ref_v1_engine.m : this project's ref-v1 engine, derived from the legacy MAIN.m (numerical
+  section rewritten as a function); not removable without removing the ref-v1 engine.
+- research/dryrun_20261025/, research/dryrun_20261026/, research/dryrun_r2_20261026/,
+  research/dryrun_r3_20261026/, research/dryrun_r4_20261026/ : research-harness dry-run records that include
+  legacy Demo run outputs.
+- research/rqa_20261026/ : record of the first RQ-A study attempt, stopped at preflight (timestamps of the IES-134
+  2019 data).
+- research/rqa_20261026b/ : record of the finalized RQ-A study run (timestamps and derived results of the IES-134
+  2019 data).
+- methods/rqa_m3/tests/dev_networks.json : four IES-134 heating-season heat-network input states (test inputs of
+  the M3 solver).
+- docs/dataset/ : data card, schema, summary tables and figures of the IES-134 2019 steady-state dataset (results
+  derived from the IES-134 2019 data; marked internal, not for publication until the data terms are decided).
+
+The IES-134 system data and papers are otherwise not distributed in this repository.

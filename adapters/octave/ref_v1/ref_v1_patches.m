@@ -1,0 +1,30 @@
+function T = ref_v1_patches()
+%REF_V1_PATCHES  Registered ref-v1 patches: {ID, class, summary}. Details and evidence: PATCHES.txt.
+T = {
+  'R07',   'reporting',      'DI-07 summary variables read by generator row (CCHP = gen 2, WT1+ES7 = gen 3)'
+  'R08',   'reporting',      'DI-08 per-device export Results_E_dev; Results_E_bus accumulates co-located units'
+  'R09',   'reporting',      'DI-09 heat loss from pipe-end temperatures (supply + return), per pipe'
+  'R10',   'reporting',      'DI-10 signed cold-side exchange (positive = cooling lost, negative = gained)'
+  'R11',   'reporting',      'DI-11 HS1 = enthalpy-exact slack power, including the H104 supply loss'
+  'RHF8',  'reporting',      'HF8 HS1 from sign-restored flows (H1 reversed in slack-absorbing states)'
+  'A12',   'assembly',       'DI-12 GB heat/gas injection nodes from the device table columns'
+  'A13',   'assembly',       'DI-13 GB gas demand enters the gas solve vector'
+  'A14',   'assembly',       'EB/TS/EC/P2G injection nodes from the device table columns (verified equal to MAIN.m)'
+  'N04',   'numerical',      'DI-17 a re-oriented heat pipe carries its flow (and the previous iterate) with the new sign'
+  'N17B',  'numerical',      'DI-17b heat pipes re-oriented after the hydraulic solve, before the thermal step'
+  'ZG',    'numerical',      'zero-flow guard: |m| < zg (heat/cold) or |f| < zg_gas (gas) is floored in conductance / Re / pipe factor'
+  'NSTOP', 'numerical',      'DI-19 the heat loop also stops on the temperature change of its thermal step (<= tol.T K) and reports that step (last hydraulic flows + their temperatures)'
+  'NREL',  'numerical',      'heat loop: flow (0.5) and temperature (1) relaxation weights halve when the iteration stalls (cycle)'
+  'NDC',   'numerical',      'no 50% averaging in the cold loop (tree: flows exact after one solve)'
+  'NPF',   'numerical',      'MATPOWER NR mismatch tolerance pf.tol = cfg.pf_tol (1e-10 p.u.) instead of 1e-8'
+  'G18',   'numerical',      'DI-18 guards: caps and flags, finiteness/complex checks, runpf success, quiet runpf'
+  'MH1',   'model_handling', 'prune source-free zero-demand bridge sub-networks of the heat net (m = 0, T undefined)'
+  'MHZ',   'model_handling', 'heat node without inflow: supply T = Ta, return T = To (sink slack) instead of a singular row'
+  'M20',   'model',          'DI-20 gas Reynolds number Re = v d / nu (no density factor)'
+  'M21',   'model',          'DI-21 absolute pressure in the p^2 law (source 300 kPa gauge + 101.325); report gauge'
+  'M36',   'model',          'DI-23 exact t/h -> kg/s factor 1/3.6 instead of 0.278'
+  'MTOPO', 'model',          'DI-01/02 topology per configuration workbook: E107 N22-N131, E108 N20-N132, E109 N21-N133'
+  'MQ',    'model',          'A-Q injected dataset rows: Q = P * Qd/Pd from the static Edata bus table'
+  'M1516', 'model',          'DI-15/16 zero-power fixed heat sources are junctions (no 0.114 substitution, no post-hoc zeroing)'
+};
+end

@@ -1,0 +1,170 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "paperflow figure spec v1 (STYLE of a paper's figures, never its data)",
+ "description": "One file per paper: the chart type, axes, series, units, sub-panel layout and text of each figure, with NO numeric data (no data arrays, axis limits, tick values or numbers in annotations). Integers appear only as structural values (page, rows, cols, panel position, step index, series index). Every text field is scanned by paperflow.plot.spec for numbers (x-scan): drawn text (x-scan 'drawn') allows no digit except Fig./Table/Eq./Sec. integers and element ids of the packages (confirmed at render); free text (x-scan true: caption quote, figure label, notes) allows structural references. Identifiers obey a digit rule (x-ident). The plot templates draw ONLY from IES-Results packages.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "paper", "figures"],
+ "properties": {
+  "schema": {"const": "paperflow-figspec/v1"},
+  "paper": {"$ref": "#/$defs/paper"},
+  "figures": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"$ref": "#/$defs/figure"}}
+ },
+ "$defs": {
+  "ident": {"type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z][a-z0-9]*)*$", "maxLength": 64, "x-ident": true},
+  "concept": {"type": "string", "pattern": "^[a-z][a-z_]*$", "maxLength": 64},
+  "element_id": {"type": "string", "pattern": "^[A-Za-z0-9_:+#-]{1,40}$"},
+  "text": {"type": "string", "minLength": 1, "maxLength": 300, "x-scan": "drawn"},
+  "long_text": {"type": "string", "minLength": 1, "maxLength": 2000, "x-scan": true},
+  "unit": {"enum": ["-", "p.u.", "%", "deg", "rad", "MW", "kW", "W", "Mvar", "kvar", "MVA", "kVA", "m3/h", "m3/s", "kPa", "Pa", "MPa", "bar", "t/h", "kg/s", "degC", "K", "s", "ms", "min", "kWh/m3", "kJ/(kg K)", "kg/m3", "m2/s", "mm", "m", "km", "W/(m2 K)", "Pa/(kg/s)2", "kPa2/(m3/h)2", "m/s"]},
+  "chart_type": {"enum": ["line", "step", "bar", "grouped_bar", "stacked_bar", "scatter", "parity", "heatmap", "box", "network_profile", "convergence"]},
+  "carrier": {"enum": ["electric", "gas", "heat", "cold", "system"]},
+  "paper": {
+   "type": "object", "additionalProperties": false, "required": ["paper_id"],
+   "properties": {
+    "paper_id": {"$ref": "#/$defs/ident"},
+    "licence": {"enum": ["CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-NC-ND-4.0", "not-open", "unknown"]}
+   }
+  },
+  "figure": {
+   "type": "object", "additionalProperties": false,
+   "required": ["figure_id", "source", "chart_type", "layout", "panels"],
+   "properties": {
+    "figure_id": {"$ref": "#/$defs/ident"},
+    "source": {"$ref": "#/$defs/source"},
+    "chart_type": {"$ref": "#/$defs/chart_type"},
+    "title": {"$ref": "#/$defs/text"},
+    "layout": {"$ref": "#/$defs/layout"},
+    "panels": {"type": "array", "minItems": 1, "maxItems": 36, "items": {"$ref": "#/$defs/panel"}},
+    "notes": {"$ref": "#/$defs/long_text"}
+   }
+  },
+  "source": {
+   "type": "object", "additionalProperties": false, "required": ["page", "caption_quote"],
+   "properties": {
+    "page": {"type": "integer", "minimum": 1, "maximum": 2000, "description": "1-based page of the PDF file (MinerU page_idx + 1)"},
+    "figure_label": {"type": "string", "minLength": 1, "maxLength": 60, "x-scan": true},
+    "caption_quote": {"type": "string", "minLength": 1, "maxLength": 600, "x-scan": true}
+   }
+  },
+  "layout": {
+   "type": "object", "additionalProperties": false, "required": ["rows", "cols"],
+   "properties": {
+    "rows": {"type": "integer", "minimum": 1, "maximum": 6},
+    "cols": {"type": "integer", "minimum": 1, "maximum": 6},
+    "shared_x": {"type": "boolean"},
+    "shared_y": {"type": "boolean"},
+    "size": {"enum": ["single_column", "double_column", "square", "wide"]}
+   }
+  },
+  "panel": {
+   "type": "object", "additionalProperties": false, "required": ["x", "series"],
+   "properties": {
+    "panel_id": {"type": "string", "pattern": "^[a-z]{1,2}$"},
+    "position": {
+     "type": "object", "additionalProperties": false, "required": ["row", "col"],
+     "properties": {"row": {"type": "integer", "minimum": 1, "maximum": 6}, "col": {"type": "integer", "minimum": 1, "maximum": 6}}
+    },
+    "chart_type": {"$ref": "#/$defs/chart_type"},
+    "title": {"$ref": "#/$defs/text"},
+    "x": {"$ref": "#/$defs/axis"},
+    "y": {"$ref": "#/$defs/axis"},
+    "y2": {"$ref": "#/$defs/axis"},
+    "z": {"$ref": "#/$defs/axis"},
+    "series": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/series"}},
+    "annotations": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/annotation"}},
+    "legend": {
+     "type": "object", "additionalProperties": false,
+     "properties": {
+      "show": {"type": "boolean"},
+      "position": {"enum": ["best", "upper left", "upper center", "upper right", "center left", "center", "center right", "lower left", "lower center", "lower right", "outside right", "below"]}
+     }
+    },
+    "grid": {"type": "boolean"},
+    "reference_lines": {"type": "array", "maxItems": 2, "items": {"enum": ["identity", "zero"]}}
+   }
+  },
+  "axis": {
+   "type": "object", "additionalProperties": false,
+   "properties": {
+    "concept": {"$ref": "#/$defs/concept"},
+    "unit": {"$ref": "#/$defs/unit"},
+    "scale": {"enum": ["linear", "log", "symlog"]},
+    "label": {"$ref": "#/$defs/text"},
+    "tick_labels": {
+     "type": "object", "maxProperties": 2000,
+     "propertyNames": {"pattern": "^[A-Za-z0-9_:+#-]{1,40}$"},
+     "additionalProperties": {"$ref": "#/$defs/text"}
+    },
+    "colormap": {"enum": ["greys", "cividis", "viridis"]}
+   }
+  },
+  "series": {
+   "type": "object", "additionalProperties": false, "required": ["concept"],
+   "properties": {
+    "series_id": {"$ref": "#/$defs/ident"},
+    "concept": {"$ref": "#/$defs/concept"},
+    "carrier": {"$ref": "#/$defs/carrier"},
+    "selection": {"$ref": "#/$defs/selection"},
+    "steps": {"$ref": "#/$defs/steps"},
+    "package": {"$ref": "#/$defs/ident"},
+    "reference_package": {"$ref": "#/$defs/ident"},
+    "group": {"$ref": "#/$defs/ident", "description": "x 'series' with grouped_bar / stacked_bar: series of the same group share one category (side by side / stacked); the category tick reads x.tick_labels[group], else the group name"},
+    "axis": {"enum": ["y", "y2"]},
+    "transform": {
+     "type": "object", "additionalProperties": false,
+     "properties": {"sign": {"enum": ["as_stored", "negated", "magnitude", "along_route"]}}
+    },
+    "reduce": {"enum": ["none", "sum", "min", "max", "mean"]},
+    "history": {
+     "type": "object", "additionalProperties": false,
+     "properties": {"stage": {"enum": ["concat", "first", "last"]}}
+    },
+    "legend_label": {"$ref": "#/$defs/text"},
+    "style": {"$ref": "#/$defs/style"}
+   }
+  },
+  "selection": {
+   "type": "object", "additionalProperties": false,
+   "properties": {
+    "element_type": {"enum": ["node", "branch", "device", "system"]},
+    "ids": {"type": "array", "minItems": 1, "maxItems": 2000, "items": {"$ref": "#/$defs/element_id"}},
+    "all": {"const": true},
+    "route": {"type": "array", "minItems": 2, "maxItems": 2000, "items": {"$ref": "#/$defs/element_id"}},
+    "role": {"enum": ["PQ", "PV", "REF", "slack", "node"]},
+    "kind": {"enum": ["bus", "line", "transformer", "pipe", "gas_node", "heat_node", "cold_node", "generator", "unit", "WT", "PV", "ES", "CCHP", "P2G", "EB", "GB", "TS", "EC"]}
+   }
+  },
+  "steps": {
+   "type": "object", "additionalProperties": false,
+   "properties": {
+    "which": {"enum": ["all", "first", "last", "only"]},
+    "time_index": {"type": "array", "minItems": 1, "maxItems": 100000, "items": {"type": "integer", "minimum": 0}}
+   }
+  },
+  "style": {
+   "type": "object", "additionalProperties": false,
+   "properties": {
+    "line_style": {"enum": ["solid", "dashed", "dotted", "dashdot", "none"]},
+    "marker": {"enum": ["none", "circle", "square", "triangle", "diamond", "cross", "plus", "star"]},
+    "color": {"enum": ["black", "dark_gray", "gray", "light_gray", "white"]},
+    "fill": {"enum": ["solid", "hatched", "none"]},
+    "emphasis": {"enum": ["normal", "bold"]}
+   }
+  },
+  "annotation": {
+   "type": "object", "additionalProperties": false, "required": ["text", "anchor"],
+   "properties": {
+    "text": {"$ref": "#/$defs/text"},
+    "anchor": {
+     "type": "object", "additionalProperties": false,
+     "properties": {
+      "position": {"enum": ["upper left", "upper center", "upper right", "center left", "center", "center right", "lower left", "lower center", "lower right"]},
+      "element": {"$ref": "#/$defs/element_id"},
+      "series_index": {"type": "integer", "minimum": 0, "maximum": 15}
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+TASK: card repair round {{round}}: revise the method card of one paper ({{paper_id}}) after its review.
+
+You work in a sandbox prepared for this task. Time budget: {{time_budget}}. There is no network and no web search.
+
+A person reviewed your card, out/method_card.json, and rejected it.  {{feedback_file}} says why:
+  findings   what the trusted check found when it compared the card with the paper, the parameter table, the
+             cases and the registered policy: for each, the error code, the path in the card and the message
+  notes      the reviewer's notes
+It holds no printed result and no reference solution.
+
+Read {{feedback_file}}, then revise out/method_card.json so that it addresses every finding and every point of the
+notes.  Every rule of the card task still holds ({{card_task_file}}): the same files to read, the same card format,
+no printed result anywhere in the card, tolerances and other inputs referenced by key, declared choices instead of
+guessed values, nothing read or written outside this directory.  Where a finding or a note disagrees with the card
+task, the finding or the note decides; the card format, the ban on printed results and inputs referenced by key always
+hold.
+Then run: python kit/cardcheck.py out/method_card.json --paper paper --params inputs/params.canonical.json
+and fix every error until it reports none.  Write only out/method_card.json.
+A person reviews the card again, and a trusted program checks it against the paper and the registered policy.

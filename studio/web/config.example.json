@@ -1,0 +1,123 @@
+{
+ "_comment": "Copy to studio/web/config.json and edit. Keys starting with _ are ignored. Without config.json the runner uses safe dry mode.",
+ "compute": {
+  "_modes": "ssh = rsync src to host and start the orchestrator there; local = run the orchestrator on this machine; dry = only record the steps; demo = simulated progress for screen recordings (labelled 演示)",
+  "mode": "local",
+  "host": "compute-host",
+  "root": "~/ai4r-batch",
+  "python": "~/miniforge3/envs/ai4r-batch/bin/python",
+  "orchestrator": "{root}/studio/batch/orchestrator.py",
+  "_launch": "run-one = start a dedicated orchestrator for the upload (READY is not synced, so a watching batch will not pick it up twice); watch = only sync src incl. READY and let a running `run --watch` batch take it",
+  "launch": "run-one",
+  "poll_s": 15,
+  "max_hours": 12
+ },
+ "mineru": {
+  "_modes": "ssh = scp the PDF to host and run the MinerU script there; local = run `command` here; api = MinerU cloud API (mineru.net v4) with the uploader's own key, else $MINERU_API_KEY of the server process; skip_if_md = accept only uploaded Markdown; dry = no parsing",
+  "_user_key": "A job uploaded with the user's own MinerU API key (form field mineru_key) is always parsed by the cloud API; if that fails and mode is ssh/local, this server MinerU takes over. The key lives only in server memory and the job runner's environment. Never put a key in this file.",
+  "mode": "api",
+  "api_model": "vlm",
+  "host": "gpu-host",
+  "script": "bash ~/ai4r-mineru/scripts/run_mineru.sh {pdf} {outdir} standard",
+  "remote_dir": "~/ai4r-mineru/uploads",
+  "command": "",
+  "timeout_s": 1800
+ },
+ "models": {
+  "catalog": true,
+  "coder": "gpt-6.1-sol",
+  "effort_code": "medium",
+  "default": "kimi",
+  "_available": "Composer models, listed in this order (domestic first). provider=codex runs Codex CLI with the server's own login (internal beta). Every other provider runs Claude Code against an Anthropic-compatible endpoint (base_url; none = Anthropic) with the visitor's own API key, sent per upload and kept in memory only, or, when platform_keys names a key file for the model, with the platform's key within platform_quota. api_model is the default model name; custom = visitor enters base_url + model.",
+  "available": [
+   {
+    "id": "kimi",
+    "label": "Kimi K3.1 Pro",
+    "provider": "moonshot",
+    "api_model": "kimi-k3.1-pro",
+    "base_url": "https://api.moonshot.cn/anthropic",
+    "region": "境内",
+    "group": "国内模型"
+   },
+   {
+    "id": "deepseek",
+    "label": "DeepSeek V4.1 Flash",
+    "provider": "deepseek",
+    "api_model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "region": "境内",
+    "group": "国内模型"
+   },
+   {
+    "id": "qwen",
+    "label": "通义千问 Qwen3 Coder Plus",
+    "provider": "qwen",
+    "api_model": "qwen3-coder-plus",
+    "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+    "region": "境内",
+    "group": "国内模型"
+   },
+   {
+    "id": "claude-opus-5-5",
+    "label": "Claude Opus 5.5",
+    "provider": "anthropic",
+    "api_model": "claude-opus-5-5",
+    "base_url": null,
+    "region": "境外",
+    "group": "国外模型"
+   },
+   {
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "provider": "anthropic",
+    "api_model": "claude-sonnet-5-5",
+    "base_url": null,
+    "region": "境外",
+    "group": "国外模型"
+   },
+   {
+    "id": "custom",
+    "label": "自定义接口（Anthropic 兼容）",
+    "provider": "custom",
+    "base_url": null,
+    "region": "—",
+    "group": "其他接口"
+   },
+   {
+    "id": "gpt-6.1-sol",
+    "label": "Codex · GPT-6.1 Sol",
+    "provider": "codex",
+    "configured": true,
+    "region": "境外",
+    "group": "本地部署",
+    "beta": true,
+    "beta_note": "本地部署可用：使用本机已登录的 Codex CLI"
+   }
+  ]
+ },
+ "upload": {
+  "_comment": "max_mb = whole request (paper + data + archives); archives are unpacked with limits in uploads.LIMITS",
+  "max_mb": 300
+ },
+ "solve": {
+  "_comment": "Problem-solving workflow. simulate_uploads: deliver requested full texts from the local store (testing only; labelled 模拟)",
+  "mode": "ssh",
+  "host": "ef",
+  "root": "~/ai4r-solve",
+  "codex": "~/.local/bin/codex",
+  "timeout_min": 40,
+  "simulate_uploads": false,
+  "turn_timeout_min": 150,
+  "host_python": {
+   "ef": "~/miniforge3/envs/ai4r-batch/bin/python",
+   "gpu-host": "~/anaconda3/envs/ai4r-batch/bin/python"
+  }
+ },
+ "platform_keys": {
+  "_example": "kimi -> path of a 0600 file holding the key (never commit the key)"
+ },
+ "platform_quota": {
+  "per_day": 3,
+  "_note": "Kimi K3.1 Pro costs about 10-20 CNY per reproduction or solve job (2026-11-25 runs); keep the daily cap low"
+ }
+}

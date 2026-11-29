@@ -1,0 +1,452 @@
+# RELEASE_LICENSING.yaml: the single list of material in this repository that is NOT plainly the project's own
+# Apache-2.0 code, with what a public release does with it.
+#
+# The project's own code, tests, schemas, gates and documentation are Apache-2.0 (LICENSE, NOTICE). Each item below
+# keeps its own terms. `removable_for_public_release: true` means: deleting the path leaves every piece of code
+# importable and the test suite green; tests that need the item skip with a reason, and commands that need it stop
+# with a clear message (no traceback). `when_removed` lists what changes.
+#
+# Verified by the public-release simulation, which copies the git tree, deletes every removable item, clears the
+# data variables and runs the whole suite (0 failures and 0 errors allowed; removals may only skip tests):
+#     python cases/public_release_sim.py            (add --keep to inspect the copy, --json FILE for a summary)
+# The same check runs in CI (.github/workflows/ci.yml, job public-release) and, opt-in, as
+# cases/tests/test_repo_layout.py::test_public_release_layout_full_suite (AI4R_LAYOUT_TEST=1).
+#
+# decision: remove        = not part of a public release (third-party terms do not allow it, or no licence given)
+#           undecided     = the owners decide before the public release (registry user_questions.E-Q5); until then
+#                           it is treated as `remove` by the simulation if removable
+#           keep_notice   = may be shipped, under its own terms, with the notice named in `notice`
+# Paths are relative to the repository root; a trailing / marks a directory.
+#
+# release_tree: `private` in this repository: every item must be present, and `registry` (and --check-paths) report
+# a missing item, or a missing repo: path inside one, as an ERROR, so an accidental deletion is caught. The public
+# tree carries `release_tree: public` (cases/public_release_sim.py writes it into its copy; `--tree-only` builds such
+# a tree); there, and with $AI4R_PUBLIC_RELEASE=1 or `registry --public-release`, removed items are warnings.
+# Coverage rule (cases/tests/test_repo_layout.py): every data/external/* directory, every research/ record directory
+# (research/* except templates/ and rqa/) and docs/dataset/ must be covered by an item.
+
+manifest_version: 1
+date: "2026-10-26"
+release_tree: public
+project_licence: Apache-2.0
+registry_link: "cases/registry.yaml user_questions.E-Q5 and release_licensing"
+
+items:
+- id: legacy-demo-and-honglin
+  path: legacy/
+  what: "byte-identical original MATLAB sources: legacy/demo_mef (IES134 multi-energy-flow Demo, 11 files) and
+    legacy/honglin_wu (Honglin Wu & Yujia Huang, NEU 2021, 2 files); hashes in legacy/MANIFEST.yaml"
+  terms: "(c) their original authors; no licence granted (legacy/README.md). Redistribution needs the authors' permission."
+  decision: remove
+  removable_for_public_release: true
+  when_removed:
+  - "IES-134 runs need the Demo files elsewhere: set IES134_DEMO_DIR (run-legacy, run-ref, iescore --case ies134, evaluate/report on legacy runs)"
+  - "without it: `python -m ies134 run-legacy` and `doctor` report the Demo directory as not found; ies134.refv1 raises DemoDataMissing; iescore.ies134 raises FileNotFoundError naming IES134_DEMO_DIR; generic iescore JSON cases are unaffected"
+  - "tests that need the Demo skip (ies134/tests, iescore/tests legacy cases, adapters/octave/ref_v1/tests Octave runs, ies134/research/tests RQ-A legacy steps)"
+  - "registry --check-paths: legacy file hashes are reported as not checked (warning)"
+
+- id: mendeley-rs6gw95g9y-v1
+  path: data/external/mendeley_rs6gw95g9y_v1/
+  what: "Yu J, Guo L, Song X, Li W, Ma M (2018), Mendeley Data v1, doi:10.17632/rs6gw95g9y.1: IEEE 9-NGS6-DHS7 and
+    IEEE 24-NGS20-DHS14 workbooks (+ text dumps, file list)"
+  terms: "CC BY-NC 3.0 (non-commercial, attribution); incompatible with an Apache-2.0 release of the data itself"
+  decision: remove
+  removable_for_public_release: true
+  when_removed:
+  - "the 2019 static-voltage-stability method (methods/vsi2019) finds the workbook through $VSI2019_XLSX or $AI4R_MENDELEY_DIR; otherwise build_case1 raises FileNotFoundError naming AI4R_MENDELEY_DIR and the DOI"
+  - "methods/vsi2019/tests skip (also without openpyxl); the frozen results in methods/vsi2019/BENCHMARK.txt stay (derived numbers, not the data)"
+
+- id: refv1-test-fixture-rows
+  path: adapters/octave/ref_v1/tests/fixtures/
+  what: "six single timestamps of the IES-134 2019 year data (load, WT and PV rows) used as ref-v1 regression inputs"
+  terms: "excerpt of the IES-134 system data (data owners' terms; not covered by Apache-2.0); fixtures/README.txt"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "the fixture tests in adapters/octave/ref_v1/tests skip with 'fixture rows not present'; nothing else reads them"
+
+- id: iescore-legacy-reference-states
+  path: cases/reference/iescore_legacy_abc1-4.json
+  what: "key arrays of the legacy Demo run in Octave at abc = 1..4 (default and tight tolerance), the iescore legacy regression reference"
+  terms: "numeric results of running the legacy Demo files; not covered by Apache-2.0 (stated in the file); goes with legacy/"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "the iescore legacy-reference tests skip; registry --check-paths reports the evidence path as removed for the public release (warning, not an error)"
+
+- id: r1-key-numbers
+  path: cases/reference/R1_abc1_key_numbers.json
+  what: "47 key numbers of the unmodified legacy Demo run R1 (abc = 1), the T1 class reference of cases/gates_v1.yaml"
+  terms: "legacy Demo output; licence undecided"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "build-report gives T1 not_run ('class reference ... not present here'); a legacy run is then judged on T2/T3 only"
+  - "ies134/tests key-number tests skip; cases/tests build their synthetic run records from an invented stand-in snapshot (same keys, made-up values) instead"
+
+- id: ies134-table-b1-ratings
+  path: scan/table_b1_ratings.csv
+  what: "branch ratings and r/x of the IES-134 paper's Table B1 (transcribed), used by the T3-L-LINE limit screen"
+  terms: "transcription of IES-134 paper data (paper and data owners' terms)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "build-report: T3-L-LINE 'not evaluated' (an inform-only, source-disputed limit); scan/summarize_one.py needs the ratings file given as its third argument"
+
+- id: ies134-table-b1-ratings-vsi
+  path: methods/ies134_vsi/ies134_branch_ratings_tableB1.csv
+  what: "the same IES-134 Table B1 transcription with source line references, input of methods/ies134_vsi/collect.py"
+  terms: "transcription of IES-134 paper data (paper and data owners' terms)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "methods/ies134_vsi/collect.py (server tool, no tests) needs the ratings source given as its third argument"
+
+- id: matpower-case9-data
+  path: iescore/iescore/examples/case9_electric.json
+  what: "IEEE 9-bus test-system data as published in MATPOWER 8.1 data/case9.m, converted to JSON (example and test case of iescore)"
+  terms: "MATPOWER case data: MATPOWER's code is 3-clause BSD, but its licence states that the case files are not covered
+    by it (data included with permission or from public sources); provenance and the MATPOWER notice in
+    iescore/iescore/examples/NOTICE-case9.txt"
+  decision: keep_notice
+  notice: iescore/iescore/examples/NOTICE-case9.txt
+  removable_for_public_release: true
+  when_removed:
+  - "the four case-9 tests in iescore/tests/test_iescore_electric.py skip; the iescore wheel ships without the example"
+  - "paperflow/repro/tests/test_repro_attacks.py skips its Zheng half (attacks/cases.CASE9 false: the Zheng goldens, the Z mutants and the tests that use both papers); paperflow/repro/tests/test_repro_inputs.py skips test_from_matpower_m and test_derived_cases_of_a_matpower_case (needs_case9)"
+
+- id: refv1-engine-source
+  path: adapters/octave/ref_v1/ref_v1_engine.m
+  what: "the ref-v1 Octave reference engine: the numerical section of the legacy MAIN.m rewritten as a function with 25 switchable patches (it declares this derivation in line 2)"
+  terms: "this project's code, but derived from legacy MAIN.m: whether the legacy authors' terms extend to it is undecided"
+  decision: undecided
+  removable_for_public_release: false
+  why_not_removable: "it is the ref-v1 engine itself: without it `python -m ies134 run-ref` cannot run and the ref-v1 static tests read it. Options before the public release: (a) the legacy authors agree to Apache-2.0, (b) ship it under its own terms with a NOTICE entry, (c) drop the ref-v1 engine as a whole (adapters/octave/ref_v1/, ies134/refv1.py and their tests) - a feature removal, not a test skip"
+
+- id: dryrun-record-20261025
+  path: research/dryrun_20261025/
+  what: "research-harness dry-run record (contract, logs, report) including legacy Demo run outputs (run.json, residual summaries, validation report)"
+  terms: "this project's records, containing legacy Demo outputs (licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: dryrun-record-20261026
+  path: research/dryrun_20261026/
+  what: "second research-harness dry-run record (Codex dry run) with legacy Demo run outputs"
+  terms: "this project's records, containing legacy Demo outputs (licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: dryrun-record-r2-20261026
+  path: research/dryrun_r2_20261026/
+  what: "third research-harness dry-run record (runner track, round 2) with legacy Demo run outputs"
+  terms: "this project's records, containing legacy Demo outputs (licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: dryrun-record-r3-20261026
+  path: research/dryrun_r3_20261026/
+  what: "fourth research-harness dry-run record (runner track, round 3: Codex under the read allow-list) with legacy
+    Demo run outputs; the design machine's temp-directory paths in logs/final_eval.json, logs/final_tree.json and
+    report/report.json are redacted to <TMP> (logs/redaction.json records the before/after sha256)"
+  terms: "this project's records, containing legacy Demo outputs (licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: dryrun-record-r4-20261026
+  path: research/dryrun_r4_20261026/
+  what: "fifth research-harness dry-run record (runner track, round 4): contract, logs and report of a Codex dry run
+    on the legacy chain, with legacy Demo run outputs; home and temp-directory paths are redacted (<HOME>, <REPO>,
+    <RUN_DIR>, <TMP>; logs/redaction.json records the before/after sha256)"
+  terms: "this project's records, containing legacy Demo outputs (licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: rqa-study-record-20261026
+  path: research/rqa_20261026/
+  what: "record of the first RQ-A study attempt rqa_20261026, stopped at preflight (contract with spec and hashes,
+    candidate task and tools, logs, report); its copy of the D-H2000 v2 protocol file, committed in b02b217, was
+    untracked in e07140d, and split v2 is revealed in research/rqa/ since 2026-10-26"
+  terms: "this project's records, with timestamps of the IES-134 2019 data (data owners' terms; licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+  - "holdout hygiene: none left (split v2 revealed and retired, research/rqa/revealed.yaml)"
+
+- id: rqa-study-record-20261026b
+  path: research/rqa_20261026b/
+  what: "record of the finalized RQ-A study run rqa_20261026b (contract with spec, hashes and protocol references,
+    candidate notes, results and tools without the pruned repository copy, logs, report with the final evaluation
+    rows, operator notes); home and repository paths redacted (logs/redaction.json)"
+  terms: "this project's records, with timestamps and derived results of the IES-134 2019 data (data owners' terms;
+    licence undecided)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them (methods/rqa_m3/README.md cites the record)"
+
+- id: rqa-m3-dev-networks
+  path: methods/rqa_m3/tests/dev_networks.json
+  what: "four IES-134 heating-season heat-network input states (DEV timestamps), exported by the RQ-A candidate as
+    regression inputs of the adopted M3 solver; no solutions"
+  terms: "derived from the IES-134 2019 workbooks (data owners' terms; not covered by Apache-2.0)"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "methods/rqa_m3/tests/conftest.py skips test_dev_flow_transition_regressions; the other M3 tests use synthetic
+    networks (and the legacy Demo, skipped when that is removed too)"
+
+- id: ies134-2019-dataset-card
+  path: docs/dataset/
+  what: "data card, JSON schema, summary tables (tables/*.csv) and figures of the IES-134 2019 steady-state dataset
+    ies134_2019_steady_v1 (the dataset itself stays on the compute servers); written by scan/xval_2019/xval_dataset.py"
+  terms: "results derived from the IES-134 2019 workbooks (data owners' terms; not covered by Apache-2.0); the data card
+    itself says: internal, do not publish until the IES-134 data terms are decided"
+  decision: undecided
+  removable_for_public_release: true
+  when_removed:
+  - "documentation only: nothing reads it (scan/xval_2019/xval_dataset.py report writes it on a server)"
+  - "holdout hygiene: every table is a full-year summary (monthly, annual, limit and cross-check statistics over all
+    35,040 states); the argmin/argmax columns give the month, not the timestamp, so the tables hold no timestamp
+    (counts-only check, final release round: 0 holdout timestamps and no salt in any git-visible file); the leak test
+    cases/tests/test_repo_layout.py::test_no_holdout_secret_in_repository_files checks every git-visible file"
+
+- id: s6-benchmark-barry-liu2016
+  path: cases/benchmarks/barry_liu2016/
+  what: "Barry Island network data and published results of Liu et al. 2016 (Table 4, Figs. 10-12, Sec. 6.2),
+    transcribed and digitized as one S6 benchmark-case JSON (cases/s6/benchmark_case.schema.json), with its NOTICE.txt"
+  terms: "CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius, Applied
+    Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution and changes in NOTICE.txt"
+  decision: keep_notice
+  notice: cases/benchmarks/barry_liu2016/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "cases/tests/test_s6_benchmarks.py skips the Barry Island checks; cases/tests/test_s6_policy.py accepts the missing file of the policy entry barry_liu2016/paper only in a public-release tree"
+  - "iesresults/tests/test_iesresults_barry_adapter.py and paperflow/plot/tests/test_paperflow_plot_barry.py skip (iesresults.adapters.barry_liu2016 reads this file; it is the only source of the Barry result packages)"
+  - "paperflow/repro/tests/test_repro_inputs.py skips the gold Barry, metamorphic-on-Barry and case-refusal tests; inputs.records.convention_records returns no conventions (paperflow.repro.inputs reads this file through paperflow.read.references and inputs/sources.yaml benchmark:barry_liu2016)"
+  - "paperflow/repro/tests/test_repro_cli.py, test_repro_export.py and test_repro_attacks.py skip their Liu parts; papers/liu2016_barry/trusted.sealed_values (the reveal's loader) needs this file"
+  - "paperflow/repro/tests/test_repro_runner.py skips test_leak_gate_against_the_open_barry_benchmark; test_repro_schema.py test_prompts_hold_no_paper_numbers checks the prompts without the Liu printed numbers"
+
+- id: paperflow-plot-example-liu2016
+  path: paperflow/plot/examples/liu2016_barry/
+  what: "figure-style specifications of the figures of Liu et al. 2016 (chart types, axes, series, panel layout and
+    verbatim caption quotes; no numeric data): the hand-written liu2016_barry.figspec.json and the agent-written
+    specs/, inventory.json, index.json and targets.json of paperflow.plot.extract, with the project's own Barry Island
+    and IES134 figures (figures/: PDF, PNG and provenance sidecars) and its NOTICE.txt"
+  terms: "caption quotes CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius,
+    Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution in NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/plot/examples/liu2016_barry/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow/plot/tests/test_paperflow_plot_spec.py skips the example check and paperflow/plot/tests/test_paperflow_plot_barry.py skips; the validator tests use the synthetic full_spec of paperflow/plot/tests/paperflow_plot_testkit.py"
+
+- id: repro-inputs-liu2016-s8-fixture
+  path: paperflow/repro/tests/fixtures/inputs/liu2016/
+  what: "the S8 extraction of Liu et al. 2016 (pilotH r3 paper_params.json) with every quote cut to 40 characters, a
+    test fixture of paperflow.repro.inputs chained mode, with its NOTICE.txt"
+  terms: "CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius,
+    Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution and changes in NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/repro/tests/fixtures/inputs/liu2016/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow/repro/tests/test_repro_inputs.py skips the chained-mode and figure-sheet tests"
+
+- id: s9-pack-liu2016
+  path: paperflow/repro/papers/liu2016_barry/
+  what: "S9 paper pack of Liu et al. 2016: ledger_A0.json repeats the Barry Island input values of the benchmark with
+    the project's registered choices; policy.yaml holds three short anchor quotes and the classified printed results
+    (gated ones as sha256); trusted.py and ies134_transfer.yaml are project code and configuration"
+  terms: "article-derived values and quotes CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius,
+    Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution in NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/repro/papers/liu2016_barry/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow/repro/tests/test_repro_paper_liu.py skips at collection (pytest.importorskip of the pack, then the module skipif on cases/benchmarks/barry_liu2016); test_repro_eval_leaves.py skips test_F2_coordinator_floor_passes_round_off_and_catches_1e8_MW and test_repro_export.py skips test_export_run_refuses_a_failing_run (both read papers/liu2016_barry/policy.yaml); test_repro_cli.py skips its Liu-pack tests (needs_liu_pack); attacks/build_goldens.py skips the Liu fixtures"
+  - "paperflow/repro/tests/test_repro_runner.py skips test_card_notes_gate_refuses_the_liu_reference_code (reads trusted.py and the s9-golden-liu2016 tree); the rest of the notes-gate test runs"
+
+- id: s9-golden-liu2016
+  path: paperflow/repro/tests/fixtures/candidates/liu2016_barry/
+  what: "golden S9 candidate of Liu et al. 2016 for the WP9 attack suite: the project's own implementation of the
+    integrated and decomposed methods (tree/), a golden method card with short verbatim anchor quotes, and the
+    per-pipe K computed from Table 4 (frozen_K.json), with its NOTICE.txt"
+  terms: "anchor quotes and data derived from the article CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius,
+    Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution in NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/repro/tests/fixtures/candidates/liu2016_barry/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow/repro/tests/test_repro_attacks.py skips the Liu goldens and mutants (LIU_DATA false); the Zheng half runs only while matpower-case9-data is present; the registry checks and test_golden_fixtures_match_their_generator still run"
+  - "paperflow/repro/tests/test_repro_eval_similarity.py: test_the_golden_candidates_are_not_flagged skips the removed tree; the S6 transcription tests copy the toy golden (paperflow/repro/tests/fixtures/schema/kit/candidates/good/toy2026), which is not removable"
+
+- id: s9-golden-liu2016-g2
+  path: paperflow/repro/tests/fixtures/candidates/liu2016_barry_g2/
+  what: "golden v2 of the Liu et al. 2016 S9 candidate (Liu policy 1.1.0, meeting 2026-11-04 T2): the s9-golden-liu2016
+    tree with the piecewise mixing rows of policy 1.1.0, its golden method card (the same short verbatim anchor
+    quotes) and NOTICE.txt"
+  terms: "anchor quotes derived from the article CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius,
+    Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution in NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/repro/tests/fixtures/candidates/liu2016_barry_g2/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow/repro/tests/test_repro_liu_v110.py skips its golden v2 tests; attacks/build_goldens.py skips the g2 fixtures"
+
+- id: s9-inputs-frozen-K-liu2016
+  path: paperflow/repro/inputs/frozen/
+  what: "registered frozen per-pipe resistances of the S9 input layer: liu2016_barry_K.json holds the Colebrook and
+    Shifrinson per-pipe K of the Barry Island heat network computed by the project from Table 4 of Liu et al. 2016
+    (the same vector, sha256 8be798eb..., as the golden candidate's frozen_K.json), with its NOTICE.txt"
+  terms: "data derived from the article CC BY 4.0 (open-access article, journal p. 1238): X. Liu, J. Wu, N. Jenkins,
+    A. Bagdanavicius, Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102; attribution in
+    NOTICE.txt"
+  decision: keep_notice
+  notice: paperflow/repro/inputs/frozen/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "paperflow.repro.inputs.case.pinned_K returns None, so the gold input mode freezes K on the host (info frozen_K source 'host'); the gold mode also needs cases/benchmarks/barry_liu2016, removable as well"
+  - "paperflow/repro/tests/test_repro_inputs.py skips test_registered_frozen_K_is_hash_checked (needs_frozen_K); test_frozen_inputs_ship_with_notice_and_release_item then checks only that pinned_K returns None in the public tree"
+
+- id: paperflow-plot-example-zhu2021
+  path: paperflow/plot/examples/zhu2021_compressor/
+  what: "agent-written figure-style specification of the figures of Zhu et al. 2021 (paperflow.plot.extract:
+    inventory.json, specs/ies134.figspec.json with verbatim caption quotes and no numeric data, index.json,
+    targets.json) with the project's own IES134 figures (figures/: PDF, PNG and provenance sidecars) and its NOTICE.txt"
+  terms: "caption quotes CC BY 4.0 (open-access article): M. Zhu, C. Xu, S. Dong, K. Tang, C. Gu, Protection and
+    Control of Modern Power Systems 6 (2021) 5, doi:10.1186/s41601-021-00182-2; attribution in NOTICE.txt; the
+    figures are the project's own work"
+  decision: keep_notice
+  notice: paperflow/plot/examples/zhu2021_compressor/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "no test reads it: paperflow/plot/tests/test_plot_extract*.py use synthetic data only"
+
+- id: paper-reference-zhu2021-pcmp
+  path: cases/benchmarks/zhu2021_pcmp/
+  what: "case data, published results and verbatim quotes of Zhu et al. 2021 (Tables 1-8, Fig. 8 topology, text),
+    the sealed paperflow step-1 reference (zhu2021_pcmp_paper.json, paperflow_reference.json), its builder, its
+    test and NOTICE.txt"
+  terms: "CC BY 4.0 (open-access article, p. 1): M. Zhu, C. Xu, S. Dong, K. Tang, C. Gu, Protection and Control of
+    Modern Power Systems 6 (2021) 5, doi:10.1186/s41601-021-00182-2; attribution and changes in NOTICE.txt"
+  decision: keep_notice
+  notice: cases/benchmarks/zhu2021_pcmp/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "its test (cases/benchmarks/zhu2021_pcmp/tests) goes with it; nothing else reads these files yet"
+
+- id: s6-benchmark-wgu101
+  path: cases/benchmarks/wgu101/
+  what: "wgu-101/IES-benchmark-cases (commit f56d782): heat cases HS1-HS3 and gas cases GS1-GS3 at their 29 distinct
+    boundary states with the published static answers, and the 118-bus power system, as S6 benchmark-case JSON; the
+    MIT licence text (LICENSE.wgu101.txt) and NOTICE.txt"
+  terms: "MIT, Copyright (c) 2024 wgu-101 (full text in LICENSE.wgu101.txt); HS1 is an adaptation of the Barry Island
+    network of Liu et al. 2016 (Applied Energy 162, 1238-1250, doi:10.1016/j.apenergy.2015.01.102), CC BY 4.0, so
+    wgu101_hs1.json is 'MIT AND CC-BY-4.0' with the attribution and the changes in NOTICE.txt; GS1 and GS3 derive from
+    GasLib, CC BY 3.0 Unported (cite Schmidt et al., Data 2(4):40, 2017, doi:10.3390/data2040040); the 118-bus data
+    is the IEEE 118-bus test case in MATPOWER format (MATPOWER states that its case files are not covered by its BSD
+    licence); attribution in NOTICE.txt"
+  decision: keep_notice
+  notice: cases/benchmarks/wgu101/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "cases/tests/test_s6_benchmarks.py skips the wgu-101 checks; cases/tests/test_s6_policy.py accepts the missing files of the policy entries wgu101/* only in a public-release tree"
+
+- id: s6-benchmark-barry-solutil
+  path: cases/benchmarks/barry_solutil/
+  what: "the Barry Island test workbook of SolUtil 0.1.0 (SolUtil/energyflow/test/test_dhs_flow/BarryIsland.xlsx,
+    sha256 448b9d7b...) with SolUtil's own per-pipe K, as one S6 benchmark-case JSON (imported by
+    cases/s6/policy_v2.yaml), the MIT licence text (LICENSE.solutil.txt) and NOTICE.txt"
+  terms: "MIT, Copyright (c) 2024 Ruizhi Yu (full text in LICENSE.solutil.txt); the network adapts the Barry Island
+    network of Liu et al. 2016 (Applied Energy 162, 1238-1250, doi:10.1016/j.apenergy.2015.01.102), CC BY 4.0, so the
+    file is 'MIT AND CC-BY-4.0' with the attribution and the changes in NOTICE.txt"
+  decision: keep_notice
+  notice: cases/benchmarks/barry_solutil/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "cases/tests/test_s6_benchmarks.py skips the file's checks; cases/tests/test_s6_policy.py accepts the missing file of the policy entry barry_solutil/test_workbook only in a public-release tree; the BARRYSU gates cannot run there"
+
+- id: s6-benchmark-pandapipes
+  path: cases/benchmarks/pandapipes/
+  what: "the OpenModelica heat-transfer net delta_2sinks of pandapipes 0.16.0 with its shipped reference results, as
+    one S6 benchmark-case JSON (case pandapipes/heat_delta_2sinks of cases/s6/policy_v2.yaml), the BSD 3-Clause
+    licence text (LICENSE.pandapipes.txt) and NOTICE.txt"
+  terms: "BSD 3-Clause, Copyright (c) 2020-2026 by Fraunhofer Institute for Energy Economics and Energy System
+    Technology (IEE), Kassel, and University of Kassel (full text with the notice in LICENSE.pandapipes.txt)"
+  decision: keep_notice
+  notice: cases/benchmarks/pandapipes/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "cases/tests/test_s6_benchmarks.py skips the file's checks; cases/tests/test_s6_policy.py accepts the missing file of the policy entry pandapipes/heat_delta_2sinks only in a public-release tree; the PPD-HEAT gates cannot run there"
+
+- id: s6-benchmark-synthetic
+  path: cases/benchmarks/synthetic/
+  what: "the project's own synthetic 4 x 4 and 5 x 5 meshed heat grids (cases/s6/tools/gen_s6_synthetic_grids.py),
+    imported by cases/s6/policy_v2.yaml; listed because every file under cases/benchmarks/ is covered by an item"
+  terms: "Apache-2.0 (the project's own generated data; NOTICE.txt); no third-party material"
+  decision: keep_notice
+  notice: cases/benchmarks/synthetic/NOTICE.txt
+  removable_for_public_release: true
+  when_removed:
+  - "like the other S6 benchmark directories: cases/tests/test_s6_benchmarks.py and the case-file checks of cases/tests/test_s6_policy.py skip without benchmark files; cases/tests/test_s6_policy.py accepts the missing files of the policy entries synthetic/grid_multisource* only in a public-release tree; the builder (cases/s6/tools/build_s6_benchmarks.py synthetic) regenerates them from the committed generator"
+
+- id: honglin-audit-report
+  path: docs/evidence/audit/honglin/
+  what: "this project's audit of the Honglin Wu & Yujia Huang program (legacy/honglin_wu); it quotes outputs of that
+    program (D1 source and load powers, slack flow, losses)"
+  terms: "this project's report, but the quoted outputs come from an unlicensed program (legacy/honglin_wu); goes with
+    legacy/ and cases/reference/honglin_d1/"
+  decision: remove
+  removable_for_public_release: true
+  when_removed:
+  - "records only: nothing reads them"
+
+- id: s6-reference-honglin-d1
+  path: cases/reference/honglin_d1/
+  what: "Honglin_Wu D1 heat network (58 nodes, 58 pipes, 1 loop) and its polished reference solution (GNU Octave run
+    of the unmodified program at Tol 1e-10, independently Newton-polished): the S6 D1 <= 1e-9 reference"
+  terms: "(c) 2021 College of Information Science and Engineering, Northeastern University (Honglin Wu, Yujia Huang);
+    no licence granted; data and results of legacy/honglin_wu, internal use only (NOTICE.txt); goes with legacy/"
+  decision: remove
+  removable_for_public_release: true
+  when_removed:
+  - "the D1 tests of cases/tests/test_s6_benchmarks.py and of iescore/tests/test_iescore_friction.py skip; S6 sign-off item SO-4 (policy_v1) is then evidenced by the private result record, of which the public tree carries only the hash"
+  - "$IESCORE_D1_DIR, with which iescore/tests/iescore_s6_nets.py reads a private D1 export from outside the tree, is cleared by cases/public_release_sim.py (CLEARED_ENV), so the simulation exercises the skip path; a public CI job must not set it"
+
+- id: s6-xval-private-records
+  path: xval/results/s6/private/
+  what: "the private part of the S6 harness's execution log (decision D6, S6a-2c): the records, their side files and
+    shard lines (executions_<area>.jsonl) of the D1 case honglin_d1/heat (gates D1-A-M2, D1-A-M3, D1-A-FROZENK, D1-NEG,
+    D1-R-TOTALS), whose metrics derive from the private D1 reference, and the manifest's private supplement
+    (manifest_private.json); the public manifest xval/results/s6/manifest.json keeps for these gates only the gate id,
+    outcome, flags and record sha256 (signoff item SO-4: the public tree carries only the D1 record's hash)"
+  terms: "this project's records, but their numbers derive from data and results of legacy/honglin_wu (no licence
+    granted, internal use only); goes with legacy/ and cases/reference/honglin_d1/"
+  decision: remove
+  removable_for_public_release: true
+  when_removed:
+  - "the public manifest still lists every D1 execution by gate id, outcome, flags and record sha256; `python -m xval manifest` rebuilt in a public tree finds no D1 record and lists those gates as never run there"
+  - "xval's own tests use synthetic trees and do not read it; nothing else reads it"
+  - "cases/public_release_sim.py checks that the public tree keeps no D1 record outside this directory, no path into it and only the redacted D1 entries in the public manifest (public_leak_check below)"
+  public_leak_check:
+    root: xval/results/s6/
+    record_dir_prefixes: ["D1-"]
+    forbidden_text: ["private/records/", "private/executions_", "manifest_private"]
+    redacted_manifest: {file: manifest.json, gate_prefixes: ["D1-"], allowed_execution_keys: [gate_id, outcome, flags, record_sha256, private]}
+
+# Reviewed and kept under Apache-2.0 (no third-party data beyond individual facts): the 31 printed values of the
+# IES-134 paper in ies134/papertarget.py and cases/registry.yaml (`reported` fields) are quoted facts used as
+# comparison targets; methods/vsi2019/BENCHMARK.txt holds results derived from the Mendeley data, not the data;
+# docs/ holds the project's own design and evidence reports.

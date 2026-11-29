@@ -1,0 +1,37 @@
+# Line endings for Linux AND Windows checkouts.
+# Code and text are stored and checked out with LF on every platform, so a Git-for-Windows checkout
+# (core.autocrlf=true) cannot turn server scripts into CRLF (`set -u\r` breaks every job; the research harness
+# also ships *.sh with LF) or change the sha256 that provenance records (ref-v1 engine_sha256, contract hashes).
+* text=auto eol=lf
+*.sh    text eol=lf
+*.bash  text eol=lf
+*.py    text eol=lf
+*.m     text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.jsonl text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.txt   text eol=lf
+*.md    text eol=lf
+*.tex   text eol=lf
+*.sha256 text eol=lf
+# Data and evidence files keep their bytes as produced (Python's csv module writes CRLF; hashes refer to them).
+*.csv   -text
+# Binaries.
+*.xlsx  binary
+*.mat   binary
+*.npz   binary
+*.npy   binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary
+*.gz    binary
+*.tgz   binary
+*.zip   binary
+# Byte-identical legacy and third-party material (sha256 in legacy/MANIFEST.yaml and the data manifests): never
+# normalised; Honglin_Wu files are GBK-encoded.  These lines come last so that they override everything above.
+legacy/** -text
+data/external/** -text

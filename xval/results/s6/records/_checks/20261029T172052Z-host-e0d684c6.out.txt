@@ -1,0 +1,4 @@
+grep -rIn iescore evaluator (any mention of iescore in any text file under evaluator/ fails the check)
+OK: no file under evaluator/ mentions iescore
+
+--- stderr ---

@@ -1,0 +1,252 @@
+# Corrected Octave reference engine "ref-v1" for IES-134 (build_octave_ref)
+
+Date: 2026-10-25. Track: corrected Octave reference engine derived from legacy MAIN.m (legacy/ untouched).
+Code: ROOT/ai4r-ies134/adapters/octave/ref_v1/ (engine, configs, data copies, tests, PATCHES.txt, README.txt)
+and ROOT/ai4r-ies134/scan/ref_* (16 wrappers). Nothing committed or pushed (the parent commits).
+Server dirs (kept): gpu-host:~/code/ai4r-ies134/work/ref_v1/{acc,gate,year,census_k,acc_report}
+and compute-host:~/code/ai4r-ies134/work/ref_v1/{year,census_ef,gate}. Local artefacts (8 MB):
+design_claude_2026-10-25/experiments/build_octave_ref/{acceptance,gates,census}/.
+Engine file sha256 5f7d3826...bddd (ref_v1_engine.m, recorded in every result as ref_meta.engine_sha256).
+Evidence tags: [F] file:line, [R] run (dir), [S] inference, [P] paper, [U] user. Subagents cannot write .md
+report files, so this report is a .txt file (markdown text).
+
+## 0. 中文摘要
+
+- 已建成 ref-v1 引擎：把 legacy MAIN.m 改写成可函数调用的引擎（配置结构 cfg：profile=asis/legacy/corrected、
+  时序行覆盖、设备设定值覆盖、容差、上限、逐补丁开关），并有与 run_legacy_demo.m 对应的 run_ref_v1.m 和批量
+  驱动 ref_v1_batch.m。25 个补丁分 5 类（reporting 6、assembly 3、numerical 8、model_handling 2、model 6），
+  逐条登记在 PATCHES.txt（ID、类别、行号、理由、证据），每个补丁单独可开关。[F]
+- 重构本身逐位等价：profile=asis（不开任何补丁）在 abc=1..4 上与原 MAIN.m 的工作区 161 个数值变量逐位相同，
+  迭代次数相同，单次约 0.3 s（原 13.5 s）。[R acc/abc_asis]
+- 验收 (a)：只开 reporting+assembly 时，abc1–4 与 REG30 共 34 个工况的潮流/气/热/冷状态与 MAIN.m 逐位相同、
+  迭代次数相同；只有报表量变化，且与评价器物理口径一致（HS1、热损、冷侧换热与评价器定义相差 ≤1.4e-14）。
+  abc1：HS1 19.5065→19.5242 MW，热损 1.2421→0.9452 MW，冷"损"+0.0464→−0.0464 MW（得冷），
+  WT1/CCHP 变量名纠正。[R]
+- 验收 (b)：开 numerical 后，紧容差下 ref-v1 与"只改容差"的 MAIN.m 不动点在 34/34 个工况上相差
+  ≤1.5e-10（范数相对），热网流量 ≤7.6e-10 t/h、温度 ≤2.5e-11 K。默认容差下的移动是停止容差量级
+  （≤7.3e-3 t/h）。[R]
+- 验收 (c)：503 个采暖季抽样时刻 503/503 收敛，包括 legacy 的 20 个失败和 N04 新增的 11-02 20:45，
+  全部不需要牛顿回退；338 个零需求夏季时刻在 MH1 下 338/338 收敛，其中 294 个 HS1<0 标为
+  DISPATCH_INVALID（与 heat_failures 的 294/338 一致）。全年 35,040 个时刻：legacy（风光 v2025）、
+  corrected（v2025）、corrected（v2026）三套配置均 35,040/35,040 收敛、0 失败、0 崩溃；
+  采暖季 14,381 个全部 VALID，夏季零需求 20,552 个为 DISPATCH_INVALID。作为对照，原版算术（asis）的
+  全年普查：采暖季失败 479/14,381（3.33%，含 46 个温度越界的"假收敛"），另有 3 个看似收敛但 HS1 偏差
+  >0.01 MW 的静默错误；零需求时刻全部失败。[R]
+- 验收 (d)：评价器 T2 门（cases/gates_v1.yaml）在全年分层样本（每月 20 个，每套配置 240 个）上 240/240 通过，
+  另外 HEAT503 503/503、零需求 338/338、REG30、abc、21 个已知失败的紧容差解也全部通过（两种 profile）。
+  紧容差下，ref-v1 在 21 个已知失败时刻与评价器独立的解耦牛顿解相差 ≤7.5e-10 t/h、≤8.8e-10 K。[R]
+- 验收 (e)：EB、GB、EC、TS 均非零的微算例：legacy_ra/legacy/corrected 都过评价器门；原版算术（asis）
+  因 DI-13 在气节点平衡上差 11.14 m³/h（超门限 1114 倍），且 GB 热落在错误节点（DI-12）。[R]
+- 额外修正：为全部收敛、全部过门，加了 4 个 numerical 补丁：NSTOP（热网停止判据加温度变化）、
+  NPF（MATPOWER pf.tol 1e-10）、NREL（迭代停滞时减半松弛系数）、气网零流保护（ZG 的一部分）。
+  它们不改变不动点；理由和实测证据见第 3 节。
+- 搁置的 CCHP 10 MW 问题：用户 MATLAB 报告中的不收敛无法复现（我们没有那份报告的输入和初值）。
+  在固定 CCHP 供热 10 MW 的 Demo 调度下，全年所有时刻都能求解；夏季的解是 HS1<0 的"调度无效"状态，
+  不是数值失败。状态：DEFERRED，未复现，未改任何给定功率。
+
+## 1. What was built
+
+| file | role |
+|---|---|
+| adapters/octave/ref_v1/ref_v1_engine.m | S = ref_v1_engine(cfg). MAIN.m numerical section L1-646 as a function; returns the workspace under the legacy names (readable by ies134eval and scan tools) + ref_flags + ref_meta |
+| ref_v1_config.m | cfg = ref_v1_config(profile, ...): profiles asis / legacy / corrected; rows (P,Q,H,G,C,WT,PV row abc overrides), dev (EB/GB/TS/EC set points), q_rule, tol (C,H,G,T), cap (C,H,G), zg, zg_gas, pf_tol, per-patch overrides |
+| ref_v1_patches.m, PATCHES.txt | patch register {ID, class, summary}; PATCHES.txt adds lines, rationale, evidence and a generated line index |
+| run_ref_v1.m | runner mirroring adapters/octave/run_legacy_demo.m (profile name or JSON spec) |
+| ref_v1_cfg_from_spec.m | JSON spec -> cfg |
+| ref_v1_batch.m | many dataset rows in one Octave process; one census CSV line per row; full workspace for selected rows |
+| configs/*.json | 13 configurations used below (asis, legacy, legacy_ra, *_tight, corrected, corrected_inject, micro_*) |
+| data/ | byte-identical copies of the 10 Demo data/label files (sha256 = legacy/MANIFEST.yaml; .gitattributes -text) |
+| tests/test_ref_v1.py | 3 static tests + 3 Octave tests (bitwise asis, reporting/assembly invariance, micro-case); 6/6 pass on gpu-host [R] |
+| README.txt | usage, profiles, flags, limits |
+| scan/ref_run_one.sh, ref_launch.sh, ref_job.sh | one run / parallel runs (own TMPDIR + scratch copy, 1 BLAS thread, timeout -k 10, host-wide flock slots) |
+| scan/ref_prepare.sh | inputs.json per timestamp via the unchanged scan/prepare_runs.py; scratch Demo copies via the unchanged scan/build_entry_cli.py (demo_io.build_entry) |
+| scan/ref_legacy_run.sh, ref_legacy_tight.py | the original MAIN.m (run_legacy_demo.m) as is, or with tolerance-only edits (references for (a)/(b)) |
+| scan/ref_year_inputs.py, ref_batch_one.sh, ref_batch_launch.sh | year inputs (asserted bitwise equal to the 1,457 manifest rows of A25/C25/D25/B26/C26) and chunked census runs |
+| scan/ref_summarize.py, ref_census.py | per-run classification; year census tables |
+| scan/ref_compare.py, ref_acc_report.py | state vs reported comparison with MAIN.m; acceptance tables |
+| scan/ref_gate.py, ref_gate_launch.sh | evaluator T2 gates with the profile's model convention (frozen ies134eval called as a library, unchanged) |
+
+Not edited: legacy/, the Demo, data, PDFs, ies134/cli.py, scan/demo_io.py, scan/prepare_runs.py, evaluator/, cases/.
+Speed: the per-iteration loops of MAIN.m are O(nodes x mixing nodes x pipes) interpreted code; they were rewritten
+to O(pipes) loops with the same operation order per matrix entry. Result bitwise equal, ~0.3 s per run instead of
+13.5 s, ~0.2 s per timestamp in batch mode [R dev runs, compute-host].
+Injection paths: in-memory rows (batch) and the text-injected scratch copy (per run) give bitwise identical
+workspaces on 21/21 timestamps [R compute-host dev/beq].
+
+## 2. Profiles and patch classes (details: adapters/octave/ref_v1/PATCHES.txt)
+
+| class | IDs | effect |
+|---|---|---|
+| reporting | R07 (DI-07 names), R08 (DI-08 per-device table Results_E_dev), R09 (DI-09 pipe-end heat loss), R10 (DI-10 signed cold exchange), R11 (DI-11 enthalpy-exact HS1 incl. H104 loss), RHF8 (HS1 from sign-restored flows) | reported quantities only |
+| assembly | A12 (DI-12 GB nodes from table), A13 (DI-13 GB gas in the gas solve), A14 (EB/TS/EC/P2G nodes from table columns; verified equal to MAIN.m's literals) | zero effect while devices are 0 (Demo, dataset) |
+| numerical | N04 (DI-17), N17B (DI-17b re-orient before the thermal step), ZG (zero-flow guard: heat/cold t/h and gas m3/h), NSTOP (temperature in the stopping test), NREL (relaxation halves on a stalled cycle), NDC (no damping in the cold tree), NPF (pf.tol 1e-10), G18 (DI-18 guards and flags, caps) | iteration path only; same fixed point |
+| model_handling | MH1 (prune source-free zero-demand bridge sub-networks: m = 0, T = NaN flagged), MHZ (no-inflow rows: supply T = Ta, sink-slack return T = To) | makes zero-demand states solvable; neutral otherwise |
+| model (corrected only) | M20 (DI-20 Re = v d/nu), M21 (DI-21 absolute pressure, 300 kPa gauge + 101.325, gauge reported), M36 (1/3.6), MTOPO (CFG: E107 N22, E108 N20-N132, E109 N21-N133), MQ (Q = P*Qd/Pd for injected rows), M1516 (DI-15/16: zero-power sources are junctions) | a different, correct model: label results ref-v1/corrected |
+
+Profile asis = no patch; legacy = reporting+assembly+numerical+model_handling; corrected = all five classes.
+ref_flags: status CONVERGED/FAILED with fail_reasons (COLD/HEAT/GAS_NOT_CONVERGED, NONFINITE_*, MATPOWER_FAIL),
+validity VALID/DISPATCH_INVALID (HS1 < 0 or a load node with net injection), counters (pruned nodes, ZG
+iterations, zero-inflow rows, minimum conductance, rcond minima, reversed pipes, minimum relaxation weight).
+
+## 3. Acceptance results (servers gpu-host and compute-host, Octave 10.3.0 + MATPOWER 8.1, 1 BLAS thread)
+
+All acceptance runs: gpu-host:~/code/ai4r-ies134/work/ref_v1/acc/<group>_<config>/ (2,769 runs + 42 tight runs);
+aggregated by scan/ref_acc_report.py into acc_report/ (local copy acceptance/). Gate summaries: gate/<group>/
+(local copy gates/<group>.csv).
+
+### (a) reporting + assembly reproduce legacy; reported quantities follow the evaluator definitions
+- refactor (profile asis vs MAIN.m via run_legacy_demo.m), abc1-4: 4/4 bitwise, iterations equal [R acc/abc_asis vs acc/abc_legacy_ref].
+- config legacy_ra (classes reporting, assembly) vs MAIN.m: abc1-4 4/4 and REG30 30/30 bitwise in every state
+  quantity (V, angles, branch flows, generator P/Q, gas flows/pressures, heat/cold flows/temperatures, coupling
+  scalars), iteration counts equal [R acc/abc_legacy_ra, acc/reg30_legacy_ra]. Requirement <= 1e-9: met (0).
+- reported changes, abc1 (abc2-4 similar, acceptance_tables.txt): HS1 19.5065 -> 19.5242 MW (+0.0177, H104
+  supply loss); heat loss sum 1.2421 -> 0.9452 MW (paper's 1.242 MW is the MAIN.m:624 artefact [P p.10]); cold
+  "loss" +0.0464 -> -0.0464 MW (cooling gained from the -5 degC ground); CCHP_P_E 23.196 -> 14.177 (now the
+  CCHP), WT1_P_E 14.177 -> 26.196 (WT1 set point), WT1_Q_E -> NaN (bus-19 Q is shared with ES7; WT1ES7_Q_E holds it).
+- against the evaluator's physical definitions (ies134eval.thermal in the convention of the run): |HS1 -
+  src_exact| <= 1.4e-14 MW, |heat loss - (loss_sup + loss_ret)| <= 6.7e-16 MW, |cold exchange - evaluator| <=
+  2.1e-17 MW over abc1-4 + REG30; <= 2.5e-14 on HEAT503 and the zero-demand set [R gate/*, columns *_rep_minus_eval].
+- note: 13 of the 30 REG30 legacy states (MAIN.m itself and, identically, legacy_ra) fail T2 gates at the
+  legacy default tolerance: mixing residual up to 1.3e-2 K (T2-HC-TEMP-LEGACY 1e-3 K) and global electric
+  balance up to 6.3e-6 MW (T2-E-GLOBAL 1e-6). Those are properties of the legacy solution (DI-19 stopping rule,
+  MATPOWER pf.tol 1e-8); NSTOP and NPF remove them [R gate/reg30_legacy_ref, gate/reg30_legacy_ra, gate/reg30_legacy].
+
+### (b) numerical patches keep the fixed point
+- tight tolerance (cold/heat 1e-9 t/h, gas 1e-8 m3/h, pf.tol 1e-10; ref tol.T 1e-10 K) on both sides, MAIN.m
+  with tolerance-only edits (scan/ref_legacy_tight.py, MOD_NOTE_legacy.txt per run): abc1-4 max normwise
+  difference 7.7e-11, REG30 1.5e-10 (34/34 <= 1e-9); max |dm_H| 7.6e-10 t/h, |dTs_H| 2.5e-11 K [R acc/*_legacy_tight vs acc/*_legacy_tight_ref].
+- default tolerance, config legacy vs MAIN.m: heat flows move <= 7.3e-3 t/h (REG30), temperatures <= 1.5e-5 K,
+  normwise <= 3.2e-5: the stopping-rule size, as heat_failures found for N04 alone [R acc/reg30_legacy].
+- the iteration counts differ (cold 18 -> 3 with NDC; heat 19 -> 17), so T1-EXACT does not apply; the fixed-point
+  check is the replacement agreed in C §6.
+
+### (c) convergence: 503 heating-season samples, the known failures, zero-demand, full year
+- HEAT503 (all 503 sampled heating-season timestamps; contains the 20 legacy failures): asis 483 converged + 17
+  FAILED + 3 SILENT_BAD_STATE (the engine reproduces the legacy failure set: 20/20, and 11-02 20:45 converges
+  unpatched as in ts_scan); legacy 503/503 CONVERGED_VALID; corrected 503/503. Heat iterations 16/17/52
+  (min/median/max) and 16/17/56. No fallback solver exists in ref-v1 [R acc/heat503_*].
+- the 21 known failures (20 legacy + N04's 11-02 20:45) at tight tolerance: 21/21 converge in both profiles;
+  they agree with the evaluator's independent decoupled-Newton solve (H11 / H10 rows) to <= 7.5e-10 t/h and
+  <= 8.8e-10 K; at default tolerance (HEAT503) the agreement is the stopping level, <= 5.0e-3 t/h, 4.4e-5 K
+  [R acc/failtight_*, gate/failtight_*, gate/heat503_*].
+- zero-demand (all 338 sampled timestamps with a zero heat-load node): asis 0/338 (FAILED, cap/NaN as in
+  ts_scan); legacy and corrected 338/338 converged with MH1: 44 VALID, 294 DISPATCH_INVALID (HS1 < 0, down to
+  about -19 MW) - the same 294 as heat_failures; heat balance residual <= 2.9e-4 MW [R acc/zero_*].
+  Stagnant nodes (79 in the 51-zero-node states, N108 alone on 2019-03-31) report T = NaN and m = 0.
+- full year, 35,040 timestamps each, all classes by season (HEAT = heat load >= 20.001 MW and no zero node;
+  ZERO = a zero heat-load node; SURPL = neither):
+
+  | configuration | HEAT 14,381 | SURPL 19 | ZERO 20,640 | failed / crash | Iter_H med/p99/max |
+  |---|---|---|---|---|---|
+  | legacy, WT/PV v2025 (gpu-host) | 14,381 VALID | 14 VALID, 5 DISPATCH_INVALID | 88 VALID, 20,552 DISPATCH_INVALID | 0 / 0 | 16 / 18 / 142 |
+  | corrected, v2025 (gpu-host) | 14,381 VALID | 14 VALID, 5 DI | 88 VALID, 20,552 DI | 0 / 0 | 16 / 18 / 56 |
+  | corrected, v2026 (compute-host) | 14,381 VALID | 14 VALID, 5 DI | 88 VALID, 20,552 DI | 0 / 0 | 16 / 18 / 56 |
+  | asis (MAIN.m arithmetic), v2025 | 13,902 VALID, 433 FAILED, 46 SILENT_BAD_STATE | 14 VALID, 2 DI, 3 FAILED | 1 VALID, 20,639 FAILED | 21,075 / 0 | 18 / 25 / 94 |
+
+  asis = the legacy MAIN.m arithmetic (bitwise, see (a)), so this is the first full-year census of the legacy
+  engine: heating-season failure 479/14,381 = 3.33% (433 loop failures + 46 converged-looking states with
+  temperatures outside [-5, 120] degC), every zero-demand timestamp fails, and 3 further "converged" heating
+  rows carry HS1 off by > 0.01 MW (up to 0.057 MW, 2019-11-19 05:15) against ref-v1 (silent errors that the census
+  screens did not catch). ts_scan's sampled 4.0% (20/503) is consistent [R census_asis; asis chunks were
+  split between compute-host and gpu-host (merged in gpu-host:.../year/asis_Y25_all); two chunks hit by a code sync during the
+  run were rerun; the same-host rerun of two other chunks with the final engine is bitwise identical].
+
+  Months: Jan-Mar and Nov-Dec VALID (13 DISPATCH_INVALID rows in March); Apr-Oct all DISPATCH_INVALID.
+  Physical heat balance HS1+HS2+CCHP_H+dis-load-losses <= 6.1e-4 MW in every converged row. T3 limit flags on
+  converged rows: DS > 63 MVA in 2,861 / 2,935 / 2,418 rows, bus voltage outside Edata limits in 269 / 821 / 694
+  rows (CFG topology lowers N131), gas pressure always inside 200-400 kPa [R census_k, census_ef].
+  Only 3 rows per profile need more than 30 heat iterations (2019-03-26 20:15, 03-29 00:15, 03-29 07:30 / 01-01 23:45).
+- engine history (honest record): the first full-year run (engine v0, without NREL and with a 300-iteration cap)
+  converged 35,038/35,040 per profile; 2019-03-29 00:15 locked into a period-2 cycle (temperature step 3.53 K,
+  flow step 0.49 t/h repeating) and 2019-03-31 04:45 crept below 1e-4 K at a 0.97 contraction. NREL (halve the
+  flow and temperature relaxation weights after a three-iteration stall; convergence tested on the unrelaxed
+  step) converges them in 43 and 24 iterations; all acceptance groups and the year were then rerun with the final
+  engine (v0 run dirs removed after the rerun; their failure list is census/v0_engine_failures.txt).
+
+### (d) evaluator gates (cases/gates_v1.yaml tier T2, gates_version 1.0.1)
+- stratified year sample, 20 random timestamps per month (seed 20261025), full workspaces from the batch:
+  legacy v2025 240/240 pass (worst ratio 0.987 of a threshold, T2-HC-TEMP-EXACT), corrected v2025 240/240 (0.438,
+  T2-G-LAW-REL), corrected v2026 240/240 (0.438); 140 of each sample are MH1-pruned summer states [R gate/year_*].
+- also passing: HEAT503 503/503 (legacy worst 0.998, corrected 0.446), zero-demand 338/338 both, REG30 30/30 at
+  default and tight tolerance both profiles, abc1-4 all configs, the 21 known failures at tight tolerance
+  [R gate/*]. Only reg30_legacy_ra / reg30_legacy_ref (legacy solution, see (a)) and micro_asis (DI-13) fail.
+- how the gates are applied (scan/ref_gate.py; frozen evaluator called through run_eval's functions, equations
+  unchanged; each adaptation is listed in every ref_gate.json):
+  A-GAS (corrected): the gated G3 pipe-law rows use GasNet(visc_kind='kinematic') at absolute pressure; the
+  legacy-law rows stay as information. A-TEMP: gates tagged convention legacy_0.278 only for asis/legacy.
+  A-HS1 (R11): the slack element of H7 is compared with the evaluator's own enthalpy-exact source power instead of
+  its nodal formula. A-BAL (asis/legacy): H8/C8 recomputed in the 0.278 convention (two summer legacy states
+  had 1.1-1.5e-3 of a 0.3-0.4 MW load with exact-convention losses). A-MH1: the heat evaluation runs on the
+  non-pruned network. These are convention matches, not relaxed thresholds; thresholds are those of gates_v1.
+- margin note: the legacy profile passes T2-HC-TEMP-EXACT (1e-2 K) with ratios up to 0.998 because a 0.278
+  state differs from the exact convention by up to ~1e-2 K at small flows; its own-convention gate
+  (T2-HC-TEMP-LEGACY, 1e-3 K) passes with ratio <= 0.85.
+
+### (e) non-zero device micro-case (configs/micro_*.json, labelled derived case D01b)
+EB1 0.1 MW heat / 0.1 MW electric, GB1 0.1 MW heat / 11.1445 m3/h gas (eta 0.9, LHV 9.97), TS1 0.05 MW,
+EC1 0.2 MW cold / 0.05 MW electric, on abc1. legacy_ra, legacy and corrected pass all T2 gates (worst ratios
+0.44, 0.10, 0.08); asis fails T2-G-BAL by 11.14 m3/h (1114x threshold: GB gas reported but not solved, DI-13)
+and puts GB1's heat at N108 (DI-12; Ts there drops, heat balance off by 0.318 MW with the legacy reports)
+[R acc/micro_*, gate/micro_*; tests/test_ref_v1.py::test_micro_devices_assembly].
+
+## 4. Corrected profile at abc1 (what the model fixes change) [R acc/abc_legacy_ref vs acc/abc_corrected]
+Gas pressure range 275.616-319.803 kPa (legacy) -> 282.675-314.585 kPa gauge (absolute p^2 law + Re = v d/nu);
+V_min 0.97625 -> 0.97575 p.u., V(N131) 0.99141 -> 0.98696 (E107 at N22), DS Q 19.850 -> 19.571 Mvar; heat Ts_min
+117.395 -> 117.393 degC (1/3.6); HS1 19.5242 (legacy profile) -> 19.5248 MW; flows of gas and cold unchanged within
+tolerance. Q rule: Demo rows abc1-4 keep timeloadQ; injected dataset rows use Q = P*Qd/Pd (identical to the
+manifests' `qs`, asserted bitwise).
+
+## 5. Deferred CCHP 10 MW case
+- The user's MATLAB report of a non-converging CCHP case cannot be reproduced: we do not have its inputs, initial
+  values or code version [U]. Nothing here was tuned towards it and no given power was changed.
+- What the data shows under the fixed Demo dispatch (CCHP heat 10 MW, HS2 10.001 MW): the cold network and the
+  CCHP chain never fail (ts_scan; here 0 failures in 3 x 35,040 rows). Every legacy heat-loop failure we have seen
+  is explained by DI-17/17b (heating season) or by zero-demand singularities (summer); ref-v1 solves all of
+  them. In 20,557 rows per profile the solution has HS1 < 0, i.e. the slack absorbs the fixed CCHP+HS2 surplus:
+  a solution of the equations, not an admissible operating point (flag DISPATCH_INVALID). Making those rows real
+  cases needs a dispatch rule (user question E-4), not a solver fix.
+- Status: DEFERRED / NOT REPRODUCED. If the user supplies the MATLAB case (inputs and initial values), ref-v1 can
+  run it in profile asis (MAIN.m arithmetic) and legacy/corrected to separate a numerical from a model cause.
+
+## 6. Deviations from the brief and design, and why
+- No Newton fallback (B S1 planned "498 by loop + 5 by fallback"): the brief asked for convergence without
+  fallback, which N04 + N17B + NSTOP + NREL achieve on every timestamp; ref_flags still makes any future failure
+  explicit (no silent state was found: 0 SILENT_BAD_STATE in the patched profiles).
+- Four numerical patches beyond the list (NSTOP, NPF, NREL, gas part of ZG), each with its triggering evidence in
+  PATCHES.txt. They change iteration paths only; (b) shows the fixed point is unchanged.
+- "keep 50% damping only where needed": removed only in the cold tree (NDC); the heat and gas loops need it (a
+  linear-theory loop without averaging has multiplier -1 on the loop flow; audit N03 showed cycles and NaN).
+- DI-14 (devices only reduce net load at load nodes) is flagged (net_injection_load_nodes -> DISPATCH_INVALID),
+  not remodelled; DI-22 hard-coded indices remain where they are correct for IES-134 (cold mixing, HS1/GS1 pipes).
+- The data files are copied (task: "a copy of the 11 Demo files"); they are legacy material outside the
+  licence (same terms as legacy/), so a public release needs the authors' permission or must fetch them.
+- Windows: the engine is plain Octave + MATPOWER code (no shell calls); the scan wrappers are bash (flock,
+  timeout). Only Linux was run.
+
+## 7. Reproduce
+On a server (conda env ai4r-ies-core; code synced to ~/code/ai4r-ies134/work/ref_v1/repo):
+  bash repo/scan/ref_acceptance.sh $PWD/acc 24          # (a) (b) (c) (e), ~10 min on gpu-host
+  python -I repo/scan/ref_acc_report.py acc hf_selection.json acc_report
+  python -I repo/scan/ref_year_inputs.py ~/code/ai4r-ies134/runs/ts_scan/inputs_year.npz repo/legacy/demo_mef inputs/year_Y25.mat --wtpv 2025 --check-manifest <manifest_C25.jsonl>
+  bash repo/scan/ref_batch_launch.sh $PWD/inputs/year_Y25.mat $PWD/year/all_rows.txt repo/adapters/octave/ref_v1/configs/legacy.json $PWD/year/legacy_Y25 12 146 $PWD/year/save_rows.txt
+  python -I repo/scan/ref_census.py census inputs/year_Y25.mat legacy_Y25=$PWD/year/legacy_Y25
+  bash repo/scan/ref_gate_launch.sh <list of ref_ws.mat> gate/<name> 6 <prefix>
+  MATPOWER_ROOT=... pytest -q adapters/octave/ref_v1/tests
+Costs: 0.2-0.4 s per timestamp (batch), a full-year profile ~1.7-2.3 CPU-hours; ~20 min wall on 12 gpu-host slots.
+
+## 8. Server footprint and cleanup
+gpu-host:~/code/ai4r-ies134/work/ref_v1 630 MB (acc 336 MB of run dirs with ref_ws.mat; gate summaries and
+per-run residual_summary.csv/ref_gate.json; year/{legacy_Y25, corrected_Y25, asis_Y25_all} census CSVs and the
+240-row workspaces; inputs/year_Y25.mat, year_Y26.mat; census_k, census_asis, acc_report). compute-host 59 MB
+(year/corrected_Y26, census_ef, gate/year_corrected_Y26). Removed: superseded v0 runs (732 MB), development
+copies, duplicate asis chunks, MATPOWER print logs, per-run evaluator tables, all /tmp scratch and slot dirs.
+
+## 9. For the parent session (integration)
+- CLI: expose `python -m ies134 run-ref --profile legacy|corrected` by calling scan/ref_run_one.sh or Octave
+  `run_ref_v1(data_dir, out_mat, abc, spec)`; ies134/cli.py was not edited.
+- Registry: new case families `ref-v1/legacy/<case>` and `ref-v1/corrected/<case>` (corrected = model change; CFG
+  topology; v2025 or v2026 WT/PV); run.json should carry ref_meta.engine_sha256 and patches_on.
+- Gates: gates_v1 needs a declared convention for the gas law (legacy vs corrected) and for H8/C8, as ref_gate.py
+  does; until then use scan/ref_gate.py for ref-v1 runs.
+- RQ-A: M1 in the design (legacy + N04 + ZG) is superseded by ref-v1 legacy profile (N04 + N17B + ZG + NSTOP +
+  NREL); M0 = profile asis; the 21 known failures and the year census are ready-made datasets.

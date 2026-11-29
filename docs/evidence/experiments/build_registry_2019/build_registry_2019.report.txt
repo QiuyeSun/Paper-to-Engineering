@@ -1,0 +1,125 @@
+build_registry_2019: registry/schema migration (D-file T3) and 2019 benchmark freeze (T8)
+==========================================================================================
+Date 2026-10-25. Repo: <ROOT>/ai4r-ies134 (nothing committed or pushed).
+Evidence dir: design_claude_2026-10-25/experiments/build_registry_2019/ (efts/, local/, vsi2019_rerun/; 150 KB).
+Server outputs kept: compute-host:~/code/ai4r-ies134/runs/build_registry_2019/abc1 (2.3 MB),
+compute-host:~/code/ai4r-ies134/runs/vsi2019_benchmark (17 MB). Scratch compute-host:~/code/ai4r-ies134/work/build_registry_2019 deleted.
+Tags: [F] file, [R] run (dir), [S] inference, [U] user.
+
+RESULT
+------
+- Tests: local `python3 -m pytest -q` 201 passed, 13 skipped (Octave tests skip on the Mac) [R local/pytest_local.log].
+  compute-host (ai4r-ies-core, Octave 10.3): full suite 199 passed, 10 skipped [R efts/pytest_efts.log]; final tree
+  cases+ies134+vsi2019 162 passed, 4 skipped (Octave run-legacy tests included) [R].
+- validate_cases.py all --check-paths: exit 0 under jsonschema 4.4 and the builtin engine; 50 cards, 46 gates,
+  11 run.json (9 env_cli + 2 env_split) [R local/validate_all_*.log].
+- run-legacy --abc 1 from the moved case file on compute-host, default BLAS threads: 47/47 key numbers bitwise equal to R1;
+  evaluate + report ok; build-report overall ACCEPT, status COMPLETED/PASS, T2 49 gated rows 0 failed; env_hash
+  fbe7a584 matches_lock core [R efts/abc1_*.json, efts/verify.log].
+- vsi2019 freeze re-run (compute-host, scipy 1.17.1 vs 1.16.3 originally): analysis.json equal to the 08:13 run in every
+  number (one difference: asets.A0.label "A0′" vs "A0"); s7_blocks.json, s8_matpower.json, s8_matpower_A1.json,
+  hyp_ebq.json byte-identical; 82 vsi2019 tests pass [R vsi2019_rerun/analysis_compare.txt].
+
+(1) SCHEMAS AND VALIDATOR
+------------------------
+run_record.schema.json v1.1: environment.env_hash = anyOf[$defs/env_hash, $defs/env_hash_error]. env_hash requires
+sha256, n_conda, n_pypi, matches_lock (string|null), lock_sha256 {profile: sha256}, basis; optional prefix;
+additionalProperties false: exactly what ies134/envinfo.py env_fingerprint() emits (or {error}) [F]. A test validates
+the live envinfo.capture() output against it. provenance.env_hash.method adds "envinfo-content-hash".
+validate_cases.py:
+- check_env_hash(): matches_lock must name the profile whose lock hash equals sha256 (error otherwise); no match =
+  warning "env drift"; {error} = warning.
+- derive_provenance() uses environment.env_hash when present (method envinfo-content-hash, + matches_lock), else the
+  old run.json fingerprint.
+- default run dirs = env_cli/runs + env_split/runs (both pass); `all` skips them where absent (clean clone).
+- paths no longer assume the repo is named ai4r-ies134: REPO = HERE.parent (keynumbers import, table_b1_ratings.csv);
+  ROOT overridable by $AI4R_ROOT. This was a latent bug for any clone named AI4R-IES134 [S].
+- mini_validate gained `not` and `if/then/else` (both engines agree on all good and bad cards in the tests).
+- new semantic checks: status per family (derived: diagnostic|planned); engine-profile cards (ref-v1/, iescore/)
+  need engine.profile equal to the id segment and a change_class on every non-instrument edit; limits: disputed +
+  enforce is an error, gate_id must exist and its source_disputed must match gates_v1.yaml; deviation assumption_id
+  must be in assumptions; acceptance ids unique; planned cards may not list instance outcomes; registry block
+  `change_classes` must mirror the schema enum.
+- build-report adds the optional status block (exec_status, validation_status, validation_subclass, limit_flags,
+  conclusion, derived_from) with the C §5 mapping: ACCEPT/ACCEPT_WITH_LIMIT_FLAGS -> PASS (limit_flags), REJECT_REGRESSION
+  -> FAIL_REGRESSION, REJECT_PHYSICS -> FAIL_RESIDUAL, REJECT_PLAUSIBILITY -> FAIL_PLAUSIBILITY (+ NAN |
+  SILENT_ITER_CAP | SILENT_BAD_STATE | MATPOWER_FAIL), NOT_EVALUABLE -> NOT_EVALUATED; run.json ok -> COMPLETED, timeout
+  -> TIMEOUT, failed/running -> CRASH (ENV_ERROR when octave_executable is null); a run that did not complete is
+  NOT_EVALUATED. conclusion stays null for single-run gates. `overall` keeps the ACCEPT/REJECT vocabulary.
+  ies134/research/finaleval.py (other track) already reads vr["status"].
+- Entry point for the parent's `python -m ies134 registry validate`: validate_cases.main(["all"]) (returns exit code).
+case_card.schema.json v2 (v1 cards stay valid; no card had to change for that):
+- edit.change_class: one of or a list of reporting|assembly|numerical|model_handling|model; edit.issue (DI-xx[b],
+  HFn, MHn, ZG, N0n); action profile_switch.
+- card_version 1|2; card_version 2 requires change_class on every edit except action instrument (if/then).
+- status planned (schema forbids key_results on planned cards); kind study, family research, roles reference-engine
+  and research-question; ids ref-v1/, iescore/, research/; engine.profile legacy|corrected.
+- limits[]: gate_id, quantity, bounds, unit, source{class, ref}, source_disputed, enforcement, note.
+- acceptance[]: id, rule, preregistered, note.
+- assumption IDs: ^A[0-9]*[′']?-[A-Z0-9]+(-[A-Z0-9]+)*$ (A-E1, A-IES-M1, A0′-W2N4, A0'-CC1000 pass; A-G3cal fails).
+validation_report.schema.json v1.1: optional `status` ($defs/status_v2) as above.
+
+(2) REGISTRY v2 (cases/registry.yaml, 50 cards; gates_v1.yaml 1.0.1)
+--------------------------------------------------------------------
+- user_questions block in the final E-file numbering, all answered 2026-10-25 [U]: E-Q1 route (b) (DEGENERATE stands,
+  first research run RQ-A); E-Q2 Codex/OpenAI, Claude, Kimi, GLM, DeepSeek, Qwen, no network restriction, worldwide
+  release; E-Q3 config cases use CFG; E-Q4 heating season first, summer INPUT_INVALID; E-Q5 licensing default.
+  Critic-era labels mapped: old E1 -> E-Q3, E2 -> E-Q4, E3 -> E-Q1, E5 -> resolved default (Table B1 informational).
+  No "user question E…" text remains (tested). user_decisions list (no MATLAB; correct versions as labelled profiles;
+  fix non-convergence without changing given powers; E112 open).
+- matches fields use the canonical D31 scoring of experiments/paper_target [R]: fig_case (P2) 29/1/0/1 (=t HS1, x DS_P),
+  D21 19/1/0/1; legacy/asis/abc1 20/1/1/9; abc2-4, V01-V08, P1, P3, P4, P5, var_allstatic, N01 all carry their
+  D31/D21 scores; the old 18/20, 16/20, 12/20 and "25 = / 2 ~ / 4 x" wordings are gone. fig_case residuals updated
+  (N64 -0.0845 kPa, angle offset, FC-10 closed; HS1 truncation-only).
+- V08 renamed derived/probe/V08_E107N22_QCinit (aliases: derived/probe/V08_cfgtopo_QCinit, V08_cfgtopo_QCinit);
+  it changes only E107 (+ static Q and C) [R paper_target §3].
+- DC-EBM-cap: not adopted (E-Q1); DC-EBM gets assumptions [A-M1, A-IES-M1]; vsi ramps note: DEGENERATE stands.
+- change_classes block; reports added (paper_target, heat_failures, env_split, registry_v1, B/C/D/E, vsi2019_benchmark).
+- micro-cases N01-N04 annotated with change_class/issue.
+- planned cards (card_version 2): derived/cfg2026-cfgtopo (CFG + workbook loads + v2026 + qs, heating season, 6 limits
+  mirroring T3 gates incl. disputed ones as inform); ref-v1/legacy (reporting DI-07..11 + HF8, assembly DI-12/13/A14,
+  numerical N04, DI-17b, ZG, DI-19 stop rule, cold no-damping, Newton fallback; model_handling MH1, sink convention;
+  guards as instrument); ref-v1/corrected (model: DI-20, DI-21 absolute-pressure law, DI-23 exact 1/3.6, CFG topology,
+  A-Q for injected rows, DI-15/16 junctions), aligned with adapters/octave/ref_v1/ref_v1_patches.m (other track, in
+  progress); iescore/legacy and iescore/corrected (profile_switch, numerical, same equations as the ref-v1 profile);
+  research/RQ-A (M0-M3 + optional M4; D-H 14,381 / D-H2000 = 21 failures + 1,979 random / D-S; A1-A5 preregistered
+  with the note that they were written after the 503-sample results; conclusion vocabulary; budget stop).
+- gates_v1.yaml: R1 reference path -> reference/R1_abc1_key_numbers.json; E5 wording replaced; no gate or threshold
+  changed (version 1.0.1).
+
+(3) CASE FILE MOVE
+------------------
+ies134/cases/legacy_abc1.yaml -> cases/legacy_abc1.yaml; ies134/cases/reference/R1_abc1_key_numbers.json ->
+cases/reference/ (sha256 b75032e0 unchanged). ies134/cases/ now holds only a pointer README.md. The case file adds
+`legacy/demo_mef` as the last demo_dir candidate (clean clones of the private repo find the byte-identical copy) and a
+header note; its sha256 is now cdfb3613 (run.json records it; nothing compares it).
+ies134/config.py: CASES_DIR, OLD_CASES_DIR; DEFAULT_CASE = cases/legacy_abc1.yaml, or the old file when only it exists;
+find_case_file() redirects ies134/cases/<x> (relative, or absolute into another checkout) to cases/<x> when the old
+file is gone; load_case uses it. Tests: new-location, redirect and old-checkout fallback. validate_cases.CLI_CASE has the
+same fallback. Grep of the repo: no other code path used the old location (the other tracks' new files already use
+cases/reference/).
+
+(4) 2019 BENCHMARK FREEZE (methods/vsi2019/BENCHMARK.txt)
+--------------------------------------------------------
+- case.py: label A0′ when the knobs equal A0P_DEFAULTS; A0P_DEVIATIONS (DEV-A0P-01 A0′-W2N4 well 2 at node 4, DEV-A0P-02
+  A0′-CC1000 C_c = 1000, -03 p_ref 120, -04 eta_EB 1.0, -05 extra IDs), recorded per case (only those that apply: A8
+  drops -02, A2 drops -04); assumption log entries A0′-W2N4 / A0′-CC1000; meta.base_set aliases [A0, A0p];
+  DEFAULT_XLSX now prefers the in-repo data/external copy, then the design-session path, $VSI2019_XLSX overrides
+  (latent clean-clone bug fixed). drivers.py: aset_key() maps A0′/A0p -> key A0 (output dir and analysis keys stay
+  ASCII "A0"); make_case labels A0′. run_all.py writes `deviations` into case.json. No numerical line changed.
+- BENCHMARK.txt freezes: case card, A0′ assumptions + deviations, S1-S8 results (S2 n/a), V1-V4 and Q1-Q3 with the
+  explicit note that the +-10 % bands were set after the results (critic O-10; card acceptance V1-V3 preregistered:
+  false), sensitivity table, J_R ablation and its conclusion, failure labels (incl. DEGENERATE for IES134 per E-Q1),
+  code/output sha256, environment, re-run equality, exact reproduction commands (Linux tested; Windows untested).
+
+NOT DONE / FOR THE PARENT
+-------------------------
+- ies134/cli.py help text still says "default: ies134/cases/legacy_abc1.yaml" (I may not edit cli.py); the default
+  value itself (str(DEFAULT_CASE)) already points to cases/. Wire `registry validate` to validate_cases.main(["all"]).
+- ies134/README.md lists demo_dir candidates without legacy/demo_mef; C file §1/§3 still say "ies134/cases/legacy_abc1.yaml
+  待并入" and "44 张卡"; registry is v2 with 50 cards.
+- registry evidence paths stay ROOT-relative (design_claude_2026-10-25/...); --check-paths is meaningful only on the
+  design machine. Mapping them to docs/evidence/ is a separate change.
+- ref-v1/* cards mirror the patch table as of 13:08; when T5 lands, add instances/verification results and move
+  status to diagnostic.
+- jsonschema is absent in ai4r-ies-core on compute-host (builtin engine used there; 1 test skipped).

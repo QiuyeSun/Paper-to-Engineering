@@ -1,0 +1,2 @@
+pack/: a synthetic literature pack written for these tests (own text, Apache-2.0 like the code).
+liu2016/: CC BY 4.0 material of Liu et al. 2016, attribution in liu2016/NOTICE.txt.

@@ -1,0 +1,61 @@
+# IES-134 legacy Demo, abc = 1.
+# abc = 1 is the 2019-02-06 14:00 row of the 2025 dataset (Excel row 3514); abc = 2..4 are 14:15/14:30/14:45
+# (design_claude_2026-10-25/audit/case/case_identity.md).  Same-implementation reference run: R1
+# (design_claude_2026-10-25/experiments/R1_abc1_octave/RUN_NOTE.md).
+# Registry card: legacy/asis/abc1 in cases/registry.yaml (this case_id is one of its aliases).
+# Moved here from ies134/cases/ on 2026-10-25; ies134.config still finds the old path in older checkouts.
+case_id: IES134-LEGACY-DEMO-abc1
+description: >
+  Unmodified Demo/多能流计算 MAIN.m (11 files, sha256 below), electric-heat-gas(-cold) steady-state
+  energy flow, run in GNU Octave + MATPOWER 8.1 through adapters/octave/run_legacy_demo.m
+  (`clear all` disabled, source cut at '%% plot and bar'; no numerical line changed).
+  Any hash mismatch makes the run DERIVED.  E112 (N37-N35) stays the normally-open tie with r=x=2 p.u.
+abc: 1
+
+legacy:
+  # Shared convention: $IES134_DEMO_DIR (when set, it is the only candidate: a wrong value is reported, never
+  # replaced by another copy), else the repository's legacy/demo_mef (byte-identical originals, legacy/MANIFEST.yaml;
+  # absent from the public release). ${VAR}, ${VAR:-default} and ~ are expanded; relative = repository root.
+  demo_dir:
+    - ${IES134_DEMO_DIR}
+    - legacy/demo_mef
+  # Other copies are tried only after an explicit opt-in (IES134_DEMO_FALLBACKS=1 or `--demo-fallbacks`): the
+  # design machine's original Demo tree and the server-wide checkout. Any copy is still hash-checked (LEGACY only
+  # when all 11 files match files_sha256 below).
+  demo_dir_fallbacks:
+    - ../Demo/多能流计算
+    - ~/code/ai4r-ies134/legacy/demo_mef
+  runner: adapters/octave/run_legacy_demo.m
+  files_sha256:
+    Cdata.m: 32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d
+    EB_GB_TS_EC.m: 1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4
+    Edata.m: 0c7c2557c132c5da087a4743529532de9df04bef171bd0722b44cd2cb23f5922
+    Gdata.m: f1a8aa9adda4c28b2f332ed1505ee2a50956048a1f4169f6e39566a335a9b2a6
+    Hdata.m: d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a
+    MAIN.m: feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80
+    WT_PV_ES_P2G.m: 1fe83da41b24b5ea878e274b746d1d92818e7e93ed2ed79c4763ae8d9141ae9c
+    c_text.m: 7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4
+    e_text.m: f3db082d146d2fd1cbb43de520b2122297c3193e7ecc42577c25ccf6861b61cd
+    g_text.m: d4c3cf302355cadc6899d097907d8659ab03c509fd69862128eb877d9711bfdc
+    h_text.m: 69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5
+
+octave:
+  executable: ${IES134_OCTAVE:-octave}
+  args: [--no-gui, --norc]        # same flags as R1 and the determinism runs
+  eval_flag: --eval               # MATLAB (untested): executable matlab, args [], eval_flag -batch; see env/README.md
+  timeout_s: 900                  # R1 takes ~14 s on compute-host, ~10.5 s on gpu-host
+  threads: null                   # null = inherit the BLAS default (as R1); an integer sets OMP/OPENBLAS/MKL_NUM_THREADS
+
+matpower:
+  root: ${MATPOWER_ROOT}          # empty -> python -c "import matpower; print(matpower.path_matpower)"
+
+evaluate:
+  pandapower_cross_check: true    # E5 checks; skipped automatically if pandapower is not importable
+
+report:
+  english_labels: false           # Chinese labels as in MAIN.m when a CJK font is installed
+
+reference:
+  key_numbers: reference/R1_abc1_key_numbers.json   # relative to this file
+  rtol: 1.0e-9                    # scalars |a-b|<=rtol*max(1,|ref|); vectors normwise max|a-b|<=rtol*max(1,max|ref|);
+                                  # iteration counts must be equal (ies134/keynumbers.py)

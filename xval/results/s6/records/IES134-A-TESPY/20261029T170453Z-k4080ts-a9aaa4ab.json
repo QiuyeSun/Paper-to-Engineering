@@ -1,0 +1,2019 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T170453Z-k4080ts-a9aaa4ab",
+ "gate_id": "IES134-A-TESPY",
+ "area": "heat_ies134",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "e61a117b42a16a017be5ef0981514f9d444266ea4f047cf4683a93a8274aa041",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_private",
+  "text": "code-vs-code, private data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/abc1_4",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "code_vs_code_private",
+  "carriers": [
+   "heat"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T17:04:53.308660Z",
+ "ended_utc": "2026-10-29T17:06:35.768380Z",
+ "command": "xval/drivers/heat_run.py run IES134-A-PHI IES134-A-TESPY IES134-A-SOLUTIL IES134-B-SOLUTIL-SHIPPED",
+ "cwd": "/home/k/code/ai4r-ies134-s6/heat",
+ "host": {
+  "hostname": "k-System-Product-Name",
+  "alias": "k4080-ts",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 32
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": null,
+  "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/k/anaconda3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {}
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/elec_andes_worker.py",
+    "sha256": "5a2275d3f5abf121004710d0446831eee9439ccecac8dac6ea201bcae1c47219",
+    "bytes": 9663
+   },
+   {
+    "path": "xval/drivers/elec_run.py",
+    "sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2",
+    "bytes": 2402
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "bytes": 19495
+   },
+   {
+    "path": "xval/drivers/heat_ext_solutil.py",
+    "sha256": "fb15f2a9cc01f0e5c641d5d32cb45abb62d8772b71f54687dc5e440e0fb09d97",
+    "bytes": 15684
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "bytes": 16902
+   },
+   {
+    "path": "xval/drivers/heat_run.py",
+    "sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1",
+    "bytes": 11717
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/elec.py",
+    "sha256": "2cf94c8c8c4a9aa3f9d12107613e18449cbe35fa98c4b15fb21f43eee423871f",
+    "bytes": 34109
+   },
+   {
+    "path": "xval/gates/heat.py",
+    "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+    "bytes": 60303
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/k/code/ai4r-ies134-s6/heat/.xval_stamp.json",
+  "stamp_sha256": "1cea3f01727493dafc41ca7e4e9d5f46586f0c184a3b1a99907c360553b0ab15",
+  "stamp_created_utc": "2026-10-29T17:04:33.500178Z",
+  "tree_sha256": "786be271f99a6ca08c6afc4bac1c6d956e93d65775531bf9aae15b42b652e85d",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  },
+  "tespy": {
+   "version": "0.11.3 - Rankine's Renaissance",
+   "python": "3.11.17"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_tight": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_hyd_mass": 1e-15,
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "stall_outer": 400,
+    "other_fields": "ThermalOptions defaults"
+   },
+   "check": {
+    "tol_hyd_mass": "ok",
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "max_outer": "ok",
+    "stall_outer": "ok"
+   }
+  },
+  "tespy": {
+   "lineage": "external_independent",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "min_iter": 12,
+    "scaled_residual": 1.1022885006600743e-16,
+    "version": "0.11.3 - Rankine's Renaissance",
+    "residual_measure": "TESPy problem.scaled_residual() max at the returned state"
+   },
+   "check": {
+    "min_iter": "ok",
+    "scaled_residual": "ok"
+   }
+  },
+  "external_tight": {
+   "lineage": "modifier",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "achieved_residual": 1.1022885006600743e-16,
+    "code": "tespy",
+    "measure": "TESPy's own scaled residual (dimensionless), max over the solves"
+   },
+   "check": {
+    "achieved_residual": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 8,
+  "expected_count": 8,
+  "basis": "case data_source 'at abc = 1..4, profiles legacy and corrected'",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "legacy/abc1",
+   "legacy/abc2",
+   "legacy/abc3",
+   "legacy/abc4",
+   "corrected/abc1",
+   "corrected/abc2",
+   "corrected/abc3",
+   "corrected/abc4"
+  ]
+ },
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 1e-09,
+    "rel_floor": 1.0
+   },
+   "tolerance_source": "gate",
+   "n": 896,
+   "nonfinite": 0,
+   "max_abs_diff": 3.410605131648481e-13,
+   "max_ratio_to_bound": 7.960299086562372e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 567,
+    "abs_diff": 7.960299086562372e-14,
+    "bound": 1e-09,
+    "element": "corrected/abc2:heat:H8"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 904,
+   "nonfinite": 0,
+   "max_abs_diff": 1.8474111129762605e-13,
+   "max_ratio_to_bound": 0.00018474111129762605,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 159,
+    "abs_diff": 1.8474111129762605e-13,
+    "bound": 1e-09,
+    "element": "legacy/abc2:heat:N46"
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 904,
+   "nonfinite": 0,
+   "max_abs_diff": 4.405364961712621e-13,
+   "max_ratio_to_bound": 0.00044053649617126206,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 27,
+    "abs_diff": 4.405364961712621e-13,
+    "bound": 1e-09,
+    "element": "legacy/abc1:heat:N3"
+   },
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 16,
+   "nonfinite": 0,
+   "max_abs_diff": 1.4210854715202004e-13,
+   "max_ratio_to_bound": 0.00014210854715202004,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 15,
+    "abs_diff": 1.4210854715202004e-13,
+    "bound": 1e-09,
+    "element": "corrected/abc4:cold:slack N64"
+   },
+   "passed": true
+  },
+  "heat_slack_enthalpy_exact_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 16,
+   "nonfinite": 0,
+   "max_abs_diff": 6.039613253960852e-14,
+   "max_ratio_to_bound": 6.039613253960851e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 10,
+    "abs_diff": 6.039613253960852e-14,
+    "bound": 1e-09,
+    "element": "corrected/abc2:heat:slack N62"
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW",
+   "heat_slack_enthalpy_exact_MW"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "xcase legacy/abc1 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_heat_2bd98b.json",
+   "sha256": "aaf7cc9a53c15dad7e9630dc0ab016ab4445387c7192125038caa5f5abc4705f",
+   "bytes": 32010
+  },
+  "xcase legacy/abc1 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile legacy, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_cold_1fb0a6.json",
+   "sha256": "200b4daf247f795e1bf75e1549a67dfdba2a2717a230e883008b33d8aad6bfe7",
+   "bytes": 2830
+  },
+  "xcase legacy/abc2 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_heat_a6c4af.json",
+   "sha256": "e96b95c94bf56b70165d6d9f653f33781e0954521d9263fc19a11ad8638f36c6",
+   "bytes": 32068
+  },
+  "xcase legacy/abc2 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile legacy, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_cold_6d9578.json",
+   "sha256": "4f1865237e76a12970f463263145c7e319cae27b389ac340b7081f430b3ddcfc",
+   "bytes": 2828
+  },
+  "xcase legacy/abc3 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_heat_b33f1c.json",
+   "sha256": "28bea0a375295d9a2a0bbdb22020c89f8f675ed0687251ee3dcaba79a890f5e7",
+   "bytes": 32063
+  },
+  "xcase legacy/abc3 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile legacy, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_cold_074435.json",
+   "sha256": "526dbc700688e701bebe4d44f2f63c8412ab0ee3ef79cea1121f82fd58a3c6d0",
+   "bytes": 2828
+  },
+  "xcase legacy/abc4 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_heat_c168eb.json",
+   "sha256": "b1cc5b1f23be88789075804eb07498d90cfd65fe8edaa8a553bb939b803df29b",
+   "bytes": 32068
+  },
+  "xcase legacy/abc4 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile legacy, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_cold_7859f2.json",
+   "sha256": "c83d60bfa41d33e19b6492a6f0ceeb09efce20c15102e8d863e4aaca4cbca4de",
+   "bytes": 2829
+  },
+  "xcase corrected/abc1 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_heat_b92e3a.json",
+   "sha256": "3f7fe5beca95edbf4765855e47950e548909032947b47bea9dd4521878bd4639",
+   "bytes": 31996
+  },
+  "xcase corrected/abc1 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile corrected, abc 1): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_cold_314831.json",
+   "sha256": "64097a56be5331a0d4c630d6fd60f86420fc1efa35d8bb5ca4cb701e0c397caa",
+   "bytes": 2816
+  },
+  "xcase corrected/abc2 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_heat_ab650d.json",
+   "sha256": "3de6231bb0bb7e5c0a96d0c362e7abe8aa68720785856b3aa8450a456c5bb738",
+   "bytes": 32054
+  },
+  "xcase corrected/abc2 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile corrected, abc 2): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_cold_ab69ad.json",
+   "sha256": "af89385cfcd0930294204ed28a4e0e7c07630b86acfcba80e057b85ecf95142b",
+   "bytes": 2814
+  },
+  "xcase corrected/abc3 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_heat_05641f.json",
+   "sha256": "e476cc005594b260c42af4665f86750e9f688bd69da19ac607afaa37934504d9",
+   "bytes": 32049
+  },
+  "xcase corrected/abc3 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile corrected, abc 3): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_cold_1f1df7.json",
+   "sha256": "41aa16c65d656340152413c5852b28d39c7a823b1003e781ce520631f828d504",
+   "bytes": 2814
+  },
+  "xcase corrected/abc4 heat": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_heat_dce3e4.json",
+   "sha256": "b9293e5e27c0da39e2d9fa5e9d24fd23e30c9bf16e501a8cb3ada0a632683ee7",
+   "bytes": 32054
+  },
+  "xcase corrected/abc4 cold": {
+   "origin": "network as the engine assembled it (iescore.ies134.build_case + solve_system cold_net, profile corrected, abc 4): ENGINE UNDER TEST (R8, G9); K and decay recomputed by the harness from the declared formulas",
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_cold_6f5774.json",
+   "sha256": "04ae6963d75c2a1eb2175757a4413db3576a9293fb216ef623a4c611155be3d8",
+   "bytes": 2815
+  }
+ },
+ "inputs": [
+  {
+   "path": "legacy/demo_mef/Hdata.m",
+   "sha256": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "bytes": 5421
+  },
+  {
+   "path": "legacy/demo_mef/Cdata.m",
+   "sha256": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "bytes": 540
+  },
+  {
+   "path": "legacy/demo_mef/EB_GB_TS_EC.m",
+   "sha256": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "bytes": 467
+  },
+  {
+   "path": "legacy/demo_mef/MAIN.m",
+   "sha256": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "bytes": 30352
+  },
+  {
+   "path": "legacy/demo_mef/h_text.m",
+   "sha256": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5",
+   "bytes": 2018
+  },
+  {
+   "path": "legacy/demo_mef/c_text.m",
+   "sha256": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "bytes": 283
+  }
+ ],
+ "outputs": [
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_heat_20261030T010453_5c6f9b/spec.json",
+   "sha256": "ccf9517650920d93daf3f8c055b69fb35549497ca91b4670375acfcc1578422a",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_heat_20261030T010453_5c6f9b/out.json",
+   "sha256": "fbbdcaa58c519ae1258a315879a56a04b07fb4bd30ca229dc4988d383696c91e",
+   "bytes": 14402
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_heat_20261030T010453_5c6f9b/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_heat_2bd98b.json",
+   "sha256": "aaf7cc9a53c15dad7e9630dc0ab016ab4445387c7192125038caa5f5abc4705f",
+   "bytes": 32010
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_cold_20261030T010547_cf2267/spec.json",
+   "sha256": "ff1c23bfa1ec50be01d8023e94faa57334b536505e7cfb7dcfb92019f2ea0cba",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_cold_20261030T010547_cf2267/out.json",
+   "sha256": "b0cdf7e5d981fd08ea0f2e265f3babfab8e7c642844b6429154cd74fccf04cf0",
+   "bytes": 3524
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc1_cold_20261030T010547_cf2267/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc1_cold_1fb0a6.json",
+   "sha256": "200b4daf247f795e1bf75e1549a67dfdba2a2717a230e883008b33d8aad6bfe7",
+   "bytes": 2830
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_heat_20261030T010550_3e4156/spec.json",
+   "sha256": "87f77d2fccfc52a4041964b5d05e08366644e9c47a974d19441bf35d5825fc06",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_heat_20261030T010550_3e4156/out.json",
+   "sha256": "ae4c0c0ff04f9c5233876aec0057be1bdab7eab1fcad31c4da471e95704a46e1",
+   "bytes": 14455
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_heat_20261030T010550_3e4156/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_heat_a6c4af.json",
+   "sha256": "e96b95c94bf56b70165d6d9f653f33781e0954521d9263fc19a11ad8638f36c6",
+   "bytes": 32068
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_cold_20261030T010556_850bda/spec.json",
+   "sha256": "5c9e8b16336f7cb60460b85f0c961e450331e0b1d151f6e713bf46520a369ae1",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_cold_20261030T010556_850bda/out.json",
+   "sha256": "837a1a48c1b01870792b045b1aaa5f856c968eb46a3ebebe3106ba601ed2e2c2",
+   "bytes": 3529
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc2_cold_20261030T010556_850bda/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc2_cold_6d9578.json",
+   "sha256": "4f1865237e76a12970f463263145c7e319cae27b389ac340b7081f430b3ddcfc",
+   "bytes": 2828
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_heat_20261030T010558_d8fe8d/spec.json",
+   "sha256": "a4ea8d41232226f0362ad6d1db15cc86b7ab7782a68ccbabbbfe73f54f1e8c7f",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_heat_20261030T010558_d8fe8d/out.json",
+   "sha256": "0cca6697cb1c0d54246a877dce51250a9c4fc44b700e43cb5f77180f5b698dee",
+   "bytes": 14440
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_heat_20261030T010558_d8fe8d/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_heat_b33f1c.json",
+   "sha256": "28bea0a375295d9a2a0bbdb22020c89f8f675ed0687251ee3dcaba79a890f5e7",
+   "bytes": 32063
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_cold_20261030T010602_f9f3b8/spec.json",
+   "sha256": "8020c18e7f5d5702c38570421ed4dc457e70b220fa4abad1180f767fb6d8d373",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_cold_20261030T010602_f9f3b8/out.json",
+   "sha256": "11651559a8c074807199511d94d3638973cfbe2c61f7277b3456cf2240b5c3f5",
+   "bytes": 3521
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc3_cold_20261030T010602_f9f3b8/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc3_cold_074435.json",
+   "sha256": "526dbc700688e701bebe4d44f2f63c8412ab0ee3ef79cea1121f82fd58a3c6d0",
+   "bytes": 2828
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_heat_20261030T010604_e23b33/spec.json",
+   "sha256": "216c7a1a220a7a1c10875ade30695604c054d76d52ff15d5df31310ed5a9bd9b",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_heat_20261030T010604_e23b33/out.json",
+   "sha256": "69e5e19104a175fa5937ac3ee7f75a75f86efff13f23439e783247acd92d0c78",
+   "bytes": 14409
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_heat_20261030T010604_e23b33/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_heat_c168eb.json",
+   "sha256": "b1cc5b1f23be88789075804eb07498d90cfd65fe8edaa8a553bb939b803df29b",
+   "bytes": 32068
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_cold_20261030T010609_ea329f/spec.json",
+   "sha256": "8e58265f4f2fe782e3294b5dcb4b17db5d9b57e913f13c3e7d0c896e72dfe346",
+   "bytes": 223
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_cold_20261030T010609_ea329f/out.json",
+   "sha256": "e5ec813be0246bdf4001568e837f6c672eb7877b0797985536414863b6332765",
+   "bytes": 3528
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_legacy_abc4_cold_20261030T010609_ea329f/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/legacy_abc4_cold_7859f2.json",
+   "sha256": "c83d60bfa41d33e19b6492a6f0ceeb09efce20c15102e8d863e4aaca4cbca4de",
+   "bytes": 2829
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_heat_20261030T010610_f3ff65/spec.json",
+   "sha256": "82b63fbee63aba3821e9a8436f6528e54bb851bd17bd959cfa1974ed3dc70414",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_heat_20261030T010610_f3ff65/out.json",
+   "sha256": "1aa0adf729129a5e3857bc145d3765bedef0481f428c161f1ce02742d0702200",
+   "bytes": 14460
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_heat_20261030T010610_f3ff65/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_heat_b92e3a.json",
+   "sha256": "3f7fe5beca95edbf4765855e47950e548909032947b47bea9dd4521878bd4639",
+   "bytes": 31996
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_cold_20261030T010615_533dee/spec.json",
+   "sha256": "7bb84e4649e425f23dbcb4bb34643a16507591aea943cd69106c0a8bb413ceb0",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_cold_20261030T010615_533dee/out.json",
+   "sha256": "b1df65d34897bc06c58775c8887b9426d2e5b664f735ad5137d310dccec812ba",
+   "bytes": 3552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc1_cold_20261030T010615_533dee/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc1_cold_314831.json",
+   "sha256": "64097a56be5331a0d4c630d6fd60f86420fc1efa35d8bb5ca4cb701e0c397caa",
+   "bytes": 2816
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_heat_20261030T010617_fed405/spec.json",
+   "sha256": "695277201c3bc45a8939ea4d06d1c44659944c6772c24d1c7d00fb2a05cfc3c3",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_heat_20261030T010617_fed405/out.json",
+   "sha256": "cb81d5d36864e8afd8a811f35ee2676d6fa9b63a7a53ec4b0f998e2816ac6687",
+   "bytes": 14460
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_heat_20261030T010617_fed405/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_heat_ab650d.json",
+   "sha256": "3de6231bb0bb7e5c0a96d0c362e7abe8aa68720785856b3aa8450a456c5bb738",
+   "bytes": 32054
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_cold_20261030T010621_41bbfd/spec.json",
+   "sha256": "5a866937b75e0935fc0226d9d7a88ddc8b0c493e73e43a1e7450055b3c80aa3b",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_cold_20261030T010621_41bbfd/out.json",
+   "sha256": "6b15f77fcf5fbcdf841bed619ff728295e1eb116e081df7bb4ee8f6924c6b12a",
+   "bytes": 3547
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc2_cold_20261030T010621_41bbfd/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc2_cold_ab69ad.json",
+   "sha256": "af89385cfcd0930294204ed28a4e0e7c07630b86acfcba80e057b85ecf95142b",
+   "bytes": 2814
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_heat_20261030T010623_509aab/spec.json",
+   "sha256": "21c423999efb5f87545398161fd3116d35ecf87572fb28c6c6c67dbfff3faddd",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_heat_20261030T010623_509aab/out.json",
+   "sha256": "5cf9c99b7e098b98c40c5a53a34802591dbe3f25036b061c2df5add8e0da73fa",
+   "bytes": 14456
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_heat_20261030T010623_509aab/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_heat_05641f.json",
+   "sha256": "e476cc005594b260c42af4665f86750e9f688bd69da19ac607afaa37934504d9",
+   "bytes": 32049
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_cold_20261030T010627_e0dd9a/spec.json",
+   "sha256": "d2689ce350c50dbe483a477984580b893bd0f12e8e574d2f5ea042f589f63fdd",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_cold_20261030T010627_e0dd9a/out.json",
+   "sha256": "37a13e354c72c844aec8adefe4899f214fad0459bcde159f7401aa8be9fba241",
+   "bytes": 3547
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc3_cold_20261030T010627_e0dd9a/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc3_cold_1f1df7.json",
+   "sha256": "41aa16c65d656340152413c5852b28d39c7a823b1003e781ce520631f828d504",
+   "bytes": 2814
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_heat_20261030T010629_6554e5/spec.json",
+   "sha256": "fef5ddd9c9568c07f653b1f40b2154f0d614630afdaccdade11e89744cb31705",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_heat_20261030T010629_6554e5/out.json",
+   "sha256": "790152e19755072e2cee04bd86011a5c76628d7a10b194e5802b702145a7e029",
+   "bytes": 14404
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_heat_20261030T010629_6554e5/stdout.txt",
+   "sha256": "a398516b1c2cf1d9a08439ab4a4e5ef3767b37c5c88e6c89d9b7c017137b4158",
+   "bytes": 552
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_heat_dce3e4.json",
+   "sha256": "b9293e5e27c0da39e2d9fa5e9d24fd23e30c9bf16e501a8cb3ada0a632683ee7",
+   "bytes": 32054
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_cold_20261030T010634_428dfc/spec.json",
+   "sha256": "2cd69744ce62347af11081c67598fb916abe69cf3d929799cf76427526c98165",
+   "bytes": 229
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_cold_20261030T010634_428dfc/out.json",
+   "sha256": "c4b5eceedb2a366f88f6204ace0b1d65afb9760f183f24f128bb79bd17c1ffe3",
+   "bytes": 3547
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_tespy_corrected_abc4_cold_20261030T010634_428dfc/stdout.txt",
+   "sha256": "197773f5bd10f6f60ca333f1fbe0dfec879708c115c1cdd359f606e5fea22154",
+   "bytes": 284
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/heat_work/ies134_xcase/corrected_abc4_cold_6f5774.json",
+   "sha256": "04ae6963d75c2a1eb2175757a4413db3576a9293fb216ef623a4c611155be3d8",
+   "bytes": 2815
+  }
+ ],
+ "deviations": [],
+ "fallback": null,
+ "notes": "Engine: iescore 0.4.0.dev0 solve_system on IES134 (legacy Demo files of the snapshot, Demo control, topology DEMO, fixed dispatch) at abc 1-4 under profiles legacy (mass_factor 3.6*0.278, load_return fixed) and corrected (mass_factor 1, load_return mix), heat and cold at iescore_M2_tight (SolveOptions(thermal=ThermalOptions(tight))); slack 'pin' (N1 holds Ts_set despite its supply inflow). The external code receives the network as the engine assembled it (xcase per state and carrier: topology, L, D, U, phi, constants), with K and decay recomputed from the declared formulas (shared input from the engine under test, R8 / G9; phi checked independently by IES134-A-PHI). TESPy 0.11.3 in pin topology (supply water arriving at the slack is reheated to Ts_set; Ref pressure restores the loop), heat and the 9-node cold network (cooling mode); TESPy mixes load outlets (equal to 'fixed' at leaf loads); flow directions from its flip-on-negative-flow loop.",
+ "extra": {
+  "per_state": {
+   "legacy/abc1:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "legacy/abc1:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 7,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "legacy/abc2:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "legacy/abc2:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 6,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "legacy/abc3:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "legacy/abc3:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 6,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "legacy/abc4:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "legacy/abc4:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "corrected/abc1:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "corrected/abc1:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 7,
+     "newton_iterations": 7,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "corrected/abc2:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "corrected/abc2:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "corrected/abc3:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "corrected/abc3:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   },
+   "corrected/abc4:heat": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 3.3306690738754696e-16,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "pin",
+    "tespy_flips": 2
+   },
+   "corrected/abc4:cold": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 9,
+     "message": "",
+     "solver": "decoupled",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "flags": [
+      "pruned_nodes",
+      "pruned_pipes",
+      "reversed_pipes",
+      "stagnant_nodes"
+     ],
+     "n_inactive_nodes": 0,
+     "n_inactive_pipes": 0
+    },
+    "slack_supply_inflow_engine": false,
+    "xcase_K_vs_engine_max_rel": 0.0,
+    "xcase_decay_vs_engine_max_rel": 0.0,
+    "fixed_return_at_nonleaf_load": null,
+    "tespy_slack_topology": "no_supply_inflow",
+    "tespy_flips": 1
+   }
+  },
+  "tespy": [
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 9.924912219364925e-17,
+    "residual_history_tail": [
+     1.273544551570037e-16,
+     6.78551570255083e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 1.30385160446167e-08,
+    "m_return_mirror_maxdiff": 1.4210854715202004e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 4.973799150320701e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 2.7800710056992025e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.482704536372908e-15,
+     "supply_K": 8.032161997000872e-14,
+     "supply_worst_node": "N63",
+     "return_K": 9.795785367647607e-14,
+     "return_worst_node": "N34",
+     "slack_nodal_MW": 19.50653687229331,
+     "slack_supply_inflow_kg_s": 47.32157272514431,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1965719.5695892628 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045773.996873185 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9325944842249396 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.093692329955584 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1020431.0860515655 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062822.562633696 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -119176.75340463151 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1020431.0860515655 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062822.562633696 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -119176.75340463151 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 2.413570955295421e-17,
+    "residual_history_tail": [
+     6.080348264874907e-17,
+     9.166666991909036e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 3.725290298461914e-09,
+    "m_return_mirror_maxdiff": 0.0,
+    "declared_residuals": {
+     "continuity_kg_s": 5.968558980384842e-13,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 2.860796791053323e-15,
+     "supply_K": 2.911282210463258e-14,
+     "supply_worst_node": "N2",
+     "return_K": 4.782965738053928e-14,
+     "return_worst_node": "N64",
+     "slack_nodal_MW": 7.932598754244739,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -17059.800793731683 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -17059.800793731683 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 1.0959386211145035e-16,
+    "residual_history_tail": [
+     1.139053559620252e-16,
+     9.518425909461706e-17,
+     0.0,
+     0.0,
+     4.166456477049837e-17
+    ],
+    "unscaled_residual_final_max": 1.4901161193847656e-08,
+    "m_return_mirror_maxdiff": 2.842170943040401e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 3.552713678800501e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 3.4276125804567965e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.4582933524125278e-15,
+     "supply_K": 8.742895213020636e-14,
+     "supply_worst_node": "N122",
+     "return_K": 8.139417879780781e-14,
+     "return_worst_node": "N9",
+     "slack_nodal_MW": 19.784944685065273,
+     "slack_supply_inflow_kg_s": 47.32374535402451,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1963239.3330994481 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045778.2001227736 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9278056229228104 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0937011348980947 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1018966.3354869288 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062727.1601738282 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -116947.68779933789 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1018966.3354869288 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062727.1601738282 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -116947.68779933789 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 1.0032538599970301e-16,
+    "residual_history_tail": [
+     8.607974196454967e-17,
+     1.0032538599970301e-16,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 2.2351741790771484e-08,
+    "m_return_mirror_maxdiff": 0.0,
+    "declared_residuals": {
+     "continuity_kg_s": 9.094947017729282e-13,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 2.938562580987546e-15,
+     "supply_K": 5.812967740882195e-14,
+     "supply_worst_node": "N84",
+     "return_K": 4.208434399833633e-14,
+     "return_worst_node": "N64",
+     "slack_nodal_MW": 8.114641459257976,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -16305.552561125241 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -16305.552561125241 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 1.1022885006600743e-16,
+    "residual_history_tail": [
+     1.0900906741143868e-16,
+     6.994580533136574e-17,
+     0.0,
+     0.0,
+     8.267792031009982e-17
+    ],
+    "unscaled_residual_final_max": 1.4901161193847656e-08,
+    "m_return_mirror_maxdiff": 2.842170943040401e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 3.552713678800501e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 6.371465342941188e-18,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.5801234050494145e-15,
+     "supply_K": 8.936533448831908e-14,
+     "supply_worst_node": "N17",
+     "return_K": 1.010184607059733e-13,
+     "return_worst_node": "N32",
+     "slack_nodal_MW": 20.032046160749605,
+     "slack_supply_inflow_kg_s": 47.32544009989043,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1960482.3280297269 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045781.4789758737 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.922496044013981 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.093708003446578 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1017332.4701598025 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062652.7511905283 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -115022.21916479772 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1017332.4701598025 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062652.7511905283 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -115022.21916479772 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 3.90803816956045e-17,
+    "residual_history_tail": [
+     8.607974196454967e-17,
+     6.761152501043484e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 2.2351741790771484e-08,
+    "m_return_mirror_maxdiff": 0.0,
+    "declared_residuals": {
+     "continuity_kg_s": 3.694822225952521e-13,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 2.08975778492237e-15,
+     "supply_K": 5.812967740882195e-14,
+     "supply_worst_node": "N84",
+     "return_K": 5.961209354069244e-14,
+     "return_worst_node": "N64",
+     "slack_nodal_MW": 8.59464065459039,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -14540.54307756532 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -14540.54307756532 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 8.687719485630611e-17,
+    "residual_history_tail": [
+     1.2352504344227287e-16,
+     5.401940611797567e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 1.1175870895385742e-08,
+    "m_return_mirror_maxdiff": 1.4210854715202004e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 4.973799150320701e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 2.2955731618283217e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.521637067269059e-15,
+     "supply_K": 1.10646103068145e-13,
+     "supply_worst_node": "N23",
+     "return_K": 1.1240573645470964e-13,
+     "return_worst_node": "N32",
+     "slack_nodal_MW": 20.21609933665693,
+     "slack_supply_inflow_kg_s": 47.32639463332578,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1957927.4480030583 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045783.3257793272 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.917588526507936 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.093711872144547 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1015816.447962824 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062610.845262312 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -113620.16240715497 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1015816.447962824 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062610.845262312 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -113620.16240715497 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 4.2684645309874116e-17,
+    "residual_history_tail": [
+     8.607974196454967e-17,
+     6.486271650253358e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 7.450580596923828e-09,
+    "m_return_mirror_maxdiff": 0.0,
+    "declared_residuals": {
+     "continuity_kg_s": 1.0800249583553523e-12,
+     "continuity_worst_node": "N132",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 1.9135632852017686e-15,
+     "supply_K": 7.674585420202063e-14,
+     "supply_worst_node": "N20",
+     "return_K": 2.1255473895834552e-14,
+     "return_worst_node": "N22",
+     "slack_nodal_MW": 9.153639838954719,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -12823.766392091862 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -12823.766392091862 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 1.0414499078091889e-16,
+    "residual_history_tail": [
+     1.1493700042840154e-16,
+     7.718196528859952e-17,
+     0.0,
+     0.0,
+     4.203718065190179e-17
+    ],
+    "unscaled_residual_final_max": 1.1175870895385742e-08,
+    "m_return_mirror_maxdiff": 1.4210854715202004e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 7.105427357601002e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 1.8533688028051544e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.4270939781599689e-15,
+     "supply_K": 9.953575937633798e-14,
+     "supply_worst_node": "N68",
+     "return_K": 1.258531067888824e-13,
+     "return_worst_node": "N30",
+     "slack_nodal_MW": 19.50727833795006,
+     "slack_supply_inflow_kg_s": 47.32121523419822,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1965715.478315887 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045773.3052762367 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9325865751448963 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0936908812059944 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1020443.8429474933 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062838.2617028058 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -119172.43039124666 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1020443.8429474933 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062838.2617028058 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -119172.43039124666 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 5.50012940101558e-17,
+    "residual_history_tail": [
+     4.309163953695906e-17,
+     5.788013035128021e-17,
+     0.0,
+     0.0,
+     5.50012940101558e-17
+    ],
+    "unscaled_residual_final_max": 1.4901161193847656e-08,
+    "m_return_mirror_maxdiff": 0.0,
+    "declared_residuals": {
+     "continuity_kg_s": 8.810729923425242e-13,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 2.622407853787863e-15,
+     "supply_K": 6.578859406370252e-14,
+     "supply_worst_node": "N131",
+     "return_K": 6.236853501023964e-14,
+     "return_worst_node": "N20",
+     "slack_nodal_MW": 7.932561652461904,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -17059.86660209753 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -17059.86660209753 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 9.506764511377711e-17,
+    "residual_history_tail": [
+     1.083756975625963e-16,
+     1.5975672779353108e-16,
+     0.0,
+     0.0,
+     4.16639120358391e-17
+    ],
+    "unscaled_residual_final_max": 7.450580596923828e-09,
+    "m_return_mirror_maxdiff": 7.105427357601002e-15,
+    "declared_residuals": {
+     "continuity_kg_s": 2.842170943040401e-14,
+     "continuity_worst_node": "N58",
+     "loop_law_rel": 4.6739871710230346e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.5237198177535094e-15,
+     "supply_K": 9.96974988119686e-14,
+     "supply_worst_node": "N68",
+     "return_K": 1.0141963795100217e-13,
+     "return_worst_node": "N42",
+     "slack_nodal_MW": 19.785683904938175,
+     "slack_supply_inflow_kg_s": 47.323391053748395,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1963235.1785741542 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045777.5146669578 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9277976111152424 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0936996990067005 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1018978.9035634034 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062742.7169815537 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -116943.50177545071 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1018978.9035634034 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062742.7169815537 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -116943.50177545071 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 1.0032554334160922e-16,
+    "residual_history_tail": [
+     7.577567489778112e-17,
+     8.114794463427987e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 1.4901161193847656e-08,
+    "m_return_mirror_maxdiff": 5.684341886080802e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 9.379164112033322e-13,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 1.5328015302196898e-15,
+     "supply_K": 6.869989167476603e-14,
+     "supply_worst_node": "N84",
+     "return_K": 5.0203766993098256e-14,
+     "return_worst_node": "N2",
+     "slack_nodal_MW": 8.114604426593194,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -16305.613939249168 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -16305.613939249168 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 1.0353392858481718e-16,
+    "residual_history_tail": [
+     1.4492244650488054e-16,
+     3.912224315803018e-17,
+     0.0,
+     0.0,
+     4.1338318806227285e-17
+    ],
+    "unscaled_residual_final_max": 1.1175870895385742e-08,
+    "m_return_mirror_maxdiff": 2.842170943040401e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 2.842170943040401e-14,
+     "continuity_worst_node": "N61",
+     "loop_law_rel": 1.274284832780603e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.5673703443201417e-15,
+     "supply_K": 1.2212010533988865e-13,
+     "supply_worst_node": "N56",
+     "return_K": 1.0231224330652019e-13,
+     "return_worst_node": "N61",
+     "slack_nodal_MW": 20.03278530572398,
+     "slack_supply_inflow_kg_s": 47.325087184950085,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1960478.1010973547 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045780.7961757714 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9224879145962395 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0937065731135633 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1017344.820588395 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062668.245504802 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -115018.1423071726 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1017344.820588395 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062668.245504802 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -115018.1423071726 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 4.6406830835865203e-17,
+    "residual_history_tail": [
+     7.577567489778112e-17,
+     7.008199687342931e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 7.450580596923828e-09,
+    "m_return_mirror_maxdiff": 5.684341886080802e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 1.3358203432289883e-12,
+     "continuity_worst_node": "N133",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 1.9156165276269944e-15,
+     "supply_K": 6.869989167476603e-14,
+     "supply_worst_node": "N84",
+     "return_K": 6.623577721695848e-14,
+     "return_worst_node": "N64",
+     "slack_nodal_MW": 8.594603620635628,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -14540.594766350929 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -14540.594766350929 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "pin",
+    "directions_converged": true,
+    "flip_rounds": 2,
+    "scaled_residual_final": 8.64415923939409e-17,
+    "residual_history_tail": [
+     1.0351058057157475e-16,
+     8.79752959585194e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 7.916241884231567e-09,
+    "m_return_mirror_maxdiff": 2.842170943040401e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 1.4210854715202004e-14,
+     "continuity_worst_node": "N63",
+     "loop_law_rel": 1.3117475238788869e-17,
+     "n_loops_checked": 1,
+     "pipe_law_rel": 1.5609795534158755e-15,
+     "supply_K": 9.716499964775644e-14,
+     "supply_worst_node": "N60",
+     "return_K": 7.825825209419739e-14,
+     "return_worst_node": "N66",
+     "slack_nodal_MW": 20.216838493138606,
+     "slack_supply_inflow_kg_s": 47.32604246472377,
+     "n_negative_vs_orientation": 1
+    },
+    "K_sha256": "598e38a0bb1d892bd1a1d6683a16c3c7c4a0d14ec21912b9aaca64ea8ce8fe0d",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -1957923.1586220602 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for dp: dp = -2045782.6444094505 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for pr: pr = 2.9175802976159364 above maximum value (1) at component src50.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.093710444804877 above maximum value (1) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -1015828.5966671092 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta: zeta = -1062626.3058735922 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta: zeta = -113616.1652390719 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1015828.5966671092 below minimum value (0) at component src50.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -1062626.3058735922 below minimum value (0) at component src103.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -113616.1652390719 below minimum value (0) at component slack_heater."
+    ]
+   },
+   {
+    "status": 1,
+    "iterations": 12,
+    "slack_topology": "no_supply_inflow",
+    "directions_converged": true,
+    "flip_rounds": 1,
+    "scaled_residual_final": 8.536940667446244e-17,
+    "residual_history_tail": [
+     7.577567489778112e-17,
+     8.536940667446239e-17,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unscaled_residual_final_max": 1.4901161193847656e-08,
+    "m_return_mirror_maxdiff": 5.684341886080802e-14,
+    "declared_residuals": {
+     "continuity_kg_s": 1.3642420526593924e-12,
+     "continuity_worst_node": "N132",
+     "loop_law_rel": 0.0,
+     "n_loops_checked": 0,
+     "pipe_law_rel": 2.2197390874704566e-15,
+     "supply_K": 9.182107008802152e-14,
+     "supply_worst_node": "N20",
+     "return_K": 5.0203766993098256e-14,
+     "return_worst_node": "N2",
+     "slack_nodal_MW": 9.153602803692655,
+     "slack_supply_inflow_kg_s": 0.0,
+     "n_negative_vs_orientation": 0
+    },
+    "K_sha256": "c6daf52a378922f85743f16afa2df627834e47f2941865c817a542154ee16e56",
+    "adapter_sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "common_sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "tespy_log_warnings": [
+     "WARNING: Invalid value for dp: dp = -2000000.0 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for pr: pr = 3.0 above maximum value (1) at component slack_heater.",
+     "WARNING: Invalid value for zeta: zeta = -12823.809203946876 below minimum value (0) at component slack_heater.",
+     "WARNING: Invalid value for zeta_d4: zeta_d4 = -12823.809203946876 below minimum value (0) at component slack_heater."
+    ]
+   }
+  ]
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "compute_IES134_A_TESPY",
+  "module": "xval.gates.heat",
+  "file": "xval/gates/heat.py",
+  "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+  "main_script": "xval/drivers/heat_run.py",
+  "main_script_sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ }
+}

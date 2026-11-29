@@ -1,0 +1,3465 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T165321Z-efts-c312fba5",
+ "gate_id": "IES134-M3-REG30",
+ "area": "leg_ies134",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "e3e77e49918a7d9fc55353a34336524290cdc14810d988f90847978eaa01139f",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T16:53:21.216224Z",
+ "ended_utc": "2026-10-29T16:53:29.175523Z",
+ "command": "xval/drivers/leg_run.py reg30 --npz /home/ef/code/ai4r-ies134/work/rqa_data/inputs_year.npz",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/leg",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1",
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "0b9fb376d0922f3dbc9d0869056819cce5be424ec18732e79f23e65887547fce",
+    "bytes": 16220
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "73222cc05f755a15c8bee9636282fd3941db1b601630b29c6a9762f6838e4f3f",
+    "bytes": 16456
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/leg/.xval_stamp.json",
+  "stamp_sha256": "bc6417f5715fd25d6a6117c40b51e34345a556e09522afeb8abcedfdfffd27e5",
+  "stamp_created_utc": "2026-10-29T16:49:45.716823Z",
+  "tree_sha256": "07a0f9e1de5b345ba47d249295d35765af3d3b520cf964dd431fee5e9c2d9f49",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  },
+  "rqa_m3": {
+   "sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_tight": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_hyd_mass": 1e-15,
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "stall_outer": 400
+   },
+   "check": {
+    "tol_hyd_mass": "ok",
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "max_outer": "ok",
+    "stall_outer": "ok"
+   }
+  },
+  "iescore_M3": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "unified_newton_sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3",
+    "loaded_from": "iescore/solvers/rqa_m3_unified.py",
+    "methods_rqa_m3_unified_newton_sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3",
+    "vendored_copy_sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3"
+   },
+   "check": {
+    "unified_newton_sha256": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 30,
+  "expected_count": 30,
+  "basis": "REG30 (research/rqa/reg30_timestamps.txt, pinned in samples.season60.composition)",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "2019-01-17 19:00",
+   "2019-01-25 17:00",
+   "2019-01-25 22:00",
+   "2019-02-06 05:00",
+   "2019-02-06 06:00",
+   "2019-02-06 12:45",
+   "2019-02-06 16:30",
+   "2019-02-25 22:00",
+   "2019-03-01 22:00",
+   "2019-03-09 00:00",
+   "2019-03-09 22:00",
+   "2019-03-17 06:00",
+   "2019-03-25 08:00",
+   "2019-03-25 12:45",
+   "2019-03-25 19:00",
+   "2019-03-25 20:45",
+   "2019-03-30 13:00",
+   "2019-11-01 00:00",
+   "2019-11-01 17:30",
+   "2019-11-01 19:15",
+   "2019-11-02 11:15",
+   "2019-11-02 17:30",
+   "2019-11-02 19:30",
+   "2019-11-03 17:45",
+   "2019-11-09 19:00",
+   "2019-12-08 12:00",
+   "2019-12-17 00:00",
+   "2019-12-17 11:00",
+   "2019-12-25 03:00",
+   "2019-12-30 10:15"
+  ]
+ },
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 1e-09,
+    "rel_floor": 1.0
+   },
+   "tolerance_source": "gate",
+   "n": 3120,
+   "nonfinite": 0,
+   "max_abs_diff": 5.968558980384842e-13,
+   "max_ratio_to_bound": 0.00013555823130673161,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 1017,
+    "abs_diff": 1.3555823130673161e-13,
+    "bound": 1e-09,
+    "element": "2019-03-09 00:00:H82"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 3120,
+   "nonfinite": 0,
+   "max_abs_diff": 7.958078640513122e-13,
+   "max_ratio_to_bound": 0.0007958078640513122,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 1017,
+    "abs_diff": 7.958078640513122e-13,
+    "bound": 1e-09,
+    "element": "2019-03-09 00:00:N108"
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 3120,
+   "nonfinite": 0,
+   "max_abs_diff": 7.105427357601002e-13,
+   "max_ratio_to_bound": 0.0007105427357601002,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 2549,
+    "abs_diff": 7.105427357601002e-13,
+    "bound": 1e-09,
+    "element": "2019-11-09 19:00:N78"
+   },
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 30,
+   "nonfinite": 0,
+   "max_abs_diff": 1.3145040611561853e-13,
+   "max_ratio_to_bound": 0.00013145040611561853,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 3,
+    "abs_diff": 1.3145040611561853e-13,
+    "bound": 1e-09,
+    "element": "2019-02-06 05:00:N62"
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "heat_phi_MW": {
+   "origin": "assembled node demands phi: engine under test (critic gap G9): heat_net of iescore solve_system(build_case(npz_inputs(ts, v2025, qs), topology='DEMO'), 'legacy', SolveOptions(thermal=iescore_M2_tight)) for the 30 REG30 timestamps in file order, concatenated; the identical ThermalNet object is solved by M3 and M2",
+   "sha256": "2b594b7cce5964452dd7946cf28222da5c5896b31775caa16d320e84fcdf3dc1",
+   "n": 3120,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "heat_K_Pa_s2_kg2": {
+   "origin": "pipe resistances net.K() (Shifrinson, legacy profile): engine under test (critic gap G9): heat_net of iescore solve_system(build_case(npz_inputs(ts, v2025, qs), topology='DEMO'), 'legacy', SolveOptions(thermal=iescore_M2_tight)) for the 30 REG30 timestamps in file order, concatenated; the identical ThermalNet object is solved by M3 and M2",
+   "sha256": "a28f67e9462b3e13c6514051c9628e7931c102eb5ea1bc0616adeace1a4ae711",
+   "n": 3120,
+   "hash_basis": "float64 little-endian C-order bytes"
+  }
+ },
+ "inputs": [
+  {
+   "path": "/home/ef/code/ai4r-ies134/work/rqa_data/inputs_year.npz",
+   "sha256": "6854e89cdad60cc7b8661f79d5779596ee570261b8e4051f7975fc82fe8d47d1",
+   "bytes": 32387224
+  }
+ ],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "LEG (S6a private and legacy gates) via xval/drivers/leg_run.py reg30",
+ "extra": {
+  "solves": {
+   "2019-01-17 19:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-01-17T19:00/v2025/qs@97669bb878e0",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 4.086733065983758e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.0466010280651972e-09
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-01-25 17:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-01-25T17:00/v2025/qs@69c69aad6155",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.2274398171886166e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 3.6415315207705135e-13,
+      "max_law_kpa2": 7.108042154868599e-09
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-01-25 22:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-01-25T22:00/v2025/qs@0043e907fdd0",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 5.468494407152994e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 4.547473508864641e-13,
+      "max_law_kpa2": 1.3415046851150692e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-02-06 05:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-02-06T05:00/v2025/qs@ffc44bdb75c7",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 1.1235055790580022e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.7355895326763857e-13,
+      "max_law_kpa2": 1.2875034371973015e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-02-06 06:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-02-06T06:00/v2025/qs@ab3d3961b14b",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 8,
+      "newton_iterations": 15,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 1.2969203886970816e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 2.7267077484793845e-13,
+      "max_law_kpa2": 1.5802470443304628e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-02-06 12:45": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-02-06T12:45/v2025/qs@22a69561a9f5",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 5.048349274123692e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.2732925824820995e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-02-06 16:30": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-02-06T16:30/v2025/qs@9f7023f4fdd6",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 4.874043953533544e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.3798739928461146e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-02-25 22:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-02-25T22:00/v2025/qs@0fa261c48605",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 6.19962072310538e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 4.547473508864641e-13,
+      "max_law_kpa2": 1.3983481039758772e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-01 22:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-01T22:00/v2025/qs@6c4503ec04c2",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 9.91824105158914e-12
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.396927018504357e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-09 00:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-09T00:00/v2025/qs@d59b4dece8ec",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 7.284308583367046e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 3.637090628672013e-13,
+      "max_law_kpa2": 1.3571366253017914e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 6,
+     "newton_iterations": 6,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-09 22:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-09T22:00/v2025/qs@4ad1d87c0fb6",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 2.7668917578533116e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 4.547473508864641e-13,
+      "max_law_kpa2": 1.3869794202037156e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-17 06:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-17T06:00/v2025/qs@b7d36f725a14",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 15,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.3869334013209904e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 5.453415496958769e-13,
+      "max_law_kpa2": 1.3216094885137863e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-25 08:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-25T08:00/v2025/qs@06c01a4c27ce",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 4.359441102533813e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 5.471179065352771e-13,
+      "max_law_kpa2": 1.3642420526593924e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-25 12:45": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-25T12:45/v2025/qs@cf20a3c94121",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 10,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 4.503097771815856e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 2.8821318664995488e-09
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 4,
+     "newton_iterations": 4,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-25 19:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-25T19:00/v2025/qs@ce70f3866b6b",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 23,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 8,
+      "newton_iterations": 8,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.49800175489239e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 3.6415315207705135e-13,
+      "max_law_kpa2": 4.0398617784376256e-10
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 23,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-25 20:45": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-25T20:45/v2025/qs@f047ce06cfcf",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 24,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.1841794762172925e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.3073986337985843e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 24,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-03-30 13:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-03-30T13:00/v2025/qs@a46737bfe73a",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 10,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 5.647932276027138e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 5.453415496958769e-13,
+      "max_law_kpa2": 1.3869794202037156e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 4,
+     "newton_iterations": 4,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-01 00:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-01T00:00/v2025/qs@16f4c522b58c",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 10,
+      "newton_iterations": 21,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 8,
+      "newton_iterations": 8,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 1.46322094234151e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 3.637090628672013e-13,
+      "max_law_kpa2": 1.4174439399994299e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 21,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-01 17:30": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-01T17:30/v2025/qs@e67992fff871",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 20,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.769740514558548e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.2732925824820995e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 20,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-01 19:15": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-01T19:15/v2025/qs@9ef4761b87f4",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 20,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 5.974521914758777e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 6.190603585309873e-13,
+      "max_law_kpa2": 1.2505552149377763e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 20,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 4,
+     "newton_iterations": 4,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-02 11:15": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-02T11:15/v2025/qs@994c33ee58aa",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 10,
+      "newton_iterations": 17,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 5.5969847180142594e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 3.748994004126871e-09
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 4,
+     "newton_iterations": 4,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-02 17:30": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-02T17:30/v2025/qs@1d35c6c28189",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 21,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.7778590605476126e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.9665159217984183e-13,
+      "max_law_kpa2": 1.3201884030422661e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 21,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-02 19:30": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-02T19:30/v2025/qs@618255f55532",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 20,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 5.5683683626035517e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.9309887850104133e-13,
+      "max_law_kpa2": 1.2164491636212915e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 20,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-03 17:45": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-03T17:45/v2025/qs@e7aa97967717",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 11,
+      "newton_iterations": 21,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.484181515824361e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.957634137601417e-13,
+      "max_law_kpa2": 1.3301360013429075e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 11,
+     "newton_iterations": 21,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 6,
+     "newton_iterations": 6,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-11-09 19:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-11-09T19:00/v2025/qs@1d6b31bcddef",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 15,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 2.850699388166385e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 3.6415315207705135e-13,
+      "max_law_kpa2": 1.290345608140342e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-12-08 12:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-12-08T12:00/v2025/qs@e8bd421dd4cc",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 4,
+      "max_mismatch_pu": 3.3382530249096984e-14
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.7355895326763857e-13,
+      "max_law_kpa2": 1.3642420526593924e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-12-17 00:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-12-17T00:00/v2025/qs@21846b89330b",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 2.9776357587493336e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 3.637090628672013e-13,
+      "max_law_kpa2": 1.2448708730516955e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-12-17 11:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-12-17T11:00/v2025/qs@e7cbe7e5da75",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 2.590547057054605e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 3.623767952376511e-13,
+      "max_law_kpa2": 1.432454155292362e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-12-25 03:00": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-12-25T03:00/v2025/qs@615dee1b7fa7",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 8,
+      "newton_iterations": 15,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 3.272493770904775e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 5,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.3796963571621745e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 15,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   },
+   "2019-12-30 10:15": {
+    "system": {
+     "converged": true,
+     "identity": "derived/legacy-inject/2019-12-30T10:15/v2025/qs@11ee941bd85e",
+     "outer_iterations": 1,
+     "thermal_fallback_used": {
+      "cold": false,
+      "heat": false
+     },
+     "heat": {
+      "converged": true,
+      "outer_iterations": 9,
+      "newton_iterations": 16,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 104,
+      "n_active_nodes": 104,
+      "n_stagnant": 0,
+      "n_pipes": 104,
+      "n_active_pipes": 104,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "cold": {
+      "converged": true,
+      "outer_iterations": 6,
+      "newton_iterations": 7,
+      "solver": "decoupled",
+      "message": "",
+      "ladder_used": false,
+      "ladder_level": 0,
+      "friction_converged": null,
+      "friction_iterations": null,
+      "n_nodes": 9,
+      "n_active_nodes": 9,
+      "n_stagnant": 0,
+      "n_pipes": 8,
+      "n_active_pipes": 8,
+      "n_nan_Ts": 0,
+      "n_nan_Tr": 0,
+      "n_nan_m": 0
+     },
+     "electric": {
+      "converged": true,
+      "iterations": 3,
+      "max_mismatch_pu": 3.5895350911629166e-11
+     },
+     "gas": {
+      "converged": true,
+      "iterations": 4,
+      "max_balance": 2.2737367544323206e-13,
+      "max_law_kpa2": 1.3642420526593924e-11
+     }
+    },
+    "M2": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "M3": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 5,
+     "solver": "unified",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    }
+   }
+  },
+  "M2_options": {
+   "tol_q": 1e-14,
+   "tol_T": 1e-13,
+   "max_outer": 2000,
+   "tol_hyd_mass": 1e-15,
+   "tol_hyd_law_rel": 1e-13,
+   "max_newton": 50,
+   "m_init": 10.0,
+   "dg_floor_rel": 1e-09,
+   "anderson": 4,
+   "relax": 1.0,
+   "stall_outer": 400,
+   "friction_tol": 1e-13,
+   "friction_max_iter": 100
+  },
+  "M3_options": {
+   "tol_q": 1e-11,
+   "tol_T": 1e-10,
+   "max_outer": 400,
+   "tol_hyd_mass": 1e-12,
+   "tol_hyd_law_rel": 1e-13,
+   "max_newton": 50,
+   "m_init": 10.0,
+   "dg_floor_rel": 1e-09,
+   "anderson": 4,
+   "relax": 1.0,
+   "stall_outer": 40,
+   "friction_tol": 1e-13,
+   "friction_max_iter": 100
+  },
+  "net_builder_options": {
+   "thermal": {
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "tol_hyd_mass": 1e-15,
+    "tol_hyd_law_rel": 1e-13,
+    "max_newton": 50,
+    "m_init": 10.0,
+    "dg_floor_rel": 1e-09,
+    "anderson": 4,
+    "relax": 1.0,
+    "stall_outer": 400,
+    "friction_tol": 1e-13,
+    "friction_max_iter": 100
+   },
+   "gas": {
+    "tol_flow": 1e-09,
+    "tol_law_rel": 1e-13,
+    "max_it": 60,
+    "f_init": 100.0,
+    "dg_floor_rel": 1e-09
+   },
+   "electric": {
+    "tol": 1e-10,
+    "max_it": 30,
+    "enforce_q_lims": false,
+    "qlim_tol": 1e-08,
+    "start": "case",
+    "max_qlim_rounds": 20
+   }
+  },
+  "sides": "engine = M3 (solve_thermal(net, ThermalOptions(), 'unified')), reference = M2 (solve_thermal(net, iescore_M2_tight, 'decoupled')); heat_slack_nodal_MW = slack_nodal of each",
+  "inputs_reader": "iescore.ies134.npz_inputs(raw, npz, ts, wtpv='v2025', q_rule='qs')",
+  "demo_sha256": {
+   "Cdata.m": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "EB_GB_TS_EC.m": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "Edata.m": "0c7c2557c132c5da087a4743529532de9df04bef171bd0722b44cd2cb23f5922",
+   "Gdata.m": "f1a8aa9adda4c28b2f332ed1505ee2a50956048a1f4169f6e39566a335a9b2a6",
+   "Hdata.m": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "MAIN.m": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "WT_PV_ES_P2G.m": "1fe83da41b24b5ea878e274b746d1d92818e7e93ed2ed79c4763ae8d9141ae9c",
+   "c_text.m": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "e_text.m": "f3db082d146d2fd1cbb43de520b2122297c3193e7ecc42577c25ccf6861b61cd",
+   "g_text.m": "d4c3cf302355cadc6899d097907d8659ab03c509fd69862128eb877d9711bfdc",
+   "h_text.m": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5"
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "reg30_gate.<locals>.compute_m3_reg30",
+  "module": "xval.gates.leg",
+  "file": "xval/gates/leg.py",
+  "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+  "main_script": "xval/drivers/leg_run.py",
+  "main_script_sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ }
+}

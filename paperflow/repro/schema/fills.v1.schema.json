@@ -1,0 +1,237 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 fills (ai4r-s9-fills/1)",
+ "description": "work/out/fills.json from agent session B: one decision per remaining hole, taken from the retrieval bundle only. A JSON array (no schema field).",
+ "type": "array",
+ "items": {
+  "$ref": "#/$defs/fill"
+ },
+ "$defs": {
+  "fill": {
+   "type": "object",
+   "properties": {
+    "need_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "decision": {
+     "enum": [
+      "filled_source",
+      "assumption",
+      "missing"
+     ]
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+       ]
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": [
+         "number",
+         "string",
+         "boolean",
+         "null"
+        ]
+       }
+      }
+     ]
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "string",
+       "maxLength": 32
+      }
+     ]
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "source_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "page": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "locator": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "quote": {
+         "type": "string",
+         "minLength": 8,
+         "maxLength": 400
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "source_id",
+        "page",
+        "locator",
+        "quote"
+       ]
+      }
+     ]
+    },
+    "rationale": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "range": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/numeric_range"
+      },
+      {
+       "$ref": "#/$defs/categorical_range"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "need_id",
+    "decision",
+    "value",
+    "unit",
+    "source",
+    "rationale",
+    "range"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "decision": {
+        "const": "filled_source"
+       }
+      },
+      "required": [
+       "decision"
+      ]
+     },
+     "then": {
+      "properties": {
+       "source": {
+        "type": "object"
+       },
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       },
+       "range": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "decision": {
+        "const": "assumption"
+       }
+      },
+      "required": [
+       "decision"
+      ]
+     },
+     "then": {
+      "properties": {
+       "range": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/numeric_range"
+         },
+         {
+          "$ref": "#/$defs/categorical_range"
+         }
+        ]
+       },
+       "source": {
+        "type": "null"
+       },
+       "rationale": {
+        "type": "string",
+        "minLength": 10
+       },
+       "value": {
+        "not": {
+         "type": "null"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "decision": {
+        "const": "missing"
+       }
+      },
+      "required": [
+       "decision"
+      ]
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       },
+       "source": {
+        "type": "null"
+       },
+       "range": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "numeric_range": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2,
+   "description": "numeric corners [lo, hi]"
+  },
+  "categorical_range": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64
+   },
+   "minItems": 2,
+   "uniqueItems": true,
+   "description": "interface I4: categorical alternatives (an assumption only), e.g. a friction law or a start rule"
+  }
+ }
+}

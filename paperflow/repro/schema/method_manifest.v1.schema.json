@@ -1,0 +1,61 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 method manifest",
+ "description": "methods/<paper_id>/method.yaml: the components the candidate implements, one entry each.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "paper_id",
+  "card_sha256",
+  "components"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-method/1"
+  },
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{2,63}$"
+  },
+  "card_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "components": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+     },
+     "kind": {
+      "enum": [
+       "iteration_scheme",
+       "formulation",
+       "coordinator",
+       "case_transform"
+      ]
+     },
+     "entry": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind",
+     "entry"
+    ]
+   },
+   "minItems": 1
+  },
+  "notes": {
+   "type": "string",
+   "maxLength": 2000
+  }
+ }
+}

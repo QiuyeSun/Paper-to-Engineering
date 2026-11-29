@@ -1,0 +1,10 @@
+schema: ai4r-method/1
+paper_id: toy2026
+card_sha256: 9246dc5d78eb05eadc3dd896b4d1370432aa9bd077721e957c6463c4518d9ace
+components:
+  - id: pf
+    kind: formulation
+    entry: toypf.formulation:PolarPF
+  - id: co
+    kind: coordinator
+    entry: toypf.coordinator:Alternate

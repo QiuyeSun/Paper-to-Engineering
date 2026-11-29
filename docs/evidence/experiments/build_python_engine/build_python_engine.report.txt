@@ -1,0 +1,318 @@
+# iescore: pure-Python IES134 multi-energy-flow engine (track build_python_engine)
+
+Date: 2026-10-25.
+
+Code: <ROOT>/ai4r-ies134/iescore/ (package `iescore`, 4,972 lines including tests and examples). It is not committed; the parent session commits.
+
+Report dir: <ROOT>/design_claude_2026-10-25/experiments/build_python_engine/ (636 KB).
+
+Server dirs:
+- compute-host:~/code/ai4r-ies134/work/build_python_engine/ (1.7 MB): code copy, legacy_tight, server_checks JSON.
+- gpu-host:~/code/ai4r-ies134/work/build_python_engine/ (95 MB): code copy, inputs_year.npz copy, year-sweep records.
+
+Evidence tags: [F] file:line, [R] our run (directory), [S] inference, [P] paper, [U] user.
+
+Same-implementation caveat: iescore and the evaluator are separate code bases from the same model family (Liu 2016, GB 50028, MATPOWER semantics). Their agreement shows that the same equations are solved, not that the physics is true.
+
+## 0. 中文摘要
+
+- 新建纯 Python 包 iescore，只依赖 numpy/scipy，Windows 只需 pip（未实测 Windows）。覆盖四种能源：
+  - 电：极坐标牛顿法，稀疏雅可比，MATPOWER 语义；可选 PV→PQ 切换。
+  - 气：在 (f, P²) 上做牛顿，GB 50028 平方压降式 + Altshul，可选 Weymouth。
+  - 热/冷：Liu 2016 模型。求解为"解耦牛顿"：水力牛顿 + 线性温度求解 + 外层不动点（Anderson 加速，带松弛回退）。反向流天然一致；零流子网用 MH1 处理；HS1<0 时标 dispatch_invalid；汇型平衡节点的回水温度作为显式约定。
+  - 耦合链与 Demo 控制完全一致：冷 → 热 → CCHP → 电 → P2G → 气。EB/GB/TS/EC 按设备表节点注入（修正 DI-12/13）。DC-EBM 派生控制含外层循环。
+- 两个模型配置：
+  - legacy：复现 Demo 实际求解的方程，即 ρvd/ν、表压当绝压、0.278。
+  - corrected：vd/ν、绝压、精确 1/3.6、负荷出水混入回水。
+  - Demo 中不改变 legacy 结果的错误，两种配置都按正确版处理：DI-07/08/09/10/11/12/13/14/15/16/17/18、HF8。
+- 验收 1：legacy/DEMO 下 abc=1–4 与 Octave 结果对比。
+  - 默认容差：差值即旧停止误差（≤4.0e-3 t/h、5.9e-3 m³/h）。
+  - 紧容差（本轮在 compute-host 新跑 abc1–4）：节点/管道量 ≤4.8e-10 t/h、1.3e-11 K、5.1e-11 kPa、5.3e-9 m³/h；V ≤1.2e-14 p.u.，θ ≤1.1e-12°。
+  - 唯一超过 1e-8 的是两根零负荷末端气管 G78/G87（1.6e-7）。那里 iescore 给出精确 0，而 legacy 紧容差状态自身的连续性残差就是 1.3e-7–1.6e-7。
+- 验收 2：未改动的评价器 T2 门在 96/96 次求解上通过，覆盖 abc1–4 × DEMO/CFG、40 个数据集时刻（含 18 个夏季 MH1 状态，用约简工作区评价），每个都跑两种配置。
+- 验收 3：pandapower 3.5.6 交叉检验 |ΔV| ≤2.1e-14、|Δθ| ≤3.0e-12°、平衡节点 ≤1.4e-11；IEEE 9 节点与 MATPOWER 12 位小数一致。
+- 验收 4：2019 全年 35,040 个时刻在三套配置下全部收敛：legacy/DEMO/v2025、corrected/DEMO/v2025、corrected/CFG/v2026。
+  - 每次全系统求解平均 41 ms，最大 0.47 s（gpu-host，8 进程，机器负载约 32/32 核）；M2 Mac 单进程 20 ms。
+  - 20,640 个时刻用 MH1；20,557 个 HS1<0，标为不构成有效工况；采暖季 14,381 个，与登记一致。
+- 新发现：
+  1. 2019-03-29 00:15 的解耦外层迭代出现周期 2 振荡（H12 小反向流 −0.04 kg/s），普通与 Anderson 都不收敛，松弛 0.5 可解。这与 RQ-A 的 M2 直接相关。
+  2. legacy 的"负荷节点回水固定 70 ℃"在负荷非末端时不守恒能量。IES134 负荷全为末端，不受影响；已加标志。
+  3. 采暖季 14,381 个时刻 HS1 全部 >0（最低 1.15 MW）。无零负荷节点但热负荷 <20.001 MW 的过渡时刻有 19 个（2019-03-29/30），其中 5 个 HS1<0（最低 −0.675 MW），已标 dispatch_invalid。
+
+## 1. What was built
+
+Package layout:
+
+| Module | Content |
+|---|---|
+| electric.py | MATPOWER makeYbus/bustypes/newtonpf/pfsoln semantics; sparse polar NR; optional PV→PQ switching (`enforce_q_lims`) |
+| gas.py | Newton on (f, P²); Altshul/Weymouth; Re 'legacy' (ρvd/ν) or 'kinematic' (vd/ν); 'gauge_as_absolute' or 'absolute' P² law |
+| thermal.py | heat/cold model and the decoupled solver; `HeatFlowSolver` protocol, `THERMAL_SOLVERS` registry, `thermal_residuals()` (extension point for M3) |
+| topology.py | incidence; iterative bridge DFS; MH1 zero-flow pruning |
+| system.py | device dataclasses (CCHP, P2G, EB, GB, TS, EC); Control; MultiEnergyCase; `solve_system()` coupling chain with outer loop |
+| profiles.py | legacy / corrected |
+| ies134.py | parser-based loader of legacy/demo_mef (not modified); abc rows; dataset rows (npz or arrays) with Q rules qs/q1; topology DEMO/HYBRID/CFG/E107CFG; E112 open; case identity labels |
+| mparse.py | .m matrix/label parser, adapted from scan/demo_io.py and evaluator legacy_io.py with attribution |
+| jsoncase.py | generic JSON case format v1 (load/dump) |
+| results.py | long CSV (carrier, local_id, global_id, quantity, unit, value, source); summary JSON |
+| evaladapter.py | legacy-workspace dict/.mat for the unmodified evaluator; label files; T2 gate application (gates_v1 thresholds mirrored, convention-aware) |
+| compare.py | comparison with legacy workspaces |
+| xcheck.py | pandapower cross-check |
+| sweep.py | multiprocessing year sweep (spawn context) |
+| cli.py, __main__.py | `python -m iescore run|compare|sweep|export-json|info` |
+
+Examples:
+- `examples/case9_electric.json`: MATPOWER case9, BSD-3-Clause.
+- `examples/toy_3carrier.json`: invented; 4 buses, 5 gas nodes, 7 heat nodes, 4 cold nodes; loops in electric, gas and heat; non-leaf heat loads; CCHP + P2G + EB.
+
+Other repository files:
+- `ies134/cli.py` was not edited. The entry point is `python -m iescore` or the console script `iescore`.
+- `legacy/`, Demo, data and evaluator are untouched.
+
+Model notes [F code; P Liu 2016; F MAIN.m]:
+
+- **Heat/cold node roles** follow the sign of φ = load − fixed supply − devices.
+  - A load withdraws q = φ·1e3/(cp·s·(Ts − To)).
+  - A source holds Ts_set and injects q = φ·1e3/(cp·s·(Ts_set − Tr)).
+  - The slack holds Ts_set and balances the mass.
+  - s = +1 for heat, −1 for cold.
+  - Equivalence to MAIN.m:156: there types 1/2 hold Ts and type 4 fixes Tr = To. All IES134 loads are leaves.
+- **Pipe law and K.** Δp = K m|m|, with K = (1+α)8λL/(π²ρD⁵) and λ = 0.11(k/D)^0.25. The flows equal the legacy S-based law (a uniform scale factor) [S, verified R].
+- **Temperature drop.** Fai = exp(−UπDL/(cp·1000·|m|·c)), with c = 3.6·0.278 (legacy) or 1 (corrected).
+- **Slack power:**
+  - HS1 (enthalpy-exact) = cp[Σ_out|m|θs − Σ_in|m|Fai·θs,up − inj·θr];
+  - HS1_nodal = inj·cp·(θs − θr), the MAIN.m:391 definition with the sign restored (HF8).
+- **MH1** removes source-free, zero-demand bridge subnetworks; they are reported as m = 0, T = NaN. This also replaces the HS2 = 0 (0.114 MW, DI-15) and CCHP_H = 0 (DI-16) hacks.
+- **Outer loop:**
+  - Anderson depth 4 is the default.
+  - A strategy is abandoned when |dq| has not halved for 40 iterations.
+  - Fallback ladder: (Anderson 4, relax 0.5) → (plain, 0.5) → (plain, 0.25). The strategy used is reported in flags (`heat_outer_fallback`).
+- **Electric:** default tol 1e-10 p.u.; "case" start (bus Vm/Va, Vg on PV/REF buses).
+- **Gas:** zero-flow pipes are handled exactly (derivative 0 for tree pipes; floor for loop pipes).
+
+## 2. Acceptance results
+
+### (1) Legacy profile, DEMO topology, against Octave workspaces [R]
+
+- Script: scripts/validate_legacy.py. Outputs: acceptance1/validate_legacy.{json,txt}.
+- References:
+  - default tolerance: R1 (experiments/R1_abc1_octave) and audit/case/runs/abc2..4;
+  - tight tolerance: R1-tight (experiments/evaluator/R1tight_octave) plus new tight runs legacy_tight/abc1..4 (compute-host, OPENBLAS 1 thread, MAIN_tight.diff edits only: cold/heat 1e-9 with cap 500, gas 1e-8 with cap 500).
+- Iterations of the new tight runs: Iter_C 41–42, Iter_H 42, Iter_G 96–209; all ended below tolerance before the cap.
+
+Default tolerance (max over abc 1–4):
+
+| Quantity | max abs difference |
+|---|---|
+| heat m | 4.0e-3 t/h |
+| cold m | 4.0e-3 t/h |
+| gas f | 5.9e-3 m³/h (G103) |
+| GS1 | 5.9e-3 m³/h |
+| gas P | 6.2e-5 kPa |
+| Ts, Tr | ≤ 6.3e-12 K |
+| HS1 | 3.6e-5 MW |
+| CCHP_C | 3.0e-5 MW |
+| CCHP_E | 2.0e-5 MW |
+| V | 2.3e-9 p.u. |
+| θ | 8.8e-6° |
+
+These equal the legacy stopping error. For abc=1, iescore − R1 matches R1tight − R1 as given in evaluator_report §4.7: 3.2e-3 t/h, 4.0e-3 t/h, 5.9e-3 m³/h, 6.2e-5 kPa, 2.3e-9 p.u. and 8.8e-6° in both cases.
+
+Tight tolerance (max over abc1..4 plus R1-tight):
+
+| Quantity | max abs difference |
+|---|---|
+| electric Vm | 1.2e-14 p.u. |
+| electric Va | 1.05e-12° |
+| generator Pg/Qg | ≤ 6.5e-12 MW/Mvar |
+| branch flows | ≤ 5.6e-12 |
+| gas P | 5.1e-11 kPa |
+| gas f (all pipes except G78/G87) | 5.3e-9 m³/h |
+| GS1 | 5.9e-9 m³/h |
+| heat m | 4.8e-10 t/h |
+| heat Ts | 1.2e-11 K |
+| heat Tr | 6.1e-13 K |
+| HS1 (nodal, legacy definition) | 3.3e-12 MW |
+| cold m | 4.6e-10 t/h |
+| cold T | ≤ 2.1e-14 K |
+| CCHP_C | 4.0e-12 MW |
+| CCHP_E | 2.7e-12 MW |
+| CCHP_G | 6.7e-10 m³/h |
+| legacy loss formulas | ≤ 2.3e-12 MW |
+
+Every node/pipe quantity is ≤ 1e-8, and the electric quantities are ≤ 1e-9, with one exception: the zero-demand gas leaves G78 (N108) and G87 (N117) differ by 1.1e-7–1.6e-7 m³/h. iescore gives f = 0 there exactly. The legacy tight state violates its own node balance by the same amount (legacy_gas_balance_max = 1.3e-7–1.6e-7 at N108/N117/neighbours, against iescore ≤ 1e-12). The cause is the slow decay of the G = 1/(S|f|) iteration on zero-load leaves (DI-19/26).
+
+A derived paper case P2 (static Q, static cold, static WT, HYBRID) was compared with experiments/outputs/derived_probes/P2_QCWT_E108cfg/legacy_ws.mat. It agrees at the stopping level (3.2e-3 t/h, 3.3e-3 m³/h, 1.2e-9 p.u.).
+
+### (2) Evaluator T2 gates on iescore outputs [R]
+
+- Run on compute-host with scripts/server_checks.py. Results: server_checks/server_checks.json and server_checks_summary.json.
+- The unmodified ies134eval (the synced repository copy, module path logged) scores the iescore workspace written by evaladapter. The T2 thresholds are those of cases/gates_v1.yaml.
+- Temperature gates follow the profile: T2-HC-TEMP-LEGACY (0.278, ≤ 1e-3 K) for legacy; T2-HC-TEMP-EXACT (1/3.6, ≤ 1e-2 K) for corrected.
+- For corrected, the gas law rows are recomputed with the evaluator's own GasNet (visc_kind='kinematic', P + 101.325).
+- MH1 states are scored on the reduced active network: pruned nodes and pipes are dropped, the rest renumbered, and labels written.
+
+Result: 96/96 PASS, 0 not evaluable. The cases are abc1–4 × {DEMO, CFG} and 40 dataset timestamps (8 hard cases plus 32 random with seed 20261025; 18 are summer MH1 states), each in both profiles.
+
+Worst values per gate across all 96:
+
+| Gate | worst | threshold |
+|---|---|---|
+| E-NODAL | 8.1e-9 MW | 1e-6 |
+| E-GLOBAL | 4.3e-8 | 1e-6 |
+| G-BAL | 5.7e-13 m³/h | 1e-2 |
+| G-LAW-DP | 1.7e-11 kPa | 1e-4 |
+| G-LAW-REL | 5.9e-11 | 1e-5 |
+| HC-CONT | 2.6e-10 kg/s | 1e-2 |
+| H-LOOP | 2.3e-16 | 1e-6 |
+| TEMP-LEGACY / TEMP-EXACT | 5.7e-14 K | 1e-3 / 1e-2 |
+| HC-LOAD | 4.3e-11 MW | 1e-3 |
+| HC-SRC | 2.1e-11 MW | 1e-3 |
+| CPL-ALG | 2.2e-16 | 1e-9 |
+| HC-GLOBAL | 7.4e-4 of load | 1e-3 |
+
+The HC-GLOBAL worst case is the legacy profile at summer states, e.g. 2019-08-12 19:00. The evaluator computes losses with exact 1/3.6 while the legacy-profile state uses 0.278, and the summer load is small. In the corrected profile, HC-GLOBAL is ≤ 4e-13 [R]. This is the convention mismatch, not a solver error, but its margin is only 1.35x.
+
+The same checks run locally on macOS for abc1 in both profiles: PASS, with T2-HC-GLOBAL 1.9e-5 (legacy) and 3.6e-13 (corrected).
+
+### (3) Electric cross-check against pandapower 3.5.6 [R]
+
+Over the same 96 solves (server_checks_summary.json):
+
+| Quantity | max abs difference |
+|---|---|
+| |ΔVm| | 2.1e-14 p.u. |
+| |ΔVa| | 3.0e-12° |
+| slack P | 1.3e-11 MW |
+| slack Q | 1.4e-11 Mvar |
+| PV-generator Q | 1.2e-11 Mvar |
+| line losses | 2.3e-12 MW |
+
+IEEE 9-bus (MATPOWER case9.m data) against MATPOWER 8.1 runpf (Octave 10.3, pf.tol 1e-12, compute-host): Vm and Va equal to all 12 printed decimals, and slack P 71.641021474 MW [R]. This is a unit test.
+
+Limit: pandapower is PYPOWER/MATPOWER lineage, so the agreement validates semantics and arithmetic only.
+
+### (4) Year-long convergence and timing [R]
+
+- Runs: gpu-host:~/code/ai4r-ies134/work/build_python_engine/runs/sweep/<cfg>/{records.csv, summary.json}, plus analysis.json. Local copies: year_sweep/*.json.
+- Setup: 8 worker processes, 1 BLAS thread each, every timestamp solved from a cold start. The host was shared with another track's Octave batches (load average 31–40 on 32 cores during the runs).
+
+| Configuration | converged | mean / median / p99 / max solve time | wall (8 procs) |
+|---|---|---|---|
+| legacy, DEMO, v2025, qs | 35,040 / 35,040 | 41 / 42 / 54 / 450 ms | 189 s |
+| corrected, DEMO, v2025, qs | 35,040 / 35,040 | 41 / 40 / 53 / 464 ms | 184 s |
+| corrected, CFG, v2026, qs | 35,040 / 35,040 | 42 / 43 / 54 / 473 ms | 193 s |
+
+- No solve took longer than 1 s.
+- Single process on an Apple M2 (500 random timestamps, corrected/CFG/v2026): 20.5 ms mean, 27 ms max, 500/500 converged.
+- Iterations (min / median / max):
+  - electric 3/4/4; gas 3/5/5; cold outer 4/5/5;
+  - heat outer 6/6/61 and heat Newton 11/12/120.
+- The outer fallback ladder was used on 3 timestamps (legacy) and 10 (corrected), e.g. 2019-12-02 04:00, 2019-03-14 08:45 and 2019-01-08 00:00.
+
+Solver self-residuals (max over all solves; a self-check, not independent):
+
+| Residual | max |
+|---|---|
+| electric mismatch | 1.0e-10 p.u. |
+| gas balance | 8.5e-13 m³/h |
+| gas law | 1.0e-13 (relative) |
+| heat continuity | 3.4e-10 kg/s |
+| heat mixing | 1.3e-12 K |
+| cold continuity | 3.9e-10 kg/s |
+
+Classification per configuration:
+- 14,381 heating-season timestamps (H ≥ 20.001 MW, no zero-demand node). This equals the registry and B-file count [F B_最终整体方案.md S2].
+- 20,640 solved with MH1, mostly 79 pruned heat nodes (1 at N108 on 2019-03-31).
+- 20,557 flagged dispatch_invalid (HS1 < 0, minimum −19.13 MW); 20,545 with a sink slack.
+- 0 loads whose supply temperature fell to or below To.
+- HS1 in the heating season ranges from 1.15 to 31.44 MW.
+- 19 timestamps (2019-03-29/30) have no zero-demand node but less than 20.001 MW of heat load. 5 of them have HS1 < 0 (minimum −0.675 MW at 2019-03-29 19:30) and are flagged.
+- The "heating_season_HS1_min_max" field in analysis.json filters only on 'no pruned node', so it includes these 19.
+
+Profile effect (corrected − legacy, DEMO/v2025, all 35,040):
+
+| Quantity | max abs | mean |
+|---|---|---|
+| HS1 | 0.019 MW | — |
+| GS1 | 6.2e-3 m³/h | — |
+| gas P_min | 24.0 kPa | +8.0 kPa (absolute basis + kinematic Re) |
+| heat Ts_min | 0.092 K | — |
+| CCHP_C | 3.7e-5 MW | — |
+| V_min | 2.8e-9 p.u. | — |
+
+### (5) Unit tests [R]
+
+`pytest -q` in iescore/: 49 tests. On macOS: 48 passed and 1 skipped (pandapower import broken in the local conda). On compute-host and gpu-host: 47 passed and 2 skipped (the reference workspaces live outside the repository).
+
+| File | What it checks |
+|---|---|
+| test_electric | two-bus analytic quadratic; π-model tap/shift/charging/shunt; ratio 0 ≡ 1 and out-of-service branch; PV bus and PV-without-gen → PQ; case9 against MATPOWER; Q-limit switching; flat start; pandapower case9 |
+| test_gas | 1.27e10 constant from isothermal Darcy (1.2675e10); single pipe analytic for 2 Re conventions × 2 pressure bases; Weymouth; triangle loop against brentq; zero-load dead end; supply node |
+| test_thermal | Fai hand value (exact and 0.278); single pipe heat and cold against brentq, including losses and enthalpy-exact slack; ring loop law against brentq on q; reversed data orientation; MH1 prune with an internal loop; zero-power source dead end; sink slack and its convention; net-source node (DI-14); energy balance (mix conserves, fixed at a non-leaf load is flagged); Anderson equals plain |
+| test_ies134 | MAIN.m constants by regex; shapes and row sums; 4 topology profiles; GB device mapping and GB gas in the solve; CCHP algebra; abc1 against R1-tight ≤ 1e-8 and against R1 at stopping level; dataset injection of Demo row = abc1 bitwise; JSON round trip bitwise; toy case balances; DC-EBM (dc_ebm 2:1, cap saturation 4.2 MW, dc_ebm_local holds HS1 = base); evaluator T2 both profiles; CLI |
+| test_topology | bridges and pruning on small graphs |
+
+### (6) Platforms
+
+- Linux: compute-host and gpu-host, Python 3.11.17, conda ai4r-ies-core, numpy 2.4 / scipy 1.16–1.17.
+- macOS: Apple M2, Python 3.9.12, numpy 2.0.2, scipy 1.13.1.
+- `pip install --no-build-isolation ./iescore` was verified on compute-host; the console script `iescore` works.
+- Windows: not tested. The code is pure Python, uses pathlib, `spawn` multiprocessing and a guarded __main__, and has no POSIX-only calls.
+
+## 3. Findings
+
+| # | Finding | Evidence | Impact |
+|---|---|---|---|
+| IE1 | The decoupled solver's outer loop (plain or Anderson) has a period-2 oscillation at 2019-03-29 00:15. H12 carries a small reversed flow (−0.04 kg/s) and exp(−c/|m|) is very sensitive to it. The first full-year run had exactly this 1 failure in 35,040. Relaxing the update by 0.5 converges in 22 iterations; the ladder now does this automatically, and the stall detector caps the wasted iterations at 40. | [R] local trace; sweep v1 summary (1 failure) and v2 (0 failures) | RQ-A: the decoupled method (M2) is not unconditionally robust in its outer loop. The fix is a relaxation and safeguard, not a unified Newton. This is a natural failure case for M3 to beat. |
+| IE2 | The legacy convention "Tr = To fixed at load nodes" (MAIN.m:353–357) loses the enthalpy of downstream return water when a load node is not a leaf. All 52 IES134 heat loads and 4 cold loads are leaves, so IES134 is unaffected. | [R] test_thermal energy balance; toy case | iescore flags `fixed_return_at_nonleaf_load`. The corrected profile mixes the load outlet water into the return network, which is required for general topologies. |
+| IE3 | The legacy tight-tolerance gas state carries 1.1e-7–1.6e-7 m³/h on the two zero-demand leaves (continuity residual of the legacy itself). | [R] acceptance1 | The ≤ 1e-8 acceptance holds on every other pipe. |
+| IE4 | All 14,381 heating-season timestamps have HS1 > 0 (minimum 1.15 MW). Of the 19 surplus timestamps without a zero-demand node (H < 20.001 MW, 2019-03-29/30), 5 have HS1 < 0 (minimum −0.675 MW, 2019-03-29 19:30). They are flagged dispatch_invalid. | [R] gpu-host records.csv (legacy and corrected identical) | Confirms the B/C-file heating-season definition. The transition band needs the dispatch_invalid flag, not only the zero-node test. |
+| IE5 | The Weymouth variant reproduces the evaluator's variant table exactly (278.796–315.919 kPa). The corrected profile shifts P_min by up to +24 kPa on the year. | [R] CLI `--gas-friction weymouth`; analysis.json | Confirms that the gas options implement the variants of evaluator §4.2. |
+| IE6 | T2-HC-GLOBAL margin is only 1.35x (7.4e-4 of load) for legacy-profile summer states, because the evaluator's global balance uses exact-convention losses. | [R] server_checks.json | Gate semantics: the global balance should use the profile's convention, or the gate should be scaled for small loads. This is a parent decision; the evaluator was not changed. |
+| IE7 | On gpu-host, a multi-threaded BLAS made the 1.3 s test suite take 60 s. | [R] | `tests/conftest.py` and the CLI default to 1 BLAS thread, consistent with ies134/cli.py. |
+
+The legacy defects fixed in the engine (correct version, both profiles), with the legacy values kept only as labelled `legacy_formula` outputs:
+- DI-07/08: per-bus generator attribution and unit list.
+- DI-09/10: physical pipe losses next to the legacy loss formulas.
+- DI-11: enthalpy-exact HS1.
+- DI-12/13: device nodes from the tables; GB gas enters the gas solve.
+- DI-14: a net-source node holds Ts_set.
+- DI-15/16: MH1 instead of the hacks.
+- DI-17/17b: consistent reversal by construction.
+- DI-18: convergence flags and messages, never silent.
+- DI-19: Newton to tight tolerance, no damping stopping error.
+- DI-22: no hard-coded indices; slack, mixing and HS1 are generic.
+- DI-20/21/23: corrected profile.
+- HF8: HS1 sign restored.
+- DI-01/02: selectable topology.
+- DI-03: E112 carried as open.
+- DI-25: Q limits optional; Pmax placeholders ignored, as in runpf.
+
+## 4. Integration notes for the parent
+
+- Root pytest: add "iescore/tests" to testpaths and "iescore" to pythonpath in <ROOT>/ai4r-ies134/pyproject.toml. This file was not edited (it is not in this track's writable dirs).
+- CLI integration: `ies134/cli.py` can delegate to `iescore.cli.main([...])`. iescore already provides run, compare, sweep, export-json and info.
+- Evaluator: use `iescore.evaladapter.write_workspace` + `write_label_files` + `run_evaluator` + `t2_gates`. Pass `evaluator_dir` explicitly. On compute-host an older `ies134eval` is pip-installed in ai4r-ies-core from runs/env_split/repo; `find_evaluator` now prefers an explicit directory.
+- Extension point for RQ-A M3: implement the `HeatFlowSolver` protocol and register it with `iescore.thermal.register_solver`. Drive `thermal_residuals(net, m, p, Ts, Tr)` to zero; it covers continuity with q(Ts, Tr), the pipe law, supply mixing and return mixing. Select it with `SolveOptions(thermal_solver=name)`.
+  - The reference solution is `decoupled`, to ≤ 1e-11 kg/s.
+  - Hard cases for A1–A5: 2019-03-29 00:15 (needs relaxation), 2019-03-26 20:15 (plain Picard 95 outer iterations, Anderson 13), the 20 legacy failure timestamps and 2019-11-02 20:45. All converge in iescore.
+- Reproduce:
+  - acceptance 1: `python3 scripts/validate_legacy.py acceptance1`;
+  - acceptance 2/3: `python server_checks.py <code> <out> inputs_year.npz` on compute-host;
+  - acceptance 4: `python -m iescore sweep --npz inputs_year.npz --profile <p> --topology <t> --wtpv <v> --workers 8 --out <dir>` on gpu-host, then `sweep_analysis.py`.
+
+## 5. Open issues
+
+- **Windows** is untested (pure Python; no OS-specific code known).
+- **Sink-slack return temperature** defaults to To = 70 °C, the evaluator's convention; legacy gives 68.07 °C. It is a declared option (`--sink-slack-tr`). Summer states are flagged dispatch_invalid and remain non-cases under fixed dispatch until the user decides on dispatch [U boundary].
+- **Outer-loop heuristic.** The stall detector (40 iterations) and the relaxation ladder are heuristics, chosen on the IES134 year. Other systems may need other settings. They are reported in flags.
+- **Q limits.** With `--enforce-q-lims`, only PV buses switch. A REF-bus Q-limit violation is flagged, not handled; there is no slack redistribution.
+- **case9** is MATPOWER's IEEE 9-bus data, not the 2019 paper's Mendeley 9–6–7 data (CC BY-NC, kept out of the Apache package).
+- **T2-HC-GLOBAL margin** for legacy-profile summer states is 1.35x (IE6).
+- **Evaluator independence.** The evaluator and iescore share the model family. The truly independent cross-checks are pandapower and MATPOWER for electricity only.
+- **Server housekeeping:**
+  - compute-host work dir cleaned to 1.7 MB (code, legacy_tight, server_checks JSON).
+  - gpu-host keeps 95 MB: code, a 31 MB inputs_year.npz copy (sha256 6854e89c…, identical to compute-host) and 3 × 22 MB records.csv.
+  - Local scratch (npz copy, run dirs) deleted.
+- **Process kill on gpu-host.** While restarting my sweep I ran `pkill -f "multiprocessing.spawn" -u k`. No process of mine matched afterwards, and the other track's jobs visible in ps were Octave/bash. Any Python multiprocessing worker of user k running at 01:21 (gpu-host time) would have been terminated. Please check the ref_v1 track's logs around 2026-10-26 01:21 +08:00.

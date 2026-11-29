@@ -1,0 +1,7 @@
+Excerpt (verbatim lines of the MinerU 4.1.1 rendering, pp. 7-11: Sec. 3.3 and 4 sentences, Tables 4-6) of:
+M. Zhu, C. Xu, S. Dong, K. Tang, C. Gu, An integrated multi-energy flow calculation method for
+electricity-gas-thermal integrated energy systems, Protection and Control of Modern Power Systems 6 (2021) 5,
+doi:10.1186/s41601-021-00182-2. (c) The Author(s) 2021. Open access under the Creative Commons Attribution 4.0
+licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Changes: only these lines kept; the MinerU
+conversion (including its caption of Table 6) is kept as converted. Used only as a validator test fixture;
+not covered by the project's Apache-2.0 licence.

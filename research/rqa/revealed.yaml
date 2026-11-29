@@ -1,0 +1,12 @@
+# Commit-reveal registry: splits whose holdout and salt are public. Preflight refuses a study whose protocol copy
+# matches an entry here (ies134/research/secrecy.py split_exposure), and the repository leak test
+# (cases/tests/test_repo_layout.py) stops guarding a revealed split's holdout. Append only.
+revealed:
+- file: research/rqa/split_D-H2000.json
+  split_version: 2
+  sha256: 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197
+  holdout_salt_commitment: c87fbbebc0aeaea8787ddb2837dba9908958da626244f4f23508688701a5feb1
+  revealed: 2026-10-26
+  studies: [rqa_20261026, rqa_20261026b]
+  note: "rqa_20261026 stopped at preflight; rqa_20261026b finalized SUPPORTED. A copy had been in the private
+    repository's history since b02b217, pushed before rqa_20261026b started: research/rqa_20261026b/report/operator_notes.md"

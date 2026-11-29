@@ -1,0 +1,331 @@
+{
+ "schema": "ai4r-paper-params/v1",
+ "paper": {
+  "short_id": "toy2026",
+  "title": "A toy district heating case",
+  "authors": [
+   "Doe, J."
+  ],
+  "year": "2026",
+  "venue": "Toy Journal",
+  "doi": null
+ },
+ "case": {
+  "name": "toy",
+  "description": "4-node heat network",
+  "carriers": [
+   "heat"
+  ]
+ },
+ "networks": {
+  "electric": {
+   "present": false
+  },
+  "gas": {
+   "present": false
+  },
+  "cold": {
+   "present": false
+  },
+  "heat": {
+   "present": true,
+   "global_parameters": {
+    "supply_temperature": {
+     "value": 80,
+     "unit": "°C",
+     "status": "extracted",
+     "source": {
+      "kind": "text",
+      "page": 1,
+      "locator": "Sec. 2",
+      "quote": "The supply temperature at the source is $T _ { s } = 8 0 ^ { \\circ } \\mathrm { C }$"
+     }
+    },
+    "load_outlet_temperature": {
+     "value": 40,
+     "unit": "degC",
+     "status": "extracted",
+     "source": {
+      "kind": "text",
+      "page": 1,
+      "locator": "Sec. 2",
+      "quote": "outlet temperature of each load is $T _ { o } = 4 0 ^ { \\circ } \\mathrm { C }$"
+     }
+    },
+    "specific_heat": {
+     "value": 0.00419,
+     "unit": "MJ/(kg °C)",
+     "status": "extracted",
+     "source": {
+      "kind": "text",
+      "page": 1,
+      "locator": "Sec. 2",
+      "quote": "C _ { p } = 4 . 1 9 \\times 1 0 ^ { - 3 } \\mathrm { M J }"
+     }
+    },
+    "total_heat_load": {
+     "value": 1.25,
+     "unit": "MW",
+     "status": "derived",
+     "source": {
+      "kind": "text",
+      "page": 2,
+      "locator": "Sec. 2",
+      "quote": "The total heat load is 1:25 MW."
+     },
+     "derivation": "decimal point read as a colon by the converter",
+     "expression": "1.25"
+    },
+    "ambient_temperature": {
+     "value": null,
+     "unit": null,
+     "status": "missing",
+     "where_to_find": [
+      {
+       "kind": "not_available",
+       "locator": "not stated"
+      }
+     ]
+    },
+    "density": {
+     "value": 1000,
+     "unit": "kg/m3",
+     "status": "candidate",
+     "note": "typical value for water; not stated in the paper"
+    }
+   },
+   "tables": {
+    "pipes": {
+     "element_type": "pipe",
+     "complete": true,
+     "source_table": {
+      "locator": "Table 1",
+      "page": 2
+     },
+     "count": {
+      "value": 3,
+      "unit": "1",
+      "status": "extracted",
+      "source": {
+       "kind": "text",
+       "page": 1,
+       "locator": "Sec. 2",
+       "quote": "The network has 3 pipes and 4 nodes."
+      }
+     },
+     "rows": [
+      {
+       "id": "1",
+       "source": {
+        "kind": "table",
+        "page": 2,
+        "locator": "Table 1, row 1",
+        "quote": "| 1 | 1 | 2 | 120.5 | 150 |"
+       },
+       "fields": {
+        "from_node": {
+         "value": 1,
+         "unit": null,
+         "status": "extracted"
+        },
+        "to_node": {
+         "value": 2,
+         "unit": null,
+         "status": "extracted"
+        },
+        "length": {
+         "value": 120.5,
+         "unit": "m",
+         "status": "extracted"
+        },
+        "diameter": {
+         "value": 150,
+         "unit": "mm",
+         "status": "extracted"
+        }
+       }
+      },
+      {
+       "id": "2",
+       "source": {
+        "kind": "table",
+        "page": 2,
+        "locator": "Table 1, row 2",
+        "quote": "<td>2</td><td>2</td><td>3</td><td>80</td><td>100</td>"
+       },
+       "fields": {
+        "from_node": {
+         "value": 2,
+         "unit": null,
+         "status": "extracted"
+        },
+        "to_node": {
+         "value": 3,
+         "unit": null,
+         "status": "extracted"
+        },
+        "length": {
+         "value": 80,
+         "unit": "m",
+         "status": "extracted"
+        },
+        "diameter": {
+         "value": 100,
+         "unit": "mm",
+         "status": "extracted"
+        }
+       }
+      },
+      {
+       "id": "3",
+       "source": {
+        "kind": "table",
+        "page": 2,
+        "locator": "Table 1, row 3",
+        "quote": "| 3 | 2 | 4 | 95.2 | 100 |"
+       },
+       "fields": {
+        "from_node": {
+         "value": 2,
+         "unit": null,
+         "status": "extracted"
+        },
+        "to_node": {
+         "value": 4,
+         "unit": null,
+         "status": "extracted"
+        },
+        "length": {
+         "value": 95.2,
+         "unit": "m",
+         "status": "extracted"
+        },
+        "diameter": {
+         "value": 0.1,
+         "unit": "m",
+         "status": "derived",
+         "derivation": "100 mm in metres",
+         "expression": "100/1000"
+        }
+       }
+      }
+     ]
+    },
+    "nodes": {
+     "element_type": "node",
+     "complete": false,
+     "rows": [
+      {
+       "id": "3",
+       "fields": {
+        "heat_load": {
+         "value": null,
+         "unit": null,
+         "status": "missing",
+         "where_to_find": [
+          {
+           "kind": "figure",
+           "locator": "Fig. 2"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "coupling_devices": [
+  {
+   "id": "CHP 1",
+   "type": "CHP",
+   "connections": {
+    "heat_node": {
+     "value": null,
+     "unit": null,
+     "status": "missing",
+     "where_to_find": [
+      {
+       "kind": "figure",
+       "locator": "Fig. 2"
+      }
+     ]
+    }
+   },
+   "parameters": {
+    "heat_to_power_ratio": {
+     "value": 1.1765,
+     "unit": "1",
+     "status": "derived",
+     "source": {
+      "kind": "text",
+      "page": 2,
+      "locator": "Sec. 2",
+      "quote": "The CHP heat-to-power ratio is $c _ { m } = 1 / 0 . 8 5$"
+     },
+     "derivation": "1/0.85",
+     "expression": "1/0.85"
+    }
+   }
+  }
+ ],
+ "operating_points": [
+  {
+   "id": "peak",
+   "kind": "energy_flow",
+   "description": "one steady state",
+   "parameters": {}
+  }
+ ],
+ "solver": {
+  "parameters": {
+   "tolerance": {
+    "value": 0.0001,
+    "unit": "1",
+    "status": "extracted",
+    "source": {
+     "kind": "text",
+     "page": 2,
+     "locator": "Sec. 2",
+     "quote": "The iteration stops when the mismatch is below $1 0 ^ { - 4 }$"
+    }
+   }
+  }
+ },
+ "reported_results": [],
+ "missing": [
+  {
+   "parameter": "networks.heat.global_parameters.ambient_temperature",
+   "status": "missing",
+   "where_to_find": [
+    {
+     "kind": "not_available",
+     "locator": "not stated"
+    }
+   ]
+  },
+  {
+   "parameter": "networks.heat.tables.nodes.rows[0].fields.heat_load",
+   "status": "missing",
+   "where_to_find": [
+    {
+     "kind": "figure",
+     "locator": "Fig. 2"
+    }
+   ]
+  },
+  {
+   "parameter": "coupling_devices[0].connections.heat_node",
+   "status": "missing",
+   "where_to_find": [
+    {
+     "kind": "figure",
+     "locator": "Fig. 2"
+    }
+   ]
+  }
+ ],
+ "conflicts": [],
+ "notes": []
+}

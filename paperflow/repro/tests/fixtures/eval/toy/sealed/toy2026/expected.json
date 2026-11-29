@@ -1,0 +1,15 @@
+{
+ "results": [
+  {
+   "id": "toy-iter",
+   "key": "result[toy_state].system.iterations",
+   "value": 3
+  },
+  {
+   "id": "toy-slack",
+   "key": "result[toy_state].electric.bus[1].p",
+   "value": 184.2,
+   "printed": "184.20"
+  }
+ ]
+}

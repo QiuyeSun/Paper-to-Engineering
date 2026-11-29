@@ -1,0 +1,423 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "S9 verdict",
+ "description": "eval/verdict.py output: sorted, deterministic; wall times are not part of it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "paper_id",
+  "run_id",
+  "round",
+  "target",
+  "candidate_digest",
+  "card_sha256",
+  "ledger_sha256",
+  "policy_sha256",
+  "kit_sha256",
+  "evaluator_sha256",
+  "inputs_sha256",
+  "assumption_set",
+  "host",
+  "isolation",
+  "capability",
+  "exec_status",
+  "validation_status",
+  "conclusion",
+  "reasons",
+  "claims",
+  "checks",
+  "published",
+  "exports"
+ ],
+ "properties": {
+  "schema": {
+   "const": "ai4r-s9-verdict/1"
+  },
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{2,63}$"
+  },
+  "run_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+  },
+  "round": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "target": {
+   "enum": [
+    "original",
+    "derived",
+    "ies134"
+   ]
+  },
+  "candidate_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "tree_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "card_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "ledger_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "policy_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "kit_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "evaluator_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "inputs_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "assumption_set": {
+   "type": "string",
+   "maxLength": 96
+  },
+  "host": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "platform": {
+     "type": "string"
+    },
+    "python": {
+     "type": "string"
+    },
+    "numpy": {
+     "type": "string"
+    },
+    "scipy": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "platform",
+    "python"
+   ]
+  },
+  "isolation": {
+   "enum": [
+    "bwrap",
+    "sandbox-exec",
+    "none",
+    "trusted-only"
+   ]
+  },
+  "capability": {
+   "enum": [
+    "codex_allowlist_probed",
+    "bwrap_probed",
+    "unconfined",
+    "none"
+   ]
+  },
+  "exec_status": {
+   "enum": [
+    "COMPLETED",
+    "TIMEOUT",
+    "CRASH",
+    "ENV_ERROR",
+    "BUDGET_STOP"
+   ]
+  },
+  "validation_status": {
+   "enum": [
+    "PASS",
+    "FAIL_REGRESSION",
+    "FAIL_RESIDUAL",
+    "FAIL_PLAUSIBILITY",
+    "INPUT_INVALID",
+    "NOT_EVALUATED"
+   ]
+  },
+  "conclusion": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "enum": [
+      "SUPPORTED",
+      "NO_ADVANTAGE",
+      "NEGATIVE",
+      "INCONCLUSIVE",
+      "REPRODUCTION_INCOMPLETE",
+      "DISCREPANCY_DOCUMENTED",
+      "METHOD_DEFECT_FOUND",
+      "ASSUMPTION_SENSITIVE",
+      "METHOD_NOT_APPLICABLE",
+      "DEGENERATE"
+     ]
+    }
+   ]
+  },
+  "reasons": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "maxLength": 300
+   }
+  },
+  "claims": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "conclusion": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "enum": [
+         "SUPPORTED",
+         "NO_ADVANTAGE",
+         "NEGATIVE",
+         "INCONCLUSIVE",
+         "REPRODUCTION_INCOMPLETE",
+         "DISCREPANCY_DOCUMENTED",
+         "METHOD_DEFECT_FOUND",
+         "ASSUMPTION_SENSITIVE",
+         "METHOD_NOT_APPLICABLE",
+         "DEGENERATE"
+        ]
+       }
+      ]
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "conclusion",
+     "evidence"
+    ]
+   }
+  },
+  "checks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 96
+     },
+     "tier": {
+      "enum": [
+       "P",
+       "S",
+       "X",
+       "J",
+       "XM",
+       "T",
+       "AGREE",
+       "F",
+       "M",
+       "L",
+       "R"
+      ]
+     },
+     "state": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "entry": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "binding": {
+      "type": "boolean"
+     },
+     "status": {
+      "enum": [
+       "PASS",
+       "FAIL",
+       "NA",
+       "REPORT"
+      ]
+     },
+     "value": {
+      "type": [
+       "number",
+       "string",
+       "boolean",
+       "null"
+      ]
+     },
+     "threshold": {
+      "type": [
+       "number",
+       "string",
+       "null"
+      ]
+     },
+     "label": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "evidence": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^jobs/[A-Za-z0-9_.:-]+/[A-Za-z0-9_.-]+(#[0-9a-f]{64})?$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "tier",
+     "state",
+     "entry",
+     "binding",
+     "status",
+     "value",
+     "threshold",
+     "evidence"
+    ]
+   }
+  },
+  "published": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "class": {
+      "enum": [
+       "input",
+       "seen",
+       "low_entropy",
+       "calibration_target",
+       "figure_label",
+       "blind"
+      ]
+     },
+     "ours": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "paper": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "tol": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outcome": {
+      "enum": [
+       "PASS",
+       "FAIL",
+       "REPORT",
+       "NA"
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "class",
+     "ours",
+     "paper",
+     "tol",
+     "outcome"
+    ]
+   }
+  },
+  "exports": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "package_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "path",
+     "package_sha256"
+    ]
+   }
+  },
+  "qualifier": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "validation_status": {
+      "not": {
+       "const": "PASS"
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "conclusion": {
+      "type": "null"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+# A toy two-step power flow method
+
+We solve the power flow equations F(x) = 0 of a small grid by a two-step iteration.
+
+The predictor is
+
+$$ Y = X - \theta J(X)^{-1} F(X) \tag{1} $$
+
+and the corrector is
+
+$$ X^{+} = X - [4J(Y) - 2J(X)]^{-1}[J(Y) + J(X)] J(X)^{-1} F(X) \tag{2} $$
+
+with the parameter $\theta = 1/3$ chosen for third order convergence.
+
+The iteration stops when the largest mismatch is below the tolerance of Table 1.
+The proposed method needs fewer iterations than the conventional Newton method.

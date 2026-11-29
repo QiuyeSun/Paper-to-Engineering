@@ -1,0 +1,21 @@
+public-release simulation: removed 24 of 24 removable items; suite: 693 passed, 272 skipped, 0 failed, 0 errors (66.0 s)
+  ok python -m ies134 registry --check-paths --engine ... -> rc 0: all: nothing to validate (no default run dirs under /private/tmp/claude-501/-Users-user/131034d2-69ab-4ca4-840a-0f952d17d22c/scratchpad/prsim_work/ai4r_public_release_zbzytnfb/empty_root/design_claude
+  ok python -m ies134 run-ref info ... -> rc 0: }
+  ok python -m ies134 iescore run --case ... -> rc 2: python -m ies134 iescore: legacy Demo directory not found (legacy/demo_mef is not part of every distribution); set IES134_DEMO_DIR or pass legacy_dir
+  ok python -m ies134 run-legacy --out /private/tmp/claude-501/-Users-user/131034d2-69ab-4ca4-840a-0f952d17d22c/scratchpad/prsim_work/ai4r_public_release_zbzytnfb/tmp/legacy_out ... -> rc 2: (set IES134_DEMO_DIR; the case file's other copies need IES134_DEMO_FALLBACKS=1 or --demo-fallbacks)
+top skip reasons:
+    82  Mendeley 9-6-7 data absent (CC BY-NC 3.0, doi:10.17632/rs6gw95g9y.1): set AI4R_MENDELEY_DIR to run the vsi2019 tests
+    71  legacy Demo files (legacy/demo_mef) not available
+    21  GNU Octave not found ('octave'); install Octave >= 7 or set IES134_OCTAVE
+     9  cases<path>/ not present (removed for a public release, RELEASE_LICENSING.yaml)
+     7  octave not on PATH
+     7  cases<path>/ not present (private Honglin data, removed for a public release)
+     5  set IES134_WS and IES134_DEMO
+     4  legacy Demo data absent (set IES134_DEMO_DIR)
+     4  IES-134 DEV input networks not in this tree (public release)
+     3  examples/case9_electric.json not present (MATPOWER case data removed)
+     2  R1 key-number snapshot cases<path>/R1_abc1_key_numbers.json not present (public release)
+     2  needs flock, setsid, timeout (Linux servers)
+RESULT: PASS 
+
+--- stderr ---

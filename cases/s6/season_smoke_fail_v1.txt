@@ -1,0 +1,15 @@
+# S6 season sample v1, report-only part (cases/s6/policy_v1.yaml samples.smoke_fail10): the 10 members of part
+# 'smoke40' of research/rqa/split_D-H2000.json that are known legacy-loop failures
+# (research/rqa/known_failures_21.txt; smoke40 order), reported by IES134-R-FAIL21 and never gated. The other 11
+# known failures are not in the season sample.
+# format: 'YYYY-MM-DD HH:MM<TAB>part' per line (2019, 15-min grid); pinned by its LF-normalised sha256 in the policy
+2019-02-06 16:45	smoke_fail
+2019-03-27 20:15	smoke_fail
+2019-03-29 16:45	smoke_fail
+2019-11-02 17:45	smoke_fail
+2019-11-02 20:45	smoke_fail
+2019-11-03 17:00	smoke_fail
+2019-11-03 17:15	smoke_fail
+2019-11-09 22:00	smoke_fail
+2019-11-17 00:00	smoke_fail
+2019-12-17 08:00	smoke_fail

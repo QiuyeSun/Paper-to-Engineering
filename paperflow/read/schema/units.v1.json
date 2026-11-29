@@ -1,0 +1,615 @@
+{
+ "schema": "ai4r-paper-units/v1",
+ "revision": 2,
+ "description": "Allowed units for paper_params.v1 values. Every numeric value carries one canonical unit from `canonical` (or an alias from `aliases`, which the validator maps to its canonical form). `dim` groups units that can be converted into each other (scorer); value_in_base = value * factor + offset. `1` is dimensionless; `%` converts to `1` with factor 0.01. Power is split: `electric_power` (MWe, kWe, We), `thermal_power` (MWth, kWth, Wth) and the generic `power` (W, kW, MW, GW), which converts to both (`compatible_dims`); an electric power never converts to a thermal one. Extend this file deliberately: an unknown unit is a validation error.",
+ "compatible_dims": {
+  "power": [
+   "electric_power",
+   "thermal_power"
+  ]
+ },
+ "canonical": {
+  "1": {
+   "dim": "dimensionless",
+   "factor": 1
+  },
+  "%": {
+   "dim": "dimensionless",
+   "factor": 0.01
+  },
+  "pu": {
+   "dim": "per_unit",
+   "factor": 1
+  },
+  "m": {
+   "dim": "length",
+   "factor": 1
+  },
+  "mm": {
+   "dim": "length",
+   "factor": 0.001
+  },
+  "cm": {
+   "dim": "length",
+   "factor": 0.01
+  },
+  "km": {
+   "dim": "length",
+   "factor": 1000
+  },
+  "mm2": {
+   "dim": "area",
+   "factor": 1e-06
+  },
+  "cm2": {
+   "dim": "area",
+   "factor": 0.0001
+  },
+  "m2": {
+   "dim": "area",
+   "factor": 1
+  },
+  "m3": {
+   "dim": "volume",
+   "factor": 1
+  },
+  "kg/s": {
+   "dim": "mass_flow",
+   "factor": 1
+  },
+  "kg/h": {
+   "dim": "mass_flow",
+   "factor": 0.0002777777777777778
+  },
+  "t/h": {
+   "dim": "mass_flow",
+   "factor": 0.2777777777777778
+  },
+  "m3/s": {
+   "dim": "volume_flow",
+   "factor": 1
+  },
+  "m3/h": {
+   "dim": "volume_flow",
+   "factor": 0.0002777777777777778
+  },
+  "m3/d": {
+   "dim": "volume_flow",
+   "factor": 1.1574074074074073e-05
+  },
+  "Sm3/h": {
+   "dim": "standard_volume_flow",
+   "factor": 1
+  },
+  "Sm3/d": {
+   "dim": "standard_volume_flow",
+   "factor": 0.041666666666666664
+  },
+  "MSm3/d": {
+   "dim": "standard_volume_flow",
+   "factor": 41666.666666666664
+  },
+  "Nm3/h": {
+   "dim": "normal_volume_flow",
+   "factor": 1
+  },
+  "Pa": {
+   "dim": "pressure",
+   "factor": 1
+  },
+  "kPa": {
+   "dim": "pressure",
+   "factor": 1000
+  },
+  "MPa": {
+   "dim": "pressure",
+   "factor": 1000000
+  },
+  "bar": {
+   "dim": "pressure",
+   "factor": 100000
+  },
+  "mbar": {
+   "dim": "pressure",
+   "factor": 100
+  },
+  "psi": {
+   "dim": "pressure",
+   "factor": 6894.757293168
+  },
+  "m H2O": {
+   "dim": "pressure_head",
+   "factor": 1
+  },
+  "W": {
+   "dim": "power",
+   "factor": 1
+  },
+  "kW": {
+   "dim": "power",
+   "factor": 1000
+  },
+  "MW": {
+   "dim": "power",
+   "factor": 1000000
+  },
+  "GW": {
+   "dim": "power",
+   "factor": 1000000000
+  },
+  "We": {
+   "dim": "electric_power",
+   "factor": 1
+  },
+  "Wth": {
+   "dim": "thermal_power",
+   "factor": 1
+  },
+  "kWe": {
+   "dim": "electric_power",
+   "factor": 1000
+  },
+  "kWth": {
+   "dim": "thermal_power",
+   "factor": 1000
+  },
+  "MWe": {
+   "dim": "electric_power",
+   "factor": 1000000
+  },
+  "MWth": {
+   "dim": "thermal_power",
+   "factor": 1000000
+  },
+  "VA": {
+   "dim": "apparent_power",
+   "factor": 1
+  },
+  "kVA": {
+   "dim": "apparent_power",
+   "factor": 1000
+  },
+  "MVA": {
+   "dim": "apparent_power",
+   "factor": 1000000
+  },
+  "var": {
+   "dim": "reactive_power",
+   "factor": 1
+  },
+  "kvar": {
+   "dim": "reactive_power",
+   "factor": 1000
+  },
+  "Mvar": {
+   "dim": "reactive_power",
+   "factor": 1000000
+  },
+  "V": {
+   "dim": "voltage",
+   "factor": 1
+  },
+  "kV": {
+   "dim": "voltage",
+   "factor": 1000
+  },
+  "A": {
+   "dim": "current",
+   "factor": 1
+  },
+  "kA": {
+   "dim": "current",
+   "factor": 1000
+  },
+  "Ω": {
+   "dim": "impedance",
+   "factor": 1
+  },
+  "kΩ": {
+   "dim": "impedance",
+   "factor": 1000
+  },
+  "Ω/m": {
+   "dim": "impedance_per_length",
+   "factor": 1
+  },
+  "Ω/km": {
+   "dim": "impedance_per_length",
+   "factor": 0.001
+  },
+  "S": {
+   "dim": "admittance",
+   "factor": 1
+  },
+  "µS": {
+   "dim": "admittance",
+   "factor": 1e-06
+  },
+  "S/km": {
+   "dim": "admittance_per_length",
+   "factor": 0.001
+  },
+  "µS/km": {
+   "dim": "admittance_per_length",
+   "factor": 1e-09
+  },
+  "nF/km": {
+   "dim": "capacitance_per_length",
+   "factor": 1e-12
+  },
+  "µF/km": {
+   "dim": "capacitance_per_length",
+   "factor": 1e-09
+  },
+  "H/km": {
+   "dim": "inductance_per_length",
+   "factor": 0.001
+  },
+  "mH/km": {
+   "dim": "inductance_per_length",
+   "factor": 1e-06
+  },
+  "J": {
+   "dim": "energy",
+   "factor": 1
+  },
+  "kJ": {
+   "dim": "energy",
+   "factor": 1000
+  },
+  "MJ": {
+   "dim": "energy",
+   "factor": 1000000
+  },
+  "GJ": {
+   "dim": "energy",
+   "factor": 1000000000
+  },
+  "Wh": {
+   "dim": "energy",
+   "factor": 3600
+  },
+  "kWh": {
+   "dim": "energy",
+   "factor": 3600000
+  },
+  "MWh": {
+   "dim": "energy",
+   "factor": 3600000000
+  },
+  "°C": {
+   "dim": "temperature",
+   "factor": 1,
+   "offset": 273.15
+  },
+  "K": {
+   "dim": "temperature",
+   "factor": 1,
+   "offset": 0
+  },
+  "W/(m K)": {
+   "dim": "heat_transfer_per_length",
+   "factor": 1
+  },
+  "W/(m2 K)": {
+   "dim": "heat_transfer_per_area",
+   "factor": 1
+  },
+  "W/K": {
+   "dim": "thermal_conductance",
+   "factor": 1
+  },
+  "J/(kg K)": {
+   "dim": "specific_heat",
+   "factor": 1
+  },
+  "kJ/(kg K)": {
+   "dim": "specific_heat",
+   "factor": 1000
+  },
+  "MJ/(kg K)": {
+   "dim": "specific_heat",
+   "factor": 1000000
+  },
+  "kg/m3": {
+   "dim": "density",
+   "factor": 1
+  },
+  "m2/s": {
+   "dim": "kinematic_viscosity",
+   "factor": 1
+  },
+  "Pa s": {
+   "dim": "dynamic_viscosity",
+   "factor": 1
+  },
+  "m/s": {
+   "dim": "velocity",
+   "factor": 1
+  },
+  "m/s2": {
+   "dim": "acceleration",
+   "factor": 1
+  },
+  "deg": {
+   "dim": "angle",
+   "factor": 0.017453292519943295
+  },
+  "rad": {
+   "dim": "angle",
+   "factor": 1
+  },
+  "s": {
+   "dim": "time",
+   "factor": 1
+  },
+  "min": {
+   "dim": "time",
+   "factor": 60
+  },
+  "h": {
+   "dim": "time",
+   "factor": 3600
+  },
+  "d": {
+   "dim": "time",
+   "factor": 86400
+  },
+  "Hz": {
+   "dim": "frequency",
+   "factor": 1
+  },
+  "MJ/m3": {
+   "dim": "volumetric_calorific_value",
+   "factor": 1000000
+  },
+  "kJ/m3": {
+   "dim": "volumetric_calorific_value",
+   "factor": 1000
+  },
+  "kWh/m3": {
+   "dim": "volumetric_calorific_value",
+   "factor": 3600000
+  },
+  "MJ/kg": {
+   "dim": "specific_energy",
+   "factor": 1000000
+  },
+  "kJ/kg": {
+   "dim": "specific_energy",
+   "factor": 1000
+  },
+  "kg/kmol": {
+   "dim": "molar_mass",
+   "factor": 1
+  },
+  "g/mol": {
+   "dim": "molar_mass",
+   "factor": 1
+  },
+  "J/(mol K)": {
+   "dim": "molar_gas_constant",
+   "factor": 1
+  },
+  "1/K": {
+   "dim": "per_temperature",
+   "factor": 1
+  },
+  "MW/h": {
+   "dim": "ramp_power",
+   "factor": 277.77777777777777
+  },
+  "MW/min": {
+   "dim": "ramp_power",
+   "factor": 16666.666666666668
+  },
+  "£": {
+   "dim": "cost_gbp",
+   "factor": 1
+  },
+  "£/h": {
+   "dim": "cost_gbp_per_h",
+   "factor": 1
+  },
+  "£/MWh": {
+   "dim": "cost_gbp_per_mwh",
+   "factor": 1
+  },
+  "£/(MW2 h)": {
+   "dim": "cost_gbp_per_mw2h",
+   "factor": 1
+  },
+  "$": {
+   "dim": "cost_usd",
+   "factor": 1
+  },
+  "$/h": {
+   "dim": "cost_usd_per_h",
+   "factor": 1
+  },
+  "$/MWh": {
+   "dim": "cost_usd_per_mwh",
+   "factor": 1
+  },
+  "$/(MW2 h)": {
+   "dim": "cost_usd_per_mw2h",
+   "factor": 1
+  },
+  "€/h": {
+   "dim": "cost_eur_per_h",
+   "factor": 1
+  },
+  "€/MWh": {
+   "dim": "cost_eur_per_mwh",
+   "factor": 1
+  },
+  "CNY": {
+   "dim": "cost_cny",
+   "factor": 1
+  },
+  "CNY/h": {
+   "dim": "cost_cny_per_h",
+   "factor": 1
+  },
+  "CNY/MWh": {
+   "dim": "cost_cny_per_mwh",
+   "factor": 1
+  },
+  "CNY/(MW2 h)": {
+   "dim": "cost_cny_per_mw2h",
+   "factor": 1
+  },
+  "CNY/m3": {
+   "dim": "cost_cny_per_m3",
+   "factor": 1
+  },
+  "GWe": {
+   "dim": "electric_power",
+   "factor": 1000000000.0
+  },
+  "GWth": {
+   "dim": "thermal_power",
+   "factor": 1000000000.0
+  }
+ },
+ "aliases": {
+  "": "1",
+  "-": "1",
+  "dimensionless": "1",
+  "none": "1",
+  "ratio": "1",
+  "times": "1",
+  "count": "1",
+  "iterations": "1",
+  "MW/MW": "1",
+  "MWth/MWe": "1",
+  "MW_th/MW_e": "1",
+  "kW/kW": "1",
+  "percent": "%",
+  "p.u.": "pu",
+  "p.u": "pu",
+  "pu.": "pu",
+  "per unit": "pu",
+  "m^2": "m2",
+  "mm^2": "mm2",
+  "m^3": "m3",
+  "kg s^-1": "kg/s",
+  "kg·s^-1": "kg/s",
+  "kg/sec": "kg/s",
+  "m^3/s": "m3/s",
+  "m^3/h": "m3/h",
+  "m^3/d": "m3/d",
+  "Sm^3/h": "Sm3/h",
+  "Nm^3/h": "Nm3/h",
+  "mH2O": "m H2O",
+  "m_H2O": "m H2O",
+  "m (head)": "m H2O",
+  "MW_e": "MWe",
+  "MW e": "MWe",
+  "MW_{e}": "MWe",
+  "MWel": "MWe",
+  "MW_th": "MWth",
+  "MW th": "MWth",
+  "MW_{th}": "MWth",
+  "MWt": "MWth",
+  "kW_e": "kWe",
+  "kW_th": "kWth",
+  "W_th": "Wth",
+  "MVAr": "Mvar",
+  "MVAR": "Mvar",
+  "Mvar.": "Mvar",
+  "kVAr": "kvar",
+  "kVAR": "kvar",
+  "ohm": "Ω",
+  "ohms": "Ω",
+  "Ohm": "Ω",
+  "Ohms": "Ω",
+  "Ω": "Ω",
+  "ohm/km": "Ω/km",
+  "Ohm/km": "Ω/km",
+  "ohm/m": "Ω/m",
+  "Ω km^-1": "Ω/km",
+  "uS": "µS",
+  "μS": "µS",
+  "uS/km": "µS/km",
+  "μS/km": "µS/km",
+  "uF/km": "µF/km",
+  "μF/km": "µF/km",
+  "degC": "°C",
+  "deg C": "°C",
+  "℃": "°C",
+  "° C": "°C",
+  "oC": "°C",
+  "celsius": "°C",
+  "W/mK": "W/(m K)",
+  "W/(mK)": "W/(m K)",
+  "W/(m·K)": "W/(m K)",
+  "W/m K": "W/(m K)",
+  "W/m/K": "W/(m K)",
+  "W m^-1 K^-1": "W/(m K)",
+  "W/(m °C)": "W/(m K)",
+  "W/(m·°C)": "W/(m K)",
+  "W m^-1 °C^-1": "W/(m K)",
+  "W/(m2·K)": "W/(m2 K)",
+  "W/m2K": "W/(m2 K)",
+  "W/(m^2 K)": "W/(m2 K)",
+  "J/(kg °C)": "J/(kg K)",
+  "J/(kg·K)": "J/(kg K)",
+  "J/kgK": "J/(kg K)",
+  "J kg^-1 K^-1": "J/(kg K)",
+  "J kg^-1 °C^-1": "J/(kg K)",
+  "kJ/(kg °C)": "kJ/(kg K)",
+  "kJ/(kg·K)": "kJ/(kg K)",
+  "kJ/kgK": "kJ/(kg K)",
+  "kJ kg^-1 K^-1": "kJ/(kg K)",
+  "MJ/(kg °C)": "MJ/(kg K)",
+  "MJ/(kg·K)": "MJ/(kg K)",
+  "MJ kg^-1 °C^-1": "MJ/(kg K)",
+  "MJ kg^-1 K^-1": "MJ/(kg K)",
+  "kg/m^3": "kg/m3",
+  "kg m^-3": "kg/m3",
+  "m^2/s": "m2/s",
+  "Pa·s": "Pa s",
+  "Pa.s": "Pa s",
+  "m/s^2": "m/s2",
+  "°": "deg",
+  "degree": "deg",
+  "degrees": "deg",
+  "sec": "s",
+  "hour": "h",
+  "hours": "h",
+  "hr": "h",
+  "day": "d",
+  "MW h": "MWh",
+  "MW·h": "MWh",
+  "kW h": "kWh",
+  "£/MW h": "£/MWh",
+  "£/MW·h": "£/MWh",
+  "GBP/h": "£/h",
+  "GBP/MWh": "£/MWh",
+  "£/(MW^2 h)": "£/(MW2 h)",
+  "£/MW^2h": "£/(MW2 h)",
+  "£/MW2h": "£/(MW2 h)",
+  "$/MW h": "$/MWh",
+  "USD/h": "$/h",
+  "USD/MWh": "$/MWh",
+  "$/(MW^2 h)": "$/(MW2 h)",
+  "$/MW^2h": "$/(MW2 h)",
+  "EUR/h": "€/h",
+  "EUR/MWh": "€/MWh",
+  "¥": "CNY",
+  "元": "CNY",
+  "¥/h": "CNY/h",
+  "元/h": "CNY/h",
+  "¥/MWh": "CNY/MWh",
+  "元/MWh": "CNY/MWh",
+  "元/m3": "CNY/m3",
+  "W_e": "We",
+  "kWel": "kWe",
+  "kW_{e}": "kWe",
+  "kW_{th}": "kWth",
+  "kWt": "kWth",
+  "MW_t": "MWth",
+  "MW_{t}": "MWth"
+ }
+}

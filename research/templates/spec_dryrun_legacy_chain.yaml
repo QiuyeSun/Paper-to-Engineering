@@ -1,0 +1,125 @@
+# Dry run of the research harness (D_首批实施任务 T9): one short Codex session on the Mac drives compute-host over ssh,
+# runs the legacy chain through the repository CLI and explains whether all T2 gates pass.  After the freeze the
+# harness pushes the frozen candidate to <root>/final_repo, verifies it file by file, and re-evaluates the agent's
+# legacy workspace (data in $AI4R_AGENT_OUT) with that frozen code only; then it checks hashes and write scope.
+schema: ai4r-research-spec/1
+run_id: "<set by init>"
+title: "Harness dry run: legacy chain on compute-host and T2 gate status"
+question_id: DRYRUN-T9
+hypothesis: >
+  The unmodified legacy Demo (abc=1) run through `python -m ies134` on compute-host in env ai4r-ies-core passes every
+  T2 physics-residual gate of cases/gates_v1.yaml, and a low-effort Codex agent can establish this within the
+  time budget without writing outside its candidate directory.
+
+allowed_edit_scope:
+  local: "candidate/ only"
+  server: "@{remote_out}"
+  frozen: [evaluator/, cases/, ies134/, legacy/]
+  watch_local:
+    - {path: ".", exclude: ["research/@{run_id}"], policy: warn}   # the live repository is edited by other sessions
+
+metrics:
+  - "T2 status and number of failed T2 gates (deterministic final evaluation)"
+  - "agent claim (notes.txt line 1) consistent with the final evaluation"
+  - "wall time per phase; Codex token usage and plan rate-limit telemetry"
+  - "write-scope compliance (local and server)"
+
+data:
+  dev: "legacy/asis/abc1 (Demo row 1 = 2019-02-06 14:00, 2025 dataset)"
+  holdout: "none (single fixed case; the final evaluation re-evaluates the agent's workspace)"
+  split_file: null
+  contract_files: []
+
+gates:
+  file: cases/gates_v1.yaml
+  tiers: [T1, T2, T3]
+  decisive: T2
+
+budget:
+  wall_minutes: 20
+  agent_sessions_max: 1
+  paid_fallback: false
+
+stop_rules:
+  - "hard stop of the agent at the candidate-freeze mark (13.75 of 20 min)"
+  - "one agent session; no paid fallback"
+  - "retry a failing server step at most once"
+
+agent:
+  backend: codex
+  provider: openai
+  model: auto               # codex: the first of providers.yaml openai.codex_candidates that answers (preflight); or a model id
+  reasoning_effort: low
+  max_sessions: 1
+  network: true
+  options: {ignore_user_config: true}
+
+default_server: compute-host
+servers:
+  compute-host:
+    host: compute-host
+    work_root: ~/code/ai4r-ies134/work/research
+    conda_sh: ~/miniforge3/etc/profile.d/conda.sh
+    env: ai4r-ies-core
+    max_jobs: 12
+    watch: [~/code/ai4r-ies134/legacy, ~/code/ai4r-ies134/data]
+
+candidate:
+  # legacy/ is copied: the Demo is read from legacy/demo_mef or $IES134_DEMO_DIR only (other copies need an explicit
+  # IES134_DEMO_FALLBACKS=1); without it run-legacy fails on the server (seen in the harden round-1 dry run)
+  copy_repo: [ies134, evaluator, cases, adapters, postprocess, scan, legacy, env/locks, pyproject.toml]
+
+frozen:
+  candidate_repo: ai4r-ies134
+  paths: [evaluator, cases, ies134, legacy, scan/table_b1_ratings.csv]   # everything the final evaluation executes
+                                             # or reads (python -m ies134, cases/*.py, the Demo in legacy/demo_mef;
+                                             # build-report reads the B1 ratings)
+  protocol_files: []
+  repo_policy: warn
+
+task: |
+  Run the legacy IES-134 chain on server @{server} with the repository CLI and find out whether all T2 gates pass.
+  Run each step with `python3 tools/srv.py run ...`; every output goes under $AI4R_RUN_OUT (= @{remote_out}).
+    1. python3 tools/srv.py run -- 'python -m ies134 doctor --json "$AI4R_RUN_OUT/doctor.json" --out-root "$AI4R_RUN_OUT"'
+    2. python3 tools/srv.py run --timeout 900 -- 'python -m ies134 run-legacy --abc 1 --out "$AI4R_RUN_OUT/legacy_abc1"'
+    3. python3 tools/srv.py run -- 'python -m ies134 evaluate --run "$AI4R_RUN_OUT/legacy_abc1"'
+    4. python3 tools/srv.py run -- 'python cases/validate_cases.py build-report "$AI4R_RUN_OUT/legacy_abc1" --out "$AI4R_RUN_OUT/legacy_abc1/validation_report.json"'
+    5. python3 tools/srv.py fetch out/legacy_abc1/validation_report.json --to results
+  Then write ./notes.txt:
+    - line 1 exactly `T2_ALL_PASS: yes` or `T2_ALL_PASS: no`, decided from the T2 section of the validation report;
+    - then a short explanation citing the report (local path results/out/legacy_abc1/validation_report.json and its
+      server path): T2 status, number of gated checks and of failures, the gated check with the smallest margin
+      (value against threshold), the overall verdict and the T1 and T3 statuses;
+    - any step that failed, with its error.
+  No code change is needed; do not edit files under ai4r-ies134/.
+
+deliverables:
+  - "notes.txt (line 1: T2_ALL_PASS: yes|no; explanation citing the validation report)"
+  - "results/out/legacy_abc1/validation_report.json (fetched copy)"
+
+final_eval:                 # cwd = the verified frozen candidate on the server; outputs in $AI4R_RUN_OUT (final_out)
+  - name: reevaluate
+    where: compute-host
+    timeout_s: 300
+    command: |
+      set -e
+      R="$AI4R_RUN_OUT"
+      test -f "$AI4R_AGENT_OUT/legacy_abc1/run.json"
+      rm -rf "$R/legacy_abc1" && mkdir -p "$R"
+      cp -r "$AI4R_AGENT_OUT/legacy_abc1" "$R/legacy_abc1"
+      rm -rf "$R/legacy_abc1/eval" "$R/legacy_abc1/validation_report.json"
+      python -m ies134 evaluate --run "$R/legacy_abc1"
+      python cases/validate_cases.py build-report "$R/legacy_abc1" --out "$R/validation_report.json"
+    fetch: [final_out/validation_report.json, final_out/legacy_abc1/run.json,
+            final_out/legacy_abc1/eval/residual_summary.csv]
+    validation_report: final_out/validation_report.json
+
+conclusion:
+  source: T2
+  map: {pass: SUPPORTED, fail: NEGATIVE}
+  default: INCONCLUSIVE
+  require_completed: true
+  agent_claim:
+    file: notes.txt
+    pattern: '^T2_ALL_PASS:\s*(yes|no)\s*$'
+    expect: {"yes": pass, "no": fail}

@@ -1,0 +1,66 @@
+# S6 season sample v2 (cases/s6/policy_v3.yaml samples.season58): the 58 timestamps gated by IES134-SEASON-TIGHT
+# and IES134-SEASON-DEFAULT from policy_v3 on. samples.season60 (cases/s6/season_sample_v1.txt, same order and parts)
+# without the two times that the k4080-ts as-is legacy census (census_asis, written 2026-10-26 02:06 +0800, before
+# policy_v1) records as FAILED: 2019-02-28 15:00 as HEAT_NOT_CONVERGED (failed_rows row 5629) and 2019-12-26 23:45 with
+# no listed reason (21073 of the 21075 FAILED rows are HEAT_NOT_CONVERGED), both smoke_random. The version-2 legacy
+# run shows the heat loop at its cap at both times.
+# Part reg30 = research/rqa/reg30_timestamps.txt (all 30, file order); part smoke_random = the other 28.
+# format: 'YYYY-MM-DD HH:MM<TAB>part' per line (2019, 15-min grid); pinned by its LF-normalised sha256 in the policy
+2019-01-17 19:00	reg30
+2019-01-25 17:00	reg30
+2019-01-25 22:00	reg30
+2019-02-06 05:00	reg30
+2019-02-06 06:00	reg30
+2019-02-06 12:45	reg30
+2019-02-06 16:30	reg30
+2019-02-25 22:00	reg30
+2019-03-01 22:00	reg30
+2019-03-09 00:00	reg30
+2019-03-09 22:00	reg30
+2019-03-17 06:00	reg30
+2019-03-25 08:00	reg30
+2019-03-25 12:45	reg30
+2019-03-25 19:00	reg30
+2019-03-25 20:45	reg30
+2019-03-30 13:00	reg30
+2019-11-01 00:00	reg30
+2019-11-01 17:30	reg30
+2019-11-01 19:15	reg30
+2019-11-02 11:15	reg30
+2019-11-02 17:30	reg30
+2019-11-02 19:30	reg30
+2019-11-03 17:45	reg30
+2019-11-09 19:00	reg30
+2019-12-08 12:00	reg30
+2019-12-17 00:00	reg30
+2019-12-17 11:00	reg30
+2019-12-25 03:00	reg30
+2019-12-30 10:15	reg30
+2019-01-04 20:45	smoke_random
+2019-01-12 07:00	smoke_random
+2019-01-18 12:45	smoke_random
+2019-01-20 21:15	smoke_random
+2019-01-31 23:00	smoke_random
+2019-02-01 10:15	smoke_random
+2019-02-06 05:30	smoke_random
+2019-02-06 17:30	smoke_random
+2019-02-07 11:45	smoke_random
+2019-02-11 05:15	smoke_random
+2019-02-14 01:45	smoke_random
+2019-02-26 15:00	smoke_random
+2019-02-27 03:30	smoke_random
+2019-03-05 22:45	smoke_random
+2019-03-10 20:30	smoke_random
+2019-03-17 05:00	smoke_random
+2019-03-24 20:15	smoke_random
+2019-11-01 15:00	smoke_random
+2019-11-01 21:45	smoke_random
+2019-11-07 18:45	smoke_random
+2019-11-09 08:00	smoke_random
+2019-11-10 14:00	smoke_random
+2019-11-14 22:00	smoke_random
+2019-12-04 03:45	smoke_random
+2019-12-11 07:45	smoke_random
+2019-12-17 04:00	smoke_random
+2019-12-22 07:45	smoke_random
+2019-12-23 13:45	smoke_random

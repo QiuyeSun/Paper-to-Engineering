@@ -1,0 +1,162 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "imported_execution",
+ "execution_id": "import-verify-heat-SYN-A-TESPY",
+ "gate_id": "SYN-A-TESPY",
+ "area": "imported_verify",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "cbe130625398c2dcb936b01f4ef7403d3089bcdeae487b7a5b3d0fab790f3839",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "synthetic/grid_multisource",
+  "file": "cases/benchmarks/synthetic/synthetic_grid_multisource_4x4.json",
+  "data_status": "in_repo",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "heat"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": null,
+ "ended_utc": "2026-10-29T17:49:57Z",
+ "command": "verify_s6a2b/heat v_engine.py + v_tespy.py (ef-ts), v_compare.py out_efts cmp_heat.json (Mac)",
+ "cwd": null,
+ "host": {
+  "alias": "ef-ts",
+  "compare": "Mac (v_compare.py)"
+ },
+ "env": {
+  "tespy_venv_pip_freeze_sha256": "d863693837fb01b6aec69fae68256de486d7fd7f2bb7e388f8d77c04bbd88c27",
+  "tespy_venv_pip_freeze_file": "design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/heat/efts_venv_tespy_freeze.txt"
+ },
+ "repo": {
+  "source": "declared",
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": null,
+  "untracked": null,
+  "untracked_sha256": null,
+  "note": "the verifier's copy of the Mac tree at HEAD 6e61ab2 with the uncommitted xval/ as it stood on 2026-10-29 (the leg verifier's copy excluded xval/); its diff was not recorded"
+ },
+ "codes": {},
+ "run_settings": {},
+ "states": {},
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 1e-09,
+    "rel_floor": 1.0
+   },
+   "metric": 7.993605777301127e-15,
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 8.526512829121202e-14,
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 7.815970093361102e-14,
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "metric": 4.440892098500626e-15,
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "imported outcome with the recomputed metric values",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null,
+  "imported": true,
+  "verifier_recompute": true
+ },
+ "partial_reasons": [
+  "verifier recompute outside the harness (S6a-2b verification, imported by decision D5): the verifier computed the gate's comparison with its own scripts and recorded the metrics; the harness did not check its states, run settings or inputs, so it is never a complete run"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "heat verifier: engine iescore M2 tight with the verifier's own ThermalNet construction on ef-ts; TESPy 0.11.3 with the verifier's own model in a temporary venv on ef-ts (deleted); compared twice on the same outputs (cmp_partial.json then cmp_heat.json), identical metrics",
+ "extra": {
+  "compared_twice": true,
+  "first_comparison": "design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/heat/cmp_partial.json",
+  "first_comparison_sha256": "99a58345402f1efa5b8a157fa30a5db9f878022f3e7ad3d226f7f82335ab2768"
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "imported from evidence: not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.2.0"
+ },
+ "results_root_default": null,
+ "private": false,
+ "run_date": "2026-10-29",
+ "evidence": [
+  "[R] design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/heat/cmp_heat.json (sha256 a952a270b570841b55fec6c3affb6397736f12276c7746c8783bbb96f897e375): the verifier's recomputed metrics and its verdict",
+  "[R] design_claude_2026-10-25/experiments/s6_xval/s6a2b_result.json verifications[heat] (recomputed, defects)"
+ ],
+ "tests": [],
+ "import": {
+  "kind": "verifier_recompute",
+  "caveat": "verifier recompute outside the harness; exploratory; imported from the verifier's output files",
+  "source": {
+   "verifier": "VERIFY:heat",
+   "file": "design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/heat/cmp_heat.json",
+   "sha256": "a952a270b570841b55fec6c3affb6397736f12276c7746c8783bbb96f897e375"
+  },
+  "not_an_xval_execution": true,
+  "imported_by": "xval.imported (xval 1.2.0)"
+ }
+}

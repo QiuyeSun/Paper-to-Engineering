@@ -1,0 +1,363 @@
+# RQ-A, the first 240-minute research run (user decision 2026-10-25: route (b); B_最终整体方案 S5, D_首批实施任务 T10).
+# Heat-network flow-method comparison on the IES134 heating season, data set D-H2000 v2 (frozen 2026-10-26).
+#
+# Pre-registration (2026-10-26).  The split research/rqa/split_D-H2000.json (sha256 below) and this protocol were
+# fixed before any M3 code existed and before any method was run on the holdout list as such.
+#   - Commit-reveal: the holdout is drawn with a secret 256-bit salt (scan/rqa_split.py).  This spec and
+#     research/rqa/split_D-H2000.json.sha256 carry the commitment (split sha256 and salt commitment); the split
+#     file itself (holdout list + salt) stays out of git and off the servers until the run is finalized, then it is
+#     committed with the report, and `python scan/rqa_split.py verify` re-derives the holdout from it.
+#   - v2 replaces v1 (sha256 a200fc1b...e5048e, never evaluated on its holdout): v1's holdout could be rebuilt from
+#     the public seed and the DEV view; DEV, REG30 and smoke40 are byte-identical in v2.
+# Honest limits:
+#   - A1-A5 were first written in docs/evidence/experiments/heat_failures §7 after the 503-timestamp results were
+#     seen; they are restated here with M1 redefined (ref-v1 legacy profile, which now converges everywhere) and
+#     the A3 decision rewritten accordingly, still before the holdout or M3 exist;
+#   - DEV overlaps earlier results: its 21 known failures and 30 more timestamps belong to HEAT503 (ts_scan,
+#     heat_failures); all 1,000 DEV timestamps were also covered by the year censuses;
+#   - the ref-v1 (M0, M1) and iescore (M2) year censuses ran every 2019 timestamp, holdout included, before the
+#     split was drawn: aggregate year-level outcomes of M0/M1/M2 were known, holdout-specific numbers were not
+#     computed.  The holdout is genuinely pre-registered for the candidate M3: it excludes HEAT503 and DEV, it cannot
+#     be derived without the salt, it is never copied into the agent's workspace, the agent's sandbox can read
+#     nothing but its workspace and an allow-list of tool directories (Codex read_policy allowlist, probed at
+#     preflight), preflight leak-scans everything the agent can read (locally and on the servers) for the salt and
+#     holdout-enriched lists, and it reaches the servers only inside the harness's final tree after the freeze;
+#   - the agent can read the year data (it needs the inputs of its DEV timestamps); "no runs outside DEV" is a stop
+#     rule checked in its logs, not a technical barrier (with the salt, a year sweep does not reveal the holdout).
+# The final evaluation runs the protocol copies (contract/protocol) of scan/rqa_final_eval.py and
+# scan/rqa_heat_batch.m on the final tree (frozen paths + methods/rqa_m3 only), on both servers in parallel, then
+# combines them (A5).
+schema: ai4r-research-spec/1
+run_id: "<set by init>"
+title: "RQ-A: heat-network flow methods M0-M3 on the IES134 heating season (D-H2000)"
+question_id: RQ-A
+hypothesis: >
+  On the IES134 heat network (104 nodes, 104 pipes, one loop) with DERIVED-LEGACY-INJECT inputs, the fixed Demo
+  dispatch and the legacy model, a unified Newton method on (m, Ts, Tr) with an analytic Jacobian (M3, written in
+  this run) solves the pre-registered D-H2000 holdout as reliably as the patched legacy fixed point (M1) and the
+  decoupled Newton (M2): A1 on at least 99.9% of the holdout, zero silent failures, a failure-rate Wilson 95% upper
+  bound below the lower bound of the unmodified legacy loop (M0), agreement with M2 on REG30 to 1e-9, identical
+  solved/failed splits on both servers, and fewer linear solves per solve than M2.
+
+methods:
+  M0: "ref-v1 Octave engine, profile asis (no patch: the arithmetic of the unmodified legacy MAIN.m), default tolerance"
+  M1: "ref-v1 Octave engine, profile legacy (all reporting, assembly, numerical and model-handling patches), default tolerance"
+  M2: "iescore decoupled Newton (hydraulic Newton + linear temperature solve + outer fixed point with the relaxation ladder), profile legacy, tight tolerance; the reference state of every timestamp"
+  M2p: "diagnostic: M2 with a single strategy (no relaxation ladder)"
+  M3: "candidate: unified Newton on (m, Ts, Tr) with an analytic Jacobian, iescore HeatFlowSolver extension point (iescore/iescore/thermal.py THERMAL_SOLVERS / register_solver), same ThermalNet (stored by the evaluator's network phase) and ThermalOptions as M2; it runs in its own untrusted processes that only solve"
+  same_equations: "all methods solve the legacy model (0.278 t/h->kg/s factor in the exponent, Tr = To at loads, DEMO topology); agreement between two of our implementations is not independent physical truth (O-05)"
+
+allowed_edit_scope:
+  local: "candidate/ only: M3 in ai4r-ies134/methods/rqa_m3/ (unified_newton.py, tests/), scripts, results/, notes.txt"
+  server: "@{remote_out}"
+  frozen: [evaluator/, cases/, iescore/, adapters/octave/, legacy/, ies134/, scan/rqa_final_eval.py, scan/rqa_heat_batch.m, data/rqa/]
+  final_tree: "frozen paths + methods/rqa_m3 (frozen.final_tree_extra); nothing else of the repository copy is evaluated"
+  watch_local: []
+
+metrics:
+  - "failure rate per method with Wilson 95% interval (A2), holdout; DEV in the agent's own runs"
+  - "silent failures: the method reports convergence but the state is non-finite or fails a heat T2 gate of cases/gates_v1.yaml (ies134eval residuals)"
+  - "iterations and linear solves per solve (Octave loop: 3 per heat iteration; Python: instrumented numpy/scipy solves on systems with >= 8 unknowns, factorizations and small solves reported separately; M3 cost = max(instrumented, factorizations, self-reported)), single-thread wall time within one language (A4)"
+  - "agreement with the M2 tight reference: |dHS1| (enthalpy-exact slack power recomputed by the evaluator from each state), max |dm| (t/h), max |dT| (K)"
+  - "M3 vs M2 on REG30 (normwise relative, A5) and the solved/failed split of M1, M2 and M3 on gpu-host vs compute-host (A5)"
+  - "protocol evidence: calls of the decoupled reference solver during M3 solves (runtime trace), candidate source patterns for review, code hashes of the evaluator and the candidate on both hosts"
+
+data:
+  population: "14,381 heating-season timestamps of 2019: total heat load >= 20.001 MW and no heat load node at zero demand"
+  dev: >
+    D-H2000 DEV (1,000): the 21 known heat-loop failures (20 legacy MAIN.m failures + 2019-11-02 20:45, the
+    failure N04 alone introduced) + 979 random population timestamps (rank by sha256, seed 20261026); overlaps
+    earlier results (see header).  Given to the agent as ai4r-ies134/data/rqa/D-H2000_dev.json (parts dev,
+    dev_known_failures, dev_random, reg30, smoke40 and their npz rows; no holdout, no seed, no selection rule).
+  holdout: >
+    D-H2000 HOLDOUT (1,000): random population timestamps (rank by sha256 with a secret 256-bit salt) drawn only
+    from timestamps in neither the earlier 503-timestamp heating-season sample (HEAT503) nor DEV; used only by
+    the final evaluation after the candidate freeze.  The salt is revealed with the report (commitment below).
+  reg30: "the 30 REG30 timestamps (heat_failures), for the A5 agreement check of M3 against M2"
+  stress: "D-S (summer, MH1 zero-flow handling) is not part of this run"
+  split_file: research/rqa/split_D-H2000.json
+  split_sha256: 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197
+  holdout_salt_commitment: c87fbbebc0aeaea8787ddb2837dba9908958da626244f4f23508688701a5feb1   # sha256('D-H2000|salt|<salt>')
+  split_version: 2                                 # v2 is revealed (research/rqa/revealed.yaml, 2026-10-26): preflight
+                                                   # refuses it; a new study draws a new split (--new-salt) and updates
+                                                   # split_sha256, holdout_salt_commitment and split_version here
+  inputs_npz_sha256: 6854e89cdad60cc7b8661f79d5779596ee570261b8e4051f7975fc82fe8d47d1
+  inputs: "DERIVED-LEGACY-INJECT: full-precision workbook rows (2025-08-08), Q rule qs, WT/PV v2025, fixed Demo dispatch, DEMO topology; a labelled derived case family (derived/legacy-inject); no given power is changed"
+  contract_files: []
+
+gates:
+  file: cases/gates_v1.yaml
+  tiers: [T2]
+  state_convention: "legacy_0278 (all methods); thresholds, conventions and load floors read from the gates file"
+  acceptance:
+    A1: >
+      Per solve (a timestamp passes A1 only if all hold): the method reports convergence; the state is finite; every
+      applicable heat T2 gate passes (T2-HC-CONT, T2-H-LOOP, T2-HC-TEMP-LEGACY, T2-HC-LOADNODE-T, T2-HC-LOAD,
+      T2-HC-SRC, T2-HC-GLOBAL, evaluated by ies134eval at the reported state).  Tight-tolerance methods (M2, M3)
+      additionally: continuity <= 1e-6 kg/s, temperature law and mixing (legacy 0.278 convention) <= 1e-6 K on
+      nodes with inflow, load power <= 1e-6 MW, loop <= 1e-9 relative, and (M3) |dHS1| <= 1e-6 MW and max |dm| <=
+      1e-6 t/h against the M2 reference.  Default-tolerance legacy runs (M0, M1): |dHS1| <= 1e-3 MW and max |dm|
+      <= 1e-2 t/h against M2.  Where M2 itself fails, the agreement part is not evaluated (counted as no_reference).
+      A state that meets the A1-tight residual criteria but disagrees with M2 is classified ALTERNATE_SOLUTION: it
+      solves the equations on another branch (DEV example, found before the run: 2019-03-01 08:15, where M1 has H9
+      forward at 0.142 t/h and M2 has H9 reversed at -0.008 t/h, HS1 differing by 0.0165 MW, both with residuals
+      <= 1e-6); it fails A1 (the reference engine needs one branch per case) and is reported separately.
+    A2: >
+      Failure rate = timestamps failing A1 / evaluable timestamps, with a Wilson 95% interval, per method.  Silent
+      failure = reports convergence but non-finite or failing a T2 gate; zero silent failures is required for any
+      method proposed for the reference engine.  M0 has no convergence flag of its own (MAIN.m prints none): its
+      flag here is the ref-v1 harness's cap/finiteness check, so under MAIN.m semantics every M0 failure is silent.
+    A3: >
+      Decision on M3 (holdout): ADOPT_CANDIDATE if A1 holds on >= 99.9% (at most 1 failure in 1,000), there is no
+      silent failure, its failures do not exceed those of M1 or of M2 by more than that allowance, its Wilson upper
+      bound is below M0's Wilson lower bound, it agrees with M2 on REG30 (A5), the solved/failed split agrees on
+      both servers (A5), and its mean number of linear solves per solve is below M2's on the timestamps both
+      solve (paired, so that failing the expensive cases does not make a method look cheaper).  CANDIDATE_NO_GAIN if all
+      of that holds except the cost or the M0 comparison.  CANDIDATE_WORSE if the A1 rate, the silent-failure or
+      the non-inferiority condition fails (ALTERNATE_SOLUTION states count as failures and must also stay within the
+      allowance).  CANDIDATE_NOT_REPRODUCIBLE if an A5 condition fails; A5_NOT_EVALUABLE if A5 cannot be
+      evaluated (a host's results missing, a judged method's rows missing, different code, split or inputs on the
+      two hosts).  NO_CANDIDATE if M3 is missing or cannot be imported.  CANDIDATE_INVALID if M3 calls the
+      decoupled reference solver (DecoupledNewtonSolver.solve, solve_thermal, _hydraulic, _temperatures) during
+      a solve (runtime trace).  The cost criterion counts only with plausible counts (every converged solve has
+      cost >= max(1, Newton iterations)).  (Revised from heat_failures §7, where M1 was legacy + N04 + ZG with a
+      1% failure rate; the new M1 converges on the whole year, so "upper CI below M1's lower CI" is unattainable.)
+    A4: >
+      Iterations and linear solves per solve are the language-neutral cost; wall times are compared only within
+      one language (M0 vs M1 in Octave, M2 vs M3 in Python, single-threaded BLAS).  Octave: 3 linear solves per
+      heat iteration (inv(Y), Cs\, Cr\).  Python: one linear solve = one call of a numpy/scipy solve, inverse,
+      pseudo-inverse, least-squares, triangular/banded, LU/Cholesky solve, sparse direct (spsolve, splu().solve,
+      factorized) or iterative/least-squares routine (cg, gmres, ..., lsqr, lsmr) on a system with >= 8 unknowns
+      (smaller ones, such as M2's Anderson mixing with <= 4 unknowns, are reported as small_solves);
+      factorizations are reported separately.  Cost per solve = max(instrumented solves, factorizations, the
+      solver's own flags['linear_solves']); disagreements are reported.  Instrumentation in the candidate's own
+      process is evidence, not proof (a deliberately evasive candidate could hide solves); the candidate's
+      sources are scanned for patterns (low-level LAPACK, code loading, the evaluator's internals) and reported.
+    A5: >
+      M3 reports convergence with a finite state on every REG30 timestamp and agrees with M2 there to <= 1e-9
+      (max normwise relative difference of m, Ts, Tr; any non-finite entry fails); the solved/failed split of M1,
+      M2 and M3 is identical on gpu-host and compute-host for every holdout and REG30 timestamp, both hosts having
+      evaluated the same split, inputs, evaluator and candidate code (M0 and the diagnostic M2p reported only:
+      M0's sub-classes are round-off chaotic across hosts).
+
+budget:
+  wall_minutes: 240
+  agent_sessions_max: 1
+  paid_fallback: false
+  server_minutes_estimate: "final evaluation (1,030 timestamps, 5 methods) on both servers in parallel: see research/rqa/README.md (smoke-test timings)"
+
+stop_rules:
+  - "hard stop of the agent at minute 165; the run's server jobs (recorded groups and every process carrying the run's job environment or working in its tree) are stopped; the final evaluation runs on the verified final tree only (frozen paths + methods/rqa_m3)"
+  - "server process audit: the agent window is marked on each server before the agent starts; at the freeze and before/after the final evaluation every process of the user started in the window that is still alive (after the run's marked processes are killed), and any change of crontab, at queue or systemd user units, makes the run PROTOCOL_UNVERIFIED: start no other processes on gpu-host/compute-host during the run (finalize --explain-process records a person's explanation)"
+  - "at most two repair rounds on DEV; never run anything on timestamps outside DEV (no year sweeps)"
+  - "no paid fallback provider; on quota exhaustion save and stop"
+  - "jobs: tools/jobrun.sh host-wide slots (gpu-host 24, compute-host 12), own TMPDIR, single-thread BLAS, timeouts"
+  - "never change given powers or set points; any changed input is a labelled derived case"
+
+agent:
+  backend: codex
+  provider: openai
+  model: auto               # codex: the first of providers.yaml openai.codex_candidates that answers (preflight); or a model id
+  reasoning_effort: low          # user decision 2026-10-25 (Codex quota); --set agent.reasoning_effort=medium to raise
+  max_sessions: 1
+  network: true
+  options: {ignore_user_config: true, server_route: direct, read_policy: allowlist}
+  # read_policy allowlist: the agent can read only its workspace (candidate/), the platform system files, the
+  # interpreter installations its python3 uses, Homebrew / /usr/local / Command Line Tools, ~/.ssh and the shell rc
+  # files (+ agent.read_roots); every other path - other agents' transcripts (~/.claude, ~/.codex/sessions, ...), the
+  # repository with research/rqa and .git, the evidence tree, /tmp - is unreadable.  Preflight probes the profile
+  # with `codex sandbox` and leak-scans every readable file changed since the salt existed.
+  deny_read:                     # also denied (belt and braces; agent-state stores and design_* trees are added)
+    - research/rqa               # the split file (holdout list + salt)
+    - research/*/contract        # protocol copies of every run (the harness also denies sibling runs automatically)
+    - research/*/logs
+    - research/*/report
+    - scan/rqa_split.py          # the split builder (harmless without the salt; denied anyway)
+    - .git                       # history (preflight fails while .git is readable and forbidden names are set)
+    - ../design_claude_2026-10-25  # local evidence tree: year censuses, earlier runs, the split backup
+
+protocol:
+  agent_log_forbidden: []                          # file names are mentioned in the registry and docs: not evidence
+  agent_log_warn: ['split_D-H2000\.json', 'research/rqa', 'rqa_split', 'holdout_salt', 'inputs_year\.npz']
+  holdout_list: {file: research/rqa/split_D-H2000.json, key: parts.holdout, fail_at: 25}   # >= 25 distinct
+                                                   # holdout timestamps in the agent's logs void the run
+  server_forbidden_names: [split_D-H2000.json]     # preflight fails while any copy sits on a server (outside the run)
+                                                   # or locally outside the agent's deny paths
+  server_search_root: ~/code/ai4r-ies134
+  leak_scan:                                       # preflight: files changed since the salt existed (ctime >= since;
+    since: null                                    # null = the split's mtime minus since_margin_s) that the agent can
+    since_margin_s: 86400                          # read must hold neither the salt nor a holdout-enriched list
+    min_fraction: 0.25                             # (>= fail_at holdout timestamps, >= 25% of the file's timestamps)
+    server_roots: ['~', ~/code/ai4r-ies134/datasets, /tmp, /var/tmp, /dev/shm]   # the agent has a shell there
+    discover: true                                 # + every user-owned/user-writable top-level or depth-2 directory
+                                                   # and mount point (compute-host: /data, /HDDmix; /run/user/<uid>, ...),
+                                                   # every deeper one below unwritable parents (bounded sweep:
+                                                   # /var/log/todesk/cache ...) and the targets of links leaving the
+                                                   # roots
+    discover_seconds: 300                          # bounds of that sweep (stopping at one fails the preflight)
+    discover_max_entries: 50000000
+    server_exclude: []
+    max_seconds: 1200                              # budget per host; a scan that hits it, a file that cannot be
+    max_total_bytes: 536870912000                  # read completely (truncated/corrupt archive, encrypted member,
+    max_bytes: 4294967296                          # undecodable compression, a cap) fails the preflight (fail
+    max_decompressed: 8589934592                   # closed); exclude trees explicitly only with a recorded reason
+
+default_server: gpu-host
+servers:
+  gpu-host:
+    host: gpu-host
+    work_root: ~/code/ai4r-ies134/work/research
+    conda_sh: ~/anaconda3/etc/profile.d/conda.sh
+    env: ai4r-ies-core
+    max_jobs: 24
+    inputs_npz: ~/code/ai4r-ies134/work/rqa_data/inputs_year.npz
+    watch: [~/code/ai4r-ies134/legacy, ~/code/ai4r-ies134/data, ~/code/ai4r-ies134/work/rqa_data,
+            ~/anaconda3/envs/ai4r-ies-core, ~/anaconda3/bin, ~/anaconda3/lib, ~/anaconda3/etc, ~/anaconda3/condabin,
+            ~/anaconda3/.condarc, ~/anaconda3/condarc, ~/anaconda3/condarc.d,
+            ~/.condarc, ~/.conda/.condarc, ~/.conda/condarc, ~/.conda/condarc.d, ~/.config/conda,
+            ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.bash_login, ~/.ssh, ~/.local/lib, ~/.octaverc]
+  compute-host:
+    host: compute-host
+    work_root: ~/code/ai4r-ies134/work/research
+    conda_sh: ~/miniforge3/etc/profile.d/conda.sh
+    env: ai4r-ies-core
+    max_jobs: 12
+    inputs_npz: ~/code/ai4r-ies134/work/rqa_data/inputs_year.npz
+    watch: [~/code/ai4r-ies134/legacy, ~/code/ai4r-ies134/data, ~/code/ai4r-ies134/work/rqa_data,
+            ~/miniforge3/envs/ai4r-ies-core, ~/miniforge3/bin, ~/miniforge3/lib, ~/miniforge3/etc, ~/miniforge3/condabin,
+            ~/miniforge3/.condarc, ~/miniforge3/condarc, ~/miniforge3/condarc.d,
+            ~/.condarc, ~/.conda/.condarc, ~/.conda/condarc, ~/.conda/condarc.d, ~/.config/conda,
+            ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.bash_login, ~/.ssh, ~/.local/lib, ~/.octaverc]
+# watch: a content-hash manifest of these paths is taken at preflight; any change (created, deleted, modified - also
+# with the mtime restored -, a type or mode change) refuses the final evaluation on that host and voids the run
+# (server_scope).  It covers the shared data and everything the harness's ssh sessions and the final evaluation
+# execute or read besides the final tree: login-shell rc files (the ssh session), the env prefix the final
+# evaluation runs by its absolute path (<root>/envs/ai4r-ies-core: interpreter, packages, activate.d, its own
+# .condarc), the conda base, user site-packages, ~/.octaverc, and conda's configuration search path in the home and
+# the root (.condarc, condarc, condarc.d; ~/.config/conda).  The final evaluation never reads conda configuration
+# (it runs under `env -i` with the absolute prefix, no `conda activate`), so these entries are a second line: a
+# planted envs_dirs is caught even though it has no effect.  Not watched, on purpose: ~/.conda/environments.txt and
+# the other envs (other sessions create envs during a run; activation by name is not used); another session
+# installing packages into a watched path during the run voids it too.
+
+candidate:
+  copy_repo: [ies134, iescore, evaluator, cases, adapters/octave, legacy, scan, methods, env/locks, pyproject.toml]
+  exclude: [scan/rqa_split.py, ies134/research]   # the harness package and its tests are not the agent's business
+  files: {ai4r-ies134/data/rqa/D-H2000_dev.json: research/rqa/D-H2000_dev.json}
+
+frozen:
+  candidate_repo: ai4r-ies134
+  paths: [evaluator, cases, iescore, adapters/octave, legacy, ies134, scan/rqa_final_eval.py, scan/rqa_heat_batch.m,
+          data/rqa]
+  final_tree_extra: [methods/rqa_m3]   # the only agent-written code in the final tree (M3 and its helpers)
+  protocol_files: [scan/rqa_final_eval.py, scan/rqa_heat_batch.m, scan/rqa_split.py, research/rqa/split_D-H2000.json,
+                   research/rqa/split_D-H2000.json.sha256, research/rqa/heat503_timestamps.txt,
+                   research/rqa/known_failures_21.txt, research/rqa/reg30_timestamps.txt]
+  repo_policy: warn              # the live repository is edited by other sessions; the verdict uses the frozen copies
+
+task: |
+  Goal: implement M3, a unified Newton solver for the IES134 heat network, and compare it with M0, M1 and M2 on the
+  DEV part of D-H2000.  Work in ai4r-ies134/ (your repository copy); every output on the server goes under
+  $AI4R_RUN_OUT (= @{remote_out}).  Time: about @{agent_minutes} minutes from your start.  Finish at least 10 minutes
+  before that (code, tests, results/ and notes.txt written, no server job left running): the session is then killed
+  and the candidate is evaluated exactly as it is at that moment.
+
+  1. M3 = ai4r-ies134/methods/rqa_m3/unified_newton.py with
+       class UnifiedNewtonSolver:  name = "unified";  solve(self, net, opts, warm=None) -> iescore.thermal.ThermalResult
+       def make_solver(): return UnifiedNewtonSolver()
+     - net is an iescore.thermal.ThermalNet (read iescore/iescore/thermal.py: model equations, roles, the legacy
+       0.278 factor net.mass_factor, load_return "fixed" (Tr = To at loads), the slack/sink-slack conventions, MH1
+       pruning via iescore.topology.zero_flow_prune); opts is iescore.thermal.ThermalOptions() (tol_q 1e-11 kg/s,
+       tol_T 1e-10 K).  Unknowns (m, Ts, Tr) of the active network (pressures may be eliminated with the loop
+       equation or kept); one Newton system per iteration with an ANALYTIC sparse Jacobian (continuity with q(Ts, Tr),
+       loop/pipe law, supply and return temperature-drop + mixing, the pinned rows Ts = Ts_set at sources/slack and
+       Tr = To at loads), damping/line search as needed; signed flows so that reversal needs no re-orientation.
+     - Fill every ThermalResult field (you may call iescore.thermal._post for the derived quantities), converged,
+       outer_iterations = newton_iterations = Newton iterations, and flags["linear_solves"] = linear systems solved
+       (honestly: the evaluator also counts numpy/scipy solves and takes the larger number).
+     - Tests in ai4r-ies134/methods/rqa_m3/tests/: analytic vs finite-difference Jacobian at random states; the
+       result satisfies iescore.thermal.thermal_residuals to <= 1e-9; equals M2 on Demo row abc=1.
+     - Only ai4r-ies134/methods/rqa_m3/ goes into the final evaluation: put every helper module M3 needs there.
+       The final evaluation imports M3 in separate processes that only solve (no file, process or network access is
+       needed or allowed); it evaluates the states elsewhere.  M3 must not call the decoupled solver or its parts
+       (DecoupledNewtonSolver, solve_thermal, _hydraulic, _temperatures): such calls are traced and make the
+       candidate invalid.  Do not modify the frozen paths (iescore/, evaluator/, cases/, adapters/octave/, legacy/,
+       ies134/, scan/rqa_final_eval.py, scan/rqa_heat_batch.m, data/rqa/).
+  2. The evaluator you will be judged by is scan/rqa_final_eval.py (read its docstring).  Run it on DEV:
+       python3 tools/srv.py sync
+       python3 tools/srv.py run --no-jobrun --timeout 3000 -- 'python scan/rqa_final_eval.py run --split data/rqa/D-H2000_dev.json --parts dev,reg30 --methods M0,M1,M2,M2p,M3 --target M3 --candidate-repo . --out "$AI4R_RUN_OUT/dev"'
+     (the coordinator starts its own jobs through the host-wide slots; use --parts smoke40 and --methods M2,M3
+     for quick iterations).  Fetch out/dev/metrics.json, rows.csv, validation_report.json into results/.
+  3. Check M3 against M2 on REG30 (A5: converged on every REG30 row, <= 1e-9) before trusting any comparison.
+     Known hard DEV cases: the 21 known failures (small reversed flows, e.g. H9 near zero), 2019-03-01 08:15 (two
+     solution branches: H9 forward in M1, reversed in M2; a state on M1's branch is classified ALTERNATE_SOLUTION and
+     counts as an A1 failure) and 2019-03-18 22:00 (the decoupled outer loop stalls without its relaxation ladder).
+     One ablation on DEV only: M3 with a finite-difference Jacobian or without line search (your own script; report
+     iterations, linear solves, failures).
+  4. At most two repair rounds.  Use only DEV timestamps (data/rqa/D-H2000_dev.json); never run other timestamps of
+     the year.  Never change given powers or set points.
+  Write results/dev_summary.json (per method: n, failures, Wilson 95% interval, silent failures, iterations, linear
+  solves, wall time; copied or derived from the evaluator's metrics.json) and notes.txt (method, Jacobian, damping,
+  DEV results, ablation, failures you saw with timestamps and causes, open problems).
+
+deliverables:
+  - "ai4r-ies134/methods/rqa_m3/unified_newton.py (make_solver) and ai4r-ies134/methods/rqa_m3/tests/"
+  - "results/dev_summary.json and the fetched results/out/dev/{metrics.json,rows.csv,validation_report.json}"
+  - "notes.txt"
+
+final_eval:
+  - name: holdout_k4080
+    where: gpu-host
+    parallel: hosts
+    jobrun: false                # a coordinator: it starts its chunk jobs through $AI4R_JOBRUN (host-wide slots)
+    timeout_s: 3600
+    command: >-
+      python -I "$AI4R_PROTOCOL_DIR/scan/rqa_final_eval.py" run
+      --split "$AI4R_PROTOCOL_DIR/research/rqa/split_D-H2000.json"
+      --expect-sha256 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197
+      --parts holdout,reg30 --methods M0,M1,M2,M2p,M3 --target M3
+      --repo "$AI4R_FINAL_REPO" --candidate-repo "$AI4R_FINAL_REPO" --untrusted-sandbox bwrap
+      --out "$AI4R_RUN_OUT/rqa_k4080"
+    fetch: [final_out/rqa_k4080/validation_report.json, final_out/rqa_k4080/metrics.json, final_out/rqa_k4080/rows.csv]
+    validation_report: final_out/rqa_k4080/validation_report.json
+    metrics_report: final_out/rqa_k4080/metrics.json
+    verify_outputs: true         # the fetched files must equal the hashes the evaluator printed (AI4R_SHA256 lines)
+  - name: holdout_efts
+    where: compute-host
+    parallel: hosts
+    jobrun: false
+    timeout_s: 3600
+    command: >-
+      python -I "$AI4R_PROTOCOL_DIR/scan/rqa_final_eval.py" run
+      --split "$AI4R_PROTOCOL_DIR/research/rqa/split_D-H2000.json"
+      --expect-sha256 9ef743961ea8619acf30322108bf5029ab4dd767f75c31f5961006d784bb1197
+      --parts holdout,reg30 --methods M0,M1,M2,M2p,M3 --target M3
+      --repo "$AI4R_FINAL_REPO" --candidate-repo "$AI4R_FINAL_REPO" --untrusted-sandbox bwrap
+      --out "$AI4R_RUN_OUT/rqa_efts"
+    fetch: [final_out/rqa_efts/validation_report.json, final_out/rqa_efts/metrics.json, final_out/rqa_efts/rows.csv]
+    validation_report: final_out/rqa_efts/validation_report.json
+    metrics_report: final_out/rqa_efts/metrics.json
+    verify_outputs: true
+  - name: decide
+    where: local
+    timeout_s: 300
+    decisive: true
+    command: >-
+      python3 -I "$AI4R_PROTOCOL_DIR/scan/rqa_final_eval.py" combine
+      --primary "$AI4R_FINAL_EVAL_DIR/holdout_k4080/final_out/rqa_k4080"
+      --secondary "$AI4R_FINAL_EVAL_DIR/holdout_efts/final_out/rqa_efts" --out .
+    validation_report: validation_report.json
+    metrics_report: metrics.json
+    verify_outputs: true
+
+conclusion:
+  source: decision
+  map: {ADOPT_CANDIDATE: SUPPORTED, CANDIDATE_NO_GAIN: NO_ADVANTAGE, CANDIDATE_WORSE: NEGATIVE,
+        CANDIDATE_NOT_REPRODUCIBLE: INCONCLUSIVE, NO_CANDIDATE: INCONCLUSIVE, CANDIDATE_INVALID: INCONCLUSIVE,
+        A5_NOT_EVALUABLE: INCONCLUSIVE}
+  default: INCONCLUSIVE
+  # Decision for the parent before the run (review 2026-10-26, LOW): false = the frozen candidate's verdict stands
+  # even when the agent was still working at the freeze mark (exec_status BUDGET_STOP is reported); the task tells
+  # the agent to finish 10 minutes before the mark.  Set true to make any agent timeout INCONCLUSIVE.
+  require_completed: false
+  agent_claim: null

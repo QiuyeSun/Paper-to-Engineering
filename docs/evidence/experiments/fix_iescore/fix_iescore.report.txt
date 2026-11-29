@@ -1,0 +1,293 @@
+iescore round 2: fixes of the independent review (track fix_iescore)
+Date: 2026-10-25/26.
+UPDATE 2026-10-26: the second review's findings are fixed in iescore 0.3.0; see fix_iescore_r2b.report.txt in this
+directory. Its section 3 lists the statements below that no longer hold (dataset identity format, check_result,
+gate-engine loading, slot default, dc_ebm_local first-attempt fields, provenance host).
+
+Code: <ROOT>/ai4r-ies134/iescore/ (package iescore 0.2.0). Not committed; the parent commits.
+Reference data: <ROOT>/ai4r-ies134/cases/reference/iescore_legacy_abc1-4.json (118,608 bytes).
+Report dir: <ROOT>/design_claude_2026-10-25/experiments/fix_iescore/
+  scripts/ (make_reference, validate_legacy, t2_sample, year_census, lowload_gating, slotrun, run_year.sh),
+  legacy_compare/, t2_sample/, year_sweep/.
+Evidence tags: [F] file, [R] our run, [S] inference. Same-implementation caveat: agreement with the legacy Demo or the
+evaluator shows that the same equations are solved, not that they are physically true; the evaluator is only partially
+independent.
+
+0. 中文摘要
+- 独立评审的全部发现均已修复。
+  - 每个结果都显式记录是否用了热/冷松弛阶梯及所在级别，不再从迭代次数推断。
+  - 工况身份改为求解时按内容计算；任何给定功率、设定值、控制、拓扑或数据行与基准不同，即为 derived/<base>+<hash>，
+    export-json 往返也适用。
+  - 带上游来水的定功率热源改为混合节点（注入水温 Ts_set），能量守恒，并加了标志。
+  - 门限与约定从 cases/gates_v1.yaml 读取，按其 1.1.0 的 convention_rules 执行，不再在适配器里写死。
+  - 库内参考数据 119 KB，abc1–4 的默认和紧容差各一份；公开克隆中（保留 legacy/ 时）legacy 回归测试不再跳过。
+  - 其余中、低级问题也已修复：dc_ebm_local 收敛与饱和、提升平衡节点的有功、空门、BLAS 设置、npz 句柄、主机名、
+    case9 来源说明。
+- M3 扩展点接口已写成精确规范（HeatFlowSolver 文档、StateLayout、residual_vector、assemble_result、check_result）。
+  测试中的 dummy 求解器只用 residual_vector 加 scipy root，就复现了解耦解；残差在固定、混合、过路热源和供冷四种
+  变体下都完整。
+- 复跑结果：
+  - legacy abc1–4 与上一轮逐位一致（差值变化 0）。
+  - 分层 200 时刻 × 两档 T2：400/400 通过，最差比值 0.052。
+  - 全年两档在 gpu-host 上 35,040/35,040 收敛。阶梯使用：legacy 8 次（L1 7、L2 1），corrected 14 次（L1 8、L2 6），
+    冷网 0。关掉阶梯的纯 M2 恰在这 8/14 个时刻失败，全是供暖季外循环停滞。
+- 上一轮报告的错误陈述已更正（见 §2），其中包括：阶梯 3/10 → 8/14；T2 96/96 只是样本结果；case9 并非 BSD-3。
+- 上一轮遗留的 compute-hostode/gpu-host-tsode 杂散目录根因已查明：zsh 里 "$h:code/..." 的 ":c" 被当作参数修饰符。
+  本轮我同样误建了一次，已删除；改用 "${h}:" 写法。
+
+1. Findings of the review and what was done
+[medium] F1 Ladder use under-reported, inferred from iteration counts; no switch.
+  - thermal.solve_thermal records ThermalResult.ladder for every result: applicable, enabled, used, level
+    (0 = requested strategy, k = LADDER[k-1], None = every level failed), strategy, n_attempts, outer_iterations_total,
+    and one attempt record per try (level, anderson, relax, converged, outer and Newton iterations, message).
+  - SystemResult.thermal_fallback holds the record per carrier, including first-attempt convergence, iterations and
+    message. Under dc_ebm_local it also counts over all heat solves.
+  - summary.json["thermal_fallback"]; sweep columns h_/c_fallback_{enabled,used,level,strategy}, h_first_converged,
+    h_outer_first, h_outer_total; sweep summary thermal_fallback_census.
+  - Switch: SolveOptions(thermal_fallback=False), CLI --no-thermal-fallback (run and sweep).
+  - Tests: test_iescore_fallback.py. Two synthetic rings fail at level 0 (our own data): one needs level 1, the other
+    level 3. Also tested: ladder off, all levels failed, the system/summary/sweep columns, other solvers (no ladder),
+    and the year states on servers (IESCORE_NPZ).
+[medium] F2 "T2 96/96" generalised; legacy low-load summer states fail T2-HC-GLOBAL.
+  - Cause confirmed [R]: all 18 legacy timestamps with heat load < 0.44 MW (0.30–0.43 MW) fail under the committed
+    1.0.1 gates. The exact-convention balance is 4.38e-4 MW, the 0.278 vs 1/3.6 loss gap. In the legacy convention
+    the same states balance to <= 3.4e-14 MW (t2_sample/lowload_gating.json).
+  - Fix: convention-aware gating read from gates_v1.yaml (F7).
+  - convention_rows recomputes H8/C8 with the evaluator's own library in the 0.278 convention for legacy states
+    (the A-BAL of scan/ref_gate.py) and the gas pipe law in the corrected convention for exact states (A-GAS).
+  - Result: the 200-timestamp sample passes 400/400 (§3.2).
+[medium] F3 Case identity survived changed powers, controls, JSON edits and API edits.
+  - New iescore/identity.py. A per-component sha256 fingerprint covers the electric bus/gen/branch tables and
+    baseMVA, gas nodes/pipes/parameters, heat/cold phi (slack entry ignored), pipes and parameters, every device
+    list (names excluded) and the control. Labels and the model profile are excluded.
+  - The builder stores base_identity and base_fingerprint. case_identity() returns the base identity only if every
+    component matches; otherwise derived/<base>+<12-hex hash of the changed components>, with the list of changes.
+  - Computed in solve_system (res.identity), used by summary.json, result_label, the sweep and compare.
+  - JSON: a stored "identity" is dropped. For legacy/asis/abcK the base fingerprint is rebuilt from the legacy files,
+    and a tampered stored fingerprint is ignored (base_fingerprint_mismatch).
+  - Input rows edited after abc_inputs()/dataset_inputs() are detected by per-row digests.
+  - Dataset base: derived/legacy-inject/<timestamp>/<wtpv>/<q_rule>. A JSON case without a base is
+    unregistered/<name>+<hash>.
+  - Tests: test_iescore_identity.py, 21 tests covering 11 kinds of edit, topology, static tables, three controls,
+    the JSON round trip, tampering and edited rows.
+[medium] F4 Stray compute-hostode/ and gpu-host-tsode/ with legacy copies.
+  - They were gone when this round started.
+  - Root cause found: in zsh, rsync ... "$h:code/..." applies the ":c" parameter modifier to $h, so the target
+    becomes the local path "compute-hostode/...". I recreated them once this round, outside the repository at
+    AI_for_Research/{ef,gpu-host}-tsode, and deleted both at once.
+  - All later syncs use "${h}:code/..." and are verified with an rsync --checksum dry run (0 differing entries).
+  - Other tracks' scripts should brace host variables the same way.
+[medium] F5 Fixed-power source with supply inflow lost energy (-6.6e-3 / -9.0e-3 MW on the ring) without a flag.
+  - A source now heats the return water it takes in to Ts_set and injects it at its node.
+  - Without supply inflow the node is pinned at Ts_set, exactly as before.
+  - With inflow it is a mixing node (win + inj) Ts = sum w fai Ts_up + inj Ts_set, the physically correct
+    distributed-source model; the flag source_with_supply_inflow lists such nodes.
+  - Ring tests (sources at nodes 1, 3 and 4, mix and fixed): global balance |gap| <= 1e-9 MW, and each source
+    delivers its set power.
+  - IES-134 is unaffected: 0 states with source inflow over the year; abc1–4 bitwise unchanged.
+[medium] F6 Legacy regression depended on .mat files outside the repo; untested paths.
+  - cases/reference/iescore_legacy_abc1-4.json (119 KB, JSON) holds Vm, Va, generator P/Q, gas P/f, heat m/Ts/Tr,
+    cold m/Ts/Tr and scalars of the Octave states abc1–4 at default and tight tolerance. It also records provenance
+    (source paths, sha256, Octave 10.3.0 / MATPOWER 8.1, compute-host), terms, and test tolerances with their basis.
+    Every stored value equals its source .mat bitwise [R legacy_compare].
+  - Tests: test_iescore_legacy_reference.py (8 states plus the stopping-error identity plus the in-repo
+    R1_abc1_key_numbers.json).
+  - Newly covered:
+    - MH1 on a derived summer-like state, and the MH1-reduced evaluator workspace (test_iescore_gates,
+      test_iescore_m3_interface);
+    - the ladder;
+    - sweep with 1 and 2 workers, the npz path and slots, on a tiny npz built at test time from the abc rows
+      (test_iescore_sweep_slots);
+    - compare.py, round trip through a written workspace.
+  - No IES-134 workbook rows were vendored: the year data stay out of the repository, and year-data tests run
+    only with IESCORE_NPZ.
+[low] dc_ebm_local: the control loop's convergence is part of converged (flags.converged.control). Saturation is
+  reported as coupling.dc_ebm_local.saturated, HS1_minus_base_MW and flags.control_saturated; a failed heat solve
+  stops the loop. Tested.
+[low] Promoted slack: bus_types' effective ref set is passed to _distribute_q and to the REF Q-limit check.
+  case9 with bus 1 typed PV now gives Pg 71.641 MW (was 72.3) with mismatch 2.5e-12. ElectricResult has new fields
+  ref_buses and promoted_slack. Tested.
+[low] Vacuous gate: an applicable non-info gate without any gated row is NOT_EVALUATED, and the status is then
+  not_evaluable (pass = None). Tested.
+[low] IE4 reworded as a consistency check (§2). year_sweep/analysis.json was regenerated by the script on disk
+  (scripts/year_census.py).
+[low] BLAS threads are set in run_sweep before the pool exists. np.load is always used as a context manager
+  (npz_inputs, sweep); tested by moving the file afterwards.
+[low] The host name is no longer in summary.json (opt-in --record-host / summary(res, record_host=True)).
+[low] MATPOWER notice. The review's premise was inexact: MATPOWER's own LICENSE says its case files are NOT covered
+  by its BSD licence. The data come from public sources (Chow 1982; EPRI 1974). Added
+  iescore/iescore/examples/NOTICE-case9.txt, packaged with the provenance and MATPOWER's licence notice verbatim.
+  The root NOTICE (outside my directories) should point to it.
+[low] gpu-host pkill check: the ref_v1 track's code has no Python multiprocessing [F grep scan/ adapters/]. Its
+  legacy_Y25 census written around 01:00–01:45 +08:00 has 35,040 rows and EXIT=0 in every chunk log [R gpu-host].
+  There is no evidence that anything was hit.
+[info] thermal_residuals is now the complete equation set. It adds 'supply' and 'return' with pins
+  (slack Ts = Ts_set; sink-slack Tr; Tr = To at loads under 'fixed') and mixing (source injection, load outlet water),
+  plus supply_kind/return_kind per node. The old supply_mix/return_mix views are kept. The _hydraulic docstring is
+  fixed.
+
+Additional fixes found in this round:
+- iescore tests renamed to test_iescore_*.py. The basenames test_electric/gas/thermal.py collided with
+  evaluator/tests in a root run.
+- tests/conftest.py replaced by tests/iescore_testkit.py. Any conftest.py in iescore/tests becomes the module
+  'conftest' in a root run and breaks methods/vsi2019/tests, which does `from conftest import all_states`.
+- Legacy directory: $IES134_DEMO_DIR (shared convention), then $AI4R_LEGACY_DIR, then <repo>/legacy/demo_mef;
+  legacy_available() lets callers skip cleanly when legacy/ is removed.
+- find_evaluator prefers an explicit dir, then $AI4R_EVALUATOR, then the repository copy, then an installed copy.
+- iescore.slots.SlotPool implements the host-wide slot convention (flock -n; msvcrt on Windows; N =
+  $AI4R_MAX_JOBS or 3/4 of the CPUs). sweep --use-slots/--slot-wait use it.
+
+2. Corrections to the round-1 report (build_python_engine)
+a. "Fallback ladder ran on 3 (legacy) / 10 (corrected) timestamps, e.g. 2019-12-02 04:00, 2019-03-14 08:45,
+   2019-01-08 00:00" is wrong.
+   - Explicit records [R gpu-host year sweep]: legacy 8 (level 1: 7, level 2: 1); corrected DEMO 14 (level 1: 8,
+     level 2: 6); corrected CFG v2026 14 (8/6). The cold network never needed it.
+   - 2019-01-08 00:00 used the ladder only in the corrected profile.
+   - The old code gives bitwise-identical HS1 and levels on these states, so the old claims were a counting error,
+     not a different solver.
+b. IE1 "2019-03-29 00:15 ... (plain or Anderson) oscillates; the single failure of the first year run" holds only
+   for the legacy profile.
+   - The corrected profile converges there at level 0 in 15 outer iterations.
+   - Plain M2 (Anderson 4, relax 1, no ladder) fails on 8 legacy / 14 corrected timestamps:
+     legacy 2019-01-04 01:45, 01-16 15:00, 03-14 08:45, 03-18 22:00, 03-29 00:15, 11-12 12:30, 12-01 03:45, 12-02 04:00;
+     corrected 2019-01-04 01:45, 01-08 00:00, 03-03 10:30, 03-14 08:45, 03-18 15:45, 03-18 22:00, 11-02 06:30,
+     11-10 14:30, 11-12 12:30, 12-01 03:45, 12-02 04:00, 12-06 22:15, 12-19 05:00, 12-24 15:45.
+   - All are heating-season states stopped by the stall detector (|dq| not halved in 40 iterations; first attempt
+     44–50 iterations). This is the M2 baseline for RQ-A.
+c. "T2: 96/96 PASS" was a sample result, and IE6's "1.35x margin" was a convention mismatch, not a margin.
+   - Under gates 1.0.1 every legacy state with heat load < 0.44 MW (18 over the year) fails T2-HC-GLOBAL.
+   - With gates_v1 1.1.0 and the convention rows: 400/400 pass on 200 stratified timestamps (§3.2).
+d. IE4 "HS1 > 0 in all heating-season timestamps" follows from the classifier itself (heat load >= 20.001 MW = the
+   fixed CCHP + HS2 dispatch, plus positive losses). It is a consistency check, not a system property. The minimum
+   is 1.147 (legacy) / 1.148 MW (corrected). The old analysis.json was stale; it is regenerated.
+e. README "Only abc=k with DEMO topology is legacy/asis/abck; everything else is derived" was false for dc_ebm*
+   controls, JSON edits and API edits. Fixed (F3).
+f. README "a unified Newton only has to drive thermal_residuals to zero" was incomplete: the pinned equations were
+   missing. Now complete and demonstrated (§4).
+g. "case9_electric.json ... (BSD-3-Clause)" is wrong (see the MATPOWER notice item).
+h. "The legacy-reproduction tests ... 2 skipped need the reference workspaces outside the repository": they no
+   longer skip in a clone with legacy/.
+i. Timing: 41 ms mean was on a host at load ~32/32. This round: 34 ms mean, 54 ms p99, 0.55 s max with 24
+   processes on gpu-host. That is a load difference, not a speed-up. The final re-run shared the host with another
+   track and got fewer slots.
+j. "Fixed-power sources hold Ts_set" was presented as general. It conserved energy only without supply inflow
+   (fixed, F5).
+
+3. Re-runs (all with the round-2 code)
+3.1 Legacy abc1–4, profile legacy, DEMO, Demo control, against Octave [R, legacy_compare/validate_legacy.{json,txt}]
+  - Identical to round 1 (largest change of any reported difference: 0). Identity is legacy/asis/abcK and the ladder
+    level is 0 for every state.
+  - Default tolerance (max over abc1–4): heat m 4.0e-3 t/h, cold m 4.0e-3 t/h, gas f 5.9e-3 m3/h, gas P 6.2e-5 kPa,
+    HS1 3.6e-5 MW, generator P 2.0e-5 MW, V 2.3e-9 p.u., theta 8.8e-6 deg. These are the legacy stopping error:
+    iescore - default = tight - default to < 1e-8 t/h.
+  - Tight tolerance: V 1.2e-14 p.u., theta 1.0e-12 deg, generator P/Q 6.5e-12, gas P 5.1e-11 kPa, gas f 5.3e-9 m3/h
+    (G78/G87 1.6e-7, where the legacy tight state's own continuity residual is the same size), heat m 4.8e-10 t/h,
+    Ts 1.2e-11 K, HS1 3.3e-12 MW, CCHP_E 2.7e-12 MW.
+3.2 Evaluator T2, stratified 200-timestamp sample, both profiles [R gpu-host; t2_sample/]
+  - Sample (seed 20261025): all 16 ladder timestamps (either profile), all 18 with heat load < 0.44 MW, all 19
+    surplus states, and 147 stratified by month x {heating, MH1}. Classes: 106 MH1, 75 heating, 19 surplus.
+  - Unmodified evaluator, MH1-reduced workspaces, convention rows, gates_v1 1.1.0 (working tree, gate engine
+    cases/validate_cases.py).
+  - Legacy 200/200 pass, corrected 200/200 pass. No failures, so no cause to report.
+  - The built-in gate engine gives identical checks and status on 400/400.
+  - Worst ratio to threshold: T2-E-GLOBAL 0.052; T2-E-NODAL 0.0099; all thermal gates <= 1.3e-6.
+  - Mean 0.39 s per evaluation (20 workers).
+  - Convention-blind gates 1.0.1 on the 18 low-load legacy states: 18/18 FAIL T2-HC-GLOBAL (cause in F2).
+3.3 Full year, 35,040 timestamps per configuration [R gpu-host, iescore sweep --use-slots, <= 24 processes;
+    year_sweep/*/summary.json, year_sweep/analysis.json]
+  | configuration | converged | heat ladder (L1/L2) | plain M2 |
+  | legacy DEMO v2025 | 35,040 | 8 (7/1) | 35,032 |
+  | corrected DEMO v2025 | 35,040 | 14 (8/6) | 35,026 |
+  | corrected CFG v2026 | 35,040 | 14 (8/6) | - |
+  - Plain-M2 failure sets equal the first-attempt failures of the ladder runs (checked).
+  - Every configuration: MH1 20,640; dispatch-invalid (HS1 < 0) 20,557 = 20,552 MH1 + 5 of the 19 surplus states;
+    heating-season classifier 14,381; 18 low-load states; 0 states with source inflow; every identity is
+    derived/legacy-inject/...
+  - Self-residuals: electric 1.0e-10 p.u., gas balance 8.5e-13 m3/h, heat continuity 3.4e-10 kg/s, mixing 1.3e-12 K.
+  - Profile effect (corrected - legacy): gas P_min +3.4 to +24.0 kPa (mean +8.0), GS1 -0.0062 m3/h.
+  - Solve time: 34 ms mean, 54 ms p99, max 0.55 s (level-2 ladder states).
+  - Final-code re-run of the three ladder configurations with iescore 0.2.0 as delivered (the census run predates
+    the last edits, which touch only identity bookkeeping and an alias): row by row identical in converged, ladder
+    levels, HS1, GS1, DS_P, V_min, P_gas_min, CCHP_E, identity, dispatch_invalid and MH1, over 3 x 35,040 rows
+    (year_sweep/final_rerun/records_comparison.txt).
+3.4 Tests
+  - Local (macOS, Python 3.9.12):
+    - iescore/: 120 passed, 2 skipped (pandapower broken in the local conda; year data not set). With IESCORE_NPZ:
+      120 passed, 1 skipped.
+    - Repository root (python3 -m pytest -q): 504 passed, 37 skipped (final run; the count moves as other tracks
+      add tests).
+  - compute-host (ai4r-ies-core, Python 3.11.17, repository snapshot verified by rsync checksum):
+    - iescore/tests with IESCORE_NPZ: 122 passed, 0 skipped (pandapower and year-data tests included).
+    - Repository root: 522 passed, 12 skipped.
+  - Root failures seen earlier in other tracks' areas (research templates, repo-layout conftest check, ref_v1 data
+    copies) were fixed by those tracks during this round.
+
+4. M3 extension point (precise interface; Codex implements M3 against it)
+- HeatFlowSolver (runtime-checkable Protocol): name: str; solve(net, opts, warm) -> ThermalResult. The full contract
+  is in the class docstring and iescore/README.md "Extension point":
+  - net is read-only and honours phi, mode, mass_factor, load_return and sink_slack_Tr;
+  - opts carries the tolerances;
+  - warm holds full-size m, p, Ts, Tr, possibly with NaN.
+- active_network(net) gives the MH1 masks.
+- StateLayout.of(net): x = [m on active pipes, p on active non-slack nodes, Ts, Tr on active nodes]; n_p + 3 n_a - 1
+  unknowns; pack/unpack.
+- thermal_residuals / residual_vector: continuity (non-slack), law, one supply and one return equation per active
+  node (pins or mixing; supply_kind/return_kind). The system is square; stagnant nodes have no temperature equation.
+- assemble_result(net, m, p, Ts, Tr, node_active, pipe_active, converged=..., solver=...) computes q, slack powers,
+  losses, pipe-end temperatures and flags exactly as the decoupled solver. check_result is the conformance check.
+  no_ladder fills the ladder record.
+- register_solver (unique name; 'decoupled' protected; replace=True), unregister_solver. Selection by
+  SolveOptions(thermal_solver=name). The relaxation ladder applies only to 'decoupled'.
+- Dummy test solver (tests only, never registered by the package): scipy.optimize.root (hybr, finite differences)
+  on residual_vector alone. It reproduces the decoupled solution to < 1e-8 (m, Ts, Tr) and < 1e-9 MW (slack) in four
+  variants: mix; fixed return with 0.278; a source at a pass-through node; cooling. It also runs through
+  SolveOptions on the 3-carrier toy case. This shows that the residual specification is complete.
+- Conformance on IES134 abc=1 (both profiles, heat and cold) and on an MH1 state: check_result ok at 1e-9.
+
+5. Gates: reading and notes for the integration track
+- evaladapter.load_gates(): cases/gates_v1.yaml, or --gates / $AI4R_GATES. If the file or PyYAML is missing, an
+  embedded mirror of the 1.1.0 T2 gates is used and the result says so (gates_source, gates_fallback).
+- State conventions:
+  - profile_conventions['iescore/<profile>'];
+  - a modified profile is matched against model_conventions (t/h factor, Reynolds convention, pressure basis and
+    offset, Altshul); no match gives 'mixed', so convention gates are not evaluable, never passed;
+  - hs1 = nodal, because the workspace HS1_H is the nodal slack power.
+- Convention rows take the evaluator settings from model_conventions and the row tags from the gates'
+  row_convention.tags ('corrected law', 'legacy 0.278 convention').
+- Gate engine: cases/validate_cases.py::apply_t2_gates when importable next to the gates file (the shared reading),
+  else a built-in copy of convention_rules (IESCORE_GATE_ENGINE=builtin forces it). Both agree on 400/400 runs and
+  in test_iescore_gates.
+- On top of either engine, an applicable gate without rows is NOT_EVALUATED.
+- No adaptation is hard-coded any more. With a gates file that lacks the 1.1.0 fields, convention_defaults apply:
+  model_convention any, no row convention, floor 0, which is the 1.0.1 behaviour. Under those defaults a corrected
+  state would fail T2-HC-TEMP-LEGACY and T2-G-LAW (as 1.0.1 prescribes). That is intended: the gates file decides.
+- Notes:
+  - evaladapter.corrected_gas_rows is kept as an alias (gates_v1.yaml cites it).
+  - The root NOTICE should mention iescore/iescore/examples/NOTICE-case9.txt.
+  - methods/vsi2019/tests' `from conftest import ...` stays fragile in root runs.
+
+6. Server activity and clean-up
+- Synced snapshots (rsync -a --checksum, verified by a checksum dry run: 0 differences) into
+  ~/code/ai4r-ies134/work/fix_iescore/{repo,scripts} on compute-host and gpu-host.
+- Every job used its own TMPDIR, OPENBLAS/OMP/MKL_NUM_THREADS=1, an external timeout, and the host-wide slots
+  /tmp/ai4r_slots_$USER (sweeps: iescore --use-slots; others: scripts/slotrun.py).
+- gpu-host runs: 5 year sweeps (24 slots each, about 1 min each), the T2 sample (20 slots, about 1 min), and the
+  final-code re-run of 3 sweeps (only 4 slots free at that time, because another track held 20 slots).
+- compute-host: tests.
+- Clean-up: ~/code/ai4r-ies134/work/fix_iescore was deleted on both servers after the last job (compute-host 32 MB,
+  gpu-host 201 MB, including the records.csv files; summaries and analyses are kept in this report directory). The
+  shared slot files /tmp/ai4r_slots_$USER were left in place. The accidental local copies AI_for_Research/compute-hostode
+  and gpu-host-tsode were deleted, and the local scratch copy of inputs_year.npz was deleted.
+- The previous round's gpu-host work/build_python_engine (95 MB, including the only gpu-host copy of inputs_year.npz)
+  was left untouched. The parent may delete its code copy and records when no longer needed.
+
+7. Not fixed / open
+- Windows is still untested; the code is pure Python, and the slot module has a msvcrt branch.
+- The legacy load-return convention ('fixed') still loses energy at non-leaf loads. That is intended, as it is the
+  equation the Demo solves, and it is flagged.
+- The ladder and stall detector (40 iterations) remain heuristics. RQ-A M3 should beat plain M2 on the 8/14 states
+  listed in §2b.
+- gates_v1.yaml 1.1.0 is a working-tree edit of the integration track. If its field names change, the adapter
+  follows them only through validate_cases.apply_t2_gates; the built-in copy implements the 1.1.0 names
+  (model_convention, row_convention, load_floor_MW).
+- Year-data and pandapower tests run only where the data and pandapower are present (compute-host: all of them ran).

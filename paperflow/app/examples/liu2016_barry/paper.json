@@ -1,0 +1,7 @@
+{
+ "paper_id": "liu2016_barry",
+ "title": "Combined analysis of electricity and heat networks",
+ "citation": "Xuezhi Liu, Jianzhong Wu, Nick Jenkins, Audrius Bagdanavicius. Combined analysis of electricity and heat networks. Applied Energy 162 (2016) 1238-1250. doi:10.1016/j.apenergy.2015.01.102",
+ "licence": "CC BY 4.0 (open-access article). The interface ships no paper text: the paper is uploaded or chosen from a local literature pack; the example inputs are the repository items listed in RELEASE_LICENSING.yaml (s9-pack-liu2016, s9-golden-liu2016-g2, repro-inputs-liu2016-s8-fixture, s6-benchmark-barry-liu2016).",
+ "mineru4_content_list_sha256": "a6d8747c81d8aedcb683ceadae177fea59fb5da684bff98f5a35f9c414a1216e"
+}

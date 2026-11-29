@@ -1,0 +1,68 @@
+[
+ {
+  "id": "blocked_without_blockers",
+  "ops": [
+   [
+    "set",
+    [
+     "blockers"
+    ],
+    []
+   ]
+  ],
+  "expect": "fewer than 1 items"
+ },
+ {
+  "id": "unknown_stage",
+  "ops": [
+   [
+    "set",
+    [
+     "stage"
+    ],
+    "deploy"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_state",
+  "ops": [
+   [
+    "set",
+    [
+     "state"
+    ],
+    "done"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_blocker_kind",
+  "ops": [
+   [
+    "set",
+    [
+     "blockers",
+     0,
+     "kind"
+    ],
+    "coffee"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "missing_usage",
+  "ops": [
+   [
+    "del",
+    [
+     "usage"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'usage'"
+ }
+]

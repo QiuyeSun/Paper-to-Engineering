@@ -1,0 +1,154 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "imported_execution",
+ "execution_id": "import-verify-elec-MP9-A-INDEP",
+ "gate_id": "MP9-A-INDEP",
+ "area": "imported_verify",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "ab76d009e06a8614188e02eae9a430fbeacd1cbb888fa8a5941288e87b41e50f",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "matpower/case9",
+  "file": "iescore/iescore/examples/case9_electric.json",
+  "data_status": "in_repo_elsewhere",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_note": "historical run: the case file of the tree that ran was not recorded"
+ },
+ "run_label": null,
+ "started_utc": null,
+ "ended_utc": "2026-10-29T17:35:26Z",
+ "command": "verify_s6a2b/elec v_core.py run2 + v_andes.py (k4080-ts) + v_compare.py (Mac)",
+ "cwd": null,
+ "host": {
+  "alias": "k4080-ts",
+  "compare": "Mac (v_compare.py)"
+ },
+ "env": {},
+ "repo": {
+  "source": "declared",
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": null,
+  "untracked": null,
+  "untracked_sha256": null,
+  "note": "the verifier's copy of the Mac tree at HEAD 6e61ab2 with the uncommitted xval/ as it stood on 2026-10-29 (the leg verifier's copy excluded xval/); its diff was not recorded"
+ },
+ "codes": {},
+ "run_settings": {},
+ "states": {},
+ "quantities": {
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-10
+   },
+   "metric": 3.9968028886505635e-15,
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 5.595524044110789e-14,
+   "passed": true
+  },
+  "el_slack_P_MW": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 1.5631940186722204e-13,
+   "passed": true
+  },
+  "el_PV_Q_Mvar": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "metric": 2.568611989772762e-12,
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "imported outcome with the recomputed metric values",
+  "evaluated": [
+   "el_Vm_pu",
+   "el_Va_deg",
+   "el_slack_P_MW",
+   "el_PV_Q_Mvar"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null,
+  "imported": true,
+  "verifier_recompute": true
+ },
+ "partial_reasons": [
+  "verifier recompute outside the harness (S6a-2b verification, imported by decision D5): the verifier computed the gate's comparison with its own scripts and recorded the metrics; the harness did not check its states, run settings or inputs, so it is never a complete run"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "elec verifier: engine at ElectricOptions(tol=1e-12), MATPOWER 8.1 runpf in Octave, pandapower 3.5.6 through the verifier's own from_ppc adapter, ANDES 2.0.0 through its own MATPOWER reader (env ai4r-ies-verify-indep on k4080-ts); v_core.py run1 (pandapower adapter error, nothing compared) is not an execution",
+ "extra": {},
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false,
+  "note": "imported from evidence: not run by xval"
+ },
+ "harness": {
+  "xval_version": "1.2.0"
+ },
+ "results_root_default": null,
+ "private": false,
+ "run_date": "2026-10-29",
+ "evidence": [
+  "[R] design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/elec/out/compare.json (sha256 7d574379b3fcc96311d1f0a703a3bc06430b4e9ed3f26c34e74ac5c5dc9fa5c9): the verifier's recomputed metrics and its verdict",
+  "[R] design_claude_2026-10-25/experiments/s6_xval/s6a2b_result.json verifications[elec] (recomputed, defects)"
+ ],
+ "tests": [],
+ "import": {
+  "kind": "verifier_recompute",
+  "caveat": "verifier recompute outside the harness; exploratory; imported from the verifier's output files",
+  "source": {
+   "verifier": "VERIFY:elec",
+   "file": "design_claude_2026-10-25/experiments/s6_xval/verify_s6a2b/elec/out/compare.json",
+   "sha256": "7d574379b3fcc96311d1f0a703a3bc06430b4e9ed3f26c34e74ac5c5dc9fa5c9"
+  },
+  "not_an_xval_execution": true,
+  "imported_by": "xval.imported (xval 1.2.0)"
+ }
+}

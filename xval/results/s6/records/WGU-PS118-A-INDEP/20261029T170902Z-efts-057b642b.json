@@ -1,0 +1,560 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T170902Z-efts-057b642b",
+ "gate_id": "WGU-PS118-A-INDEP",
+ "area": "electric",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "35cc9d61daeb54adff7f27addd5a9da466d47c20bc34b8472f04687d88e44cca",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_public",
+  "text": "code-vs-code, public data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "wgu101/PS118",
+  "file": "cases/benchmarks/wgu101/wgu101_ps118.json",
+  "data_status": "in_repo",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "electric"
+  ],
+  "file_sha256": "f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748",
+  "file_sha256_lf": "f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T17:09:02.422172Z",
+ "ended_utc": "2026-10-29T17:09:03.568797Z",
+ "command": "xval/drivers/elec_run.py --gates all",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/elec",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/elec_andes_worker.py",
+    "sha256": "9b77377a547bdb893bc777204075b91dfe27d38153f8eda964ad17838ebf46e9",
+    "bytes": 11582
+   },
+   {
+    "path": "xval/drivers/elec_run.py",
+    "sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2",
+    "bytes": 2402
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "bytes": 19495
+   },
+   {
+    "path": "xval/drivers/heat_ext_solutil.py",
+    "sha256": "fb15f2a9cc01f0e5c641d5d32cb45abb62d8772b71f54687dc5e440e0fb09d97",
+    "bytes": 15684
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "bytes": 16902
+   },
+   {
+    "path": "xval/drivers/heat_run.py",
+    "sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1",
+    "bytes": 11717
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/elec.py",
+    "sha256": "e2d1bbcdca8c94629241c3fd93bc151d1b2d424e42d67aa43901c81ade68ac14",
+    "bytes": 34245
+   },
+   {
+    "path": "xval/gates/heat.py",
+    "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+    "bytes": 60303
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "57183435d7a67a5cdfe24fe05d82066db5ff67c2b24ed66e80413248f4dc304b",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/elec/.xval_stamp.json",
+  "stamp_sha256": "ff4c8a4294a864e984ef08d8edcf3a7b38187aa1d2ced9537668f81b5ad38ce0",
+  "stamp_created_utc": "2026-10-29T17:08:28.376751Z",
+  "tree_sha256": "f6c3b92e9980f4307f7913d8392fc273c38df4a5e72fdfccd8d9db86dcf9c45a",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  },
+  "andes": {
+   "name": "andes",
+   "version": "2.0.0",
+   "lineage": "independent of MATPOWER (policy lineage)",
+   "python": "/home/ef/miniforge3/envs/ai4r-ies-indep/bin/python",
+   "numpy": "2.4.6",
+   "worker_sha256": "9b77377a547bdb893bc777204075b91dfe27d38153f8eda964ad17838ebf46e9",
+   "env": {
+    "prefix": "/home/ef/miniforge3/envs/ai4r-ies-indep",
+    "name": "ai4r-ies-indep",
+    "pip_freeze_sha256": "5d93cc25a9a328dd4ce0eb0eb62c05e186e6e6455231f9e437c2ab5089e91880",
+    "pip_freeze_lines": 54,
+    "conda_list_explicit_sha256": "854a343a1cf04cc98e2f19bc550a2bee958d2a9d2bdfb59cce15cc7d0532fd6a"
+   }
+  }
+ },
+ "run_settings": {
+  "iescore_electric_tight": {
+   "lineage": "engine",
+   "carrier": "electric",
+   "purpose": null,
+   "values": {
+    "tol": 1e-12,
+    "max_it": 30,
+    "enforce_q_lims": false,
+    "start": "case",
+    "converged": true,
+    "iterations": 4,
+    "achieved_mismatch_pu": 3.8479261560748715e-14,
+    "promoted_slack": false,
+    "ref_buses": [
+     69
+    ],
+    "call": "iescore.electric.solve_power_flow(ElectricNet(shared arrays), ElectricOptions(tol=1e-12))"
+   },
+   "check": {
+    "tol": "ok",
+    "max_it": "ok"
+   }
+  },
+  "independent_nr": {
+   "lineage": "external_independent",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "code": "ANDES PFlow (Newton-Raphson, andes/routines/pflow.py)",
+    "achieved_mismatch_pu": 3.941291737419306e-14,
+    "tol": 1e-12,
+    "max_iter": 50,
+    "iterations": 4,
+    "mismatch_history_pu": [
+     1.2967803425729834,
+     0.024184093775975413,
+     9.538586395407833e-06,
+     1.4992451724538114e-12,
+     3.941291737419306e-14
+    ],
+    "mismatch_definition": "max |f|, |g| of ANDES's DAE at the returned solution, p.u. of the system base (bus P and Q balances, PV/slack set points)",
+    "matpower_F_at_solution_pu": 8.298865715284437e-14,
+    "PQ.pq2z": 0,
+    "PV.pv2pq": 0,
+    "Slack.av2pv": 0,
+    "system_mva": 100.0,
+    "device_Sn": "baseMVA for Line, PV, Slack, Shunt",
+    "pu_coefficients": {
+     "Line": {
+      "z": true,
+      "y": true,
+      "power": true
+     },
+     "PV": {
+      "z": true,
+      "y": true,
+      "power": true
+     },
+     "Slack": {
+      "z": true,
+      "y": true,
+      "power": true
+     },
+     "Shunt": {
+      "z": true,
+      "y": true,
+      "power": true
+     },
+     "PQ": {
+      "z": true,
+      "y": true,
+      "power": true
+     }
+    },
+    "line_regularisation": {
+     "andes_equation": "u/((r+1e-8) + 1j*(x+1e-8))",
+     "eps_r_pu": 1e-08,
+     "eps_x_pu": 1e-08,
+     "compensation": "Line r = r - eps_r, x = x - eps_x, so ANDES's (r + eps) + 1j (x + eps) is the declared r + 1j x",
+     "effective_r_max_abs_err": 0.0,
+     "effective_x_max_abs_err": 0.0
+    },
+    "linesearch": 1,
+    "method": "NR"
+   },
+   "check": {
+    "achieved_mismatch_pu": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 1,
+  "expected_count": 1,
+  "basis": "case file states (cases/benchmarks/wgu101/wgu101_ps118.json)",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "ps118_base"
+  ]
+ },
+ "quantities": {
+  "el_Vm_pu": {
+   "tolerance": {
+    "abs": 1e-10
+   },
+   "tolerance_source": "gate",
+   "n": 118,
+   "nonfinite": 0,
+   "max_abs_diff": 6.661338147750939e-16,
+   "max_ratio_to_bound": 6.661338147750939e-06,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 21,
+    "abs_diff": 6.661338147750939e-16,
+    "bound": 1e-10,
+    "element": "ps118_base:bus22",
+    "engine": 0.9690190769983954,
+    "reference": 0.9690190769983947
+   },
+   "passed": true
+  },
+  "el_Va_deg": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 118,
+   "nonfinite": 0,
+   "max_abs_diff": 7.815970093361102e-14,
+   "max_ratio_to_bound": 7.815970093361102e-06,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 82,
+    "abs_diff": 7.815970093361102e-14,
+    "bound": 1e-08,
+    "element": "ps118_base:bus83",
+    "engine": 28.46394603260479,
+    "reference": 28.463946032604714
+   },
+   "passed": true
+  },
+  "el_slack_P_MW": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 1,
+   "nonfinite": 0,
+   "max_abs_diff": 3.524291969370097e-12,
+   "max_ratio_to_bound": 0.0003524291969370097,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 3.524291969370097e-12,
+    "bound": 1e-08,
+    "element": "ps118_base:gen30@bus69",
+    "engine": 513.8628718887024,
+    "reference": 513.862871888706
+   },
+   "passed": true
+  },
+  "el_PV_Q_Mvar": {
+   "tolerance": {
+    "abs": 1e-08
+   },
+   "tolerance_source": "gate",
+   "n": 53,
+   "nonfinite": 0,
+   "max_abs_diff": 4.121147867408581e-12,
+   "max_ratio_to_bound": 0.0004121147867408581,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 27,
+    "abs_diff": 4.121147867408581e-12,
+    "bound": 1e-08,
+    "element": "ps118_base:gen28@bus65",
+    "engine": 81.51015895303509,
+    "reference": 81.51015895303921
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "el_Vm_pu",
+   "el_Va_deg",
+   "el_slack_P_MW",
+   "el_PV_Q_Mvar"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "mpc_arrays": {
+   "origin": "cases/benchmarks/wgu101/wgu101_ps118.json network.electric bus_matpower / gen_matpower / branch_matpower (sha256 f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748), gen padded with zeros to 21 columns (MATPOWER columns 11-21, unused by a power flow), by xval/gates/elec.py load_ps118 (stdlib); sha256 basis: float64 little-endian C-order bytes of [baseMVA], bus (13 col), gen (21 col), branch (13 col)",
+   "sha256": "1e96aa5f82a968d4d2b4767d0c874faa183e36003c2ab7706026531c2297d89c"
+  },
+  "mpc_bus": {
+   "origin": "bus array of mpc_arrays (13 columns)",
+   "sha256": "bd0cece8cd12e8ece1c46d51729497513779866416ebfe361b5192b3bbbc6524",
+   "n": 1534,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "mpc_gen": {
+   "origin": "gen array of mpc_arrays (21 columns)",
+   "sha256": "f63683fd2b60a4c6d739e46f1801ed0bfdff0651ccbd52622387718c314a1c8d",
+   "n": 1134,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "mpc_branch": {
+   "origin": "branch array of mpc_arrays (13 columns)",
+   "sha256": "a3c25ae5be12f776cccd1e4d59a6eaed0b27f162a98fc44b0a64cb6c7978c00a",
+   "n": 2418,
+   "hash_basis": "float64 little-endian C-order bytes"
+  },
+  "ps118_json": {
+   "origin": "source file of the shared conversion (sha256 f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748)",
+   "path": "cases/benchmarks/wgu101/wgu101_ps118.json",
+   "sha256": "f4deda1beeefd1252c7b41e1ae313310bd6fdc1a0ad2bb126a2efa2940b8b748",
+   "bytes": 61422
+  }
+ },
+ "inputs": [],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "ELEC: WGU-PS118-A-INDEP on the shared MATPOWER arrays of ps118 (xval/gates/elec.py)",
+ "extra": {
+  "case": "ps118",
+  "side": "indep",
+  "n_bus": 118,
+  "n_gen": 54,
+  "n_branch": 186,
+  "mpc_sha256": "1e96aa5f82a968d4d2b4767d0c874faa183e36003c2ab7706026531c2297d89c",
+  "input_checks": {
+   "inputs": {
+    "system_mva": true,
+    "bus_order": true,
+    "bus_v0": true,
+    "bus_a0": true,
+    "line_r": true,
+    "line_x": true,
+    "line_b": true,
+    "line_tap": true,
+    "line_phi": true,
+    "line_u": true,
+    "line_ends": true,
+    "pq_p0_q0": true,
+    "shunt_g_b": true,
+    "slack_v0_p0": true,
+    "pv_v0_p0": true,
+    "pu_coefficients_one": true
+   },
+   "andes_model_counts": {
+    "Bus": 118,
+    "PQ": 99,
+    "PV": 53,
+    "Slack": 1,
+    "Shunt": 14,
+    "Line": 186
+   }
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "elec.compute[WGU-PS118-A-INDEP]",
+  "module": "xval.gates.elec",
+  "file": "xval/gates/elec.py",
+  "sha256": "e2d1bbcdca8c94629241c3fd93bc151d1b2d424e42d67aa43901c81ade68ac14",
+  "main_script": "xval/drivers/elec_run.py",
+  "main_script_sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "57183435d7a67a5cdfe24fe05d82066db5ff67c2b24ed66e80413248f4dc304b",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ }
+}

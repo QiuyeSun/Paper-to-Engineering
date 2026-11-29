@@ -1,0 +1,51 @@
+# Run outputs live on the servers (AI4R_DATA / ~/code/ai4r-ies134/runs), not in git
+runs/
+**/runs_local/
+*.mat
+!cases/reference/*.mat
+*.npz
+!cases/reference/*.npz
+env/offline/
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+# package builds (pip wheel ./iescore, python -m build) and local CI/release-check outputs
+build/
+dist/
+/junit*.xml
+/public_release*.json
+# OS
+.DS_Store
+env/setup_env.log
+# stray copies from a mistyped server rsync target (host:code -> ./<host>ode); never part of the repository
+/compute-hostode/
+/gpu-host-tsode/
+# research harness (moved here from research/.gitignore, release round 3: one ignore file for the repository)
+# per-run scratch: the candidate's repository copy and its temp dir stay out of git (finalize --prune-candidate-copy
+# removes the copy and keeps logs/candidate_repo_manifest.json)
+/research/*/candidate/ai4r-ies134/
+/research/*/candidate/.tmp/
+/research/*/logs/.harness.lock
+/research/*/candidate/.srvq/
+# server scope baselines (content-hash manifests, tens of MB; finalize --prune-candidate-copy removes them and their
+# digests stay in logs/remote_frozen.json)
+/research/*/logs/scope_baseline/
+# the D-H2000 protocol file (holdout list + secret salt): kept out of git until the RQ-A run is finalized
+# (commit-reveal: its sha256 in split_D-H2000.json.sha256 and in the spec is the pre-registered commitment)
+/research/rqa/split_D-H2000.json
+
+# Holdout protocol files (holdout list + secret salt): never tracked while any study that uses them can still run.
+# The commit-reveal step adds them explicitly (git add -f) only after every study on that split is finalized.
+**/split_D-H2000.json
+# private literature pack: copyrighted PDFs and MinerU output never enter git (only paperflow/literature/manifest_public.json)
+/paperflow/literature/**/*.pdf
+/paperflow/literature/**/mineru/
+/paperflow/literature/**/mineru4/
+/paperflow/literature/**/images/
+/paperflow/literature/**/*.zip
+/paperflow/plot/examples/*/pkgs/
+studio/web/config.json
+studio/web/run/

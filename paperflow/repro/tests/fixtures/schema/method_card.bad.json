@@ -1,0 +1,140 @@
+[
+ {
+  "id": "numeric_literal_in_claim",
+  "ops": [
+   [
+    "set",
+    [
+     "claims",
+     0,
+     "value"
+    ],
+    3
+   ]
+  ],
+  "expect": "unexpected property"
+ },
+ {
+  "id": "digits_in_claim_statement",
+  "ops": [
+   [
+    "set",
+    [
+     "claims",
+     0,
+     "statement"
+    ],
+    "needs 14 iterations"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "missing_anchor",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "anchors"
+    ],
+    []
+   ]
+  ],
+  "expect": "fewer than 1 items"
+ },
+ {
+  "id": "rule_param_without_anchor",
+  "ops": [
+   [
+    "del",
+    [
+     "components",
+     0,
+     "rule_params",
+     "theta",
+     "anchor"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'anchor'"
+ },
+ {
+  "id": "unknown_component_kind",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "kind"
+    ],
+    "solver"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_rule_family",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "rule_family"
+    ],
+    "halley"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "quote_too_long",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     0,
+     "anchors",
+     0,
+     "quote"
+    ],
+    "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   ]
+  ],
+  "expect": "longer than 160"
+ },
+ {
+  "id": "results_field",
+  "ops": [
+   [
+    "set",
+    [
+     "results"
+    ],
+    {
+     "iterations": 14
+    }
+   ]
+  ],
+  "expect": "unexpected property"
+ },
+ {
+  "id": "order_claim_without_order_ref",
+  "ops": [
+   [
+    "set",
+    [
+     "claims",
+     0,
+     "kind"
+    ],
+    "order_at_least"
+   ]
+  ],
+  "expect": "missing required property 'order_ref'"
+ }
+]

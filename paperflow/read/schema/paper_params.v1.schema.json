@@ -1,0 +1,756 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "AI4R paper parameter table, version 1",
+ "description": "Step 1 of the AI4R paper pipeline (read a paper -> parameter table with provenance). One file per paper. Every parameter is a `param` object: value, unit, status (extracted | derived | candidate | missing) and its source in the paper (kind, PDF page, locator, verbatim quote). Values the paper does not give are `missing` with `where_to_find`; values guessed from other documents or typical practice are `candidate` and are never presented as extracted. The deterministic validator (paperflow/read/validate.py) adds rules a JSON schema cannot express: every quote must occur in the MinerU text, every extracted number must occur in its quote, a value from an element-table row must equal its cell (source_table.columns), units come from units.v1.json, derived values carry an expression on printed numbers, figure values are candidates, table row counts must match, every present network accounts for its element families.",
+ "type": "object",
+ "required": [
+  "schema",
+  "paper",
+  "networks",
+  "coupling_devices",
+  "operating_points",
+  "solver",
+  "missing"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "ai4r-paper-params/v1"
+  },
+  "paper": {
+   "$ref": "#/$defs/paper"
+  },
+  "extraction": {
+   "$ref": "#/$defs/extraction"
+  },
+  "case": {
+   "$ref": "#/$defs/case"
+  },
+  "networks": {
+   "description": "One block per carrier. A carrier the paper does not model has present=false and no tables.",
+   "type": "object",
+   "required": [
+    "electric",
+    "gas",
+    "heat",
+    "cold"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "electric": {
+     "$ref": "#/$defs/network"
+    },
+    "gas": {
+     "$ref": "#/$defs/network"
+    },
+    "heat": {
+     "$ref": "#/$defs/network"
+    },
+    "cold": {
+     "$ref": "#/$defs/network"
+    }
+   }
+  },
+  "coupling_devices": {
+   "description": "Devices that link carriers (CHP, gas turbine, boiler, electric boiler, heat pump, P2G, compressor driven by a motor, absorption/electric chiller, circulation pump, ...).",
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/device"
+   }
+  },
+  "operating_points": {
+   "description": "The states the paper computes (e.g. one power flow at peak heat load; an optimal dispatch; a time series). Element-level inputs stay in the network tables; put here what defines the state (load level, fixed outputs, cost coefficients, time steps).",
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/operating_point"
+   }
+  },
+  "solver": {
+   "$ref": "#/$defs/solver"
+  },
+  "reported_results": {
+   "description": "Numbers the paper reports as results (for the later reproduction check). Optional; same param rules.",
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/reported_result"
+   }
+  },
+  "missing": {
+   "description": "Every parameter needed to rebuild the case that the paper's text does not give, with where it could be found. A param with status missing must also be listed here.",
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/missing_item"
+   }
+  },
+  "conflicts": {
+   "description": "Places where the paper contradicts itself (e.g. text vs table); give both sources and the resolution used.",
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/conflict"
+   }
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "$defs": {
+  "paper": {
+   "type": "object",
+   "required": [
+    "title",
+    "year"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "short_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1
+    },
+    "authors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "year": {
+     "type": [
+      "string",
+      "integer"
+     ]
+    },
+    "venue": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "doi": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_text": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "files": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "sha256": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string"
+       }
+      },
+      "producer": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "extraction": {
+   "description": "Filled by the harness after the run (the agent may leave it out).",
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "task_id": {
+     "type": "string"
+    },
+    "created_utc": {
+     "type": "string"
+    },
+    "agent": {
+     "type": "object"
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "case": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "carriers": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "electric",
+       "gas",
+       "heat",
+       "cold"
+      ]
+     }
+    }
+   }
+  },
+  "network": {
+   "type": "object",
+   "required": [
+    "present"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "present": {
+     "type": "boolean"
+    },
+    "description": {
+     "type": "string"
+    },
+    "global_parameters": {
+     "description": "Network-wide parameters, keyed by a vocabulary name: electric base_power, base_voltage, frequency, slack_bus, line_r_per_length, line_x_per_length, line_b_per_length; gas base_pressure, base_temperature, gas_temperature, gas_constant, compressibility, specific_gravity, calorific_value, density, friction_model, slack_node, source_nodes; heat/cold supply_temperature, return_temperature, ambient_temperature, specific_heat, density, kinematic_viscosity, gravity, friction_model, slack_node, source_nodes.",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    },
+    "tables": {
+     "description": "Element tables keyed by a vocabulary name (the families of the canonical key grammar): electric buses, lines, transformers, loads, generators; gas nodes, pipes, compressors, sources, loads; heat/cold nodes, pipes, sources, loads (plus pumps, storages, shunts when the paper has them).",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/element_table"
+     }
+    }
+   }
+  },
+  "element_table": {
+   "type": "object",
+   "required": [
+    "element_type",
+    "rows"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "element_type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "description": {
+     "type": "string"
+    },
+    "source_table": {
+     "$ref": "#/$defs/table_ref"
+    },
+    "complete": {
+     "type": "boolean",
+     "description": "true when the rows list every element of this type in the case."
+    },
+    "count": {
+     "$ref": "#/$defs/param"
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/row"
+     }
+    }
+   }
+  },
+  "table_ref": {
+   "type": "object",
+   "required": [
+    "locator"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "locator": {
+     "type": "string",
+     "minLength": 1,
+     "description": "e.g. \"Table 4\" (as printed in the paper)"
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "expected_rows": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "columns": {
+     "description": "Which column of the paper table each field of the rows comes from: field name -> the column's header text as printed (e.g. \"Length (m)\") or its 1-based column number; `id` names the id column (default: the first column; null when the table has no id column and the ids are the data-row positions). The validator checks every row field against its cell and the header's unit.",
+     "type": "object",
+     "additionalProperties": {
+      "type": [
+       "string",
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "row": {
+   "type": "object",
+   "required": [
+    "id",
+    "fields"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": [
+      "string",
+      "integer"
+     ]
+    },
+    "source": {
+     "$ref": "#/$defs/source",
+     "description": "Inherited by every field of the row that has no source of its own (typically the table row as printed)."
+    },
+    "fields": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "device": {
+   "type": "object",
+   "required": [
+    "id",
+    "type",
+    "parameters"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": [
+      "string",
+      "integer"
+     ]
+    },
+    "type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "description": {
+     "type": "string"
+    },
+    "source": {
+     "$ref": "#/$defs/source"
+    },
+    "connections": {
+     "description": "Where the device connects, keyed bus, heat_node, gas_node, cold_node (values are params: a connection the text does not give is missing).",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    },
+    "parameters": {
+     "description": "Vocabulary: p_electric, heat_output, cold_output, gas_input, heat_to_power_ratio, efficiency, electric_efficiency, thermal_efficiency, cop, p_min, p_max, rated_power, vm_setpoint, va_setpoint, cost_a, cost_b, cost_c, role (electric_slack, heat_slack, gas_slack, cold_slack, pv, pq, non_slack; join two with +).",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    }
+   }
+  },
+  "operating_point": {
+   "type": "object",
+   "required": [
+    "id",
+    "description",
+    "parameters"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "kind": {
+     "enum": [
+      "power_flow",
+      "energy_flow",
+      "optimal_dispatch",
+      "time_series",
+      "contingency",
+      "other"
+     ]
+    },
+    "description": {
+     "type": "string"
+    },
+    "parameters": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    }
+   }
+  },
+  "solver": {
+   "type": "object",
+   "required": [
+    "parameters"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "description": {
+     "type": "string"
+    },
+    "parameters": {
+     "description": "Vocabulary: method, tolerance, max_iterations, initial_guess, damping, convergence_criterion, iterations_reported.",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/param"
+     }
+    }
+   }
+  },
+  "reported_result": {
+   "type": "object",
+   "required": [
+    "id",
+    "quantity",
+    "value"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "quantity": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Vocabulary: iterations, p, q, heat_output, cold_output, mass_flow, flow, supply_temperature, return_temperature, vm, va, pressure, cost, total_cost, incremental_cost, saving, loss, time (others in snake_case)."
+    },
+    "element": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The element the result belongs to: a canonical element reference such as \"electric.bus[3]\", \"heat.pipe[7]\", \"gas.node[2]\", a device id such as \"source2\", or \"system\" for a network-wide value."
+    },
+    "operating_point": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "value": {
+     "$ref": "#/$defs/param"
+    },
+    "method": {
+     "description": "The solution method the result belongs to when the paper compares methods (e.g. \"newton_raphson\").",
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "where": {
+   "type": "object",
+   "required": [
+    "kind",
+    "locator"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "figure",
+      "table",
+      "text",
+      "reference",
+      "thesis",
+      "dataset",
+      "supplementary",
+      "other_paper",
+      "author",
+      "not_available"
+     ]
+    },
+    "locator": {
+     "type": "string",
+     "minLength": 1
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "missing_item": {
+   "type": "object",
+   "required": [
+    "parameter",
+    "status",
+    "where_to_find"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "parameter": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Path of the param in this file (e.g. networks.heat.global_parameters.ambient_temperature) or a short name."
+    },
+    "status": {
+     "enum": [
+      "missing",
+      "candidate"
+     ]
+    },
+    "description": {
+     "type": "string"
+    },
+    "needed_for": {
+     "type": "string"
+    },
+    "where_to_find": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/where"
+     }
+    }
+   }
+  },
+  "conflict": {
+   "type": "object",
+   "required": [
+    "description",
+    "sources"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "parameter": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/source"
+     }
+    },
+    "resolution": {
+     "type": "string"
+    }
+   }
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "kind",
+    "locator"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "table",
+      "text",
+      "equation",
+      "figure",
+      "reference"
+     ]
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1,
+     "description": "PDF page, 1-based (the <!-- page N --> markers of paper/pages.md)"
+    },
+    "locator": {
+     "type": "string",
+     "minLength": 1,
+     "description": "e.g. \"Table 4, row 03\", \"Sec. 6.1.1 (2)\", \"Eq. (29) text\", \"Fig. 10\""
+    },
+    "quote": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "A verbatim, contiguous excerpt of paper/full.md or paper/pages.md that contains the value (required for table/text/equation sources)."
+    },
+    "column": {
+     "description": "For a table source: the column (header text or 1-based number) that holds this value, when the quote is a table row with several values.",
+     "type": [
+      "string",
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "param": {
+   "type": "object",
+   "required": [
+    "value",
+    "unit",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+       ]
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": [
+         "number",
+         "string"
+        ]
+       }
+      }
+     ]
+    },
+    "unit": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "A unit of units.v1.json for numbers (\"1\" if dimensionless); null for text, identifiers and missing values."
+    },
+    "status": {
+     "enum": [
+      "extracted",
+      "derived",
+      "candidate",
+      "missing"
+     ]
+    },
+    "source": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/source"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "expression": {
+     "type": "string",
+     "description": "derived: arithmetic on printed numbers that gives value, e.g. \"1/0.79\" or \"125/1000\" (checked by the validator)."
+    },
+    "derivation": {
+     "type": "string",
+     "description": "derived: how the value follows from printed numbers (unit conversion, OCR fix, ...)."
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "where_to_find": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/where"
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "status": {
+        "const": "missing"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "value": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "status": {
+        "const": "derived"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "derivation"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "status": {
+        "const": "candidate"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "note"
+      ],
+      "properties": {
+       "note": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

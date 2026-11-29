@@ -1,0 +1,2006 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T205633Z-k4080ts-4cdece8e",
+ "gate_id": "IES134-SEASON-DEFAULT",
+ "area": "verify_leg",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "3f68bfba2c957b429e22efb3055803fe188a5bc6dd8b3e2ab0c930f4217e896b",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "B",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": "verifier",
+ "started_utc": "2026-10-29T20:56:33.441115Z",
+ "ended_utc": "2026-10-29T20:56:34.778175Z",
+ "command": "/home/k/code/ai4r-ies134-s6/vleg3_work/vleg_gate.py /home/k/code/ai4r-ies134-s6/vleg3_work/runs /home/k/code/ai4r-ies134-s6/vleg3_work/vleg_subset.txt",
+ "cwd": "/home/k/code/ai4r-ies134-s6/vleg3",
+ "host": {
+  "hostname": "k-System-Product-Name",
+  "alias": "k4080-ts",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 32
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/k/anaconda3/bin/conda",
+  "pip_freeze_sha256": "c2bda1fd176e5cde4b46c9ac8482824f644ac047f801f293f838a300d13a7349",
+  "pip_freeze_lines": 53,
+  "pip_freeze_command": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python -m pip freeze",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/k/anaconda3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "commit_short": "645279f",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/k/code/ai4r-ies134-s6/vleg3/.xval_stamp.json",
+  "stamp_sha256": "2a936cfed878d47c438443c07279a4b89db76c8d5100c815465684a136b0c4c4",
+  "stamp_created_utc": "2026-10-29T20:54:22.753829Z",
+  "tree_sha256": "e37d6399f705f39ba82fa5111b1f260e2dde29722ce9b8a80f1fb5f5ecf03e15",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_default": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_q": 1e-11,
+    "tol_T": 1e-10,
+    "tol_hyd_mass": 1e-12,
+    "converged": {
+     "2019-02-06 05:00:heat": true,
+     "2019-03-25 19:00:heat": true,
+     "2019-03-30 13:00:heat": true,
+     "2019-11-01 19:15:heat": true,
+     "2019-11-02 17:30:heat": true,
+     "2019-11-03 17:45:heat": true,
+     "2019-03-25 20:45:heat": true,
+     "2019-12-17 00:00:heat": true,
+     "2019-12-30 10:15:heat": true,
+     "2019-01-17 19:00:heat": true,
+     "2019-02-11 05:15:heat": true,
+     "2019-02-07 11:45:heat": true,
+     "2019-03-10 20:30:heat": true,
+     "2019-11-07 18:45:heat": true,
+     "2019-11-01 15:00:heat": true,
+     "2019-12-11 07:45:heat": true,
+     "2019-01-31 23:00:heat": true
+    }
+   },
+   "check": {
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "tol_hyd_mass": "ok"
+   },
+   "converged_check": "ok"
+  }
+ },
+ "states": {
+  "declared_count": 17,
+  "expected_count": 58,
+  "basis": "samples.season58 (cases/s6/season_sample_v2.txt, count 58)",
+  "verified": false,
+  "missing": [
+   "2019-01-25 17:00",
+   "2019-01-25 22:00",
+   "2019-02-06 06:00",
+   "2019-02-06 12:45",
+   "2019-02-06 16:30",
+   "2019-02-25 22:00",
+   "2019-03-01 22:00",
+   "2019-03-09 00:00",
+   "2019-03-09 22:00",
+   "2019-03-17 06:00",
+   "2019-03-25 08:00",
+   "2019-03-25 12:45",
+   "2019-11-01 00:00",
+   "2019-11-01 17:30",
+   "2019-11-02 11:15",
+   "2019-11-02 19:30",
+   "2019-11-09 19:00",
+   "2019-12-08 12:00",
+   "2019-12-17 11:00",
+   "2019-12-25 03:00",
+   "2019-01-04 20:45",
+   "2019-01-12 07:00",
+   "2019-01-18 12:45",
+   "2019-01-20 21:15",
+   "2019-02-01 10:15",
+   "2019-02-06 05:30",
+   "2019-02-06 17:30",
+   "2019-02-14 01:45",
+   "2019-02-26 15:00",
+   "2019-02-27 03:30",
+   "2019-03-05 22:45",
+   "2019-03-17 05:00",
+   "2019-03-24 20:15",
+   "2019-11-01 21:45",
+   "2019-11-09 08:00",
+   "2019-11-10 14:00",
+   "2019-11-14 22:00",
+   "2019-12-04 03:45",
+   "2019-12-17 04:00",
+   "2019-12-22 07:45",
+   "2019-12-23 13:45"
+  ],
+  "outside_registration": []
+ },
+ "quantities": {
+  "heat_m_t_h": {
+   "tolerance": {
+    "abs": 0.01
+   },
+   "tolerance_source": "gate",
+   "n": 1768,
+   "nonfinite": 0,
+   "max_abs_diff": 0.004963013928294124,
+   "max_ratio_to_bound": 0.49630139282941244,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 215,
+    "abs_diff": 0.004963013928294124,
+    "bound": 0.01,
+    "element": "2019-03-30 13:00:H8"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 1768,
+   "nonfinite": 0,
+   "max_abs_diff": 1.5114527514015208e-05,
+   "max_ratio_to_bound": 15.114527514015208,
+   "n_outside_bound": 4,
+   "worst": {
+    "index": 196,
+    "abs_diff": 1.5114527514015208e-05,
+    "bound": 1e-06,
+    "element": "2019-03-25 19:00:N120"
+   },
+   "passed": false
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 1768,
+   "nonfinite": 0,
+   "max_abs_diff": 3.711663651984054e-06,
+   "max_ratio_to_bound": 3.711663651984054,
+   "n_outside_bound": 2,
+   "worst": {
+    "index": 115,
+    "abs_diff": 3.711663651984054e-06,
+    "bound": 1e-06,
+    "element": "2019-03-25 19:00:N59"
+   },
+   "passed": false
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": false,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_t_h",
+   "heat_Ts_K",
+   "heat_Tr_K"
+  ],
+  "decides": false
+ },
+ "outcome": "fail",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "declared partial: independent verifier recompute, S6a-2c",
+  "41 of 58 registered states not covered"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "injected_rows": {
+   "origin": "inputs_year.npz (sha256 6854e89c...) rows of the verifier subset read by vleg_prepare.py's own reader (WT25/PV25, Q = P * Qd/Pd of the Demo's static mpc.bus 52..109), keys P,Q,H,G,C,WT,PV per time in subset order, checked bitwise equal to iescore.ies134.npz_inputs(v2025, qs); the same rows were written into row 1 of the legacy scratch Demo copies",
+   "sha256": "58a4ccc0a4cbad5c6bc60dc0eabf9f2a0c7a4756d7ff23029334e664b9464084",
+   "n": 4114,
+   "hash_basis": "float64 little-endian C-order bytes"
+  }
+ },
+ "inputs": [
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190206T0500/own_rows.npz",
+   "sha256": "fdc6f9b171a2e15eb141de8ada1f4260280f84222c0817327ed625d68bcc261c",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190206T0500/vleg_ws.mat",
+   "sha256": "a9d493b6102c9141c6dd255971d141d3571158ea3ce1822dd28aa9714b88b668",
+   "bytes": 2820
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190206T0500/vleg_exit.txt",
+   "sha256": "fc352062988e8ad4c0e7f7ba31ec3ac7ac2fc9197d40eb8a5a4a19ee66ea8cb6",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T1900/own_rows.npz",
+   "sha256": "902246f832a96717955b0603db4f8070121bf35c99eca4a56788a58a57e5b19c",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T1900/vleg_ws.mat",
+   "sha256": "9949ee94f500013c4c769b1fd9da49dd3e5163aa2d7024461159f8f742894dea",
+   "bytes": 2840
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T1900/vleg_exit.txt",
+   "sha256": "d78e0d852007017dad94012e3d5b4dd47ded5ed423c6787179bb1c10a4e9e1a0",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190330T1300/own_rows.npz",
+   "sha256": "9dbdaa1581977c649fc92a7e9d2c2f0f40e6ad2309a2e9df56d0b20ff5e933f1",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190330T1300/vleg_ws.mat",
+   "sha256": "f6e4a9e035600ba0723f4b0f0e535615761199886c95af6bf49400caebf5e5e2",
+   "bytes": 2859
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190330T1300/vleg_exit.txt",
+   "sha256": "2b7dad49213781cf45b2a4663e99fc99c2414b6aa3abcd274a8ce941e9f91cdc",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1915/own_rows.npz",
+   "sha256": "d86e6c2aae0db52cd9baf06e4742741a7ea71b2581064c4397e80459fad113dc",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1915/vleg_ws.mat",
+   "sha256": "cedbee92e0f62fce5f6019c59c1daea49cebd81eac1b77319c68ab33002ff850",
+   "bytes": 2856
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1915/vleg_exit.txt",
+   "sha256": "b0cb2bc11029f86d8ab78a43c19fd2eaae10cef5a12babfd0c8233a04ee4e4ab",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191102T1730/own_rows.npz",
+   "sha256": "31cc9718ab32ee5f496bb30c353c0479e62727842e36bf49b32f65c5b725b663",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191102T1730/vleg_ws.mat",
+   "sha256": "26afdac8c7d4a1bd0530009390e0d6a7e92f9b54c70e690cf244c3b47a60bc4b",
+   "bytes": 2855
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191102T1730/vleg_exit.txt",
+   "sha256": "af155d315f11def919a482c5f8b595de6282223a6de4e73938626f04c5d4cd87",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191103T1745/own_rows.npz",
+   "sha256": "ff36a80eeba469350d05ca2032d04cfeac258a11089f4c0cadfcb3d45346575b",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191103T1745/vleg_ws.mat",
+   "sha256": "defb3a7d61ee654aeabb66a04af2692b5ced9f4d30d94e7e8c794b2f78816113",
+   "bytes": 2849
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191103T1745/vleg_exit.txt",
+   "sha256": "49f47932cc33c0005dcc2c0e5413ff1a6c56612919680ed1ae3fa4ee21f26736",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T2045/own_rows.npz",
+   "sha256": "658ac1dc0474278f21f8d9afb3bf5ec6f2caecf4770875ca015aac9f9aeda886",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T2045/vleg_ws.mat",
+   "sha256": "1fde8221741a6c3bdc2bba5631eba7fbf9c48c4864d6d4632baad56378a972d2",
+   "bytes": 2855
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T2045/vleg_exit.txt",
+   "sha256": "6abd3a82cff21dc342ae8047b0ba9140aa89067f289bec030726c4872f74c84a",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191217T0000/own_rows.npz",
+   "sha256": "97494bde097e831b635046229a8398cda99ac0e642aa8d67a22266d8c171d077",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191217T0000/vleg_ws.mat",
+   "sha256": "e2e4bc7294abac0cc4aa1e77d549f0d09add04eddbf3123f36f26522cec38ecc",
+   "bytes": 2826
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191217T0000/vleg_exit.txt",
+   "sha256": "2e2c00bbb1b2153c8a4994a1ab0336ab9e81a14685f1858c6f156228072b26aa",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191230T1015/own_rows.npz",
+   "sha256": "481da74e5438f1e61bd30fde3dfa34fa1422b496b106326d390031e071e2138b",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191230T1015/vleg_ws.mat",
+   "sha256": "0e5210f70caa14c2fdd611b0c8be1ffeacbfd96c1a58996ac6f12f4bd2a9152b",
+   "bytes": 2822
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191230T1015/vleg_exit.txt",
+   "sha256": "be24a39a2da2d35c27b776fac8d565770e4a1dc7ea0ee806ad4c88b1b8e694ea",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190117T1900/own_rows.npz",
+   "sha256": "392faffc68bf26d0ffc0d54e1111bac43954f094f69feee9f5d4f540a2e59663",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190117T1900/vleg_ws.mat",
+   "sha256": "f7dfcd5efbac5738677d3348cbf91939189b4a2c029730485e126de55f4d0854",
+   "bytes": 2835
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190117T1900/vleg_exit.txt",
+   "sha256": "163bba843c5e9162d014caf244997f655eb9af700040ff809be0214be0c71857",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190211T0515/own_rows.npz",
+   "sha256": "181b1a659d90773fb79e064a564125495c30ec26a82515bd7c1ccbbc731136c7",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190211T0515/vleg_ws.mat",
+   "sha256": "9462ff8d7a61aa3e3733e11ae73c8ea80f69dfb19676bdc9f8c7cd28a11a6feb",
+   "bytes": 2822
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190211T0515/vleg_exit.txt",
+   "sha256": "f400de90f562a6270fb37c9d598718627d7ded81001eae53138d0563b84c8fb5",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190207T1145/own_rows.npz",
+   "sha256": "784829da33b184036925184460c4649873eebf32d8acd8fa65c08cd3e85fabc7",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190207T1145/vleg_ws.mat",
+   "sha256": "bb9bef0d4cea746fc48002a645eb463f2b68679e2714e1dee1966eef23dbd696",
+   "bytes": 2831
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190207T1145/vleg_exit.txt",
+   "sha256": "1ce0ce6b98c5808405b04b1f277e642ec152c4c41e112eb6c015c5a53b89c04e",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190310T2030/own_rows.npz",
+   "sha256": "221e25c13ed8b4156a403154abc9c01bdbabb7ac31c83c298cf739008d8b053c",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190310T2030/vleg_ws.mat",
+   "sha256": "02c4e4f58071f167cc9d9cb87aab663c49f1a176e9028d857422e1ea8fc4a33a",
+   "bytes": 2834
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190310T2030/vleg_exit.txt",
+   "sha256": "f7e9ec2e8ab0249404b63aac77e3aa1860b0079868bc207b6fd33b42115d07a8",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191107T1845/own_rows.npz",
+   "sha256": "cb62dc268693f956d6bf57b87db4b2803265342e0f0d6f4c5b814b4c2dc6d909",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191107T1845/vleg_ws.mat",
+   "sha256": "02e0dac1b69330226d2df981fec9663c1218950bc2d28a9ecfb151eab29cf387",
+   "bytes": 2838
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191107T1845/vleg_exit.txt",
+   "sha256": "a7853b559cb6412d651657d1f958d7ca6623f4a09fed70e02c2e713439ff10e6",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1500/own_rows.npz",
+   "sha256": "60ed25e8b71855540045381837a597481a6d64f629a6b27db7bdf24187bd3c6f",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1500/vleg_ws.mat",
+   "sha256": "c23e2f98af531d3b93c831241e3ef19bb3f19b51f89dd4d84695f4148fbb20aa",
+   "bytes": 2854
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1500/vleg_exit.txt",
+   "sha256": "c64c8eea659022e6e9c2198f9fcb91abcf16d8a4cb65b8e6075d8e5705f49f5b",
+   "bytes": 50
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191211T0745/own_rows.npz",
+   "sha256": "4390c1ca4361d02c19b9358a4745e29cc633f462b57ccc8567844bcceb09c868",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191211T0745/vleg_ws.mat",
+   "sha256": "3a31f1c915f2336f98c0ddc14e20f1fa724862b55ba305a277ec37488d91b20c",
+   "bytes": 2824
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191211T0745/vleg_exit.txt",
+   "sha256": "5d6614073d4b47a803638532a0ebe0b40641b97329c41f5b9a90752733e72097",
+   "bytes": 51
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190131T2300/own_rows.npz",
+   "sha256": "b0b051db5ddda1072254ed204ed76765be1aa9e347e038077672e00859995c79",
+   "bytes": 3600
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190131T2300/vleg_ws.mat",
+   "sha256": "49be41581ccc4921c98a72053034e250b7f22ef53809869777bce09392a3640a",
+   "bytes": 2825
+  },
+  {
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190131T2300/vleg_exit.txt",
+   "sha256": "c132e1c88f538a001966c4ea8c933a101ff24448f77ed05d933e99282d27917e",
+   "bytes": 51
+  }
+ ],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "VERIFY-leg S6a-2c: independent recompute of IES134-SEASON-DEFAULT on a stratified subset of season58 on k4080-ts (the formal run was on ef-ts); declared partial and exploratory, never an R3 verdict",
+ "extra": {
+  "verifier": "VERIFY-leg S6a-2c independent recompute (own npz reader, own Demo injection, own Octave driver running the byte-identical MAIN.m, engine via iescore only; no xval/gates or xval/drivers)",
+  "subset": [
+   "2019-02-06 05:00",
+   "2019-03-25 19:00",
+   "2019-03-30 13:00",
+   "2019-11-01 19:15",
+   "2019-11-02 17:30",
+   "2019-11-03 17:45",
+   "2019-03-25 20:45",
+   "2019-12-17 00:00",
+   "2019-12-30 10:15",
+   "2019-01-17 19:00",
+   "2019-02-11 05:15",
+   "2019-02-07 11:45",
+   "2019-03-10 20:30",
+   "2019-11-07 18:45",
+   "2019-11-01 15:00",
+   "2019-12-11 07:45",
+   "2019-01-31 23:00"
+  ],
+  "per_state_metrics": {
+   "2019-02-06 05:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.00469328081307907,
+     "worst": "2019-02-06 05:00:H9",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 3.035154350072844e-10,
+     "worst": "2019-02-06 05:00:N108",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 8.242295734817162e-13,
+     "worst": "2019-02-06 05:00:N14",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-03-25 19:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004688498933994811,
+     "worst": "2019-03-25 19:00:H12",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.5114527514015208e-05,
+     "worst": "2019-03-25 19:00:N120",
+     "n_outside": 2,
+     "outside": [
+      "2019-03-25 19:00:N26",
+      "2019-03-25 19:00:N120"
+     ]
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 3.711663651984054e-06,
+     "worst": "2019-03-25 19:00:N59",
+     "n_outside": 2,
+     "outside": [
+      "2019-03-25 19:00:N60",
+      "2019-03-25 19:00:N59"
+     ]
+    }
+   },
+   "2019-03-30 13:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004963013928294124,
+     "worst": "2019-03-30 13:00:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 3.751665644813329e-11,
+     "worst": "2019-03-30 13:00:N109",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 6.778577699151356e-12,
+     "worst": "2019-03-30 13:00:N5",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-11-01 19:15": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.003184441441447916,
+     "worst": "2019-11-01 19:15:H1",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.54628310156113e-10,
+     "worst": "2019-11-01 19:15:N77",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 1.4267698134062812e-11,
+     "worst": "2019-11-01 19:15:N60",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-11-02 17:30": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004159879058871496,
+     "worst": "2019-11-02 17:30:H13",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 3.7151713456751168e-06,
+     "worst": "2019-11-02 17:30:N76",
+     "n_outside": 2,
+     "outside": [
+      "2019-11-02 17:30:N59",
+      "2019-11-02 17:30:N76"
+     ]
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 6.734357782534062e-08,
+     "worst": "2019-11-02 17:30:N60",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-11-03 17:45": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004934550095870627,
+     "worst": "2019-11-03 17:45:H12",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.194942598203852e-07,
+     "worst": "2019-11-03 17:45:N120",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 2.986317326758581e-08,
+     "worst": "2019-11-03 17:45:N59",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-03-25 20:45": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.0029784036737003916,
+     "worst": "2019-03-25 20:45:H93",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 7.73242447849043e-09,
+     "worst": "2019-03-25 20:45:N120",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 1.6483738818351412e-09,
+     "worst": "2019-03-25 20:45:N59",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-12-17 00:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.003535955258499257,
+     "worst": "2019-12-17 00:00:H70",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 2.1501023184100632e-11,
+     "worst": "2019-12-17 00:00:N108",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 3.979039320256561e-13,
+     "worst": "2019-12-17 00:00:N78",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-12-30 10:15": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.0028205291227072493,
+     "worst": "2019-12-30 10:15:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 4.46931380793103e-11,
+     "worst": "2019-12-30 10:15:N96",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 2.7000623958883807e-12,
+     "worst": "2019-12-30 10:15:N37",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-01-17 19:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.003975287009073014,
+     "worst": "2019-01-17 19:00:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.028865881380625e-11,
+     "worst": "2019-01-17 19:00:N108",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 4.831690603168681e-13,
+     "worst": "2019-01-17 19:00:N80",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-02-11 05:15": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004186701127988357,
+     "worst": "2019-02-11 05:15:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.6058265828178264e-11,
+     "worst": "2019-02-11 05:15:N96",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 8.100187187665142e-13,
+     "worst": "2019-02-11 05:15:N37",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-02-07 11:45": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.002837085564234343,
+     "worst": "2019-02-07 11:45:H9",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 4.2234660213580355e-11,
+     "worst": "2019-02-07 11:45:N96",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 3.0269120543380268e-12,
+     "worst": "2019-02-07 11:45:N5",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-03-10 20:30": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004303918576937349,
+     "worst": "2019-03-10 20:30:H9",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 9.634959496906959e-12,
+     "worst": "2019-03-10 20:30:N79",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 2.1600499167107046e-12,
+     "worst": "2019-03-10 20:30:N30",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-11-07 18:45": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004077804295789633,
+     "worst": "2019-11-07 18:45:H12",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.035971308738226e-11,
+     "worst": "2019-11-07 18:45:N121",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 4.277467269275803e-12,
+     "worst": "2019-11-07 18:45:N59",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-11-01 15:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.0034388630283785915,
+     "worst": "2019-11-01 15:00:H1",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 5.4853899200679734e-12,
+     "worst": "2019-11-01 15:00:N60",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 1.0800249583553523e-12,
+     "worst": "2019-11-01 15:00:N59",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-12-11 07:45": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.004365738467530633,
+     "worst": "2019-12-11 07:45:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 2.7142732506035827e-12,
+     "worst": "2019-12-11 07:45:N112",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 9.237055564881302e-13,
+     "worst": "2019-12-11 07:45:N37",
+     "n_outside": 0,
+     "outside": []
+    }
+   },
+   "2019-01-31 23:00": {
+    "heat_m_t_h": {
+     "max_abs_diff": 0.0038464258815782415,
+     "worst": "2019-01-31 23:00:H8",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Ts_K": {
+     "max_abs_diff": 1.41824330057716e-11,
+     "worst": "2019-01-31 23:00:N108",
+     "n_outside": 0,
+     "outside": []
+    },
+    "heat_Tr_K": {
+     "max_abs_diff": 3.979039320256561e-13,
+     "worst": "2019-01-31 23:00:N122",
+     "n_outside": 0,
+     "outside": []
+    }
+   }
+  },
+  "engine": {
+   "2019-02-06 05:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-03-25 19:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 9,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-03-30 13:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 8,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-11-01 19:15": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 9,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-11-02 17:30": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 10,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-11-03 17:45": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 9,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-03-25 20:45": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 12,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-12-17 00:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 8,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-12-30 10:15": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-01-17 19:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 8,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-02-11 05:15": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-02-07 11:45": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-03-10 20:30": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-11-07 18:45": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 8,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-11-01 15:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 9,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-12-11 07:45": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 7,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   },
+   "2019-01-31 23:00": {
+    "system_converged": true,
+    "heat_converged": true,
+    "heat_outer_iterations": 8,
+    "n_active_nodes": 104,
+    "n_stagnant": 0,
+    "n_nan": 0,
+    "electric_converged": true,
+    "gas_converged": true,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    }
+   }
+  },
+  "legacy": {
+   "2019-02-06 05:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=4",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-03-25 19:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=15",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 20.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-03-30 13:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=5",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-11-01 19:15": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=12",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-11-02 17:30": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=3",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 30.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-11-03 17:45": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=16",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 27.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-03-25 20:45": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=6",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 22.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-12-17 00:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=11",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 21.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-12-30 10:15": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=17",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-01-17 19:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=2",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-02-11 05:15": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=7",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-02-07 11:45": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=8",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 19.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-03-10 20:30": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=10",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 17.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-11-07 18:45": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=9",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 17.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-11-01 15:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=1",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 16.0,
+     "Iter_C": 19.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-12-11 07:45": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=13",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 18.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   },
+   "2019-01-31 23:00": {
+    "exit_line": "EXIT=0 host=k-System-Product-Name tlim=900 slot=14",
+    "exit0": true,
+    "saved": true,
+    "main_error": [
+     "VLEG_MAIN_ERROR 'yyaxis' undefined near line 737, column 1",
+     "VLEG_AT MAIN line 737"
+    ],
+    "main_error_line": 737,
+    "main_error_in_plot_section_only": true,
+    "workspace": true,
+    "loops": {
+     "Iter_H": 19.0,
+     "Iter_C": 18.0
+    },
+    "tolerances": {
+     "Tol_ERROR_H": 0.01,
+     "Tol_ERROR_C": 0.01,
+     "Tol_ERROR_G": 0.001
+    },
+    "default_tolerances": true,
+    "heat_loop_converged": true,
+    "cold_loop_converged": true,
+    "converged": true
+   }
+  },
+  "label_check_vs_own_h_text_parse": {
+   "2019-02-06 05:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-03-25 19:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-03-30 13:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-11-01 19:15": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-11-02 17:30": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-11-03 17:45": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-03-25 20:45": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-12-17 00:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-12-30 10:15": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-01-17 19:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-02-11 05:15": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-02-07 11:45": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-03-10 20:30": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-11-07 18:45": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-11-01 15:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-12-11 07:45": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   },
+   "2019-01-31 23:00": {
+    "nodes_equal_h_text": true,
+    "pipes_equal_h_text": true
+   }
+  },
+  "prepare_report_sha256": "256e23001310e8c8ad95ab0d6de224eb81189479a7f9358735486c312619bb27",
+  "prepare_rows_equal_iescore": {
+   "2019-02-06 05:00": true,
+   "2019-03-25 19:00": true,
+   "2019-03-30 13:00": true,
+   "2019-11-01 19:15": true,
+   "2019-11-02 17:30": true,
+   "2019-11-03 17:45": true,
+   "2019-03-25 20:45": true,
+   "2019-12-17 00:00": true,
+   "2019-12-30 10:15": true,
+   "2019-01-17 19:00": true,
+   "2019-02-11 05:15": true,
+   "2019-02-07 11:45": true,
+   "2019-03-10 20:30": true,
+   "2019-11-07 18:45": true,
+   "2019-11-01 15:00": true,
+   "2019-12-11 07:45": true,
+   "2019-01-31 23:00": true
+  },
+  "solve_options_thermal": {
+   "tol_q": 1e-11,
+   "tol_T": 1e-10,
+   "tol_hyd_mass": 1e-12,
+   "max_outer": 400
+  },
+  "thermal_solver": "decoupled",
+  "thermal_fallback": true
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.3.0",
+  "files_sha256": "b9e736d5deca5db9e7e8cbd3da852cb4200bdc1b184ec6a49bbe7bef25fa52f8",
+  "files": 14
+ },
+ "results_root_default": true,
+ "private": false,
+ "compute": {
+  "qualname": "compute",
+  "module": "__main__",
+  "file": "/home/k/code/ai4r-ies134-s6/vleg3_work/vleg_gate.py",
+  "sha256": "da523ea8c84b2b6f7d87fe2b7aae4fe48793482b073c817ad1cba378f487e7fd",
+  "main_script": "/home/k/code/ai4r-ies134-s6/vleg3_work/vleg_gate.py",
+  "main_script_sha256": "da523ea8c84b2b6f7d87fe2b7aae4fe48793482b073c817ad1cba378f487e7fd"
+ },
+ "repo_after": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "work_logs": [
+  {
+   "name": "vleg_octave.log",
+   "sha256": "b085ff581de0f906471ea718900d44c84bd6aada2873675caff3580898ed1922",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190206T0500/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "67ef8f42099ba243838b3557443905b97852b1ce8514fa54eadcabd7146036a8",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190206T0500/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "a542dc4c1a916dab776db6692a6765a01e3d20942d0ef947d11faf35fad65fe6",
+   "bytes": 18706,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T1900/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "b112f66bf312a84b8461d4a1d962d4f53f22ef31a23e6b08ef9cef39cd5157ab",
+   "bytes": 2814,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T1900/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "177e316ba5e0abd516ea8d09de8086b1b9bbdd18352ef4d060285f2bff1e87f6",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190330T1300/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "c567e539d3201255020e225532670ab5ee3e075497ed94271c9ca148ae97d00b",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190330T1300/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "76e72d31cd5ad66153702e7d65dbe4de7e235e81bfc4f0a0f54ff98ed2b3a437",
+   "bytes": 18706,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1915/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "fae4718af0e8653f2cff9938b400019559062c2dc54d2ccf5d72f9c741f38943",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1915/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "a17208fac9d66bbf9e56b9196cb9ec28c911a717b1906de37bba93255a21aeaa",
+   "bytes": 18706,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191102T1730/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "f644786c2083ebe0e8cfdd36ffa28c8cc8d2802969fd12a0d316f333921399e4",
+   "bytes": 2717,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191102T1730/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "81bde8125bf4a74b419cf34fa7d106d31e07e31b91ca970e6d059fbf764dd200",
+   "bytes": 18706,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191103T1745/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "d01ea868cda3de2bd2bee9f6fe3bb7de4c82b62f6b33194f3b006fb9c275d230",
+   "bytes": 2912,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191103T1745/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "4be72c2ea3a9d6b67611553c7bf74f5ae2d54f994bb213f8ffc5c7b9f4cf31ab",
+   "bytes": 18710,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T2045/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "63109f9ce8fde86f6af962afe63ff60e13b9f37eea9bbc3d57dc01a79dd3b18b",
+   "bytes": 2717,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190325T2045/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "54258322b8ef923dc9b2e01376c86e5f8a39998e8bffed7608f2d690202ed676",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191217T0000/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "c925e28c08780351ea12ced7fa9010c4fe099375a30919617d0662e72fdd070f",
+   "bytes": 2814,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191217T0000/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "ef9d8ab7655e9f14da09ebedbac75ce41d3e517f8cdb4d534e4777154e00eb79",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191230T1015/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "3a0d3a2da52cc9501feb23f912e558400f565648f6d43a870bff2cdae072cb2e",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191230T1015/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "b9bbf9ca0230c0c11af46ac1a7e886b42fbda84e808c1a4117d7dc5e3a608ccd",
+   "bytes": 18710,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190117T1900/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "f0edc454f7b584e320b9538ca8398e564471b8d199be369c55511cfeb6604004",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190117T1900/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "ca4cfa3ea0a9c3366d41dc7fd5e5c2eb0488eeeefbdd5d6a2e43a31afab1125e",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190211T0515/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "3bac4bcb81b5e6ba70ef6314943ed5c2d6387c7440345352c594775167dfe321",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190211T0515/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "75123209a9dc4db40d4e44c232d78cd7709ac41e1808a7371c3c9df6bc0698b4",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190207T1145/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "c2d2fe2033805b877b1986798bdcca90022bf85f95cd3c813f9a87ea46ea1556",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190207T1145/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "1810e33fbf84bfb5e33740889385fb56c75ee1425626d6dcf127c90a334a2909",
+   "bytes": 18710,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190310T2030/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "7f6cfa3e036be73f6ec239a716968c4f2ff4c44af35dba2c6a66c76603ee1646",
+   "bytes": 2724,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190310T2030/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "10e3e9263a24d0b67b4674c95c90f5f5b58925329ae8061e14f8383c3902b548",
+   "bytes": 18706,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191107T1845/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "fa5f33f72f80980ec621585ef59fefb46e59a097def9bdf683943b1fc5890e44",
+   "bytes": 2719,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191107T1845/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "55ee041af1b78b6f354d552d497d1832791db07da0ca420771c76219aaf10d74",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1500/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "ef1f9735ed3178db268bd518763d047531273d7156f1865989e0bbbff2863283",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191101T1500/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "382164b1d4571ed8099dbaea91fc974e2eb3bf011ce0579df703636a2705b995",
+   "bytes": 18710,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191211T0745/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "ffa6a77be133be2b975443751b3d1b25d94b39c2db0a1b318c791420930e8e0d",
+   "bytes": 2717,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20191211T0745/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.log",
+   "sha256": "f4ebaf3dcff8f6f302948eb976cce3166e49ea19d7b010ef8fdb99e0b477802e",
+   "bytes": 18712,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190131T2300/vleg_octave.log",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "vleg_octave.err",
+   "sha256": "a2c9deacae8c985f65b37caa5f9425cf3d0fb3be46a7efdea09d425907e6da00",
+   "bytes": 2716,
+   "path": "/home/k/code/ai4r-ies134-s6/vleg3_work/runs/20190131T2300/vleg_octave.err",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  }
+ ],
+ "run_setting_exception": {
+  "setting": "iescore_M2_default",
+  "reason": "as IES134-LEG-DEFAULT: the plan's default-tolerance agreement checks the engine at its defaults"
+ }
+}

@@ -1,0 +1,118 @@
+[
+ {
+  "schema": "ai4r-s9-outcome/1",
+  "job_id": "toy-e1-tocnr1",
+  "entry": "e1-tocnr1",
+  "component_id": "tocnr1",
+  "mode": "run",
+  "status": "ok",
+  "converged": true,
+  "iterations": 3,
+  "stop_reason": "tol",
+  "extra": {},
+  "error": null,
+  "state": null,
+  "accessed_params": [],
+  "defaulted_params": [],
+  "x0_source": "rule",
+  "x_out": "trace.npz#x_out",
+  "interpreter": {
+   "python": "3.9.12",
+   "numpy": "1.21.5",
+   "scipy": "1.7.3",
+   "platform": "toy",
+   "executable": "python3",
+   "isolated": true
+  },
+  "stdout_tail": "",
+  "wall_s": 0.1,
+  "notes": []
+ },
+ {
+  "schema": "ai4r-s9-counters/1",
+  "job_id": "toy-e1-tocnr1",
+  "totals": {
+   "F": 4,
+   "J": 6,
+   "factorizations": 6,
+   "solves": 6
+  },
+  "per_iteration": "trace.npz#C",
+  "carrier_calls": {}
+ },
+ {
+  "schema": "ai4r-s9-audit/1",
+  "job_id": "toy-e1-tocnr1",
+  "guard": {
+   "installed": true,
+   "blocker": true,
+   "import_guard": true,
+   "audit_hook": true,
+   "tracer": true,
+   "read_roots": [],
+   "write_roots": [],
+   "blocked_modules": [
+    "iescore"
+   ]
+  },
+  "events": [
+   {
+    "event": "open.read",
+    "action": "denied",
+    "phase": "candidate",
+    "detail": "/etc/hosts",
+    "where": "toypf/scheme.py:3"
+   }
+  ],
+  "counts": {
+   "open.read": 1
+  },
+  "truncated": false
+ },
+ {
+  "schema": "ai4r-s9-probe/1",
+  "job_id": "toy-p",
+  "component_id": "pf",
+  "status": "ok",
+  "points": 2,
+  "layout": {
+   "blocks": [
+    {
+     "name": "Va",
+     "size": 1,
+     "unit": "rad",
+     "names": [
+      "electric.Va[2]"
+     ]
+    }
+   ]
+  },
+  "eq_blocks": {
+   "blocks": [
+    {
+     "name": "P",
+     "size": 1,
+     "unit": "pu",
+     "names": [
+      "P[0]"
+     ]
+    }
+   ]
+  },
+  "eq_refs": {
+   "P": "eq1"
+  },
+  "x0": {
+   "flat": "probe.npz#x0__flat"
+  },
+  "errors": [],
+  "interpreter": {
+   "python": "3.9.12",
+   "numpy": "1.21.5",
+   "scipy": "1.7.3",
+   "platform": "toy",
+   "executable": "python3",
+   "isolated": true
+  }
+ }
+]

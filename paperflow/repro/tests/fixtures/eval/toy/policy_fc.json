@@ -1,0 +1,129 @@
+{
+ "schema": "ai4r-s9-policy/1",
+ "paper_id": "toy2026",
+ "policy_version": "1.0.0",
+ "registered_date": "2026-10-29",
+ "status": "registered",
+ "supersedes": null,
+ "disclosure": "toy policy of the evaluator tests (EVAL, WP5)",
+ "pins": {},
+ "states": [
+  {
+   "id": "toy_state",
+   "kind": "original",
+   "case_ref": "case.good.json"
+  }
+ ],
+ "components": {
+  "pf": {
+   "kind": "formulation",
+   "role": "proposed",
+   "rule_family": "newton",
+   "rule_params": {},
+   "jacobian_kind": "exact",
+   "cost_model": {
+    "F": 1,
+    "J": 1,
+    "factorizations": 1,
+    "solves": 1
+   }
+  },
+  "co": {
+   "kind": "coordinator",
+   "role": "proposed",
+   "rule_family": "fixed_point_outer",
+   "rule_params": {}
+  }
+ },
+ "matrix": [
+  {
+   "id": "e1-pf",
+   "state": "toy_state",
+   "component": "pf",
+   "start": "flat",
+   "stop": "tight",
+   "target": "original",
+   "binding": true,
+   "sweep": null
+  },
+  {
+   "id": "e1-co",
+   "state": "toy_state",
+   "component": "co",
+   "start": "case",
+   "stop": "tight",
+   "target": "original",
+   "binding": true,
+   "sweep": null
+  }
+ ],
+ "thresholds": {
+  "F2_rtol": {
+   "value": 1e-09,
+   "unit": "1",
+   "tier": "F",
+   "informed_by_golden": false,
+   "source": "design F2"
+  },
+  "T_electric_MVA": {
+   "value": 1e-08,
+   "unit": "MVA",
+   "tier": "T",
+   "informed_by_golden": true
+  },
+  "T_coupling_MW": {
+   "value": 1e-09,
+   "unit": "MW",
+   "tier": "T",
+   "informed_by_golden": true
+  }
+ },
+ "claims": [],
+ "decision_table": {
+  "order": [
+   "P",
+   "L",
+   "T",
+   "S",
+   "X",
+   "F",
+   "M",
+   "R"
+  ]
+ },
+ "published": [],
+ "sealed": {
+  "source": "none",
+  "sha256": null
+ },
+ "metamorphic": {
+  "plan": [
+   {
+    "id": "M1",
+    "kind": "load_scale",
+    "params": {
+     "delta_range": [
+      0.01,
+      0.05
+     ]
+    },
+    "binding": true
+   }
+  ],
+  "seed_sha256": "d9ce08f38bc82491ee4de285333c57e58bd7d36cfbd170bd56a146d48e80b4d8"
+ },
+ "ies134": {
+  "applicable": true,
+  "states": [
+   "abc1"
+  ],
+  "rules": [
+   {
+    "id": "one_way_chain",
+    "when": "outer passes equal 1",
+    "label": "DEGENERATE"
+   }
+  ]
+ },
+ "redact": false
+}

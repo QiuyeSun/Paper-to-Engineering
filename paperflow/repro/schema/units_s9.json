@@ -1,0 +1,23 @@
+{
+ "schema": "ai4r-s9-units-extension/1",
+ "extends": "ai4r-paper-units/v1",
+ "revision": 1,
+ "description": "Units S9 needs beyond paperflow/read/schema/units.v1.json (read-only for S9). Every S9 unit check (inputs/validate_fills, inputs/case Values, the evaluator's ledger checks) uses units.v1 plus this table through paperflow.repro.schema.s9_units(base). Same format as units.v1: value_in_base = value * factor + offset; a canonical unit or alias here must not exist in units.v1. pipe_resistance: the fixed hydraulic resistance K of a pipe, dp = K m|m| with dp in Pa and m in kg/s (iescore v2 K_Pa_s2_per_kg2; ledger key heat.pipe[i].resistance_coefficient).",
+ "compatible_dims": {},
+ "canonical": {
+  "Pa s2/kg2": {
+   "dim": "pipe_resistance",
+   "factor": 1
+  }
+ },
+ "aliases": {
+  "Pa s^2/kg^2": "Pa s2/kg2",
+  "Pa*s2/kg2": "Pa s2/kg2",
+  "Pa*s^2/kg^2": "Pa s2/kg2",
+  "Pa/(kg/s)2": "Pa s2/kg2",
+  "Pa/(kg/s)^2": "Pa s2/kg2",
+  "Pa s2 kg-2": "Pa s2/kg2",
+  "Pa s^2 kg^-2": "Pa s2/kg2",
+  "K_Pa_s2_per_kg2": "Pa s2/kg2"
+ }
+}

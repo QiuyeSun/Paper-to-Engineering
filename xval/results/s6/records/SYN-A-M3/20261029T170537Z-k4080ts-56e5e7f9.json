@@ -1,0 +1,500 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T170537Z-k4080ts-56e5e7f9",
+ "gate_id": "SYN-A-M3",
+ "area": "heat_syn",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "3f9ae234784a7d47ecb57254506303a9d583fdd103cf246cd1c766fd270e7777",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "synthetic/grid_multisource",
+  "file": "cases/benchmarks/synthetic/synthetic_grid_multisource_4x4.json",
+  "data_status": "in_repo",
+  "public": true,
+  "label": "code_vs_code_public",
+  "carriers": [
+   "heat"
+  ],
+  "file_sha256": "9e920766987233da8dc322ddd381bcddfca0b4175fd4d2ea80ff15e5ce695566",
+  "file_sha256_lf": "9e920766987233da8dc322ddd381bcddfca0b4175fd4d2ea80ff15e5ce695566"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T17:05:37.577918Z",
+ "ended_utc": "2026-10-29T17:05:37.696970Z",
+ "command": "xval/drivers/heat_run.py run SYN-A-TESPY SYN5-A-TESPY SYN-A-M3 SYN5-A-M3",
+ "cwd": "/home/k/code/ai4r-ies134-s6/heat",
+ "host": {
+  "hostname": "k-System-Product-Name",
+  "alias": "k4080-ts",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 32
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/k/anaconda3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": null,
+  "conda_list_explicit_sha256": "1b27b3f882278cb15c6c75dacfa439c54f764d8afe1df40d3a3707258df39fb3",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/k/anaconda3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/k/anaconda3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {}
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/elec_andes_worker.py",
+    "sha256": "5a2275d3f5abf121004710d0446831eee9439ccecac8dac6ea201bcae1c47219",
+    "bytes": 9663
+   },
+   {
+    "path": "xval/drivers/elec_run.py",
+    "sha256": "39058c318e7a59f621ba9f0106edb7f27921028ba9317cfec0c643887b8050b2",
+    "bytes": 2402
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "58afd8b9170a17cc8a2a0d5cc0e60836e17dedf97fed3c3e2e47513795b95fa5",
+    "bytes": 19495
+   },
+   {
+    "path": "xval/drivers/heat_ext_solutil.py",
+    "sha256": "fb15f2a9cc01f0e5c641d5d32cb45abb62d8772b71f54687dc5e440e0fb09d97",
+    "bytes": 15684
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "9c1dc4a2708950bdccc588bc980f3eb6dadf77d028d74f5d98afe6f703d008a0",
+    "bytes": 16902
+   },
+   {
+    "path": "xval/drivers/heat_run.py",
+    "sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1",
+    "bytes": 11717
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/elec.py",
+    "sha256": "2cf94c8c8c4a9aa3f9d12107613e18449cbe35fa98c4b15fb21f43eee423871f",
+    "bytes": 34109
+   },
+   {
+    "path": "xval/gates/heat.py",
+    "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+    "bytes": 60303
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/k/code/ai4r-ies134-s6/heat/.xval_stamp.json",
+  "stamp_sha256": "1cea3f01727493dafc41ca7e4e9d5f46586f0c184a3b1a99907c360553b0ab15",
+  "stamp_created_utc": "2026-10-29T17:04:33.500178Z",
+  "tree_sha256": "786be271f99a6ca08c6afc4bac1c6d956e93d65775531bf9aae15b42b652e85d",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  },
+  "iescore_M3": {
+   "name": "unified",
+   "sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3",
+   "source": "iescore/solvers/rqa_m3_unified.py",
+   "origin": "byte-identical copy of methods/rqa_m3/unified_newton.py (RQ-A M3, rqa_20261026b, ADOPT_CANDIDATE)"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_tight": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_hyd_mass": 1e-15,
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "stall_outer": 400,
+    "other_fields": "ThermalOptions defaults"
+   },
+   "check": {
+    "tol_hyd_mass": "ok",
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "max_outer": "ok",
+    "stall_outer": "ok"
+   }
+  },
+  "iescore_M3": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "unified_newton_sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3",
+    "source": "iescore/solvers/rqa_m3_unified.py",
+    "methods_rqa_m3_unified_newton_sha256": "ad601c16a09fd18e6d1f1a19a8832a578e9da138bb9b96146d75d0f5c3210cf3",
+    "options": "ThermalOptions() defaults (the frozen M3 reads tol_q, tol_T, tol_hyd_law_rel, max_newton, m_init)"
+   },
+   "check": {
+    "unified_newton_sha256": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 1,
+  "expected_count": 1,
+  "basis": "case file states (cases/benchmarks/synthetic/synthetic_grid_multisource_4x4.json)",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "base"
+  ]
+ },
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 1e-09,
+    "rel_floor": 1.0
+   },
+   "tolerance_source": "gate",
+   "n": 24,
+   "nonfinite": 0,
+   "max_abs_diff": 2.708944180085382e-14,
+   "max_ratio_to_bound": 1.559863349598345e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 2,
+    "abs_diff": 1.559863349598345e-14,
+    "bound": 1e-09,
+    "element": "p3",
+    "engine": 0.4392500101973043,
+    "reference": 0.4392500101972887
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 16,
+   "nonfinite": 0,
+   "max_abs_diff": 1.4210854715202004e-14,
+   "max_ratio_to_bound": 1.4210854715202002e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 1.4210854715202004e-14,
+    "bound": 1e-09,
+    "element": "n1",
+    "engine": 85.0,
+    "reference": 84.99999999999999
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 16,
+   "nonfinite": 0,
+   "max_abs_diff": 1.4210854715202004e-14,
+   "max_ratio_to_bound": 1.4210854715202002e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 1.4210854715202004e-14,
+    "bound": 1e-09,
+    "element": "n1",
+    "engine": 44.396178506485306,
+    "reference": 44.39617850648532
+   },
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 1,
+   "nonfinite": 0,
+   "max_abs_diff": 4.884981308350689e-15,
+   "max_ratio_to_bound": 4.884981308350689e-06,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 0,
+    "abs_diff": 4.884981308350689e-15,
+    "bound": 1e-09,
+    "element": "slack n1",
+    "engine": 2.5522218994122654,
+    "reference": 2.5522218994122703
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [
+  {
+   "path": "cases/benchmarks/synthetic/synthetic_grid_multisource_4x4.json",
+   "sha256": "9e920766987233da8dc322ddd381bcddfca0b4175fd4d2ea80ff15e5ce695566",
+   "bytes": 15669
+  }
+ ],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "Engine side: iescore M3 (solver 'unified', iescore_M3); reference side: iescore M2 (iescore_M2_tight) on the generated grid with its own Shifrinson law (friction 'shifrinson', K = (1 + alpha) 8 lambda L / (pi^2 rho D^5), alpha 0.2, roughness 0.5 mm, rho 970), slack node 1 'pin', two fixed-power sources (mixing their injection at Ts with any supply inflow), load_return mix, U = lambda / (pi D), Ta 5, Ts 85, To 45, cp 4186. Same network object for both (deep copy).",
+ "extra": {
+  "M3": {
+   "converged": true,
+   "outer_iterations": 5,
+   "newton_iterations": 5,
+   "message": "",
+   "solver": "unified",
+   "ladder_used": false,
+   "ladder_level": 0,
+   "flags": [
+    "globalization",
+    "jacobian",
+    "line_search_steps",
+    "linear_solves",
+    "pruned_nodes",
+    "pruned_pipes",
+    "restart_attempts",
+    "reversed_pipes",
+    "stagnant_nodes"
+   ],
+   "n_inactive_nodes": 0,
+   "n_inactive_pipes": 0
+  },
+  "M2": {
+   "converged": true,
+   "outer_iterations": 9,
+   "newton_iterations": 20,
+   "message": "",
+   "solver": "decoupled",
+   "ladder_used": false,
+   "ladder_level": 0,
+   "flags": [
+    "pruned_nodes",
+    "pruned_pipes",
+    "reversed_pipes",
+    "stagnant_nodes"
+   ],
+   "n_inactive_nodes": 0,
+   "n_inactive_pipes": 0
+  },
+  "M3_check": {
+   "shapes_ok": true,
+   "continuity": 1.3322676295501878e-15,
+   "law_rel": 7.251974696386148e-15,
+   "supply": 2.842170943040401e-14,
+   "return": 7.105427357601002e-15,
+   "n_flow_stagnant": 0,
+   "inactive_flow_zero": true,
+   "inactive_T_nan": true,
+   "problems": "[]",
+   "ok": true
+  },
+  "M2_check": {
+   "shapes_ok": true,
+   "continuity": 1.9095836023552692e-14,
+   "law_rel": 1.3879377409351465e-16,
+   "supply": 1.4210854715202004e-14,
+   "return": 1.4210854715202004e-14,
+   "n_flow_stagnant": 0,
+   "inactive_flow_zero": true,
+   "inactive_T_nan": true,
+   "problems": "[]",
+   "ok": true
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "compute_SYN_A_M3",
+  "module": "xval.gates.heat",
+  "file": "xval/gates/heat.py",
+  "sha256": "6955312682fffd7492a8711bcef90bbf57fbdd6a4a6435548207cc3b653c6efa",
+  "main_script": "xval/drivers/heat_run.py",
+  "main_script_sha256": "a327f29bb583c91eaecf8b4b287d3e995431098e0275aa11e8be286d3e03a6f1"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "4a91e7ca6cab41b82330368dc21b37dcf952ca7809216f7af676343b8cb972c7",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ }
+}

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "outcome_bad_stop_reason",
+  "doc": 0,
+  "ops": [
+   [
+    "set",
+    [
+     "stop_reason"
+    ],
+    "converged"
+   ]
+  ],
+  "expect": "matches none of anyOf"
+ },
+ {
+  "id": "outcome_bad_status",
+  "doc": 0,
+  "ops": [
+   [
+    "set",
+    [
+     "status"
+    ],
+    "fine"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "counters_negative",
+  "doc": 1,
+  "ops": [
+   [
+    "set",
+    [
+     "totals",
+     "F"
+    ],
+    -1
+   ]
+  ],
+  "expect": "minimum"
+ },
+ {
+  "id": "audit_bad_action",
+  "doc": 2,
+  "ops": [
+   [
+    "set",
+    [
+     "events",
+     0,
+     "action"
+    ],
+    "allowed"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "probe_missing_layout",
+  "doc": 3,
+  "ops": [
+   [
+    "del",
+    [
+     "layout"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'layout'"
+ },
+ {
+  "id": "x0_source_unknown",
+  "doc": 0,
+  "ops": [
+   [
+    "set",
+    [
+     "x0_source"
+    ],
+    "guess"
+   ]
+  ],
+  "expect": "is not one of"
+ },
+ {
+  "id": "defaulted_params_not_strings",
+  "doc": 0,
+  "ops": [
+   [
+    "set",
+    [
+     "defaulted_params"
+    ],
+    [
+     1
+    ]
+   ]
+  ],
+  "expect": "expected string"
+ }
+]

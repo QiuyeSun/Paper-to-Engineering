@@ -1,0 +1,31 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "fix",
+ "execution_id": "20261029T203435Z-ip2021181359-8e8ac3dd",
+ "gate_ids": [
+  "BARRY-A-EL-MATPOWER",
+  "BARRY-A-EL-PANDAPOWER",
+  "BARRY-A-EL-INDEP",
+  "BARRY-C-EL-IPSA"
+ ],
+ "commit": "84317dc",
+ "reason": "S6a-2c D1/D2: electric.py now fills slack Pg and PV/REF Qg at the final iterate when Newton does not converge (the v2 runs compared generator powers that were the inputs), and the harness marks an execution with a non-converged engine setting as partial; under policy_v3 these gates also run at the round-off floor iescore_electric_tight_floor",
+ "recorded_utc": "2026-10-29T20:34:35.907252Z",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "host": {
+  "hostname": "IP-202-118-13-59.neu.edu.cn",
+  "alias": "IP-202-118-13-59.neu.edu.cn",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 8
+ },
+ "head_at_recording": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+ "commit_is_ancestor_of_head": true
+}

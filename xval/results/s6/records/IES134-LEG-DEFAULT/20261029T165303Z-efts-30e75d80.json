@@ -1,0 +1,677 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T165303Z-efts-30e75d80",
+ "gate_id": "IES134-LEG-DEFAULT",
+ "area": "leg_ies134",
+ "policy": {
+  "file": "cases/s6/policy_v2.yaml",
+  "sha256": "0295d6a267527ca077d37eae2ec8a8c5a3dc348e5b4ef1d9ef4392208327490f",
+  "policy_version": "2.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "ec997ee23a8880cc8af70f63cbe10c58e9ace9530f45baf9f4ce66e338474f72",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "B",
+ "kind": "vs_reference_solution",
+ "label": {
+  "key": "same_model_family",
+  "text": "same model family"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/legacy",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "same_model_family",
+  "carriers": [
+   "heat",
+   "gas",
+   "electric"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": null,
+ "started_utc": "2026-10-29T16:53:03.346381Z",
+ "ended_utc": "2026-10-29T16:53:03.547107Z",
+ "command": "xval/drivers/leg_run.py abc",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/leg",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1",
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "commit_short": "6e61ab2",
+  "dirty": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [
+   {
+    "path": "xval/__init__.py",
+    "sha256": "8b6e01cc5c527a625c5c16bdf981c740b4be7d4f956997592ccdabe54753fad2",
+    "bytes": 4856
+   },
+   {
+    "path": "xval/__main__.py",
+    "sha256": "13dcbbb3fe54ebb6451c3483ce42e547e232e1c542ee0403438de12e08b9cbf8",
+    "bytes": 101
+   },
+   {
+    "path": "xval/cli.py",
+    "sha256": "f806ce5f560638b066b56912ed1ed359b021a64f6dbd235d01d8c8be9f9604db",
+    "bytes": 10472
+   },
+   {
+    "path": "xval/disclosed.py",
+    "sha256": "929576bd09363cb457e711b590ad4f30b54d331bda24bbb6810f8dbcbdc07b27",
+    "bytes": 15957
+   },
+   {
+    "path": "xval/drivers/heat_ext_common.py",
+    "sha256": "0b9fb376d0922f3dbc9d0869056819cce5be424ec18732e79f23e65887547fce",
+    "bytes": 16220
+   },
+   {
+    "path": "xval/drivers/heat_ext_tespy.py",
+    "sha256": "73222cc05f755a15c8bee9636282fd3941db1b601630b29c6a9762f6838e4f3f",
+    "bytes": 16456
+   },
+   {
+    "path": "xval/drivers/leg_run.py",
+    "sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a",
+    "bytes": 6232
+   },
+   {
+    "path": "xval/gates/leg.py",
+    "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+    "bytes": 40940
+   },
+   {
+    "path": "xval/harness.py",
+    "sha256": "23679d3ccafb3aa1bc9e40a437a48d5c25a70aa6ac0beb29aa8339cbda172024",
+    "bytes": 46966
+   },
+   {
+    "path": "xval/manifest.py",
+    "sha256": "d17fc7bb0d267d2d231cac614232d8d9a67fb5cb675ee606259289fc21ec11dd",
+    "bytes": 27985
+   },
+   {
+    "path": "xval/policy.py",
+    "sha256": "d0513576b1d936313742fb53ec18e179a72354dd50655d8539710041f451ae1f",
+    "bytes": 5053
+   },
+   {
+    "path": "xval/provenance.py",
+    "sha256": "cca4beeaa29ac7aef0dd506fba688729e7a34689db0021641e1e52cc545f82df",
+    "bytes": 15587
+   },
+   {
+    "path": "xval/registered.py",
+    "sha256": "47f9ce3d131563da6bff77bd9fa1406461ebff28808f2834ec8a9fdf2fdbc1b0",
+    "bytes": 16685
+   },
+   {
+    "path": "xval/store.py",
+    "sha256": "6e594a9d96c3089353ef5e78e4b1ffc1b76251858237ded05bf65a41412f9977",
+    "bytes": 6296
+   },
+   {
+    "path": "xval/testing.py",
+    "sha256": "cb5eebd5b722e35793888e0b6e4b2a40d8cf76dadf9be7aa2545c8f244e13f43",
+    "bytes": 16293
+   },
+   {
+    "path": "xval/tests/xval_test_manifest.py",
+    "sha256": "e7991369d67b9af60c396177537fac2a1711d97a4852f9f411b91b68ce934b0c",
+    "bytes": 19587
+   },
+   {
+    "path": "xval/tests/xval_test_records.py",
+    "sha256": "38c332a8bd6e57655f3d7fc10f6a61ab7d02ed36315b0677186186ab7b99d959",
+    "bytes": 32123
+   },
+   {
+    "path": "xval/transfer.py",
+    "sha256": "08a6a25023f6ef9d173c025530f6c25e3f85a5b3a5458fa0434aea6d2ba302ed",
+    "bytes": 8636
+   }
+  ],
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/leg/.xval_stamp.json",
+  "stamp_sha256": "bc6417f5715fd25d6a6117c40b51e34345a556e09522afeb8abcedfdfffd27e5",
+  "stamp_created_utc": "2026-10-29T16:49:45.716823Z",
+  "tree_sha256": "07a0f9e1de5b345ba47d249295d35765af3d3b520cf964dd431fee5e9c2d9f49",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a"
+  }
+ },
+ "run_settings": {
+  "iescore_M2_default": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_q": 1e-11,
+    "tol_T": 1e-10,
+    "tol_hyd_mass": 1e-12
+   },
+   "check": {
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "tol_hyd_mass": "ok"
+   }
+  }
+ },
+ "states": {
+  "declared_count": 4,
+  "expected_count": 4,
+  "basis": "case data_source 'abc 1-4' (cases/reference/iescore_legacy_abc1-4.json)",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "abc1",
+   "abc2",
+   "abc3",
+   "abc4"
+  ]
+ },
+ "quantities": {
+  "heat_m_t_h": {
+   "tolerance": {
+    "abs": 0.01
+   },
+   "tolerance_source": "gate",
+   "n": 416,
+   "nonfinite": 0,
+   "max_abs_diff": 0.003997505601628593,
+   "max_ratio_to_bound": 0.39975056016285926,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 319,
+    "abs_diff": 0.003997505601628593,
+    "bound": 0.01,
+    "element": "abc4:H8"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 416,
+   "nonfinite": 0,
+   "max_abs_diff": 6.352252057695296e-12,
+   "max_ratio_to_bound": 6.352252057695296e-06,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 173,
+    "abs_diff": 6.352252057695296e-12,
+    "bound": 1e-06,
+    "element": "abc2:N96"
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-06
+   },
+   "tolerance_source": "gate",
+   "n": 416,
+   "nonfinite": 0,
+   "max_abs_diff": 6.394884621840902e-13,
+   "max_ratio_to_bound": 6.394884621840902e-07,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 70,
+    "abs_diff": 6.394884621840902e-13,
+    "bound": 1e-06,
+    "element": "abc1:N97"
+   },
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 0.0001
+   },
+   "tolerance_source": "gate",
+   "n": 4,
+   "nonfinite": 0,
+   "max_abs_diff": 3.613665388613185e-05,
+   "max_ratio_to_bound": 0.36136653886131853,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 1,
+    "abs_diff": 3.613665388613185e-05,
+    "bound": 0.0001,
+    "element": "abc2:HS1_H"
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_t_h",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": true
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": true,
+  "partial": false,
+  "exploratory": false,
+  "invalid": null
+ },
+ "partial_reasons": [],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {},
+ "inputs": [
+  {
+   "path": "cases/reference/iescore_legacy_abc1-4.json",
+   "sha256": "8ab2f5482445a2b52ad73c4f03c8d4b6c1b9952e294c15e8796751c30f988faa",
+   "bytes": 118877
+  }
+ ],
+ "outputs": [],
+ "deviations": [],
+ "fallback": null,
+ "notes": "LEG (S6a private and legacy gates) via xval/drivers/leg_run.py abc",
+ "extra": {
+  "engine": {
+   "abc1": {
+    "converged": true,
+    "identity": "legacy/asis/abc1",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 6,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 3.458199794345351e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.547473508864641e-13,
+     "max_law_kpa2": 1.2050804798491299e-11
+    }
+   },
+   "abc2": {
+    "converged": true,
+    "identity": "legacy/asis/abc2",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 8,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 1.9635316267106805e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 4.334310688136611e-13,
+     "max_law_kpa2": 1.3784529073745944e-11
+    }
+   },
+   "abc3": {
+    "converged": true,
+    "identity": "legacy/asis/abc3",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 8,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 2.711626131035894e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 2.2737367544323206e-13,
+     "max_law_kpa2": 1.318767317570746e-11
+    }
+   },
+   "abc4": {
+    "converged": true,
+    "identity": "legacy/asis/abc4",
+    "outer_iterations": 1,
+    "thermal_fallback_used": {
+     "cold": false,
+     "heat": false
+    },
+    "heat": {
+     "converged": true,
+     "outer_iterations": 8,
+     "newton_iterations": 16,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 104,
+     "n_active_nodes": 104,
+     "n_stagnant": 0,
+     "n_pipes": 104,
+     "n_active_pipes": 104,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "cold": {
+     "converged": true,
+     "outer_iterations": 5,
+     "newton_iterations": 8,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "ladder_level": 0,
+     "friction_converged": null,
+     "friction_iterations": null,
+     "n_nodes": 9,
+     "n_active_nodes": 9,
+     "n_stagnant": 0,
+     "n_pipes": 8,
+     "n_active_pipes": 8,
+     "n_nan_Ts": 0,
+     "n_nan_Tr": 0,
+     "n_nan_m": 0
+    },
+    "electric": {
+     "converged": true,
+     "iterations": 3,
+     "max_mismatch_pu": 4.780390137545895e-11
+    },
+    "gas": {
+     "converged": true,
+     "iterations": 5,
+     "max_balance": 5.115907697472721e-13,
+     "max_law_kpa2": 1.3514522834157106e-11
+    }
+   }
+  },
+  "solve_options": {
+   "thermal": {
+    "tol_q": 1e-11,
+    "tol_T": 1e-10,
+    "max_outer": 400,
+    "tol_hyd_mass": 1e-12,
+    "tol_hyd_law_rel": 1e-13,
+    "max_newton": 50,
+    "m_init": 10.0,
+    "dg_floor_rel": 1e-09,
+    "anderson": 4,
+    "relax": 1.0,
+    "stall_outer": 40,
+    "friction_tol": 1e-13,
+    "friction_max_iter": 100
+   },
+   "gas": {
+    "tol_flow": 1e-09,
+    "tol_law_rel": 1e-13,
+    "max_it": 60,
+    "f_init": 100.0,
+    "dg_floor_rel": 1e-09
+   },
+   "electric": {
+    "tol": 1e-10,
+    "max_it": 30,
+    "enforce_q_lims": false,
+    "qlim_tol": 1e-08,
+    "start": "case",
+    "max_qlim_rounds": 20
+   },
+   "thermal_solver": "decoupled",
+   "thermal_fallback": true
+  },
+  "reference_kind": "default",
+  "reference_file": "cases/reference/iescore_legacy_abc1-4.json",
+  "reference_sha256": "8ab2f5482445a2b52ad73c4f03c8d4b6c1b9952e294c15e8796751c30f988faa",
+  "profile": "legacy",
+  "topology": "DEMO",
+  "control": "Demo (ies134.build_case default)",
+  "pairs": "as test_legacy_profile_reproduces_octave_state: m_th / m_pipeH, Ts / Ts_H, Tr / Tr_H (every node), slack_nodal / HS1_H",
+  "demo_sha256": {
+   "Cdata.m": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "EB_GB_TS_EC.m": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "Edata.m": "0c7c2557c132c5da087a4743529532de9df04bef171bd0722b44cd2cb23f5922",
+   "Gdata.m": "f1a8aa9adda4c28b2f332ed1505ee2a50956048a1f4169f6e39566a335a9b2a6",
+   "Hdata.m": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "MAIN.m": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "WT_PV_ES_P2G.m": "1fe83da41b24b5ea878e274b746d1d92818e7e93ed2ed79c4763ae8d9141ae9c",
+   "c_text.m": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "e_text.m": "f3db082d146d2fd1cbb43de520b2122297c3193e7ecc42577c25ccf6861b61cd",
+   "g_text.m": "d4c3cf302355cadc6899d097907d8659ab03c509fd69862128eb877d9711bfdc",
+   "h_text.m": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5"
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.1.0",
+  "files_sha256": "d0da236a92046243dfe8e9c300c1d59dd70a8de2d35eb2d100c004faa04b5acb",
+  "files": 12
+ },
+ "results_root_default": true,
+ "compute": {
+  "qualname": "compute_leg_default",
+  "module": "xval.gates.leg",
+  "file": "xval/gates/leg.py",
+  "sha256": "5f9621a8b3abfd37b58b81d28bebfa86451f7bb3e22602e58ae1317cb959a464",
+  "main_script": "xval/drivers/leg_run.py",
+  "main_script_sha256": "fdfec860a57661387bbe1284a74012b266a6696576be6c5374b6de9abaf1481a"
+ },
+ "repo_after": {
+  "commit": "6e61ab218b566afebfbc5085cd7261cabdcfe02a",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "433df22844ed9803c299b8d7632af3fcf4523139b317677a578185f2ef25dfdb",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "run_setting_exception": {
+  "setting": "iescore_M2_default",
+  "reason": "the plan's default-tolerance agreement (plan_reference line 172) checks the engine at its default options against the legacy states at the legacy default stop"
+ }
+}

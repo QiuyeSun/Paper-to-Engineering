@@ -1,0 +1,8 @@
+# Paper-to-Engineering MCP server: Python 3.11 venv at studio/mcp/.venv (uv venv --python 3.11 .venv)
+#   uv pip install --python .venv/bin/python -r requirements.txt
+# mcp is pinned below 2: the 1.x FastMCP API and protocol 2025-11-25 are what current Claude Code / Codex clients use;
+# mcp 2.x renamed FastMCP to MCPServer (migration not done yet).
+mcp>=1.30,<2
+numpy>=1.26
+scipy>=1.11
+pytest>=8

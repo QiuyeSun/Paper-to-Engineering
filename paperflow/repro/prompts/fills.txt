@@ -1,0 +1,24 @@
+TASK: decide the remaining input values of one paper ({{paper_id}}) from the given sources only.
+
+You work in a sandbox prepared for this task. Time budget: {{time_budget}}. There is no network and no web search,
+and nothing may come from memory.
+
+Read:
+  inputs/needs.json           the values still missing: need_id, canonical key, unit, class
+  inputs/bundle/              the only sources you may use; each file names its source_id and marks its pages
+  inputs/ledger_draft.json    the values already known (do not change them)
+  kit/ai4r_schema/fills.v1.schema.json and {{validator}}
+
+Write exactly one file: out/fills.json, a JSON array with one object per need:
+  {"need_id", "decision", "value", "unit", "source", "rationale", "range"}
+decision:
+  filled_source  the value is printed in a bundle source: source = {source_id, page, locator, quote}, where the
+                 verbatim quote contains the number, or the numbers it is derived from
+  assumption     only for algorithmic choices (start, norm, iteration cap, halving floor, initial damping, counting
+                 rule) and global physical constants (ambient temperature, fluid properties, friction law): give a
+                 rationale and a range [low, high]; source is null
+  missing        no source gives the value: value, source and range are null
+Never assume case data (topology, loads, impedances, ratings, lengths, diameters): case data is filled_source or
+missing.  Never invent a source, never read a value off a figure by eye, never back-solve a value from a printed
+result.  Run the validator and fix every error.  A person approves the result, and a trusted program checks every
+quote against its source.

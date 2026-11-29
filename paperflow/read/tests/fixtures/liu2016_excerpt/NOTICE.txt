@@ -1,0 +1,8 @@
+Excerpt (verbatim lines of the MinerU rendering, pp. 9-12: Sec. 6.1, Table 3, the Sec. 6.2 cost sentence and
+Table 4) of: X. Liu, J. Wu, N. Jenkins, A. Bagdanavicius, Combined analysis of electricity and heat networks,
+Applied Energy 162 (2016) 1238-1250, doi:10.1016/j.apenergy.2015.01.102. (c) 2015 The Authors. Open access
+under the Creative Commons Attribution 4.0 licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
+as stated on journal p. 1238.
+Changes: only these lines kept, figure placeholders dropped; the MinerU conversion errors are kept as
+converted. Used only as a validator test fixture; not covered by the
+project's Apache-2.0 licence.

@@ -1,0 +1,89 @@
+[
+ {
+  "id": "threshold_without_informed_flag",
+  "ops": [
+   [
+    "del",
+    [
+     "thresholds",
+     "T_electric_MVA",
+     "informed_by_golden"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'informed_by_golden'"
+ },
+ {
+  "id": "unknown_published_class",
+  "ops": [
+   [
+    "set",
+    [
+     "published",
+     0,
+     "class"
+    ],
+    "obvious"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_rule_family",
+  "ops": [
+   [
+    "set",
+    [
+     "components",
+     "tocnr1",
+     "rule_family"
+    ],
+    "halley"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_stop",
+  "ops": [
+   [
+    "set",
+    [
+     "matrix",
+     0,
+     "stop"
+    ],
+    "loose"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "missing_seed",
+  "ops": [
+   [
+    "del",
+    [
+     "metamorphic",
+     "seed_sha256"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'seed_sha256'"
+ },
+ {
+  "id": "input_value_gated",
+  "ops": [
+   [
+    "set",
+    [
+     "published",
+     1,
+     "gated"
+    ],
+    true
+   ]
+  ],
+  "expect": "must be False"
+ }
+]

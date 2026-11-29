@@ -1,0 +1,86 @@
+[
+ {
+  "id": "conclusion_without_pass",
+  "ops": [
+   [
+    "set",
+    [
+     "validation_status"
+    ],
+    "FAIL_RESIDUAL"
+   ]
+  ],
+  "expect": "expected null"
+ },
+ {
+  "id": "unknown_tier",
+  "ops": [
+   [
+    "set",
+    [
+     "checks",
+     0,
+     "tier"
+    ],
+    "Z"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "unknown_check_status",
+  "ops": [
+   [
+    "set",
+    [
+     "checks",
+     0,
+     "status"
+    ],
+    "OK"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "bad_evidence_path",
+  "ops": [
+   [
+    "set",
+    [
+     "checks",
+     0,
+     "evidence"
+    ],
+    "/tmp/trace.npz"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "bad_digest",
+  "ops": [
+   [
+    "set",
+    [
+     "candidate_digest"
+    ],
+    "abc"
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "unknown_exec_status",
+  "ops": [
+   [
+    "set",
+    [
+     "exec_status"
+    ],
+    "SKIPPED_DEFERRED"
+   ]
+  ],
+  "expect": "not one of"
+ }
+]

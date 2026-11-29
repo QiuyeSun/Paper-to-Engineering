@@ -1,0 +1,737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai4r-ies134.invalid/schema/run_record.schema.json",
+  "title": "AI4R-IES134 run record (run.json of `python -m ies134 run-legacy`) v1.1",
+  "description": "Fields actually emitted by ies134/legacy.py run_legacy() (+ steps written by evaluate.py/report.py), plus the v1 `provenance` block (env hash, runner hash, four version lines). `provenance` is optional for emitted records (profile 'emitted') and required for profile 'v1'; validate_cases.py derive-provenance fills it from an emitted record. v1.1 (2026-10-25, additive): environment.env_hash as emitted by ies134/envinfo.py capture() since env_split; provenance.env_hash.method 'envinfo-content-hash'.",
+  "type": "object",
+  "required": [
+    "tool",
+    "case",
+    "evidence_class",
+    "legacy_files",
+    "environment",
+    "command",
+    "outputs",
+    "started",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "command"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "ies134"
+        },
+        "version": {
+          "type": "string"
+        },
+        "command": {
+          "enum": [
+            "run-legacy"
+          ]
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "label",
+        "abc",
+        "case_file",
+        "case_file_sha256",
+        "case_data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "LEGACY",
+            "DERIVED"
+          ]
+        },
+        "abc": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_file": {
+          "type": "string"
+        },
+        "case_file_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "case_data": {
+          "type": "object",
+          "required": [
+            "case_id",
+            "legacy"
+          ]
+        }
+      }
+    },
+    "evidence_class": {
+      "type": "string",
+      "pattern": "^\\[R\\] "
+    },
+    "legacy_files": {
+      "type": "object",
+      "required": [
+        "source",
+        "scratch_copy",
+        "runner",
+        "main_text_changes_by_runner"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/filecheck"
+        },
+        "scratch_copy": {
+          "$ref": "#/$defs/filecheck"
+        },
+        "runner": {
+          "type": "object",
+          "required": [
+            "source",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "main_text_changes_by_runner": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "host",
+        "platform",
+        "cpu",
+        "python",
+        "packages",
+        "threads_env",
+        "matpower_root_source",
+        "TMPDIR"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "machine": {
+          "type": "string"
+        },
+        "cpu": {
+          "type": "string"
+        },
+        "n_cpu": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "python": {
+          "type": "string"
+        },
+        "python_executable": {
+          "type": "string"
+        },
+        "conda_prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conda_env": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "packages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "threads_env": {
+          "$ref": "#/$defs/threads"
+        },
+        "octave_executable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "octave_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "octave_env_added": {
+          "type": "object"
+        },
+        "matpower_root": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "matpower_root_source": {
+          "type": "string"
+        },
+        "TMPDIR": {
+          "type": "string"
+        },
+        "threads_set_by_cli": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "threads_env_octave": {
+          "$ref": "#/$defs/threads",
+          "description": "added mid-session (absent in k4080_fresh_tuna_abc1, 20:32+08:00); when absent Octave inherited threads_env"
+        },
+        "env_hash": {
+          "description": "ies134/envinfo.py env_fingerprint(): content hash of the Python environment and the lock profile it matches; {error} when the capture failed. Added with env_split (absent in env_cli records).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/env_hash"
+            },
+            {
+              "$ref": "#/$defs/env_hash_error"
+            }
+          ]
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": [
+        "argv",
+        "cwd",
+        "timeout_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": [
+        "workspace",
+        "stdout",
+        "stderr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "type": "string"
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "key_numbers": {
+          "type": "string"
+        },
+        "workspace_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "octave_figures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "started": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "finished": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "ok",
+        "failed",
+        "timeout"
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timing": {
+      "type": "object",
+      "required": [
+        "process_wall_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "process_wall_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "legacy_wall_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "key_numbers": {
+      "type": "object",
+      "required": [
+        "abc",
+        "Iter_C",
+        "Iter_H",
+        "Iter_G",
+        "DS_P_E",
+        "DS_Q_E",
+        "runpf_success",
+        "runpf_iterations"
+      ],
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "key_numbers_error": {
+      "type": "string"
+    },
+    "reference_check": {
+      "type": "object",
+      "required": [
+        "rtol",
+        "rule",
+        "n_checked",
+        "n_bitwise_equal",
+        "max_abs_diff",
+        "max_normwise_rel_diff",
+        "pass",
+        "failures",
+        "reference",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rtol": {
+          "type": "number"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "n_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_bitwise_equal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_abs_diff": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_normwise_rel_diff": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pass": {
+          "type": "boolean"
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        }
+      }
+    },
+    "tmpdir_leftovers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run-legacy": {
+          "$ref": "#/$defs/step"
+        },
+        "evaluate": {
+          "$ref": "#/$defs/step"
+        },
+        "report": {
+          "$ref": "#/$defs/step"
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "anyOf": [
+    {
+      "properties": {
+        "status": {
+          "enum": [
+            "running",
+            "failed",
+            "timeout"
+          ]
+        }
+      }
+    },
+    {
+      "required": [
+        "finished",
+        "exit_code",
+        "timing",
+        "key_numbers",
+        "steps"
+      ]
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([+-][0-9]{2}:[0-9]{2}|Z)$"
+    },
+    "threads": {
+      "type": "object",
+      "required": [
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS"
+      ],
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "filecheck": {
+      "type": "object",
+      "required": [
+        "dir",
+        "sha256",
+        "mismatch",
+        "missing",
+        "unregistered_files",
+        "all_match"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "mismatch": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unregistered_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "all_match": {
+          "type": "boolean"
+        }
+      }
+    },
+    "env_hash": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "n_conda",
+        "n_pypi",
+        "matches_lock",
+        "lock_sha256",
+        "basis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "n_conda": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_pypi": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "matches_lock": {
+          "description": "lock profile (env/locks, LOCK_PROFILES) whose lock_hash equals sha256; null = matches no lock",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "lock_sha256": {
+          "description": "lock_hash of every profile with lock files for this platform",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    },
+    "env_hash_error": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "failed",
+            "timeout"
+          ]
+        },
+        "started": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "finished": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "wall_s": {
+          "type": "number"
+        }
+      }
+    },
+    "version_line": {
+      "type": "object",
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "inputs": {
+          "type": "object"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "registry_case_id",
+        "env_hash",
+        "runner_hash",
+        "determinism_class",
+        "versions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "run_record/1"
+        },
+        "registry_case_id": {
+          "type": "string",
+          "pattern": "^(legacy|paper_2026|paper_2019|dataset|derived|method)/"
+        },
+        "env_hash": {
+          "type": "object",
+          "required": [
+            "method",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "description": "envinfo-content-hash = environment.env_hash.sha256 (conda-meta records + pypi dists, mirror-independent; equals the lock hash when the env matches a lock); runjson-env-fingerprint = weaker hash of run.json environment fields (records without env_hash)",
+              "enum": [
+                "envinfo-content-hash",
+                "conda-explicit+pip-freeze",
+                "runjson-env-fingerprint"
+              ]
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "matches_lock": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "runner_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "determinism_class": {
+          "type": "object",
+          "required": [
+            "host",
+            "cpu",
+            "blas_threads",
+            "key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "cpu": {
+              "type": "string"
+            },
+            "blas_threads": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": "string"
+            }
+          }
+        },
+        "versions": {
+          "type": "object",
+          "required": [
+            "config",
+            "timeseries_case",
+            "code_model",
+            "result_env"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "config": {
+              "$ref": "#/$defs/version_line"
+            },
+            "timeseries_case": {
+              "$ref": "#/$defs/version_line"
+            },
+            "code_model": {
+              "$ref": "#/$defs/version_line"
+            },
+            "result_env": {
+              "$ref": "#/$defs/version_line"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+[
+ {
+  "need_id": "N1",
+  "decision": "filled_source",
+  "value": 0.85,
+  "unit": null,
+  "source": {
+   "source_id": "pack:ref12",
+   "page": 4,
+   "locator": "Table 2",
+   "quote": "electrical efficiency of 0.85 at rated load"
+  },
+  "rationale": "printed in ref 12",
+  "range": null
+ },
+ {
+  "need_id": "N2",
+  "decision": "assumption",
+  "value": 1e-08,
+  "unit": null,
+  "source": null,
+  "rationale": "tolerance not printed; a tight algorithmic default",
+  "range": [
+   1e-10,
+   1e-06
+  ]
+ },
+ {
+  "need_id": "N3",
+  "decision": "missing",
+  "value": null,
+  "unit": "mm",
+  "source": null,
+  "rationale": "no bundle source gives it",
+  "range": null
+ }
+]

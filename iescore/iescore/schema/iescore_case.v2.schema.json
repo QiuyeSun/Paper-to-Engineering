@@ -1,0 +1,1141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://ai4r-ies134.invalid/schema/iescore_case.v2.schema.json",
+ "title": "iescore case from tables, format 'iescore-case' version 2",
+ "description": "Promoted from the S6 prototype (experiments/s6_xval/iescore_generic). The authoritative loader is iescore.jsoncase_v2 (no jsonschema needed); this schema states the same structure for a second, independent check. Every object is closed; keys starting with 'x-' are allowed at the top level, in meta and in node/pipe objects (informational, never read by the solver). Units are fixed by the key suffix. Node and pipe references are string ids (preferred) or 0-based integers. Value rules the schema cannot express (node type against the sign of phi, per-node/per-pipe values equal to the network value, nu only with a Re-dependent law, K per pipe exactly with 'fixed_K', alpha absent or 0 with 'fixed_K', roughness required unless 'fixed_K') are enforced by the loader. The completeness of meta.profile_requirements for an 'external-benchmark' case is the top-level allOf. Fields iescore cannot solve yet are in the vocabulary so that converters can carry them; the loader refuses a case that uses them (NotImplementedError) instead of dropping them.",
+ "type": "object",
+ "required": [
+  "format",
+  "version",
+  "name"
+ ],
+ "additionalProperties": false,
+ "patternProperties": {
+  "^x-": {}
+ },
+ "properties": {
+  "format": {
+   "const": "iescore-case"
+  },
+  "version": {
+   "const": 2
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1
+  },
+  "meta": {
+   "$ref": "#/$defs/meta"
+  },
+  "electric": {
+   "$ref": "#/$defs/electric"
+  },
+  "gas": {
+   "$ref": "#/$defs/gas"
+  },
+  "heat": {
+   "$ref": "#/$defs/thermal"
+  },
+  "cold": {
+   "$ref": "#/$defs/thermal"
+  },
+  "devices": {
+   "$ref": "#/$defs/devices"
+  },
+  "control": {
+   "$ref": "#/$defs/control"
+  },
+  "expected": {
+   "$ref": "#/$defs/expected"
+  }
+ },
+ "allOf": [
+  {
+   "description": "an 'external-benchmark' case with a heat or cold network states thermal_mass_factor, load_return and sink_slack_Tr_C in meta.profile_requirements ('any' where the answers do not depend on one)",
+   "if": {
+    "required": [
+     "meta"
+    ],
+    "properties": {
+     "meta": {
+      "required": [
+       "status"
+      ],
+      "properties": {
+       "status": {
+        "const": "external-benchmark"
+       }
+      }
+     }
+    },
+    "anyOf": [
+     {
+      "required": [
+       "heat"
+      ]
+     },
+     {
+      "required": [
+       "cold"
+      ]
+     }
+    ]
+   },
+   "then": {
+    "properties": {
+     "meta": {
+      "required": [
+       "profile_requirements"
+      ],
+      "properties": {
+       "profile_requirements": {
+        "required": [
+         "thermal_mass_factor",
+         "load_return",
+         "sink_slack_Tr_C"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "description": "an 'external-benchmark' case with a gas network states gas_re_convention, gas_pressure_basis and gas_friction in meta.profile_requirements",
+   "if": {
+    "required": [
+     "meta",
+     "gas"
+    ],
+    "properties": {
+     "meta": {
+      "required": [
+       "status"
+      ],
+      "properties": {
+       "status": {
+        "const": "external-benchmark"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "meta": {
+      "required": [
+       "profile_requirements"
+      ],
+      "properties": {
+       "profile_requirements": {
+        "required": [
+         "gas_re_convention",
+         "gas_pressure_basis",
+         "gas_friction"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "description": "an 'external-benchmark' case with a gas network and gas_pressure_basis 'absolute' also states P_atm_kPa",
+   "if": {
+    "required": [
+     "meta",
+     "gas"
+    ],
+    "properties": {
+     "meta": {
+      "required": [
+       "status",
+       "profile_requirements"
+      ],
+      "properties": {
+       "status": {
+        "const": "external-benchmark"
+       },
+       "profile_requirements": {
+        "required": [
+         "gas_pressure_basis"
+        ],
+        "properties": {
+         "gas_pressure_basis": {
+          "const": "absolute"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "meta": {
+      "required": [
+       "profile_requirements"
+      ],
+      "properties": {
+       "profile_requirements": {
+        "required": [
+         "P_atm_kPa"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "$defs": {
+  "ref": {
+   "oneOf": [
+    {
+     "type": "string",
+     "minLength": 1
+    },
+    {
+     "type": "integer",
+     "minimum": 0
+    }
+   ]
+  },
+  "pos": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "nonneg": {
+   "type": "number",
+   "minimum": 0
+  },
+  "file_ref": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "sheet": {
+     "type": "string"
+    },
+    "rows": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path",
+    "sha256"
+   ]
+  },
+  "meta": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "description": {
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "external-benchmark",
+      "derived",
+      "illustrative",
+      "legacy-export"
+     ]
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "benchmark": {
+       "type": "string"
+      },
+      "citation": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      },
+      "license": {
+       "type": "string"
+      },
+      "commit": {
+       "type": "string"
+      },
+      "files": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/file_ref"
+       }
+      },
+      "converter": {
+       "$ref": "#/$defs/file_ref"
+      },
+      "conversions": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "every unit or convention conversion applied, e.g. 'U_W_m2K = lambda_W_mK / (pi D)'"
+      }
+     }
+    },
+    "profile_requirements": {
+     "$ref": "#/$defs/profile_requirements"
+    },
+    "base_identity": {
+     "type": "string"
+    },
+    "base_fingerprint": {
+     "type": "object"
+    },
+    "input_rows": {
+     "type": "object"
+    },
+    "unregistered_name": {
+     "type": "string"
+    },
+    "extra": {
+     "type": "object",
+     "description": "free-form informational metadata, merged into case.meta (e.g. the version-1 meta keys of an IES134 export); it must not hold profile_requirements (they belong in meta.profile_requirements)",
+     "not": {
+      "required": [
+       "profile_requirements"
+      ]
+     }
+    }
+   },
+   "patternProperties": {
+    "^x-": {}
+   }
+  },
+  "profile_requirements": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "thermal_mass_factor": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/pos"
+      },
+      {
+       "const": "any"
+      }
+     ],
+     "description": "factor c of the pipe temperature drop exp(-U pi D L / (cp |m| c)); 1.0 exact, 1.0008 = 3.6 * 0.278 legacy (Profile.thermal_mass_factor)"
+    },
+    "load_return": {
+     "enum": [
+      "fixed",
+      "mix",
+      "any"
+     ],
+     "description": "fixed: Tr = To at load nodes; mix: load outlet water mixed into the return (Profile.load_return)"
+    },
+    "sink_slack_Tr_C": {
+     "oneOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      },
+      {
+       "const": "any"
+      }
+     ],
+     "description": "return temperature of a slack without return inflow; null = the network's To (Profile.sink_slack_Tr)"
+    },
+    "gas_re_convention": {
+     "enum": [
+      "legacy",
+      "kinematic",
+      "any"
+     ],
+     "description": "Profile.gas_re"
+    },
+    "gas_pressure_basis": {
+     "enum": [
+      "gauge_as_absolute",
+      "absolute",
+      "any"
+     ],
+     "description": "Profile.gas_pressure"
+    },
+    "gas_friction": {
+     "enum": [
+      "altshul",
+      "weymouth",
+      "any"
+     ],
+     "description": "Profile.gas_friction"
+    },
+    "P_atm_kPa": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/pos"
+      },
+      {
+       "const": "any"
+      }
+     ],
+     "description": "Profile.P_atm"
+    }
+   },
+   "description": "the solve-time profile conventions the case's answers depend on ('any' = they do not depend on it); iescore refuses a contradicting profile. Required, with every key of the case's carriers, when meta.status is 'external-benchmark' (heat/cold: thermal_mass_factor, load_return, sink_slack_Tr_C; gas: gas_re_convention, gas_pressure_basis, gas_friction, and P_atm_kPa when the basis is 'absolute'); that conditional rule is the top-level allOf (the loader enforces the same rule)"
+  },
+  "electric": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "baseMVA": {
+     "$ref": "#/$defs/pos"
+    },
+    "bus": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "array",
+      "minItems": 13,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "gen": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "branch": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "bus_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "branch_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "gen_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "baseMVA",
+    "bus",
+    "gen",
+    "branch"
+   ],
+   "description": "MATPOWER case format v2 arrays, as version 1"
+  },
+  "gas_model": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "rho_kg_m3": {
+     "$ref": "#/$defs/pos"
+    },
+    "nu_m2_s": {
+     "$ref": "#/$defs/pos"
+    },
+    "rough_mm": {
+     "$ref": "#/$defs/nonneg"
+    },
+    "T_K": {
+     "$ref": "#/$defs/pos"
+    },
+    "T0_K": {
+     "$ref": "#/$defs/pos"
+    },
+    "Z": {
+     "$ref": "#/$defs/pos"
+    }
+   },
+   "required": [
+    "rho_kg_m3",
+    "nu_m2_s",
+    "rough_mm",
+    "T_K",
+    "T0_K",
+    "Z"
+   ],
+   "description": "gas constants; the Reynolds convention, pressure basis and friction law are profile settings (not network keys): state the ones the answers depend on in meta.profile_requirements"
+  },
+  "gas": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "slack": {
+     "$ref": "#/$defs/ref"
+    },
+    "P_slack_kPa": {
+     "type": "number"
+    },
+    "model": {
+     "$ref": "#/$defs/gas_model"
+    },
+    "nodes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "type": {
+        "enum": [
+         "slack",
+         "load",
+         "supply",
+         "junction"
+        ]
+       },
+       "load_m3h": {
+        "type": "number"
+       },
+       "supply_m3h": {
+        "type": "number"
+       },
+       "P_set_kPa": {
+        "type": "number",
+        "description": "pressure-controlled node: NOT solvable (loader refuses)"
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "patternProperties": {
+       "^x-": {}
+      }
+     }
+    },
+    "pipes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "from": {
+        "$ref": "#/$defs/ref"
+       },
+       "to": {
+        "$ref": "#/$defs/ref"
+       },
+       "L_m": {
+        "$ref": "#/$defs/pos"
+       },
+       "D_mm": {
+        "$ref": "#/$defs/pos"
+       },
+       "rough_mm": {
+        "$ref": "#/$defs/nonneg",
+        "description": "must equal model.rough_mm (loader refuses otherwise)"
+       },
+       "in_service": {
+        "type": "boolean",
+        "description": "false is refused"
+       }
+      },
+      "required": [
+       "id",
+       "from",
+       "to",
+       "L_m",
+       "D_mm"
+      ],
+      "patternProperties": {
+       "^x-": {}
+      }
+     }
+    },
+    "compressors": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved; not solvable"
+    }
+   },
+   "required": [
+    "slack",
+    "P_slack_kPa",
+    "model",
+    "nodes",
+    "pipes"
+   ]
+  },
+  "thermal_model": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "friction": {
+     "enum": [
+      "shifrinson",
+      "colebrook",
+      "swamee_jain",
+      "fixed_K"
+     ],
+     "description": "shifrinson = lambda 0.11 (k/D)^0.25 (iescore default, Liu 2016 / IES134 Demo); colebrook = Colebrook-White solved to machine precision; swamee_jain = Swamee-Jain explicit; fixed_K = complete K given per pipe (K_Pa_s2_per_kg2)"
+    },
+    "laminar_transition": {
+     "const": "laminar_64_Re_le_2300_linear_to_4000",
+     "description": "optional assertion of the one rule iescore implements for the Re-dependent laws: 64/Re for Re <= 2300, linear in Re to the turbulent law at 4000, Re floored at 1"
+    },
+    "alpha": {
+     "$ref": "#/$defs/nonneg",
+     "description": "local-loss allowance: K multiplied by (1 + alpha); required except with fixed_K (absent or 0)"
+    },
+    "nu_m2_s": {
+     "$ref": "#/$defs/pos",
+     "description": "kinematic viscosity; required by and only allowed with colebrook / swamee_jain"
+    },
+    "rho_kg_m3": {
+     "$ref": "#/$defs/pos"
+    },
+    "cp_kJ_kgK": {
+     "$ref": "#/$defs/pos"
+    },
+    "rough_mm": {
+     "$ref": "#/$defs/nonneg",
+     "description": "absolute roughness (or per pipe); not with fixed_K"
+    },
+    "slack_mode": {
+     "enum": [
+      "pin",
+      "mix"
+     ],
+     "default": "pin",
+     "description": "pin: slack supply temperature = Ts_set even with supply inflow (legacy); mix: slack injection at Ts_set mixes with supply inflows (SolUtil/TESPy)"
+    }
+   },
+   "required": [
+    "friction",
+    "rho_kg_m3",
+    "cp_kJ_kgK"
+   ],
+   "description": "equations a benchmark answer depends on; load_return, mass factor and sink-slack Tr are profile settings (not network keys): state them in meta.profile_requirements"
+  },
+  "thermal": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "enum": [
+      "heat",
+      "cool"
+     ]
+    },
+    "slack": {
+     "$ref": "#/$defs/ref"
+    },
+    "Ts_set_C": {
+     "type": "number"
+    },
+    "To_C": {
+     "type": "number"
+    },
+    "Ta_C": {
+     "type": "number"
+    },
+    "model": {
+     "$ref": "#/$defs/thermal_model"
+    },
+    "nodes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "type": {
+        "enum": [
+         "slack",
+         "load",
+         "source",
+         "junction"
+        ],
+        "description": "must agree with the sign of phi_MW (loader check)"
+       },
+       "phi_MW": {
+        "type": "number",
+        "description": "net demand: load > 0, fixed-power source < 0; ignored at the slack"
+       },
+       "Ts_set_C": {
+        "type": "number",
+        "description": "per-source supply temperature; refused unless equal to the network Ts_set_C"
+       },
+       "To_C": {
+        "type": "number",
+        "description": "per-load outlet temperature; refused unless equal to the network To_C"
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "patternProperties": {
+       "^x-": {}
+      }
+     }
+    },
+    "pipes": {
+     "type": "array",
+     "items": {
+      "allOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1
+         },
+         "from": {
+          "$ref": "#/$defs/ref"
+         },
+         "to": {
+          "$ref": "#/$defs/ref"
+         },
+         "L_m": {
+          "$ref": "#/$defs/pos"
+         },
+         "D_mm": {
+          "$ref": "#/$defs/pos"
+         },
+         "U_W_m2K": {
+          "$ref": "#/$defs/nonneg",
+          "description": "per pipe surface area (iescore native)"
+         },
+         "lambda_W_mK": {
+          "$ref": "#/$defs/nonneg",
+          "description": "per metre of pipe; U = lambda / (pi D)"
+         },
+         "R_mK_W": {
+          "$ref": "#/$defs/pos",
+          "description": "resistance per metre; lambda = 1 / R"
+         },
+         "rough_mm": {
+          "$ref": "#/$defs/nonneg"
+         },
+         "K_Pa_s2_per_kg2": {
+          "$ref": "#/$defs/nonneg",
+          "description": "complete pipe resistance, Pa per (kg/s)^2; exactly with friction fixed_K"
+         },
+         "Ta_C": {
+          "type": "number",
+          "description": "per-pipe ambient; refused unless equal to the network Ta_C"
+         },
+         "in_service": {
+          "type": "boolean",
+          "description": "false is refused"
+         }
+        },
+        "required": [
+         "id",
+         "from",
+         "to",
+         "L_m",
+         "D_mm"
+        ],
+        "patternProperties": {
+         "^x-": {}
+        }
+       }
+      ],
+      "oneOf": [
+       {
+        "required": [
+         "U_W_m2K"
+        ]
+       },
+       {
+        "required": [
+         "lambda_W_mK"
+        ]
+       },
+       {
+        "required": [
+         "R_mK_W"
+        ]
+       }
+      ]
+     }
+    },
+    "pumps": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved; not solvable"
+    }
+   },
+   "required": [
+    "mode",
+    "slack",
+    "Ts_set_C",
+    "To_C",
+    "Ta_C",
+    "model",
+    "nodes",
+    "pipes"
+   ]
+  },
+  "devices": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "cchp": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "gen_row": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "gas_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "heat_node": {
+        "oneOf": [
+         {
+          "$ref": "#/$defs/ref"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "heat_MW": {
+        "type": "number"
+       },
+       "cold_slack": {
+        "type": "boolean"
+       },
+       "cold_MW": {
+        "type": "number"
+       },
+       "COP": {
+        "$ref": "#/$defs/pos"
+       },
+       "eta_H": {
+        "$ref": "#/$defs/pos"
+       },
+       "eta_Q": {
+        "$ref": "#/$defs/pos"
+       },
+       "eta_E": {
+        "$ref": "#/$defs/pos"
+       },
+       "LHV": {
+        "$ref": "#/$defs/pos"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "gen_row",
+       "gas_node"
+      ]
+     }
+    },
+    "p2g": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "bus": {
+        "type": "integer"
+       },
+       "gas_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "P_MW": {
+        "type": "number"
+       },
+       "eta": {
+        "$ref": "#/$defs/pos"
+       },
+       "LHV": {
+        "$ref": "#/$defs/pos"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "bus",
+       "gas_node",
+       "P_MW"
+      ]
+     }
+    },
+    "eb": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "heat_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "bus": {
+        "type": "integer"
+       },
+       "H_MW": {
+        "type": "number"
+       },
+       "E_MW": {
+        "type": "number"
+       },
+       "eta": {
+        "$ref": "#/$defs/pos"
+       },
+       "cap_E_MW": {
+        "oneOf": [
+         {
+          "type": "number"
+         },
+         {
+          "enum": [
+           "inf"
+          ]
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "heat_node",
+       "bus"
+      ]
+     }
+    },
+    "gb": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "heat_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "gas_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "H_MW": {
+        "type": "number"
+       },
+       "G_m3h": {
+        "type": "number"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "heat_node",
+       "gas_node"
+      ]
+     }
+    },
+    "ts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "heat_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "H_MW": {
+        "type": "number"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "heat_node"
+      ]
+     }
+    },
+    "ec": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "cold_node": {
+        "$ref": "#/$defs/ref"
+       },
+       "bus": {
+        "type": "integer"
+       },
+       "C_MW": {
+        "type": "number"
+       },
+       "E_MW": {
+        "type": "number"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "cold_node",
+       "bus"
+      ]
+     }
+    },
+    "chp_heat_slack": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved: CHP whose heat output is the heat slack"
+    },
+    "chp_electric_slack": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved: CHP at the electric slack (needs an outer loop)"
+    },
+    "heat_pump": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved"
+    },
+    "circulation_pump": {
+     "type": "array",
+     "maxItems": 0,
+     "description": "reserved: electric load dp V / eta"
+    }
+   }
+  },
+  "control": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "enum": [
+      "demo",
+      "dc_ebm",
+      "dc_ebm_cap",
+      "dc_ebm_local"
+     ]
+    },
+    "hs1_base": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "max_outer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "tol_MW": {
+     "$ref": "#/$defs/pos"
+    }
+   }
+  },
+  "expected": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "source": {
+     "type": "string"
+    },
+    "evidence": {
+     "enum": [
+      "published-table",
+      "published-code-output",
+      "our-run-of-other-code"
+     ]
+    },
+    "quantities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "carrier": {
+        "enum": [
+         "electric",
+         "gas",
+         "heat",
+         "cold"
+        ]
+       },
+       "quantity": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "unit": {
+        "type": "string"
+       },
+       "tol_abs": {
+        "$ref": "#/$defs/nonneg"
+       },
+       "printed_digits": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "carrier",
+       "quantity",
+       "id",
+       "value",
+       "unit"
+      ]
+     }
+    }
+   },
+   "required": [
+    "source",
+    "quantities"
+   ],
+   "description": "published or reference answers, for comparison only; the solver never reads them"
+  }
+ }
+}

@@ -1,0 +1,34 @@
+# AI4R-IES134 runtime: GNU Octave (runs the unmodified legacy Demo/多能流计算 MAIN.m)
+# + MATPOWER 8.1 (PyPI wheel that ships the MATLAB/Octave sources)
+# + the Python stack used by ies134 / ies134eval / ies134post.
+#
+# Do not call `conda env create -f` on this file behind a mainland mirror unless your
+# .condarc maps conda-forge to that mirror; use env/setup_env.sh instead, which reads this
+# file and passes the mirror URL explicitly (AI4R_MIRROR=tuna|ustc|bfsu|nju|sjtu|official|auto).
+# Exact builds of a tested environment are in env/locks/ (AI4R_USE_LOCK=1).
+#
+# Version notes:
+#   octave 10.3  - the version of R1 and of all runs so far (conda-forge build pl5321*).
+#   python 3.11  - the version of R1 and of the evaluator runs.
+#   matpower     - 8.1.0.2.3.0 = MATPOWER 8.1 sources + mp-opt-model + MIPS; the CLI reads
+#                  matpower.path_matpower to set MATPOWER_ROOT for Octave.
+#   pandapower   - optional cross-check in ies134eval (electric); pip may replace the conda
+#                  pandas/scipy builds with PyPI wheels to satisfy its pins, the lock records that.
+name: ai4r-ies
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - octave=10.3
+  - numpy
+  - scipy
+  - pandas
+  - openpyxl
+  - matplotlib
+  - pyyaml
+  - pytest
+  - pip
+  - pip:
+      - matpower==8.1.0.2.3.0
+      - pandapower

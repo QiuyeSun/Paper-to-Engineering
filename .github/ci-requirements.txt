@@ -1,0 +1,11 @@
+# Python packages of the CI jobs (.github/workflows/ci.yml). The project itself needs only numpy, scipy and pyyaml
+# (pip-only quick start); the rest lets every optional test run: matplotlib (postprocess figures), openpyxl
+# (vsi2019 Mendeley workbook), jsonschema (second schema engine), pandapower (electric cross-checks), pytest.
+numpy>=1.22
+scipy
+pyyaml
+pytest
+matplotlib
+openpyxl
+jsonschema
+pandapower

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper-to-Engineering · 面向电力工程问题的算法优选多智能体框架</title>
+<meta name="description" content="Paper-to-Engineering：依据工程目标与约束从文献库检索候选算法，在原论文算例上复现核验，迁移至目标系统同工况比较，给出推荐方案、选用依据与适用条件。">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null, s = null;
+    try { t = localStorage.getItem("ai4r-v2-theme"); s = localStorage.getItem("p2e-side"); } catch (e) {}
+    var d = document.documentElement;
+    d.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    d.setAttribute("data-side", s === "hidden" ? "hidden" : "pinned");
+  })();
+</script>
+<link rel="stylesheet" href="/v2/app.css">
+</head>
+<body>
+<div id="demo-banner" class="demo-banner" hidden>当前显示的是演示数据，仅用于展示界面流程，不代表真实复现结果。</div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="主导航">
+    <div class="side-top">
+      <a class="brand" href="#/" aria-label="Paper-to-Engineering 工作台">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#003399"/>
+          <path d="M8 22 13 10l5 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 18h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M22 10v12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Paper-to-Engineering<small>算法优选多智能体框架</small></span>
+      </a>
+      <button class="icon-btn side-x" id="side-hide" type="button" title="收起侧边栏（⌘/Ctrl + \）" aria-label="收起侧边栏"></button>
+    </div>
+    <a class="side-new" href="#/" id="side-new"></a>
+    <nav class="side-nav" id="nav-links">
+      <div class="side-g">开始</div>
+      <a href="#/" data-r="home" data-ico="home">工作台</a>
+      <div class="side-g">平台数据</div>
+      <a href="#/dashboard" data-r="dashboard" data-ico="chart">总览</a>
+      <a href="#/papers" data-r="papers" data-ico="book">论文库</a>
+      <div class="side-g">工具与资源</div>
+      <a href="#/algorithms" data-r="algorithms" data-ico="box">算法库</a>
+      <a href="#/framework" data-r="framework" data-ico="net">工程模型库</a>
+      <a href="#/mcp" data-r="mcp" data-ico="plug">MCP 接入</a>
+      <a href="#/deploy" data-r="deploy" data-ico="term">本地部署</a>
+      <div class="side-g">说明</div>
+      <a href="#/method" data-r="method" data-ico="scale">评测规则</a>
+    </nav>
+    <div class="side-foot">
+      <a class="side-gh" href="https://github.com/QiuyeSun/Paper-to-Engineering" target="_blank" rel="noopener noreferrer" title="项目源码（GitHub）" id="gh-main">项目</a>
+      <a class="side-gh" href="https://github.com/QiuyeSun/Paper-to-Engineering-MCP" target="_blank" rel="noopener noreferrer" title="MCP 服务（GitHub）" id="gh-mcp">MCP</a>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="theme-btn" type="button" title="切换明暗主题" aria-label="切换明暗主题"></button>
+    </div>
+  </aside>
+  <div class="side-scrim" id="side-scrim"></div>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="icon-btn" id="side-show" type="button" title="展开侧边栏（⌘/Ctrl + \）" aria-label="展开侧边栏"></button>
+      <a class="tb-brand" href="#/">Paper-to-Engineering</a>
+      <div class="tb-title" id="tb-title"></div>
+      <span class="spacer"></span>
+      <span class="tb-note">平台不提供模型额度 · 使用您自己的 API Key</span>
+    </header>
+    <main id="view" class="container" tabindex="-1"></main>
+    <footer class="foot"><div class="foot-in"><span>Paper-to-Engineering · 面向电力工程问题的算法优选多智能体框架</span><span>孙秋野课题组</span></div></footer>
+  </div>
+</div>
+<script src="/v2/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+build_runner: multi-model agent runner, 240-minute research harness, real Codex dry run
+Date: 2026-10-25.  Repo: <ROOT>/ai4r-ies134 (nothing committed; parent commits).
+Evidence tags: [F] file, [R] run (dir), [W] web page, [S] inference, [U] user decision.
+
+0. Outcome
+- providers/: registry for 6 vendors (openai, anthropic, deepseek, kimi, glm, qwen), runner-agnostic adapters
+  (codex, claude, opencode, mock), stdlib HTTP client for single calls, probe.  `python -m providers probe|validate|show`.
+- ies134/research/: harness `python -m ies134.research init|preflight|run|finalize|status` implementing
+  C_整体执行设计 §5-§7 (protocol zone / candidate zone, contract hashes, scaled 240-min schedule with hard stop,
+  telemetry, flock job slots on the servers, deterministic final evaluation, three-field status, report).
+- research/: templates (generic spec, RQ-A 240-min spec, dry-run spec, task prompt, jobrun.sh), README, .gitignore,
+  and the dry-run run directory research/dryrun_20261025/ (320 KB).
+- Real dry run (Codex gpt-6.1-sol, reasoning effort low, Mac -> compute-host): COMPLETED | PASS | SUPPORTED, agent 65.3 s,
+  227,030 tokens (201,856 cached input), 0 write-scope breaches, all contract hashes equal [R research/dryrun_20261025].
+  Two Codex sessions in total (session 1 found two harness defects, both fixed and re-verified by session 2).
+- Tests: 32 unit tests (14 providers, 18 harness, no network) pass on the Mac (Python 3.9.12) and on compute-host
+  (Python 3.11.17, env ai4r-ies-core) [R].
+
+1. providers/ (registry, adapters, probe)
+Files: providers/providers.yaml, registry.py, http_client.py, adapters.py, mock_agent.py, probe.py, __init__.py,
+__main__.py, README.md, tests/test_providers.py.
+
+1.1 Registry fields per provider: display, key_env (names only), endpoints by protocol (openai-chat,
+openai-responses, anthropic), alt_endpoints, clients (how Codex / Claude Code / opencode reach it), models with
+context, max_output, tools, structured_output, price snapshot, price_source + date, fallback, notes (plan terms),
+sources, unverified (field list).  Global: policy.auto_fallback=false (C §7: stop, never switch to a paid fallback),
+harness_defaults (timeout 600 s, 3 retries with 2/8/30 s backoff, concurrency 2 - our defaults, not vendor limits),
+AI4R_<PROVIDER>_BASE_URL gateway override (probe reports only the variable name).  `python -m providers validate`
+also rejects anything that looks like a key in the file.
+
+1.2 Verified against vendor pages on 2026-10-25 [W] (unverified fields are listed in the yaml):
+- openai: gpt-6.1-sol / gpt-6-astra / gpt-6-luna, 1.05M context, 128K output, $2/$10, $10/$50, $0.10/$0.50 per MTok
+  (developers.openai.com/api/docs/models).  There is NO gpt-6-sol id; kept as an alias of gpt-6.1-sol.  Cached-input
+  price and structured-output support not shown on the page -> unverified.
+- anthropic: claude-opus-5-5 $4/$20 (cache read $0.20), claude-sonnet-5-5 $2/$10 ($0.20), claude-haiku-5-5
+  $0.10/$0.50 (<=100K prompt), claude-fable-5-1 $10/$50 ($0.25); 1M context, 128K output (claude-api skill model
+  table cached 2026-10-06 [F]).  Since 2026-10-21 temperature/top_p/top_k are rejected: the HTTP client never sends
+  them.  Claude Code gateway docs: ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN (Bearer) or ANTHROPIC_API_KEY
+  (x-api-key); Anthropic "doesn't support routing Claude Code to non-Claude models through any gateway".
+- deepseek: deepseek-flash = V4.1-Flash-1017, deepseek-v4-pro = V4-Pro-0813; 1M context, 384K output; JSON, tools,
+  thinking default; Responses API and Anthropic API supported; base https://api.deepseek.com, Anthropic
+  https://api.deepseek.com/anthropic; peak prices flash $0.006/$0.30/$1.20 (cache hit/miss/output), v4-pro
+  $0.044/$1.32/$3.96, off-peak half (peak 01-04 and 06-10 UTC Mon-Fri).  Codex guide: base_url
+  https://api.deepseek.com/, wire_api responses.  Claude Code guide: ANTHROPIC_MODEL=deepseek-flash[1m].
+- kimi: kimi-k3.1-pro, kimi-k3 (1,048,576 context); base https://api.moonshot.ai/v1 (chat + responses), Anthropic
+  https://api.moonshot.ai/anthropic; Codex guide (wire_api responses, env_key KIMI_API_KEY,
+  model_context_window 1048576).  Prices did not render -> unverified (K3 $3/$0.30/$15 is a third-party quote).
+  K2 closes to new users 2026-10-31.  api.moonshot.cn and the Kimi Code plan endpoints: unverified (kimi.com blocked).
+- glm: glm-5.3 (1M context, 128K output, function calling, structured output); OpenAI base
+  https://open.bigmodel.cn/api/paas/v4, Anthropic https://open.bigmodel.cn/api/anthropic.  Prices not rendered ->
+  unverified.  No Responses endpoint documented -> use opencode / Claude Code, not Codex (unless a gateway).
+- qwen: qwen3.8-max, qwen3.8-flash exist on Model Studio; there is no bare "qwen3.8" API id.  qwen3-coder-next:
+  262,144 context, 65,536 output, function calling UNSUPPORTED on Model Studio, Beijing CNY 1/4 per MTok (<=32K) ->
+  cannot drive an agent loop there.  Base https://dashscope.aliyuncs.com/compatible-mode/v1 (legacy domain still
+  served; new workspace domains exist); keys are region-bound.  Bailian Coding Plan forbids automation, quoted
+  verbatim in the yaml.
+- opencode: install via https://opencode.ai/install, npm opencode-ai, brew, choco/scoop (WSL recommended on Windows);
+  `opencode run --format json -m provider/model`; custom provider via @ai-sdk/openai-compatible.
+
+1.3 Adapters (one AgentTask -> AgentResult with status, exit code, wall, usage, quota, last message, command and
+file-change counts; keys only through the child's environment):
+- codex: `codex exec --json --skip-git-repo-check -C <candidate> -m <model> -o <logs>/agent.last_message.txt
+  --ignore-user-config -c approval_policy="never" -c default_permissions="ai4r_candidate"
+  -c permissions.ai4r_candidate={extends=":workspace", network={enabled=true}, filesystem={":slash_tmp"="deny"}}
+  -c model_reasoning_effort="low" -`, prompt on stdin, TMPDIR/TMPPREFIX inside the candidate.
+  Why: `--sandbox` makes Codex fall back to the legacy sandbox settings [W learn.chatgpt.com/docs/permissions]; the
+  user's config.toml sets default_permissions=":danger-full-access", plugins and notify hooks [F ~/.codex/config.toml],
+  so the run ignores it (auth still from CODEX_HOME).  Verified without model calls: `codex sandbox -P ai4r` with the
+  same profile allows workspace writes and ssh to compute-host and denies writes to /tmp and $HOME [R]; `codex debug
+  prompt-input` shows the model-visible "sandbox_mode workspace-write ... Network access is enabled. Approval policy
+  is currently never" [R].  Other vendors: model_provider + [model_providers.<p>] {base_url, env_key, wire_api
+  "responses"} from the registry.  Usage: turn.completed usage + the session rollout's token_count events
+  (total usage and plan rate-limit %) [F ~/.codex/sessions format].
+- claude: `claude -p --output-format json --model M --permission-mode dontAsk --settings {sandbox...}
+  --allowedTools Read Edit Write Glob Grep Bash`; vendor routing via ANTHROPIC_BASE_URL/AUTH_TOKEN/MODEL and the
+  DEFAULT_*_MODEL aliases; ssh/rsync/scp in sandbox.excludedCommands because the Claude Code sandbox proxy cannot
+  carry raw TCP (ssh) [W code.claude.com/docs/en/sandboxing].  Not run end to end (no key; not needed for the task).
+- opencode: optional; no OS sandbox (OPENCODE_PERMISSION only); JSON event format undocumented -> usage parsing [S].
+- mock: providers/mock_agent.py, scripted actions; used by the unit tests and by the server integration test.
+- Probe on this Mac (2026-10-25): no provider key variable set -> no 1-token calls made; ANTHROPIC_BASE_URL is set
+  (reported as "value hidden"); CLIs: codex 0.164.0-alpha.10 (logged in using ChatGPT), claude 2.1.263, gemini
+  0.44.1; opencode, qwen, kimi not installed [R `python -m providers probe --no-call`].
+
+2. ies134/research/ (harness)
+Files: __init__.py, __main__.py, cli.py, spec.py, timeline.py, contract.py, servers.py, finaleval.py, report.py,
+tests/test_research.py.
+- init: research/<run_id>/{contract,candidate,logs,report}; renders the spec (@{placeholders}, so shell ${VAR}
+  survives) and the task prompt; copies the listed repository paths into candidate/ai4r-ies134; writes
+  candidate/tools/{srv.py, jobrun.sh, servers.json}; hashes three groups into contract/hashes.json: contract/,
+  candidate_frozen (frozen subtrees of the copy: evaluator, cases/...), repo_frozen (same subtrees in the live repo,
+  policy fail|warn|off); digests duplicated in logs/state.json.
+- preflight: starts the clock; checks spec, hashes unchanged, backend present, codex login or provider key, model
+  in the registry, each server (reachable, conda env, flock, timeout, load, disk); ships the code to
+  <work_root>/<run_id>/ as a tar stream over ssh and verifies every file's sha256 (no rsync: avoids openrsync's
+  silent skips, works with Windows OpenSSH); records the server copy's frozen hashes and a scope marker; then makes
+  contract/ read-only and checkpoints spec_frozen.
+- run: one agent session, timeout = the candidate-freeze mark (165/240 of the budget) minus now; snapshots the run
+  dir outside candidate/ (and spec watch_local paths) before/after; freezes the candidate (hash) at the end; runs
+  the deterministic final evaluation (spec commands, locally or on a server through jobrun; fetches files) after
+  re-checking the server's frozen copy.
+- finalize: re-checks all hash groups and hashes.json integrity, candidate unchanged since freeze, local and server
+  write scope, server frozen copy; maps to exec_status / validation_status / conclusion and writes
+  report/report.json + report.md (status, budget table scheduled vs actual, agent usage and quota, files written,
+  final-evaluation headline incl. worst T2 margin, protocol checks, agent notes labelled "explanation only", the
+  C §6 gate limitations).  Record-once: a later call only prunes the candidate copy / deletes the server dir
+  unless --force.
+- Mapping (C §5): ACCEPT and ACCEPT_WITH_LIMIT_FLAGS -> PASS (+LIMIT_FLAGS), REJECT_REGRESSION -> FAIL_REGRESSION,
+  REJECT_PHYSICS -> FAIL_RESIDUAL, REJECT_PLAUSIBILITY -> FAIL_PLAUSIBILITY, NOT_EVALUABLE -> NOT_EVALUATED; agent
+  ok/timeout/error/unavailable -> COMPLETED/BUDGET_STOP/CRASH/ENV_ERROR; protocol breach (contract, write scope,
+  candidate edited after freeze, server frozen copy, server scope) -> FAIL_REGRESSION and conclusion INCONCLUSIVE.
+  Conclusion = spec rule over T2 status, overall, validation_status or a `decision` field; the agent's
+  machine-readable claim is only checked for consistency (flag AGENT_CLAIM_INCONSISTENT / _MISSING).
+- Server jobs: research/templates/jobrun.sh - one of N flock slots in ~/.ai4r_locks (compute-host 12, gpu-host 24), own
+  TMPDIR (removed after), BLAS threads (default 1, or inherit), `timeout -k 10 S`, exit 75 if no slot.
+- Unit tests (no network): schedule scaling, all three templates validate, spec errors, hash policies, per-root
+  snapshot excludes, every overall->validation mapping, breach/claim/budget flags, and init->preflight->run->finalize
+  with the mock backend: pass case; write outside candidate -> FAIL_REGRESSION; tampering with the frozen evaluator
+  copy -> FAIL_REGRESSION; agent killed at the deadline (1.5 s) -> BUDGET_STOP; candidate edited after freeze ->
+  FAIL_REGRESSION; refuses run without preflight and a second session; finalize twice keeps the report.
+
+3. Dry runs [R]
+3.1 Mock backend against the real server (scratch run, deleted afterwards): the mock agent ran the same five server
+steps through tools/srv.py on compute-host: doctor + run-legacy abc=1 + evaluate + build-report + fetch in 19.4 s; final
+evaluation 2.4 s; COMPLETED | PASS | SUPPORTED; warning: repo_frozen changed (cases/registry.yaml edited by another
+session during the run) under policy warn.
+
+3.2 Codex session 1 (archived: design_claude_2026-10-25/experiments/build_runner/session1_dryrun_20261025/):
+agent 82.1 s, 10 shell commands (1 nonzero: zsh quoting parse error), tokens input 279,350 (cached 244,352), output
+2,023 (reasoning 79), total 281,373; plan window 15% -> 15% (weekly, prolite).  Final evaluation ACCEPT, T2 pass.
+COMPLETED | PASS | SUPPORTED at the first finalize (elapsed 2.1 of 20 min).  Two defects found:
+  (a) zsh writes here-documents to /tmp/zsh*, which the sandbox denies ("can't create temp file for here document");
+      reproduced with `codex sandbox` and fixed by TMPPREFIX=<candidate>/.tmp/zsh in every backend.
+  (b) re-running finalize for housekeeping (~25 min after t0) recomputed the report and flagged
+      WALL_BUDGET_EXCEEDED; finalize is now record-once (the archived report.json still shows that flag).
+
+3.3 Codex session 2 = research/dryrun_20261025/ (model gpt-6.1-sol, reasoning effort low, approval never,
+workspace = research/dryrun_20261025/candidate, Mac driving compute-host over ssh, budget 20 min with hard stop):
+- Status: exec COMPLETED | validation PASS | conclusion SUPPORTED; agent claim "T2_ALL_PASS: yes" consistent.
+- Wall: elapsed at report 1.654 of 20 min; preflight 1.7 s, freeze 0.0 s, agent 65.5 s (allowed 816 s), final
+  evaluation 2.4 s, report 0.4 s.  run-legacy itself 13.5 s on compute-host.
+- Codex usage: input 225,468 tokens (201,856 cached), output 1,562 (31 reasoning), total 227,030; 9 shell
+  commands, 0 nonzero exits (the heredoc fix held); plan rate-limit window 15% -> 15%.
+- Files written by the agent (candidate/): notes.txt, results/out/legacy_abc1/validation_report.json.  Server
+  writes only under work/build_runner/dryrun_20261025/out (no writes in watched legacy/ and data/).
+- Contract hash check: contract, candidate_frozen, repo_frozen all equal (finalize); candidate unchanged after
+  freeze; server frozen copy unchanged before the final evaluation and at finalize.
+- Write scope: 0 breaches outside candidate/; 3 warnings in the watched live repository (my own edits to
+  ies134/research/*.py during the session; policy warn because other sessions edit the repo).
+- Deterministic final evaluation (copy of the agent's legacy run, fresh `python -m ies134 evaluate`, then
+  `cases/validate_cases.py build-report`): overall ACCEPT; T1 pass (47 checked, 36 bitwise equal, max abs diff
+  4.27e-9, max normwise rel 2.30e-10); T2 pass, 49 gated, 0 failed, worst margin T2-HC-TEMP-LEGACY H4c supply mixing
+  (0.278 convention) 4.57e-4 K vs 1e-3 K (ratio 0.457); T3 outcome OK (strict OK_WITH_LIMIT_VIOLATIONS through
+  source-disputed limits).
+- The agent's notes match these numbers (it also notes two cold mixing rows with n=0 -> pass=null, and that T2 is
+  gate compliance, not independent truth).
+
+4. Findings
+F1 The Codex write confinement that works with 0.164 is a -c permission profile (extends :workspace, network on,
+   /tmp denied) plus --ignore-user-config; passing --sandbox would silently revert to legacy settings and the user's
+   global default is full access.  [R codex sandbox / debug prompt-input; W permissions doc]
+F2 Sandboxed zsh needs TMPPREFIX inside the workspace (here-documents).  Fixed; session 2 had 0 failed commands. [R]
+F3 Low-effort Codex completes the legacy-chain task in about 1 minute with ~225-280K input tokens, ~88-90% cached;
+   the prompt rule "print only the fields you need" cut total tokens from 281K to 227K. [R]
+F4 jobrun's default of 1 BLAS thread makes run-legacy differ from R1 by up to 4.27e-9 (36/47 key numbers bitwise
+   equal); T1 still passes (normwise 2.3e-10 <= 1e-9).  D T1's "bitwise with R1 under the default threads" needs
+   `tools/srv.py run --threads inherit`. [R]
+F5 Under concurrent development the live-repo frozen check sees external drift (cases/registry.yaml mid-run);
+   policy warn for now; switch repo_policy to fail once evaluator/cases are tagged (legacy-asis). [R]
+F6 Vendor facts that change the plan: no gpt-6-sol id; qwen3-coder-next has no function calling on Model Studio;
+   Bailian Coding Plan bans automation; GLM/Qwen have no documented Responses endpoint (Codex needs one); Claude Code
+   sandbox cannot carry ssh; Anthropic does not support Claude Code with non-Claude models. [W]
+
+5. Server hygiene
+- compute-host: work/build_runner/ (both dry runs, the mock run, the unit-test stage, the probe) deleted; no /tmp/ai4r_*
+  left; ~/.ai4r_locks/slot.1 (0 bytes) kept on purpose as the shared slot directory.  gpu-host untouched.
+- Local: scratch runs live in the session scratchpad only; repo artifacts 320 KB (candidate repo copy pruned,
+  manifest kept in logs/candidate_repo_manifest.json).
+
+6. Open issues / for the parent
+- Add "providers/tests" and "ies134/research/tests" to pyproject testpaths; optionally add a `research` subcommand
+  to ies134/cli.py delegating to ies134.research.cli.main (not done: cli.py is the parent's).
+- research/dryrun_20261025 artifacts contain local absolute paths (<HOME>/..., <HOME>/...) in TASK.txt,
+  contract/task_prompt.txt, logs/agent_result.json, logs/scope_local.json, report/report.json; a scan found no keys,
+  IPs or e-mail addresses.  Scrub or exclude research/dryrun_* before the public release.
+- RQ-A template TODOs: frozen D-H2000 split (T7) and the deterministic holdout script (`scan/rqa_final_eval.py`,
+  writing a validation_report-like JSON with `overall` and `decision`); acceptance A1-A5 are written into the spec.
+- Not exercised: claude and opencode backends end to end, any 1-token provider probe (no keys set), gpu-host, Windows
+  (code paths are portable: no fcntl, taskkill tree kill, tar-over-ssh; jobrun.sh is Linux-server-only by design).
+- Kimi/GLM/Qwen prices and several capability fields are unverified (pages did not render or were blocked).
+- One agent session per run (agent.max_sessions is validated but repair rounds happen inside the session).
+- The committed candidate/tools/srv.py is the version that ran; servers.py later got cosmetic line wraps only.

@@ -1,0 +1,309 @@
+VSI2019 BENCHMARK FREEZE: 2019 PAPER, CASE 1 (IEEE 9-NGS6-DHS7), ASSUMPTION SET A0′
+=====================================================================================
+
+Frozen 2026-10-25 (D-file task T8). Registry card: paper_2019/case1/A0p (aliases "A0′", "A0") in
+cases/registry.yaml. Derived sets: derived/case1/A1_gascal and derived/case1/A2-A12.
+
+Evidence tags: [F] file:line or file, [R] our run (directory given), [P] paper, [S] inference, [U] user.
+Agreement between two pieces of our own code is not independent truth. Every set other than A0′ is a
+labelled derived case ("derived:<name>").
+
+
+0. VERDICT
+----------
+- Structural acceptance: S1 and S3-S8 pass; S2 cannot be tested (case-2 data missing) [R].
+- Printed formulas: M4 in eqs. 25/37 and eq. 40 fail on execution with dimension errors;
+  the corrected forms equal the generic definitions to machine precision [R]. Label METHOD_DEFECT_FOUND.
+- Numerical checks V1-V3 fall inside +-10 % of the paper, but those bands were written AFTER the
+  results were known (critic O-10). They are weak evidence, not a pre-registered test. V4 is the
+  calibration target [R][S].
+- Event locations (PV->PQ switches, collapse points) are not reproduced: DISCREPANCY_DOCUMENTED.
+  Which limit binds on the Fig. 3 path depends on the gas data: ASSUMPTION_SENSITIVE [R].
+- J_R ablation: everything the paper attributes to multi-energy control variables is already explained
+  by the constant-power-factor load term (variant a). Gas maps and literal heat maps add exactly 0 [R][S].
+- IES134 migration: the 2019 method is DEGENERATE on IES134 under its legacy control (classical QV
+  analysis). The user chose route (b) on 2026-10-25 (E-Q1), so that verdict stands. No derived control
+  is adopted [U][R methods/ies134_vsi].
+
+
+1. CASE CARD
+------------
+Paper     Huang, Sun, Wang, Huang, PCSEE 2019 supplement, DOI 10.13334/j.0258-8013.pcsee.190894.
+Spec      design_claude_2026-10-25/audit/paper2019/paper2019_reproduction_spec.md (repo copy:
+          docs/evidence/audit/paper2019/paper2019_reproduction_spec.md), sections 6.6 (set A0) and 12
+          (acceptance).
+Data      Mendeley rs6gw95g9y v1, Data_IEEE9-NGS6-DHS7.xlsx (Yu et al. 2018, CC BY-NC 3.0, non-commercial),
+          sha256 151ccbaf6799392af54cecde50ef2f9f85b18330b017ebbab8c0a736212071d3. Looked up as
+          $VSI2019_XLSX (file), $AI4R_MENDELEY_DIR/<file>, then the private-repository copy
+          data/external/mendeley_rs6gw95g9y_v1/ (vsi2019.case.find_xlsx). The data are not covered by the
+          Apache licence and are absent from the public release: there the tests skip (also without openpyxl)
+          and build_case1 raises a FileNotFoundError naming AI4R_MENDELEY_DIR. case.py asserts the sha256.
+System    Electric: MATPOWER case9 network from the Mendeley E_bus/E_branch sheets (Vset 1.04/1.025/1.025).
+          Gas: Mendeley pipes 2-3, 5-2, 4-5, 5-6 + compressor 1->2 (ratio 1.25), reference node 1.
+          Heat: 2019 Fig. 1 radial network, 6 pipes (6-4, 4-2, 4-3, 7-5, 5-3, 5-1); sources node 1 (EB,
+          heat slack), node 2 (CHP 110 MW), node 3 (GB 110 MW).
+Devices   2019 Table 2: EB at bus 5 -> heat node 1; GB gas node 6 -> heat node 3; CHP bus 3 / gas node 3 /
+          heat node 2; GG at bus 1 (electric slack) / gas node 6.
+State     x = [theta 8, V 6, Pi 5, m 6, Ts 4, Tr 4] = 33 at the base point (spec 6.4 ordering).
+Engine    methods/vsi2019 (unified Newton; "paper" J with the eq. 18 zero blocks and "exact" J).
+Labels    case.json "label": "A0′"; meta.base_set.aliases ["A0", "A0p"]; "deviations": DEV-A0P-01..05.
+          The set key and output directory stay "A0" (ASCII, used in file names and analysis.json keys);
+          drivers.make_case accepts "A0", "A0p" and "A0′" for the same set (drivers.aset_key).
+
+
+2. ASSUMPTION SET A0′ (= spec section 6.6 set A0 + deviations)
+-------------------------------------------------------------
+Every value not read verbatim from the xlsx carries one of these IDs in case.json -> assumptions [F case.py].
+
+A-E1   Pg2 = 163 MW (Mendeley E_gen), Pg3 = 85 MW; EB is a constant-P load at bus 5 with Q = 0 (eq. 18).
+A-E2   PV units Qmax = 48 Mvar, Qmin = -300 Mvar; slack Q unlimited.
+A-L1   Fig. 2 load step dS at bus 7 at its base power factor (100 + j35), 100 MVA base.
+A-S1   PV->PQ rule: every violator switches at once after Newton convergence; no back-switching;
+       warm-started continuation.
+A-EB   EB at bus 5 / heat node 1 (Table 2, not Mendeley bus 6 / node 2); eta_EB = 1.0; Mendeley Pmax ignored.
+A-H1   heat topology = 2019 Fig. 1 (6 radial pipes); Mendeley k kept but does not enter F (no loop).
+A-H2   CHP heat = GB heat = 110 MW fixed; Ts source 100 C; load outlet 50 C; Ta 10 C; Cp 4.182e-3 MJ/(kg K).
+A-H3   uniform pipe loss LamL calibrated to the base EB power 95.3 MW -> LamL = 0.0068182 MW/K (loss 5.30 MW).
+A-H4   Fig. 3 heat increment split 50/50 between terminal nodes 6 and 7.
+A-G1   Mendeley gas topology; reference node 1 at 120 psia; compressor = Weymouth element x ratio 1.25.
+A-G2   GHV = 1 MMBtu/kcf; GG fuel f = (a + b P + c P^2) / GHV with the Mendeley coefficients.
+A-M1   M_{P->Q} uses the base-load cot(phi) of each PQ bus; EB excluded; unloaded PQ buses 0.
+A-M2   gas/heat M maps: none, literal and constructed variants are all reported (section 6).
+A-J1   both the paper-structure J and the exact J are built.
+A-J2   electric V columns as d/dV (default) and V d/dV (set A9).
+
+Deviations of A0′ from the spec's A0 (also registry deviations[]):
+DEV-A0P-01  A0′-W2N4    gas well 2 fixed at 3444 kcf/h at node 4 (2019 Fig. 1), not the Mendeley node 5:
+                        with node 5, pipe 4-5 is a zero-flow dead end and dF/dPi is unbounded [S].
+DEV-A0P-02  A0′-CC1000  compressor flow coefficient C_c = 1000 kcf/(psia h), near-ideal; not in the paper
+                        or the data. C_c = 50.6 (set A8) moves the gas limit to 298 MW [R].
+DEV-A0P-03  (A-G1)      reference pressure 120 psia = Mendeley node-1 Pmax; the spec fixes no value
+                        (A1 re-fits it to 123.443).
+DEV-A0P-04  (A-H3)      eta_EB fixed at 1.0 instead of a joint scan with 0.95 (spec 6.3: 0.95 is
+                        incompatible with the 377.1 MW in the text; 0.95 is set A2).
+DEV-A0P-05  (extra)     IDs not in spec 6.6: A-S1, A-EB, A-H4, A-J2.
+
+Derived sets (one knob each relative to A0′; A11/A12 relative to A1):
+A1 gas calibrated to Fig. 4 p6 at 0 and 160 MW (p_ref 123.443 psia, pipe C x 3.3034; circular for Q2/Q3)
+A2 eta_EB 0.95 | A3 Pg3 86.9 + GHV 1.037 | A4 Qmax 35 Mvar | A5 ramp at node 7 | A6 ramp at node 6
+A7 Mendeley 8-pipe heat network (2 loops) | A8 C_c 50.6 | A9 V d/dV | A10 Vset 1.0/1.0/1.0
+A11 A1 + Qmax 35 | A12 A1 + eta_EB 0.95
+
+
+3. STRUCTURAL ACCEPTANCE S1-S8 (spec 12.1; written before the runs)
+---------------------------------------------------------------
+Values from out/analysis.json, s7_blocks.json, s8_matpower*.json of the re-run in section 7 [R].
+
+S1 pass   base J 33x33 = 8 theta + 6 V + 5 Pi + 6 m + 4 Ts + 4 Tr; J_r and J_R 6x6; no loop equation.
+S2 n/a    case 2 (IEEE 14-NGS20-DHS14) data are not available: REPRODUCTION_INCOMPLETE.
+S3 pass   paper J: all 18 eq. 18 zero blocks are exactly 0 at the base point and at the reversed-flow
+          point (dPhi = 180 MW); J_PPi, J_phi-theta, J_phi-V, J_fm, J_fTr = 0; J_Pm/J_PTr non-zero only in
+          the bus-5 row, J_f-theta/J_fV only in the gas-node-6 row. The exact J breaks eq. 18
+          (J_phi-Tr up to 2.18, J_Ts-m 0.39, J_Tr-m 1.2e-4).
+S4 pass   J_r closed forms (eqs. 21-22, eq. 35, corrected eq. 40) vs generic E_V^T J^-1 E_Q:
+          max relative error 3.7e-14 over all 13 sets and every converged point; log-det identity
+          5.3e-14; the printed eq. 40 raises a dimension error.
+S5 pass   J_R corrected closed form vs generic E_V^T J^-1 T: max 6.0e-14 over 10 map variants, all sets and
+          points; printed M4 (eqs. 25, 37): shape error (8,4) vs (8,6). With the exact J and active heat
+          maps the closed form differs from the generic one by > 1e-3 (documented, expected).
+S6 pass   Fig. 2 (A0′): bus 2 switches at 1.23 pu (J 34, J_r 7), bus 3 at 1.46 pu (J 35, J_r 8);
+          Fig. 3 (A1): bus 3 at 216 MW, bus 2 at 230 MW; MATPOWER runpf with enforce_q_lims gives the same
+          switched sets.
+S7 pass   analytic exact J vs central differences: block-wise max relative error 3.3e-7; vs complex step
+          2.4e-15; 5 states (base; 1.25 pu, 34 states; 1.55 pu, 35 states; 180 MW with a reversed pipe; the
+          8-pipe meshed set). Intentionally zeroed blocks (Ts-m, Tr-m, phi-Tr, frozen parts of P-m and
+          phi-m) are registered; sigma_min paper vs exact J: 0.017823 vs 0.017800 (A0′), 2.812e-2 vs
+          2.022e-2 (A1).
+S8 pass   (i) MATPOWER 8.1 makeJac at our states: electric blocks agree to 1.24e-15 (56 states: 27 A0′ +
+          29 A1); (ii) MATPOWER runpf with Q limits: voltages to 6.8e-13, same PV->PQ sets, no runpf
+          failure; (iii) independent radial heat solver: |dm| <= 5.9e-12 kg/s, |dT| <= 1.3e-13 C,
+          |dP_EB| <= 1.3e-12 MW, and gas tree |dp| <= 7.4e-9 psia over the 12 radial sets; (iv) legacy E1
+          power flow agrees on V to 1e-8. Caveat: (iii) and (iv) implement the same equations, so they
+          check the implementation, not fidelity to the paper.
+
+
+4. NUMERICAL (V) AND QUALITATIVE (Q) COMPARISONS WITH THE PAPER
+---------------------------------------------------------------
+NOTE ON THE BANDS: the +-10 % bands of V1-V3 (spec 12.3) were written after the E1/E1c values were
+known (critic O-10; spec L500-502 quote them inside the criteria). A pass is therefore weak evidence.
+The registry card records V1-V3 with preregistered: false.
+
+V1  base sigma_min(J_r)        5.80403 vs 6.13   -5.3 %   inside the post-hoc band
+V2  base sigma_min(J_R(a))     3.95033 vs 3.86   +2.3 %   inside the post-hoc band
+V3  J_R(a), Fig. 2 at dS = 0, 0.2, 0.4, 0.6, 0.8 pu: 3.950 / 3.774 / 3.592 / 3.405 / 3.216 vs
+    3.86 / 3.71 / 3.52 / 3.31 / 3.12 (+2.3 / +1.7 / +2.0 / +2.9 / +3.1 %);
+    Fig. 3 (A1) at dPhi = 0, 40, 80 MW: 3.950 / 3.515 / 3.088 vs 3.86 / 3.47 / 3.07 (+2.3 / +1.3 / +0.6 %).
+V4  base EB power 95.300 MW = the calibration target of A-H3; not evidence.
+Not compared numerically (spec 12.3): sigma_min(J) absolute value (unit- and formulation-dependent:
+0.0178 in kcf/h-psia units, 0.0281 heat block, 0.0202 exact J, 1.9e-4 meshed), switching and collapse
+points, absolute p6, Table 3 timings.
+
+Q1 Fig. 2 (A0′), partial -> DISCREPANCY_DOCUMENTED
+    yes  J_R < J_r everywhere
+    yes  pre-switch J_R/J_r in [0.5, 0.75] (0.517-0.681)
+    yes  step drop at the first switch (J_r 5.440 -> 1.810, J_R 2.814 -> 1.199); paper's post-switch
+         J_r of 0.86 and its slow decline are not reproduced
+    yes  J_r, J_R -> 0 near the nose (1.6017 pu: J_r 0.0057, J_R 0.0033, V7 0.796)
+    no   J drops at the switch (in any unit system)
+    no   switch location: 1.23 pu vs 0.8-1.0; last solvable 1.60 pu vs about 2.0
+Q2 Fig. 3, partial -> ASSUMPTION_SENSITIVE + DISCREPANCY_DOCUMENTED
+    A0′ (Mendeley gas): the ramp ends at 199.4 MW because the gas network becomes infeasible
+    (P_GG = 386.6 MW = gas-only limit, p6 -> 0) while J_r is still 4.48 and no unit has switched;
+    the paper says the instability is voltage-caused.
+    A1 (gas calibrated): voltage-limited; switches at 216 / 230 MW (paper about 80-120), nose 231.2 MW
+    (paper 280).
+Q3 Fig. 4 -> ASSUMPTION_SENSITIVE
+    V5 falls monotonically; P_EB is linear with slope 0.9953 (about 1/eta, supports eta_EB = 1; the text's
+    377.1 MW at 280 MW is matched to -1 % by extrapolation); p6 falls monotonically, but by 88.9 % under
+    A0′ and only 4-5 % with the gas side calibrated (A1, A11, A12).
+
+
+5. SENSITIVITY OVER THE 13 SETS
+-------------------------------
+set   base J_r  base J_R(a)  Fig. 2 switches   Fig. 2 last (type)   Fig. 3 switches  Fig. 3 last (type)
+A0′   5.804     3.950        1.23 / 1.46       1.602 (voltage)      none             199.4 (gas)
+A1    5.804     3.950        1.23 / 1.46       1.602 (voltage)      216 / 230        231.2 (voltage)
+A2    5.804     3.950        1.23 / 1.46       1.602 (voltage)      none             188.9 (gas)
+A3    5.804     3.966        1.23 / 1.47       1.607 (voltage)      none             214.3 (gas)
+A4    5.804     3.950        0.89 / 1.14       1.364 (voltage)      184 / 192        198.4 (gas)
+A5    5.804     3.950        as A0′            as A0′               none             198.7 (gas)
+A6    5.804     3.950        as A0′            as A0′               none             199.6 (gas)
+A7    5.804     3.950        as A0′            as A0′               none             199.2 (gas)
+A8    5.804     3.950        -                 1.331 (gas)          none             120.8 (gas)
+A9    5.821     3.950        as A0′            as A0′               none             199.4 (gas)
+A10   5.534     3.662        0.99 / 1.23       1.380 (voltage)      182 / 190        194.2 (gas)
+A11   5.804     3.950        0.89 / 1.14       1.364 (voltage)      184 / 192        205.6 (voltage)
+A12   5.804     3.950        1.23 / 1.46       1.602 (voltage)      206 / 218        219.1 (voltage)
+Robust: V1-V3 inside the bands in every set (worst A10, J_r -9.7 %); J_R < J_r; the ablation conclusion;
+P_EB slope about 1/eta. Sensitive: which limit binds on Fig. 3; switch locations (Qmax 35 or Vset 1.0
+bring the Fig. 2 switch near 0.8-1.0 pu but pull the nose back to 1.36-1.38 pu; no set gives both).
+J_R(a) band across sets (A1-family excluded on Fig. 2): 7.7-10.6 %; 0.4-2.3 % without A10.
+
+
+6. J_R ABLATION (spec 12.5) AND CONCLUSION
+------------------------------------------
+Variants: (a) M_{P->Q} only; (b) heat maps: literal, chainTr+-, chainPhi+-; (c) gas map (literal CHP fuel);
+(d) all together (literal; chainBoth+-). Along Fig. 2 (A0′) and Fig. 3 (A1), paper J:
+
+  dS=0 pu   paper 3.86  (a) 3.950  literal b/c/d 3.950  chainTr+ 3.002 (-24.0 %)  chainTr- 4.996 (+26.5 %)
+            chainPhi+ 5.005 (+26.7 %)  chainPhi- 2.993 (-24.2 %)  both+ 3.962 (+0.3 %)  both- 3.939 (-0.3 %)
+  dS=0.8    paper 3.12  (a) 3.216  chainTr+ 2.448 (-23.9 %)  chainTr- 4.006 (+24.6 %)
+  dPhi=40   paper 3.47  (a) 3.515  chainTr+ 2.566 (-27.0 %)  chainTr- 4.699 (+33.7 %)
+  dPhi=80   paper 3.07  (a) 3.088  chainTr+ 2.175 (-29.5 %)  chainTr- 4.365 (+41.4 %)
+  With the exact J the two chains no longer cancel (dS=0: chainTr+ 2.557, both+ 3.294, both- 4.669).
+
+Conclusion [R][S]:
+1. Gas maps contribute exactly 0 whatever their construction: J_PPi = J_QPi = 0 forces (J^-1)_{V,f} = 0
+   (test_gas_maps_have_no_effect_case1).
+2. Literal heat maps contribute exactly 0: the EB feeds the heat slack, which has no dphi row and no Tr
+   state (test_literal_heat_map_is_empty_case1).
+3. Constructed heat maps shift J_R by +-24-42 % with a sign the paper does not fix, and in both directions
+   move J_R away from the paper (errors -22 to -30 % or +25 to +42 %, against +0.6 to +3.1 % for (a)).
+   Used together, the two chains cancel (+-0.3 %), but only with the paper-structure J.
+4. Hence no evidence that multi-energy control variables add anything beyond the constant-power-factor
+   load term in case 1; the paper's "less conservative J_R" cannot be told apart from the load model.
+5. Any J_R reported on another system must be shown next to J_R(a).
+
+
+7. FREEZE: CODE, OUTPUTS, ENVIRONMENT, RE-RUN
+---------------------------------------------
+Original run  compute-host, 2026-10-25 08:13 EDT, env ai4r-ies (now deleted): Python 3.11.17, numpy 2.4.6,
+              scipy 1.16.3; out/ on compute-host:~/code/ai4r-ies134/runs/paper2019_case1/out (17 MB);
+              local CSV/JSON copies in design_claude_2026-10-25/experiments/paper2019_case1/data.
+Freeze re-run compute-host, 2026-10-25 13:02 EDT, env ai4r-ies-core (lock hash fbe7a584): Python 3.11.17,
+              numpy 2.4.6, scipy 1.17.1, GNU Octave 10.3.0, MATPOWER 8.1.0.2.3.0;
+              out/ and figs/ on compute-host:~/code/ai4r-ies134/runs/vsi2019_benchmark (17 MB) [R].
+Result        every number in the re-run analysis.json equals the original run exactly (a recursive
+              comparison finds one difference: asets.A0.label "A0′" vs "A0"); s7_blocks.json,
+              s8_matpower.json, s8_matpower_A1.json and hyp_ebq.json are byte-identical [R].
+              pytest methods/vsi2019/tests: 82 passed on compute-host and locally [R].
+
+Code sha256 (first 16 hex digits):
+  vsi2019/model.py        ab7e378c823db1cd   unchanged since the original run
+  vsi2019/solver.py       5b0df30118a76849   unchanged
+  vsi2019/reduced.py      020ae6a74433278e   unchanged
+  vsi2019/independent.py  74effc165ea5faec   unchanged
+  vsi2019/case.py         5affd937b393eb03   original 819600b3 (+ A-L1 log line: 69dac197); now also the
+                                             A0′ label, aliases, A0P_DEVIATIONS, A0′-* log entries and the
+                                             in-repo default data path; no numerical change
+  vsi2019/drivers.py      9257115ee5e35736   original 2c81e1b2; now the A0′ label and alias resolution only
+  (after the freeze, release round 1 on 2026-10-26: case.py 3c85b3702b7b1593 = Mendeley path policy only,
+   find_xlsx / require_xlsx, no default outside the repository; tests/conftest.py skips without the data or
+   openpyxl. No numerical line and no deviation ID changed; the freeze outputs above are unaffected.)
+  scripts/run_all.py      c5e3900670a9643f   case.json additionally records `deviations`
+  scripts/analyze.py      557be184b68cbba3   scripts/plots.py 7ae97c46407d0f4e
+  scripts/extra_checks.py e000d58ad177ccfa   scripts/report_tables.py 23bcbda079a6d08a
+  scripts/s8_matpower.m   96f4c6e861af50ac
+
+Output sha256 (first 16 hex digits) of the freeze re-run:
+  analysis.json        0793b0a2da9ee111   (original 33a879fc..., differs only by the A0 label)
+  s7_blocks.json       eb2d0babf3f3233e   (= original)
+  s8_matpower.json     c8b1ffc34b317fd0   (= original)
+  s8_matpower_A1.json  83785f18aa2a9653   (= original)
+  hyp_ebq.json         fc16bf1747ab953b   (= original)
+  A0/case.json         08465f37c291c7c9
+  mp_states.json       a12acec9e0b00f21   mp_states_A1.json 706088acb660231c
+
+
+8. FAILURE AND DEGRADATION LABELS
+---------------------------------
+METHOD_DEFECT_FOUND       printed M4 (eqs. 25/37); printed eq. 40; eqs. 32-34 (minor).
+DISCREPANCY_DOCUMENTED    Fig. 2 switch 1.23 vs 0.8-1.0 pu, nose 1.60 vs about 2.0 pu, post-switch J_r level;
+                          Fig. 3 switch 216 vs about 100 MW, nose 231 vs 280 MW; post-switch J_R/J_r ratio in
+                          Fig. 3 (ours 0.49-0.51, paper 0.40 -> 0.24); values and shape of sigma_min(J).
+ASSUMPTION_SENSITIVE      the Fig. 3 limit and the p6 drop (gas data, C_c); sign and form of the constructed
+                          heat maps; exact vs paper J inside J_R.
+REPRODUCTION_INCOMPLETE   case 2 (needs Shabanpour-Haghighi & Seifi 2016 TPWRS data or Honglin's
+                          E118G29H14data); S2, Q4, Q5, V5 untestable.
+DEGENERATE                migration to IES134 under the legacy control (methods/ies134_vsi; E-Q1 route b).
+Model note                heat-loss artefact of about 0.6 MW after the pipe 3-5 flow reversal (source
+                          set-point convention).
+Rejected hypothesis       H-EBQ (EB at the bus-5 power factor): Fig. 3 switch at 110 MW but collapse at 130 MW
+                          and base J_r 5.59 (hyp_ebq.json).
+
+
+9. REPRODUCTION
+---------------
+Requirements: Python 3.11 with numpy, scipy, openpyxl, matplotlib (env/environment.yml, profile core; the
+tests also pass on Python 3.9); GNU Octave 10.3 with MATPOWER 8.1 for step 3 only (pip install
+matpower==8.1.0.2.3.0 ships the MATPOWER sources).
+Tested on Linux (compute-host, conda env ai4r-ies-core). Windows: same commands in PowerShell with the official
+Octave installer (octave-cli.exe) - untested.
+
+  # 1. tests (from the repository root; 82 tests, about 1 s; skipped without the Mendeley data or openpyxl)
+  python -m pytest -q methods/vsi2019/tests
+
+  # 2. full sweep: 13 sets x Fig. 2/Fig. 3 ramps, S7 blocks, MATPOWER export (about 48 s)
+  REPO=/abs/path/to/ai4r-ies134; OUT=/abs/path/to/vsi2019_benchmark
+  export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+  export MATPOWER_ROOT=$(python -c "import matpower; print(matpower.path_matpower)")
+  mkdir -p "$OUT" && cd "$OUT"
+  python "$REPO/methods/vsi2019/scripts/run_all.py" out
+
+  # 3. S8 in Octave/MATPOWER (A0′ states), then the A1 export and its S8 check
+  cd "$OUT/out" && octave --no-gui --quiet --eval "addpath(genpath(getenv('MATPOWER_ROOT'))); addpath('$REPO/methods/vsi2019/scripts'); s8_matpower('mp_states.json','s8_matpower.json')"
+  cd "$OUT" && python "$REPO/methods/vsi2019/scripts/extra_checks.py" out
+  cd "$OUT/out" && octave --no-gui --quiet --eval "addpath(genpath(getenv('MATPOWER_ROOT'))); addpath('$REPO/methods/vsi2019/scripts'); s8_matpower('mp_states_A1.json','s8_matpower_A1.json')"
+
+  # 4. acceptance tables, figures, markdown tables
+  cd "$OUT"
+  python "$REPO/methods/vsi2019/scripts/analyze.py" out
+  python "$REPO/methods/vsi2019/scripts/plots.py" out figs
+  python "$REPO/methods/vsi2019/scripts/report_tables.py" out/analysis.json > report_tables.md
+
+  # 5. freeze check: compare with section 7 (sha256 of out/s7_blocks.json, out/s8_matpower*.json,
+  #    out/hyp_ebq.json; analysis.json numerically)
+
+The data file is read from data/external/mendeley_rs6gw95g9y_v1/ unless $VSI2019_XLSX is set; the sha256
+is asserted. The freeze re-run executed exactly these steps through a job script with its own TMPDIR, a
+flock job lock and out-of-process timeouts; the script, logs and the recursive comparison are archived in
+design_claude_2026-10-25/experiments/build_registry_2019/{efts,vsi2019_rerun}/.
+
+
+10. EVIDENCE
+------------
+- Case-1 report: docs/evidence/experiments/paper2019_case1/report.md (sections 3-13).
+- Spec: docs/evidence/audit/paper2019/paper2019_reproduction_spec.md (6.6, 12).
+- Critic: docs/evidence/audit/critic/critic.md (O-03 same-equation cross-checks, O-10 post-hoc bands, C-12).
+- IES134 applicability: docs/evidence/experiments/ies134_vsi/report.md (DEGENERATE).
+- Registry: cases/registry.yaml paper_2019/case1/A0p (acceptance S1-S8, V1-V4 with preregistered flags).

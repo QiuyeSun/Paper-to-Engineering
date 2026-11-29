@@ -1,0 +1,10 @@
+<style id="ro-style">
+.ro-note{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 16px;font-size:12.5px;line-height:1.5;
+  color:var(--text-2,#555);background:var(--surface-2,#EEF2F9);border-bottom:1px solid var(--border,#D9DFEA);text-align:center}
+.ro-note b{color:var(--accent,#003399);font-weight:600}
+.ro-note button{border:0;background:none;color:var(--text-2,#666);cursor:pointer;font-size:14px;padding:0 4px;line-height:1}
+</style>
+<script id="ro-script">(function(){function add(){if(document.getElementById("ro-note"))return;var d=document.createElement("div");d.id="ro-note";d.className="ro-note";d.setAttribute("role","note");
+d.innerHTML='<b>公开只读演示版</b><span>数据快照导出于 {{EXPORTED}}，上传、提交与追问已关闭</span><button type="button" aria-label="关闭提示">×</button>';
+d.querySelector("button").onclick=function(){d.remove();};document.body.insertBefore(d,document.body.firstChild);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script>

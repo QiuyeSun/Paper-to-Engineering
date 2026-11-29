@@ -1,0 +1,116 @@
+[
+ {
+  "id": "res_table_in_carrier",
+  "ops": [
+   [
+    "set",
+    [
+     "carriers",
+     "electric",
+     "res_bus"
+    ],
+    [
+     [
+      1,
+      1.0
+     ]
+    ]
+   ]
+  ],
+  "expect": "property name"
+ },
+ {
+  "id": "nested_solved_state",
+  "ops": [
+   [
+    "set",
+    [
+     "carriers",
+     "coupling",
+     0,
+     "params",
+     "solved_P"
+    ],
+    1.2
+   ]
+  ],
+  "expect": "property name"
+ },
+ {
+  "id": "reported_result_param",
+  "ops": [
+   [
+    "append",
+    [
+     "params"
+    ],
+    {
+     "key": "result[s1].system.iterations",
+     "value": 14,
+     "unit": null,
+     "ledger_id": "L9"
+    }
+   ]
+  ],
+  "expect": "does not match"
+ },
+ {
+  "id": "unknown_kind",
+  "ops": [
+   [
+    "set",
+    [
+     "kind"
+    ],
+    "benchmark"
+   ]
+  ],
+  "expect": "not one of"
+ },
+ {
+  "id": "param_without_ledger_id",
+  "ops": [
+   [
+    "del",
+    [
+     "params",
+     0,
+     "ledger_id"
+    ]
+   ]
+  ],
+  "expect": "missing required property 'ledger_id'"
+ },
+ {
+  "id": "gates_field",
+  "ops": [
+   [
+    "set",
+    [
+     "gates"
+    ],
+    [
+     "BARRY-C-TREE"
+    ]
+   ]
+  ],
+  "expect": "unexpected property"
+ },
+ {
+  "id": "expected_values_in_start",
+  "ops": [
+   [
+    "set",
+    [
+     "starts",
+     "S0",
+     "expected_Vm"
+    ],
+    [
+     1.0
+    ]
+   ]
+  ],
+  "expect": "property name"
+ }
+]

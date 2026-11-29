@@ -1,0 +1,530 @@
+# AI4R-IES134 validation gates v1 (2026-10-25). Answers critic §3C "one three-tier gate" (CF-12).
+# Consumed by validate_cases.py (build-report) and described by schema/validation_report.schema.json.
+# T1 regression-to-reference: same implementation, compared within / across (host, BLAS-thread) classes.
+# T2 physics residuals: clean-room evaluator (ies134eval) at the reported state. Partial independence only (critic O-05).
+# T3 plausibility screens + limits with declared sources. Limits with source_disputed: true never change the outcome
+#    class by default (critic C-04; Table B1 ratings informational, a resolved default of the E file, formerly "E5");
+#    they are reported in outcome_class_strict.
+# 2026-10-25: user-question references follow the final E-file numbering (E-Q1..E-Q5, cases/registry.yaml
+#    user_questions); the R1 key-number snapshot moved from ies134/cases/reference/ to cases/reference/.
+# R1 values below are [R] evaluator tables (design_claude_2026-10-25/experiments/evaluator/tables/residual_summary.csv).
+# 1.1.0 (2026-10-25, integration round 1): CONVENTION-AWARE GATING. No threshold changed. A state is gated in the
+#    convention it was SOLVED with (blocks model_conventions / profile_conventions / convention_rules below; per-gate
+#    fields model_convention, row_convention, load_floor_MW). Consumers: cases/validate_cases.py build-report,
+#    scan/ref_gate.py (ref-v1) and iescore/iescore/evaladapter.py. validate_cases.py exposes the shared reading as
+#    functions (load_gates, state_conventions, gate_applies, row_convention_of, gate_value, apply_t2_gates), so the
+#    adapters need not re-implement it; a consumer that reads this file directly falls back to
+#    convention_defaults for any missing key. Effects relative to 1.0.1 (reconciliation rows marked v1.1):
+#    - T2-HC-TEMP-EXACT gates exact-convention states only; on legacy_0278 states its rows are information (they
+#      measure the 0.278 vs 1/3.6 shift, not solver error); legacy states keep the tighter own-convention
+#      T2-HC-TEMP-LEGACY 1e-3 K. R1/run-legacy reports therefore gate 42 instead of 49 T2 rows (validate_cases now also
+#      leaves rows with n = 0, e.g. C4 without mixing nodes, out of n_gated); all still pass.
+#    - T2-HC-GLOBAL divides by max(total load, 1 MW): low-load summer states are judged on an absolute floor of
+#      1e-3 MW (= the T2-HC-LOAD / T2-HC-SRC element tolerance). Heating-season states (load >= 20 MW) are unaffected.
+#    - T2-G-LAW-* gate the pipe law of the state's convention: exact states need rows recomputed with
+#      Re = v d / nu at absolute pressure (gauge + 101.325 kPa); without them the gas law is NOT evaluated, never passed.
+#    - T2-HC-SRC (heat slack element) follows the engine's reported HS1 definition (nodal vs enthalpy-exact, DI-11).
+
+gates_version: 1.1.0                # 1.1.0: convention-aware gating (see header); 1.0.1: reference path and question labels only
+date: "2026-10-25"
+
+determinism:
+  class_key: "host | cpu | OPENBLAS_NUM_THREADS seen by Octave (None = library default)"
+  facts:
+  - "within a (host, BLAS-thread) class all 239 compared workspace variables are bitwise identical [R outputs §6.2]"
+  - "across classes: electric/cold differ at <=2.8e-12 (thread-invariant); gas/heat also depend on threads, max 4.3e-9 m3/h abs, 1.2e-12 rel [R outputs §6.2]"
+  - "scan entry: <=4.3e-12 normwise across hosts [R ts_scan §2]"
+  - "heat-failure sub-classes flip across hosts in 53/200 pairs; solved/failed agrees 212/212 [R ts_scan §9]"
+  - "MATPOWER printed tables flip one digit across hosts (E79 Qt rounding tie) and .mat bytes differ every run: neither is a criterion [R outputs §6.2]"
+  references:
+    legacy/asis/abc1:
+      key_numbers: reference/R1_abc1_key_numbers.json        # relative to this file (moved from ../ies134/cases/reference/)
+      class: "ef | 11th Gen Intel(R) Core(TM) i7-11700K @ 3.60GHz | None"
+      run: design_claude_2026-10-25/experiments/R1_abc1_octave
+
+# ---------------------------------------------------------------- model conventions (1.1.0)
+# Two dimensions decide how a solved state is judged: `model` (the equations solved) and `hs1` (how the engine
+# reports the heat-slack power). profile_conventions maps an engine profile to both; patch_rules derive them for a
+# ref-v1 run whose patch list differs from its profile.
+model_conventions:
+  legacy_0278:
+    title: "equations the unmodified Demo solves (MAIN.m); profiles ref-v1/asis, ref-v1/legacy, iescore/legacy"
+    mass_flow_kg_s_per_t_h: 0.278        # DI-23 (t/h -> kg/s factor in the heat/cold temperature exponent)
+    gas_law:
+      friction: "GB 50028 medium-pressure p^2 law with the Altshul friction factor"
+      reynolds: "Re = rho v d / nu (MAIN.m:527 multiplies the kinematic Reynolds number by the density; DI-20)"
+      pressure_in_law: gauge_as_absolute   # the 300 kPa slack and all node pressures enter p^2 as written (DI-21)
+      p_offset_kPa: 0.0                    # added to the reported node pressure before the p^2 law is evaluated
+      reported_pressure: "as solved (gauge read as absolute)"
+      evaluator: {visc_kind: legacy}       # ies134eval.legacy_io.gas_case(ws, visc_kind=...)
+    temperature_gate_convention: legacy_0.278   # value of the gates' `convention` field computed in this convention
+    load_return: fixed_To                  # load-node return temperature fixed at To (MAIN.m:353-357)
+  exact:
+    title: "corrected model (user decision 2026-10-25: use the correct version); profiles ref-v1/corrected, iescore/corrected"
+    mass_flow_kg_s_per_t_h: 0.2777777777777778   # exact 1/3.6 (DI-23)
+    gas_law:
+      friction: "GB 50028 medium-pressure p^2 law with the Altshul friction factor"
+      reynolds: "Re = v d / nu with the kinematic viscosity nu (DI-20)"
+      pressure_in_law: absolute
+      p_offset_kPa: 101.325                # absolute = reported gauge + 101.325 kPa (DI-21)
+      reported_pressure: gauge
+      evaluator: {visc_kind: kinematic}
+    temperature_gate_convention: exact_1_over_3.6
+    load_return: mixed                     # load outlet water mixed into the return network (iescore IE2); equals fixed_To at leaf loads (every IES134 load)
+hs1_definitions:
+  nodal: "HS1 = cp q (Ts - Tr) at the slack node from the solved, sign-restored flows (MAIN.m:391; the evaluator's H7 slack element as computed)"
+  enthalpy_exact: "HS1 = enthalpy-exact slack power including the H104 supply loss (DI-11, ref-v1 patch R11); H7's slack element is compared with the evaluator's enthalpy-exact source power (ies134eval thermal residuals 'src_exact'; scan/ref_gate.py A-HS1)"
+profile_conventions:     # engine/profile of the solved state -> conventions (keys: <engine>/<profile>)
+  legacy/MAIN.m:     {model: legacy_0278, hs1: nodal}            # unmodified Demo (python -m ies134 run-legacy), legacy/asis/*, derived/legacy-inject
+  ref-v1/asis:       {model: legacy_0278, hs1: nodal}            # ref-v1 with no patch (refactor check)
+  ref-v1/legacy_ra:  {model: legacy_0278, hs1: enthalpy_exact}   # ref-v1 reporting + assembly classes only (R11 on)
+  ref-v1/legacy:     {model: legacy_0278, hs1: enthalpy_exact}
+  ref-v1/corrected:  {model: exact,       hs1: enthalpy_exact}
+  iescore/legacy:    {model: legacy_0278, hs1: nodal}            # iescore writes the nodal slack power into the evaluator workspace (evaladapter HS1_H = slack_nodal)
+  iescore/corrected: {model: exact,       hs1: nodal}
+patch_rules:             # ref-v1 runs: the patch list (ref_meta.patches_on) decides when it is known
+  model: "exact iff M20, M21 and M36 are all on; legacy_0278 iff none of them is on; otherwise mixed (convention-dependent gates are not evaluable)"
+  hs1: "enthalpy_exact iff R11 is on, else nodal"
+convention_defaults:     # fallback for a missing key (keeps the 1.0.1 behaviour of that gate)
+  engine_profile: legacy/MAIN.m   # a record that names no engine/profile came from the unmodified Demo (python -m ies134 run-legacy)
+  model_convention: any
+  row_convention: null            # null: every matching row is in the state's convention
+  load_floor_MW: 0.0              # 0: plain rel_load (value / total load)
+convention_rules:
+  applicability: "a T2 gate with model_convention X (legacy_0278 | exact) is applied only to states of convention X; on other states its rows are reported with applicable: false and never change the outcome. model_convention absent or 'any' = convention-independent"
+  row_convention: "for a gate with row_convention {dimension, native, tags, if_missing[, networks]}: a matching row is in convention c when its check text contains tags[c], else in `native`; only rows whose convention equals the state's value of `dimension` are gated, the others are information (applicable: false). If none of the gate's rows is in the state's convention: if_missing = not_evaluable -> the gate is NOT evaluated (T2 not_evaluable, never a pass); if_missing = native -> the native rows are gated"
+  load_floor: "kind rel_load with load_floor_MW F: value = max_abs / max(total load, F) (normalizer_value of the residual row; a missing or non-finite load uses F alone); pass iff value <= threshold"
+  gas_law: "exact states: the pipe law is re-evaluated with model_conventions.exact.gas_law (kinematic Re, pressure + p_offset_kPa); adapters tag those rows 'corrected law' (scan/ref_gate.py A-GAS, iescore evaladapter.corrected_gas_rows). The evaluator's own G3 rows (legacy Re, gauge as absolute) are information for exact states"
+  global_balance: "T2-HC-GLOBAL may be recomputed in the state's convention (rows tagged 'legacy 0.278 convention', scan/ref_gate.py A-BAL); otherwise the evaluator's exact-convention row is gated with the load floor, which covers the 0.278 loss-convention gap of legacy states (<= 7.9e-4 MW at R1, ~4.4e-4 MW in summer [R build_python_engine review])"
+  mh1_pruned: "states whose source-free zero-flow heat sub-networks were pruned (MH1: m = 0 exactly, temperatures undefined) are evaluated on the remaining network (scan/ref_gate.py A-MH1, iescore reduced workspace); the evaluator cannot solve the full network there (NOT_EVALUABLE otherwise)"
+  mixed: "a state whose conventions cannot be determined, or a ref-v1 run with a mixed model patch set, gets model convention 'mixed': gates with model_convention or a model row_convention are not evaluable for it"
+
+gates:
+# ---------------------------------------------------------------- T1
+- id: T1-NUM
+  tier: T1
+  quantity: "18 scalars, 19 derived values, 10 state vectors of key_numbers.json vs the class reference"
+  kind: normwise_rel
+  threshold: 1.0e-9
+  rule: "scalars |a-b| <= 1e-9*max(1,|ref|); vectors max|a-b| <= 1e-9*max(1,max|ref|) [F ies134/keynumbers.py compare()]"
+  observed: "same class 0 (47/47 bitwise, compute-host); cross class (gpu-host vs R1): state vectors <= 1.0e-12 normwise (f_pipeG 3.56e-9 m3/h), but the last-increment diagnostic MAX_mERROR_H differs by 6.1e-11 [R validation_reports/k4080_*.validation.json]"
+  justification: "state quantities: >= 1000x above observed cross-class round-off and far below the legacy stopping tolerance (1e-3 m3/h, 0.01 t/h). Margin is only 16x on the convergence diagnostics MAX_mERROR_C/H and I_ERROR_G (differences of iterates amplify round-off); if a new host exceeds 1e-9 on those alone, treat it as a T1 warning (open item: move them to a diagnostic group in ies134/keynumbers.py)"
+- id: T1-EXACT
+  tier: T1
+  quantity: "abc, Iter_C, Iter_H, Iter_G, runpf_success, runpf_iterations"
+  kind: exact
+  threshold: 0
+  observed: "18/19/23 and runpf 3 in all 28+ abc=1 runs on both hosts"
+  justification: "iteration counts are identical in every class [R outputs §6.2, env_cli K2]"
+- id: T1-BITWISE
+  tier: T1
+  quantity: "n_bitwise_equal / n_checked when run and reference share a determinism class"
+  kind: info
+  threshold: null
+  justification: "a same-class run that is not bitwise flags environment drift (critic C-08) even when T1-NUM passes; reported as a warning"
+- id: T1-CLASS
+  tier: T1
+  quantity: "outcome class vs reference outcome class"
+  kind: exact
+  threshold: 0
+  rule: "compare solved vs failed exactly; pool NAN, SILENT_ITER_CAP, SILENT_BAD_STATE into HEAT_LOOP_FAIL; never compare values of failed states"
+  justification: "sub-classes are round-off chaotic across hosts (53/200 flips); garbage values differ (HS1 -5e167 vs 9e200) [R ts_scan §9]"
+
+# ---------------------------------------------------------------- T2 (evaluator residual rows are matched by `applies_to`, first match wins)
+- id: T2-E-NODAL
+  tier: T2
+  network: electric
+  applies_to: ["^E1 ", "^E2 "]
+  quantity: "nodal P/Q mismatch at reported V, theta (own Ybus)"
+  unit: MW|Mvar
+  kind: abs
+  threshold: 1.0e-6
+  r1: 3.46e-9
+  justification: "evaluator §8 and demo audit §8 agree; 290x margin"
+- id: T2-E-BRANCH
+  tier: T2
+  network: electric
+  applies_to: ["^E3 "]
+  quantity: "branch flows recomputed from V vs reported"
+  unit: MW|Mvar
+  kind: abs
+  threshold: 1.0e-6
+  r1: 1.42e-12
+- id: T2-E-GLOBAL
+  tier: T2
+  network: electric
+  applies_to: ["^E6 "]
+  quantity: "global P/Q balance"
+  unit: MW|Mvar
+  kind: abs
+  threshold: 1.0e-6
+  r1: 1.03e-8
+- id: T2-E-XSOLVER
+  tier: T2
+  network: electric
+  applies_to: ["^E4 ", "^E5 "]
+  quantity: "own NR / pandapower vs MATPOWER (case-conversion check; pandapower is PYPOWER lineage)"
+  kind: info
+  threshold: null
+- id: T2-G-BAL
+  tier: T2
+  network: gas
+  applies_to: ["^G1 ", "^G2 "]
+  quantity: "gas node balance (non-slack) and slack consistency"
+  unit: m3/h
+  kind: abs
+  threshold: 1.0e-2
+  r1: 8.24e-4
+  justification: "evaluator §8; legacy stop allows raw increments of 0.002 m3/h; 12x margin. The 1 m3/h of ts_scan is the T3 screen T3-P-GAS-BAL"
+- id: T2-G-LAW-DP
+  tier: T2
+  network: gas
+  applies_to: ["^G3 pipe law residual as equivalent pressure-drop error"]
+  model_convention: any
+  row_convention: {dimension: model, native: legacy_0278, tags: {exact: "corrected law"}, if_missing: not_evaluable}
+  quantity: "pipe-law residual as equivalent pressure-drop error (code law: GB 50028 + Altshul, legacy Re)"
+  unit: kPa
+  kind: abs
+  threshold: 1.0e-4
+  r1: 2.53e-7
+  justification: "evaluator §8"
+- id: T2-G-LAW-REL
+  tier: T2
+  network: gas
+  applies_to: ["^G3 pipe law residual relative to own pipe drop"]
+  model_convention: any
+  row_convention: {dimension: model, native: legacy_0278, tags: {exact: "corrected law"}, if_missing: not_evaluable}
+  quantity: "pipe-law residual relative to the pipe's own pressure-square drop (pipes with |dP^2| > 1 kPa^2)"
+  unit: "-"
+  kind: abs
+  threshold: 1.0e-5
+  r1: 3.20e-7
+  justification: "demo audit §8 (it reports 5.3e-7 with the |f| > 1 m3/h filter); kept together with T2-G-LAW-DP"
+- id: T2-G-INFO
+  tier: T2
+  network: gas
+  applies_to: ["^G3 pipe law P_f", "^G3b ", "^G4 ", "^G5 ", "^G6 ", "^G7 ", "^G8 "]
+  quantity: "kPa^2 form, workspace lambda, model variants (kinematic nu, Weymouth, absolute P) and independent solves"
+  kind: info
+  threshold: null
+- id: T2-HC-CONT
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H1 ", "^H1c ", "^C1 ", "^C1c "]
+  quantity: "mass continuity at non-slack nodes"
+  unit: kg/s
+  kind: abs
+  threshold: 1.0e-2
+  r1: 1.65e-3
+  justification: "evaluator §8; legacy stop 0.01 t/h = 2.8e-3 kg/s on damped flows"
+- id: T2-H-LOOP
+  tier: T2
+  network: heat
+  applies_to: ["^H2 "]
+  quantity: "heat loop pressure equation sum s K m|m| relative to sum |K m^2|"
+  unit: "relative"
+  kind: rel
+  threshold: 1.0e-6
+  r1: 1.45e-11
+  justification: "not gated by any earlier report (evaluator F12 reports it); [S] new gate, 1e5x above R1; flow stopping error (<= 0.004 t/h) moves the loop sum far less"
+- id: T2-HC-TEMP-LEGACY
+  tier: T2
+  network: heat|cold
+  convention: legacy_0.278
+  model_convention: legacy_0278
+  applies_to: ["^H3c ", "^H4c ", "^H5c ", "^C3c ", "^C4c ", "^C5c "]
+  quantity: "temperature-drop law and mixing with the legacy 0.278 t/h->kg/s factor"
+  unit: K
+  kind: abs
+  threshold: 1.0e-3
+  r1: 4.57e-4
+  justification: "demo audit §8 value (its analyze_runs.py uses 0.278 [F audit/demo/experiments/analyze_runs.py:124]); regression of legacy-engine states"
+- id: T2-HC-TEMP-EXACT
+  tier: T2
+  network: heat|cold
+  convention: exact_1_over_3.6
+  model_convention: exact          # 1.1.0: information on legacy_0278 states (was gated)
+  applies_to: ["^H3 ", "^H4 ", "^H5 ", "^C3 ", "^C4 ", "^C5 "]
+  quantity: "temperature-drop law and mixing with exact 1/3.6"
+  unit: K
+  kind: abs
+  threshold: 1.0e-2
+  r1: 1.41e-3
+  justification: "evaluator §8 value. The demo-audit 1e-3 applied under this convention would FAIL R1 (1.41e-3 K at N37), because 0.278 vs 1/3.6 alone shifts temperatures by up to 1.95e-3 K [R evaluator §4.7]; 7x margin. 1.1.0: gated on exact-convention states only; on legacy states the row is the convention shift (HEAT503 legacy worst 0.998 of the threshold [R build_octave_ref review]) and is information. Exact states observed <= 5.7e-14 K (iescore) [R]; tightening to 1e-3 K is a later, separate decision"
+- id: T2-HC-LOADNODE-T
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H5b ", "^C5b "]
+  quantity: "return temperature at load nodes minus To"
+  unit: K
+  kind: abs
+  threshold: 1.0e-6
+  r1: 0.0
+- id: T2-HC-LOAD
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H6 ", "^C6 "]
+  quantity: "load power identity Phi - cp q (Ts - To)"
+  unit: MW
+  kind: abs
+  threshold: 1.0e-3
+  r1: 1.53e-5
+  justification: "evaluator §8 value; the demo-audit 1e-4 is too tight for legitimate legacy states: flows carry up to 0.004 t/h of stopping error, i.e. ~2.3e-4 MW at a 50 K drop [S from evaluator §4.7]"
+- id: T2-HC-SRC
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H7 ", "^C7 "]
+  row_convention: {dimension: hs1, networks: [heat], native: nodal, tags: {enthalpy_exact: "enthalpy-exact (slack)"}, if_missing: not_evaluable}
+  quantity: "non-slack source power: set value vs cp q (Ts - Tr)"
+  unit: MW
+  kind: abs
+  threshold: 1.0e-3
+  r1: 3.13e-5
+- id: T2-HC-GLOBAL
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H8 ", "^C8 "]
+  model_convention: any
+  load_floor_MW: 1.0               # 1.1.0: value = |balance| / max(total load, 1 MW)
+  row_convention: {dimension: model, native: exact, tags: {legacy_0278: "legacy 0.278 convention"}, if_missing: native}
+  quantity: "global energy balance with the enthalpy-exact slack, relative to max(total load, load_floor_MW)"
+  unit: "fraction of max(load, 1 MW)"
+  kind: rel_load
+  threshold: 1.0e-3
+  r1: 2.05e-5
+  justification: "evaluator §8 with the enthalpy-exact slack: 49x margin. The legacy-HS1 version (4.8e-4 of load, DI-11) is a known defect reported as info, not gated: that resolves the 2x margin of critic O-04. 1.1.0 load floor: legacy-profile summer states with heat load < 0.44 MW failed 1.0.1 only through the constant 0.278-vs-1/3.6 loss gap (~4.4e-4 MW; 2019-08-31 19:00 0.30 MW -> 1.46e-3, 2019-08-20 19:00 -> 1.18e-3 [R build_python_engine review]); with the floor they are judged on 1e-3 MW absolute (ratio 0.44)"
+- id: T2-HC-KNOWN-DEFECT
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H7b ", "^C7b ", "^H8b ", "^C8b ", "^H9 ", "^C9 "]
+  quantity: "legacy HS1 formula gap (DI-11, expected 0.0177 MW at abc=1) and reported pipe losses (MAIN.m:624/644, DI-09/10)"
+  kind: info
+  threshold: null
+- id: T2-HC-INFO
+  tier: T2
+  network: heat|cold
+  applies_to: ["^H10 ", "^H11 ", "^H12 ", "^C10 ", "^C11 ", "^C12 "]
+  quantity: "evaluator's own tight solves vs legacy (stopping-rule size)"
+  kind: info
+  threshold: null
+- id: T2-CPL-FLOW
+  tier: T2
+  network: coupling
+  applies_to: ["recomputed from flows", "enthalpy-exact recomputation"]
+  quantity: "coupling quantities recomputed from flows/temperatures (CCHP heat/cooling delivered)"
+  unit: MW
+  kind: abs
+  threshold: 1.0e-3
+  r1: 1.50e-5
+  justification: "these are flow-derived, so the heat-identity tolerance applies; under the evaluator's blanket 1e-9 relative rule R1 would fail (1.5e-6 rel)"
+- id: T2-CPL-ALG
+  tier: T2
+  network: coupling
+  applies_to: ["."]
+  quantity: "algebraic coupling identities (CCHP chain, P2G, cross-network injections)"
+  unit: "relative"
+  kind: rel
+  threshold: 1.0e-9
+  r1: 2.0e-16
+  justification: "evaluator §8; exact arithmetic identities"
+
+# ---------------------------------------------------------------- T3 plausibility screens ([S] static choices from ts_scan; garbage detectors that need no evaluator)
+- id: T3-P-FINITE
+  tier: T3
+  kind: screen
+  quantity: "no NaN/Inf/complex in the solved state"
+  source: {class: "[S]", ref: "scan/summarize_one.py:10-11"}
+- id: T3-P-MP
+  tier: T3
+  kind: screen
+  quantity: "runpf success == 1"
+  source: {class: "[F]", ref: "MAIN.m:460 (success never checked by the legacy code, DI-18)"}
+- id: T3-P-CAP
+  tier: T3
+  kind: screen
+  quantity: "cold/heat loops ended below the 100-iteration cap or with increment <= tolerance"
+  source: {class: "[F]", ref: "MAIN.m:56,153 (silent exit, DI-18)"}
+- id: T3-P-HEAT-T
+  tier: T3
+  kind: screen
+  quantity: "heat Ts, Tr within [Ta=-5, 120] degC"
+  bounds: [-5, 120]
+  source: {class: "[S]", ref: "scan/summarize_one.py:285-294"}
+- id: T3-P-COLD-T
+  tier: T3
+  kind: screen
+  quantity: "cold Ts, Tr within [-5, 12] degC"
+  bounds: [-5, 12]
+  source: {class: "[S]", ref: "scan/summarize_one.py:296-301"}
+- id: T3-P-HEAT-BAL
+  tier: T3
+  kind: screen
+  quantity: "HS1+HS2+CCHP_H+dis-load (= network losses) within [-0.1, max(3, 0.1*load)] MW"
+  bounds: [-0.1, "max(3, 0.1*load)"]
+  source: {class: "[S]", ref: "scan/summarize_one.py:293; OK runs ~0.93 MW"}
+- id: T3-P-COLD-BAL
+  tier: T3
+  kind: screen
+  quantity: "|CCHP_C - (load - EC supply)| <= 0.5 MW"
+  bounds: [-0.5, 0.5]
+  source: {class: "[S]", ref: "scan/summarize_one.py:300"}
+- id: T3-P-GAS-BAL
+  tier: T3
+  kind: screen
+  quantity: "|sum supply - sum load| <= 1 m3/h"
+  bounds: [-1.0, 1.0]
+  source: {class: "[S]", ref: "scan/summarize_one.py:304"}
+- id: T3-P-V
+  tier: T3
+  kind: screen
+  quantity: "all V within [0.5, 1.5] p.u."
+  bounds: [0.5, 1.5]
+  source: {class: "[S]", ref: "scan/summarize_one.py:306"}
+
+# ---------------------------------------------------------------- T3 limits (declared sources)
+- id: T3-L-V
+  tier: T3
+  kind: limit
+  quantity: "bus voltage"
+  unit: p.u.
+  bounds: [0.95, 1.05]
+  source: {class: "[F]", ref: "Edata.m bus Vmax/Vmin columns"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-GASP
+  tier: T3
+  kind: limit
+  quantity: "gas node pressure (code convention; gauge vs absolute unresolved, DI-21: report both)"
+  unit: kPa
+  bounds: [200, 400]
+  source: {class: "[P]", ref: "2026 paper p.5, medium-pressure A 0.2-0.4 MPa"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-LINE
+  tier: T3
+  kind: limit
+  quantity: "branch apparent power vs Table B1 maximum transmission capacity"
+  unit: MVA
+  bounds: [null, "rating_MVA"]
+  source: {class: "[P]", ref: "2026 paper Table B1 pp.15-18 (MinerU md:362); ai4r-ies134/scan/table_b1_ratings.csv sha256 d1f87f4d"}
+  source_disputed: true
+  dispute: "ratings are a pure function of cross-section (25 mm2 1.68 ... 400 mm2 8.71 MVA), i.e. per-cable ampacity; N1 outgoing 23.74 MVA vs DS 63 MVA; YJLV22 (paper) vs YJV22 (config); every one of 1553 runs violates (critic C-04, CF-04; ts_scan F8); informational only: resolved default of the E file (formerly E5)"
+  enforcement: inform
+- id: T3-L-DS-S
+  tier: T3
+  kind: limit
+  quantity: "DS apparent power (slack N1)"
+  unit: MVA
+  bounds: [null, 63]
+  source: {class: "[P]", ref: "2 x 31.5 MVA, 2026 paper p.6 / Table C1"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-GS1
+  tier: T3
+  kind: limit
+  quantity: "GS1 gas source"
+  unit: m3/h
+  bounds: [null, 8000]
+  source: {class: "[P]", ref: "2026 paper p.6"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-HS1
+  tier: T3
+  kind: limit
+  quantity: "HS1 heat source"
+  unit: MW
+  bounds: [null, 50]
+  source: {class: "[P]", ref: "2026 paper p.6"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-CCHP-P
+  tier: T3
+  kind: limit
+  quantity: "CCHP electric output (gen at bus 111 = N64)"
+  unit: MW
+  bounds: [null, 20]
+  source: {class: "[F]", ref: "config workbook 耦合设备配置"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-WT1-Q
+  tier: T3
+  kind: limit
+  quantity: "reactive output at bus 19 (WT1+ES7)"
+  unit: Mvar
+  bounds: [-50, 50]
+  source: {class: "[P]", ref: "2026 paper p.6 (MinerU md:135): WT1 48 MW with a 50 Mvar reactive generator"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-L-CCHP-Q
+  tier: T3
+  kind: limit
+  quantity: "CCHP reactive output"
+  unit: Mvar
+  bounds: [-50, 50]
+  source: {class: "[F]", ref: "Edata.m gen row 2 Qmax/Qmin (no paper or config source)"}
+  source_disputed: true
+  dispute: "unsourced; config gives 20 MW electric only; ies134_vsi 'cap' assumes +-12.39 (critic C-05; E-file default: report as 'no source')"
+  enforcement: inform
+- id: T3-L-DS-Q
+  tier: T3
+  kind: limit
+  quantity: "DS reactive output"
+  unit: Mvar
+  bounds: [-100, 100]
+  source: {class: "[F]", ref: "Edata.m gen row 1"}
+  source_disputed: true
+  dispute: "placeholder (DI-25)"
+  enforcement: inform
+- id: T3-L-GEN-PMAX
+  tier: T3
+  kind: limit
+  quantity: "generator Pmax = 10 MW (all 26 units)"
+  unit: MW
+  bounds: [0, 10]
+  source: {class: "[F]", ref: "Edata.m:129-154"}
+  source_disputed: true
+  dispute: "placeholders; WT1 48 MW and CCHP 20 MW in the config (DI-25)"
+  enforcement: none
+- id: T3-L-EB-CAP
+  tier: T3
+  kind: limit
+  quantity: "EB electric input (EB1 N103 2.8 MW, EB2 N122 1.4 MW); DC-EBM cases only"
+  unit: MW
+  bounds: [0, 4.2]
+  source: {class: "[F]", ref: "planning/round2_2026-10-25/IES134_configuration_2026-10-10.xlsx 耦合设备配置"}
+  source_disputed: false
+  enforcement: enforce
+- id: T3-I-DS-REV
+  tier: T3
+  kind: info
+  quantity: "DS active power < 0 (reverse flow to the upstream grid)"
+  source: {class: "[S]", ref: "scan/summarize_one.py:273"}
+
+outcome_rules:
+  outcome_class: "ts_scan taxonomy (registry outcome_taxonomy), with OK_WITH_LIMIT_VIOLATIONS triggered only by limits with enforcement == enforce"
+  outcome_class_strict: "same, but every evaluated limit counts (ts_scan convention; Table B1 makes every run OK_WITH_LIMIT_VIOLATIONS)"
+  overall:
+    ACCEPT: "T1 pass (or no reference), T2 pass, outcome_class OK"
+    ACCEPT_WITH_LIMIT_FLAGS: "T1, T2 pass; outcome_class OK_WITH_LIMIT_VIOLATIONS"
+    REJECT_REGRESSION: "T1 fails"
+    REJECT_PHYSICS: "a T2 gate fails"
+    REJECT_PLAUSIBILITY: "a T3 screen fails (NAN, MATPOWER_FAIL, SILENT_ITER_CAP, SILENT_BAD_STATE, CRASH, TIMEOUT)"
+    NOT_EVALUABLE: "T2 not run (no evaluator output) or the evaluator cannot solve the state (e.g. zero-demand heat nodes)"
+  note: "T2 passing never proves case identity: input-mapping errors leave no residual (evaluator §7)"
+
+reconciliation:   # one row per quantity; the four inconsistent sources (critic §3C) and the v1 value
+- {quantity: "electric nodal mismatch", evaluator_s8: "1e-6 MW", demo_audit_s8: "1e-6 MW", ts_scan: "-", env_cli: "-", v1: "T2-E-NODAL 1e-6 MW", why: "sources agree"}
+- {quantity: "gas node balance", evaluator_s8: "1e-2 m3/h", demo_audit_s8: "-", ts_scan: "> 1 m3/h = bad state", env_cli: "-", v1: "T2-G-BAL 1e-2 (acceptance) + T3-P-GAS-BAL 1 (screen)", why: "different tiers: physics acceptance vs garbage screen"}
+- {quantity: "gas pipe law", evaluator_s8: "1e-4 kPa equiv.", demo_audit_s8: "1e-5 relative", ts_scan: "-", env_cli: "-", v1: "both (T2-G-LAW-DP, T2-G-LAW-REL)", why: "complementary normalisations; R1 passes both by >= 19x"}
+- {quantity: "heat/cold continuity", evaluator_s8: "1e-2 kg/s", demo_audit_s8: "-", ts_scan: "-", env_cli: "-", v1: "T2-HC-CONT 1e-2 kg/s", why: "above the 2.8e-3 kg/s stopping tolerance"}
+- {quantity: "heat temperature law / mixing", evaluator_s8: "1e-2 K", demo_audit_s8: "1e-3 degC", ts_scan: "T in [-5,120] (screen)", env_cli: "-", v1: "1e-3 K under legacy_0.278; 1e-2 K under exact_1_over_3.6; screen T3-P-HEAT-T", why: "the two sources used different t/h->kg/s conventions (critic C-11); 1e-3 under exact fails R1 (1.41e-3)"}
+- {quantity: "load power identity", evaluator_s8: "1e-3 MW", demo_audit_s8: "1e-4 MW", ts_scan: "-", env_cli: "-", v1: "T2-HC-LOAD 1e-3 MW", why: "stopping-rule flow error ~2.3e-4 MW would fail 1e-4 at other operating points"}
+- {quantity: "heat global balance", evaluator_s8: "1e-3 x load (enthalpy-exact)", demo_audit_s8: "-", ts_scan: "[-0.1, max(3, 0.1 load)] MW incl. losses (screen)", env_cli: "-", v1: "T2-HC-GLOBAL 1e-3 x load enthalpy-exact; legacy-HS1 gap info; T3-P-HEAT-BAL screen", why: "removes the DI-11 2x margin (critic O-04)"}
+- {quantity: "heat loop pressure law", evaluator_s8: "- (reported, F12)", demo_audit_s8: "loop residual reported (1e-10 kPa)", ts_scan: "-", env_cli: "-", v1: "T2-H-LOOP 1e-6 relative [S]", why: "the only evaluator residual row without a gate"}
+- {quantity: "coupling identities", evaluator_s8: "1e-9 relative", demo_audit_s8: "-", ts_scan: "-", env_cli: "-", v1: "T2-CPL-ALG 1e-9 rel; T2-CPL-FLOW 1e-3 MW", why: "flow-recomputed CCHP heat is 1.5e-6 rel at R1"}
+- {quantity: "regression to reference", evaluator_s8: "-", demo_audit_s8: "V00 reference", ts_scan: "bitwise same host; pooled heat sub-classes cross host", env_cli: "1e-9 normwise + exact iterations", v1: "T1-NUM 1e-9, T1-EXACT, T1-BITWISE (warn), T1-CLASS (pooled)", why: "keeps env_cli rule; adds per-class bitwise expectation and pooling"}
+- {quantity: "heat/cold temperature law, convention-aware (v1.1)", evaluator_s8: "1e-2 K exact", demo_audit_s8: "1e-3 degC (0.278)", ts_scan: "-", env_cli: "-", v1: "T2-HC-TEMP-LEGACY 1e-3 K on legacy_0278 states only; T2-HC-TEMP-EXACT 1e-2 K on exact states only; cross-convention rows are information", why: "a cross-convention row measures the 0.278 vs 1/3.6 shift (up to 1.95e-3 K at R1; 0.998 of 1e-2 on HEAT503 legacy), not solver error; scan/ref_gate.py A-TEMP already exempted corrected states from the 0.278 gate, this makes it symmetric (ref-v1 review)"}
+- {quantity: "heat/cold global balance at low load (v1.1)", evaluator_s8: "1e-3 x load", demo_audit_s8: "-", ts_scan: "-", env_cli: "-", v1: "T2-HC-GLOBAL 1e-3 x max(load, 1 MW)", why: "the 0.278 loss convention leaves a constant ~4.4e-4 MW gap in legacy states, so 1e-3 x load fails below 0.44 MW (summer); the floor equals the per-element 1e-3 MW of T2-HC-LOAD/T2-HC-SRC; no effect at load >= 1 MW (every heating-season state)"}
+- {quantity: "gas pipe law in the corrected model (v1.1)", evaluator_s8: "legacy Re, gauge as absolute (G3)", demo_audit_s8: "-", ts_scan: "-", env_cli: "-", v1: "T2-G-LAW-DP/REL on rows in the state's convention: exact = Re v d/nu at gauge + 101.325 kPa (tag 'corrected law'); missing -> not evaluable", why: "a corrected state does not satisfy the legacy law; gating the evaluator's legacy-law rows would reject a correct state, and skipping silently would pass an unchecked one (ref-v1 A-GAS, iescore corrected_gas_rows)"}
+- {quantity: "heat slack element of H7 (v1.1)", evaluator_s8: "nodal formula", demo_audit_s8: "-", ts_scan: "-", env_cli: "-", v1: "T2-HC-SRC: heat row in the engine's HS1 definition (nodal | enthalpy_exact); missing -> not evaluable", why: "ref-v1 R11 reports the enthalpy-exact HS1 (DI-11), 0.0177 MW above the nodal formula at abc=1; comparing it with the nodal formula would fail a correct report (ref-v1 A-HS1)"}
+- {quantity: "operating limits", evaluator_s8: "-", demo_audit_s8: "ratings and gen limits as model changes", ts_scan: "all limits incl. Table B1 -> OK class empty", env_cli: "-", v1: "T3-L-* with source and source_disputed; disputed limits only in outcome_class_strict", why: "critic C-04/C-05; E-file resolved default: disputed limits informational"}

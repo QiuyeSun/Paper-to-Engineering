@@ -1,0 +1,18 @@
+[
+ {
+  "type": "text",
+  "text": "Water properties for district heating",
+  "page_idx": 0,
+  "text_level": 1
+ },
+ {
+  "type": "text",
+  "text": "At 75 degC the density of water is 975 kg/m3 and the kinematic viscosity is 3.9e-7 m2/s.",
+  "page_idx": 1
+ },
+ {
+  "type": "text",
+  "text": "Table values are rounded to three digits.",
+  "page_idx": 2
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "type": "text",
+  "text": "Toy heat network study",
+  "page_idx": 0,
+  "text_level": 1
+ },
+ {
+  "type": "text",
+  "text": "The network has three pipes. Pipe 2 joins node 2 and node 3.",
+  "page_idx": 0
+ },
+ {
+  "type": "text",
+  "text": "The supply temperature is 80 degC and the load outlet temperature is 40 degC.",
+  "page_idx": 1
+ },
+ {
+  "type": "text",
+  "text": "Appendix A",
+  "page_idx": 2,
+  "text_level": 1
+ },
+ {
+  "type": "text",
+  "text": "In the appendix the ambient temperature of the soil is taken as 8 degC for every pipe.",
+  "page_idx": 2
+ },
+ {
+  "type": "text",
+  "text": "References",
+  "page_idx": 2,
+  "text_level": 1
+ },
+ {
+  "type": "list",
+  "sub_type": "ref_text",
+  "page_idx": 2,
+  "list_items": [
+   "[1] Doe J. Water properties for district heating. J Heat Data 2020, doi:10.1234/cited.2020",
+   "[2] Roe R. Pipe friction in practice. Unpublished thesis; 2011."
+  ]
+ }
+]

@@ -1,0 +1,1517 @@
+{
+ "record_schema": "ai4r-s6-xval-record",
+ "record_version": 1,
+ "record_kind": "gate_execution",
+ "execution_id": "20261029T205929Z-efts-14f771e3",
+ "gate_id": "IES134-A-SOLUTIL",
+ "area": "verify_heat",
+ "policy": {
+  "file": "cases/s6/policy_v3.yaml",
+  "sha256": "a6ca9e7104cf82e85a812a45727f9fe73006e4c0352f13dde70b031382cf16ed",
+  "policy_version": "3.0.0",
+  "status": "registered",
+  "sidecar_ok": true
+ },
+ "registration": {
+  "digest": "8807c344a61bb276211da5809689f59869b3c13a3a2a88d196584badc251b723",
+  "basis": "sha256 of the canonical JSON of s6_policy.gate_registration (rule R13)"
+ },
+ "stage": "S6a",
+ "tier": "A",
+ "kind": "code_vs_code",
+ "label": {
+  "key": "code_vs_code_private",
+  "text": "code-vs-code, private data"
+ },
+ "report_only": false,
+ "signoff_eligible": true,
+ "case": {
+  "case_id": "ies134/abc1_4",
+  "file": null,
+  "data_status": "in_repo_elsewhere",
+  "public": false,
+  "label": "code_vs_code_private",
+  "carriers": [
+   "heat"
+  ],
+  "file_sha256": null,
+  "file_sha256_lf": null,
+  "file_note": "no case file in the policy (data pinned in the case's data_source or external)"
+ },
+ "run_label": "verifier",
+ "started_utc": "2026-10-29T20:59:29.020158Z",
+ "ended_utc": "2026-10-29T20:59:30.760643Z",
+ "command": "verifier: XVAL_HOST=ef-ts python vheat_drv/v_gate_run.py <snapshot> <work>",
+ "cwd": "/home/ef/code/ai4r-ies134-s6/vheat",
+ "host": {
+  "hostname": "ef",
+  "alias": "ef-ts",
+  "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_count": 16
+ },
+ "env": {
+  "conda_env": "ai4r-ies-core",
+  "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+  "python": "3.11.17",
+  "executable": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python",
+  "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+  "conda_list_explicit_sha256": "f5401c78284096e1dfa5287d2da83e1394f356b5f4038f39768e13bc3e565de4",
+  "conda_list_explicit_lines": 234,
+  "conda_exe": "/home/ef/miniforge3/bin/conda",
+  "pip_freeze_sha256": "c2bda1fd176e5cde4b46c9ac8482824f644ac047f801f293f838a300d13a7349",
+  "pip_freeze_lines": 53,
+  "pip_freeze_command": "/home/ef/miniforge3/envs/ai4r-ies-core/bin/python -m pip freeze",
+  "fingerprint": {
+   "sha256": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+   "n_conda": 229,
+   "n_pypi": 18,
+   "prefix": "/home/ef/miniforge3/envs/ai4r-ies-core",
+   "matches_lock": "core",
+   "lock_sha256": {
+    "core": "fbe7a584ad15a1f887996045e2292315fce24699e44629bcdfbdbeeca5f29c51",
+    "pp": "53d2fd947a0f3bc79c8d0bf2c250bf856306556293fd12c58e71883f6e8d4fbb"
+   },
+   "basis": "sha256 of sorted lines 'conda <file name>#<md5>' (conda-meta records) and 'pypi <name>==<version>' (python dists in the prefix not owned by a conda record); mirror-independent, equal to lock_hash() of locks that match the env exactly"
+  },
+  "distributions": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "PyYAML": "6.0.3",
+   "pytest": "9.1.1",
+   "pandapower": "3.5.6",
+   "pandas": "2.3.3",
+   "matpower": "8.1.0.2.3.0",
+   "networkx": "3.6.1"
+  },
+  "variables": {
+   "CONDA_DEFAULT_ENV": "ai4r-ies-core",
+   "CONDA_PREFIX": "/home/ef/miniforge3/envs/ai4r-ies-core"
+  }
+ },
+ "repo": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "commit_short": "645279f",
+  "dirty": false,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_bytes": 0,
+  "diff_command": "git diff HEAD --binary -- . :(exclude)xval/results/s6",
+  "untracked": [],
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_basis": "git ls-files --others --exclude-standard (results tree excluded); sha256 of the sorted lines 'path\\0sha256\\n'",
+  "excluded": [
+   "xval/results/s6/"
+  ],
+  "source": "stamp",
+  "stamp_file": "/home/ef/code/ai4r-ies134-s6/vheat/.xval_stamp.json",
+  "stamp_sha256": "2f1b4747e06ac4747be477fcad5abad9b8888f3a456690f606369270eaa81fd5",
+  "stamp_created_utc": "2026-10-29T20:56:01.039307Z",
+  "tree_sha256": "e37d6399f705f39ba82fa5111b1f260e2dde29722ce9b8a80f1fb5f5ecf03e15",
+  "tree_verified": true,
+  "tree_mismatch": [],
+  "tree_missing": [],
+  "n_tree_mismatch": 0,
+  "n_tree_missing": 0,
+  "unstamped_py_files": [],
+  "n_unstamped_py_files": 0
+ },
+ "codes": {
+  "iescore": {
+   "version": "0.4.0.dev0",
+   "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca"
+  },
+  "solutil": {
+   "versions": {
+    "SolUtil": "0.1.0",
+    "Solverz": "0.11.1",
+    "pyomo": "6.10.1",
+    "pandas": "3.1.0",
+    "openpyxl": "3.1.5",
+    "numpy": "2.4.6"
+   },
+   "python": "3.11.17",
+   "executable": "/home/k/anaconda3/envs/ai4r-ies-xval/bin/python",
+   "host": "k4080-ts",
+   "script": "/home/k/code/ai4r-ies134-s6/vheat_k4080/v_solutil_ies134.py",
+   "script_sha256": "acf9e247083e870de76d07c6b60c8160d26b0d6857996862756b310443967c10",
+   "env_identity": {
+    "executable": "/home/k/anaconda3/envs/ai4r-ies-xval/bin/python",
+    "prefix": "/home/k/anaconda3/envs/ai4r-ies-xval",
+    "conda_env": "ai4r-ies-xval",
+    "pip_freeze_sha256": "8c8898a7f14dc631e66da0a5c0dc4e0f419b6b1a29ac2505a76bffff884f6e22",
+    "pip_freeze_lines": 47,
+    "conda_list_explicit_sha256": "4ed00211b2a7a7831e3d9e189188dd2c23c21aef7ddaab1abdbd23aff623e366",
+    "conda_list_explicit_lines": 49,
+    "measured_by": "verifier v_solutil_ies134.py (pip freeze; conda list -p <prefix> --explicit)"
+   }
+  }
+ },
+ "run_settings": {
+  "iescore_M2_tight": {
+   "lineage": "engine",
+   "carrier": "heat",
+   "purpose": null,
+   "values": {
+    "tol_hyd_mass": 1e-15,
+    "tol_q": 1e-14,
+    "tol_T": 1e-13,
+    "max_outer": 2000,
+    "stall_outer": 400,
+    "other_fields": "ThermalOptions defaults",
+    "converged": {
+     "legacy/abc1:heat": true,
+     "legacy/abc2:heat": true,
+     "legacy/abc3:heat": true,
+     "legacy/abc4:heat": true,
+     "corrected/abc1:heat": true,
+     "corrected/abc2:heat": true,
+     "corrected/abc3:heat": true,
+     "corrected/abc4:heat": true
+    }
+   },
+   "check": {
+    "tol_hyd_mass": "ok",
+    "tol_q": "ok",
+    "tol_T": "ok",
+    "max_outer": "ok",
+    "stall_outer": "ok"
+   },
+   "converged_check": "ok"
+  },
+  "solutil_polish": {
+   "lineage": "external_gu_group",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "ite_tol": 1e-10,
+    "versions": {
+     "SolUtil": "0.1.0",
+     "Solverz": "0.11.1",
+     "pyomo": "6.10.1",
+     "pandas": "3.1.0",
+     "openpyxl": "3.1.5",
+     "numpy": "2.4.6"
+    },
+    "succeed_all": true
+   },
+   "check": {
+    "ite_tol": "ok"
+   }
+  },
+  "external_tight_floor": {
+   "lineage": "modifier",
+   "carrier": null,
+   "purpose": null,
+   "values": {
+    "codes": {
+     "solutil@legacy/abc1": {
+      "code": "solutil",
+      "S": 34930.45348769485,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.756118744527385e-11,
+      "achieved_residual": 3.637978807091713e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 279.4537513681513,
+       "loop_pressure": 12.563645371739982,
+       "Ts": 34930.45348769485,
+       "Tr": 20839.7806512114,
+       "Touts": 249.99094352236915,
+       "Toutr": 149.98534540129364,
+       "phi": 96.60974424356263
+      },
+      "S_rows": {
+       "sha256": "fa4bbdf91824a4c838b2cd19ef4e59c29c3739621f3e4b9a18e336ad2d7a6e3f",
+       "n_rows": 625,
+       "max": 34930.45348769485,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.542990051914311,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@legacy/abc2": {
+      "code": "solutil",
+      "S": 35261.78775676323,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.829689731400797e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 282.1044255224213,
+       "loop_pressure": 12.868096058202012,
+       "Ts": 35261.78775676323,
+       "Tr": 21038.096556130215,
+       "Touts": 249.99102861617936,
+       "Toutr": 149.9852813943412,
+       "phi": 97.9931126742131
+      },
+      "S_rows": {
+       "sha256": "e0c94ce05049ea316d421303b934ff32b0b2170e5fa71fb60fbb328fe8ecdc93",
+       "n_rows": 625,
+       "max": 35261.78775676323,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.5054360755625177,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@legacy/abc3": {
+      "code": "solutil",
+      "S": 35555.71402963491,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.894954474537676e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 284.45583570689627,
+       "loop_pressure": 13.168702687994335,
+       "Ts": 35555.71402963491,
+       "Tr": 21213.962063630737,
+       "Touts": 249.99110277541692,
+       "Toutr": 149.9851176478745,
+       "phi": 99.22054049134462
+      },
+      "S_rows": {
+       "sha256": "ff7e6cecefa289832b1588d44ca3b40694a3868c848d67b7820350a7bc521257",
+       "n_rows": 625,
+       "max": 35555.71402963491,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.41418953890856,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@legacy/abc4": {
+      "code": "solutil",
+      "S": 35774.42543372161,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.943518161850708e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 286.2055269406912,
+       "loop_pressure": 13.414665050468686,
+       "Ts": 35774.42543372161,
+       "Tr": 21344.73605231686,
+       "Touts": 249.99115716682124,
+       "Toutr": 149.98490047984427,
+       "phi": 100.1341936191042
+      },
+      "S_rows": {
+       "sha256": "e388c3279b89a3add7fc5d3a21dbaf295128c1449727b88b1a3521648fc8603d",
+       "n_rows": 625,
+       "max": 35774.42543372161,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.6002910591353686,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@corrected/abc1": {
+      "code": "solutil",
+      "S": 34931.086048578036,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.756259201258783e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 279.4588199538466,
+       "loop_pressure": 12.56410848307405,
+       "Ts": 34931.086048578036,
+       "Tr": 20840.064565723853,
+       "Touts": 249.99093644170546,
+       "Toutr": 149.9853337251417,
+       "phi": 96.6127676035191
+      },
+      "S_rows": {
+       "sha256": "1ac936ab662392a5e629b727ca82c93e13ae91c900c82a05601b18b3a24ed879",
+       "n_rows": 625,
+       "max": 34931.086048578036,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.47133932197500045,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@corrected/abc2": {
+      "code": "solutil",
+      "S": 35262.41786399115,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.82982964331128e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 282.10947447887713,
+       "loop_pressure": 12.868564404647602,
+       "Ts": 35262.41786399115,
+       "Tr": 21038.379090395974,
+       "Touts": 249.99102159988897,
+       "Toutr": 149.98526966728082,
+       "phi": 97.99612243713905
+      },
+      "S_rows": {
+       "sha256": "522c3f25f7771b62ca4a834da3b0f01ea646d88dbb715a7b07e56b0f651d0e78",
+       "n_rows": 625,
+       "max": 35262.41786399115,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.45126210163485025,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@corrected/abc3": {
+      "code": "solutil",
+      "S": 35556.34317640665,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.895094173184046e-11,
+      "achieved_residual": 9.094947017729282e-13,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 284.460876979705,
+       "loop_pressure": 13.169177853738415,
+       "Ts": 35556.34317640665,
+       "Tr": 21214.243673454752,
+       "Touts": 249.99109581556576,
+       "Toutr": 149.98510579071268,
+       "phi": 99.22354478927551
+      },
+      "S_rows": {
+       "sha256": "900cdf5c06a97ce67370a372efa87c7e74b291b4f98e912495983452d973a2eb",
+       "n_rows": 625,
+       "max": 35556.34317640665,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.41908696172098037,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     },
+     "solutil@corrected/abc4": {
+      "code": "solutil",
+      "S": 35775.05373409447,
+      "S_kind": "S_h",
+      "c": 10.0,
+      "eps": 2.220446049250313e-16,
+      "tol_eff": 7.943657672558774e-11,
+      "achieved_residual": 1.8189894035458565e-12,
+      "converged": true,
+      "S_basis": "S_h = max over SolUtil's full-model rows of the sum of |additive monomial| of the row as dhs_flow.mdl_dhs writes it (products distributed over sums, heaviside/Sign/Abs evaluated), SolUtil's own units (kg/s, m of head, kg K/s, K, MW), at SolUtil's polished state; verifier's own decomposition (math.fsum), reconstruction checked against SolUtil's F",
+      "S_row": "Ts_1",
+      "family_max_S": {
+       "Mass_flow_continuity": 286.2105614423106,
+       "loop_pressure": 13.415145933705043,
+       "Ts": 35775.05373409447,
+       "Tr": 21345.016810370245,
+       "Touts": 249.99115024834882,
+       "Toutr": 149.98488845018989,
+       "phi": 100.13719359709917
+      },
+      "S_rows": {
+       "sha256": "941c87bc173b85d671c46d02d9aa3d29627104eb84817b566271293cc00e1bf4",
+       "n_rows": 625,
+       "max": 35775.05373409447,
+       "note": "per-row table checked by the harness; the case is not public, so the record keeps its sha256 (canonical JSON), row count and maximum"
+      },
+      "reconstruction_ok": true,
+      "reconstruction_max_over_eps_S": 0.47458433329734395,
+      "measure": "max |F| of SolUtil's full DHS model (pin row) at the Newton-polished state, SolUtil's own units"
+     }
+    }
+   },
+   "check": {
+    "solutil@legacy/abc1": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.756118744527385e-11 vs max(1e-12, c * eps * S) = 7.756118744527385e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@legacy/abc2": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.829689731400797e-11 vs max(1e-12, c * eps * S) = 7.829689731400797e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@legacy/abc3": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.894954474537676e-11 vs max(1e-12, c * eps * S) = 7.894954474537676e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@legacy/abc4": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.943518161850708e-11 vs max(1e-12, c * eps * S) = 7.943518161850708e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@corrected/abc1": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.756259201258783e-11 vs max(1e-12, c * eps * S) = 7.756259201258783e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@corrected/abc2": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.82982964331128e-11 vs max(1e-12, c * eps * S) = 7.82982964331128e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@corrected/abc3": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.895094173184046e-11 vs max(1e-12, c * eps * S) = 7.895094173184046e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    },
+    "solutil@corrected/abc4": {
+     "S": "ok",
+     "S_kind": "ok",
+     "c": "ok",
+     "eps": "ok",
+     "tol_eff": "ok: tol_eff 7.943657672558774e-11 vs max(1e-12, c * eps * S) = 7.943657672558774e-11",
+     "achieved_residual": "ok",
+     "converged": "ok",
+     "S_rows": "ok"
+    }
+   }
+  }
+ },
+ "states": {
+  "declared_count": 8,
+  "expected_count": 8,
+  "basis": "case data_source 'at abc = 1..4, profiles legacy and corrected'",
+  "verified": true,
+  "missing": [],
+  "outside_registration": [],
+  "declared": [
+   "legacy/abc1",
+   "legacy/abc2",
+   "legacy/abc3",
+   "legacy/abc4",
+   "corrected/abc1",
+   "corrected/abc2",
+   "corrected/abc3",
+   "corrected/abc4"
+  ]
+ },
+ "quantities": {
+  "heat_m_kg_s": {
+   "tolerance": {
+    "abs": 1e-09,
+    "rel_floor": 1.0
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 2.5579538487363607e-13,
+   "max_ratio_to_bound": 7.288614156664153e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 111,
+    "abs_diff": 7.288614156664153e-14,
+    "bound": 1e-09,
+    "element": "legacy/abc2:heat:H8"
+   },
+   "passed": true
+  },
+  "heat_Ts_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 8.526512829121202e-14,
+   "max_ratio_to_bound": 8.526512829121202e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 183,
+    "abs_diff": 8.526512829121202e-14,
+    "bound": 1e-09,
+    "element": "legacy/abc2:heat:N106"
+   },
+   "passed": true
+  },
+  "heat_Tr_K": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 832,
+   "nonfinite": 0,
+   "max_abs_diff": 5.968558980384842e-13,
+   "max_ratio_to_bound": 0.0005968558980384842,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 159,
+    "abs_diff": 5.968558980384842e-13,
+    "bound": 1e-09,
+    "element": "legacy/abc2:heat:N80"
+   },
+   "passed": true
+  },
+  "heat_slack_nodal_MW": {
+   "tolerance": {
+    "abs": 1e-09
+   },
+   "tolerance_source": "gate",
+   "n": 8,
+   "nonfinite": 0,
+   "max_abs_diff": 5.3290705182007514e-14,
+   "max_ratio_to_bound": 5.3290705182007514e-05,
+   "n_outside_bound": 0,
+   "worst": {
+    "index": 4,
+    "abs_diff": 5.3290705182007514e-14,
+    "bound": 1e-09,
+    "element": "corrected/abc1:heat:slack N62"
+   },
+   "passed": true
+  }
+ },
+ "not_evaluated": [],
+ "gate_verdict": {
+  "passed": true,
+  "basis": "s6_policy.gate_passes",
+  "evaluated": [
+   "heat_m_kg_s",
+   "heat_Ts_K",
+   "heat_Tr_K",
+   "heat_slack_nodal_MW"
+  ],
+  "decides": false
+ },
+ "outcome": "pass",
+ "evidence_class": "R",
+ "flags": {
+  "complete": false,
+  "partial": true,
+  "exploratory": true,
+  "invalid": null
+ },
+ "partial_reasons": [
+  "declared partial: independent verifier recompute, S6a-2c"
+ ],
+ "blocked_reason": null,
+ "error": null,
+ "shared_inputs": {
+  "xcase legacy/abc1 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 1, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_legacy_abc1_heat.json",
+   "sha256": "42afffae58a4f0ded2b14cfc3e24c1292bab8e91ba27b961e19d6cf1210c7147",
+   "bytes": 23337
+  },
+  "xcase legacy/abc2 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 2, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_legacy_abc2_heat.json",
+   "sha256": "d9e01e2d09061f6eaf349054f81d00b556f3a7b71789b55022c996043f42ab4b",
+   "bytes": 23395
+  },
+  "xcase legacy/abc3 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 3, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_legacy_abc3_heat.json",
+   "sha256": "28a7953a7750cb2ff2d8e02374f47daca2a303fab3461359c130cdaedf8860de",
+   "bytes": 23390
+  },
+  "xcase legacy/abc4 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile legacy, abc 4, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_legacy_abc4_heat.json",
+   "sha256": "6e0841517b51b0a9dae4bcea43f9470b9a1dd34cbaaf1d34e33a31f8ab51b3ae",
+   "bytes": 23395
+  },
+  "xcase corrected/abc1 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 1, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_corrected_abc1_heat.json",
+   "sha256": "376853528edde8feaed16c433e437115eaa48886e170b34d39fe296524687ab7",
+   "bytes": 23323
+  },
+  "xcase corrected/abc2 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 2, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_corrected_abc2_heat.json",
+   "sha256": "66da268627bc469b76201bc5b300eb3b1fe84cdf3676a813c8f4138e0e774f24",
+   "bytes": 23381
+  },
+  "xcase corrected/abc3 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 3, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_corrected_abc3_heat.json",
+   "sha256": "4fb018fd0e3fe7456db2dcdf0bf4e3b49e1d1c5b97ee3624d00be1f38c1077cc",
+   "bytes": 23376
+  },
+  "xcase corrected/abc4 heat": {
+   "origin": "verifier xcase of the heat network as the engine assembled it (iescore.ies134.build_case + solve_system heat_net, profile corrected, abc 4, exported on ef-ts by v_engine_ies134.py and re-exported byte-identically inside this execution): ENGINE UNDER TEST (R8, G9); K (Shifrinson, alpha) and decay computed by the verifier from the declared laws",
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/xcase/v_corrected_abc4_heat.json",
+   "sha256": "693d5cb2261cc34c39bddf1fdd361bff924901ffafe577d0f6fef73965f38dd2",
+   "bytes": 23381
+  }
+ },
+ "inputs": [
+  {
+   "path": "legacy/demo_mef/Hdata.m",
+   "sha256": "d13be383d1a7bc83f01505220d28bcbb8b50a8703ad63f48c790230368a9882a",
+   "bytes": 5421
+  },
+  {
+   "path": "legacy/demo_mef/Cdata.m",
+   "sha256": "32b7630475d98a406b8c325d472979fb208d9869d062ec68d25847088c876f0d",
+   "bytes": 540
+  },
+  {
+   "path": "legacy/demo_mef/EB_GB_TS_EC.m",
+   "sha256": "1191c1677f1ee3bf6d8b5d2535b836e78de548f0d8d231e6be4f04081417d1c4",
+   "bytes": 467
+  },
+  {
+   "path": "legacy/demo_mef/MAIN.m",
+   "sha256": "feee9a2809f90ec594e9360a419205cbe1879fcf4cd0f7c14ea1eeadd8aa6a80",
+   "bytes": 30352
+  },
+  {
+   "path": "legacy/demo_mef/h_text.m",
+   "sha256": "69575de7e5267ea1c62b3deae893caac26b7a814224cd5a03166b448361423c5",
+   "bytes": 2018
+  },
+  {
+   "path": "legacy/demo_mef/c_text.m",
+   "sha256": "7c765ba09b8896d009361801d438ef7d3b68ec29a2eabacd3b4c5f4479e5a2f4",
+   "bytes": 283
+  }
+ ],
+ "outputs": [
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc1_heat.out.json",
+   "sha256": "e56c1e686021aa5ec9790f9d75c183ec0ff7b7895810bbf175d4e5cd408c2461",
+   "bytes": 40421
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc2_heat.out.json",
+   "sha256": "604a982978c3196ace14447c6ff0600c7826b780520fbf37382be67d4b872595",
+   "bytes": 40411
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc3_heat.out.json",
+   "sha256": "1e02b5904bbde7894970c7667f76ec1a9e1ebce19d17b1a31e0dcf2b101a876d",
+   "bytes": 40441
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc4_heat.out.json",
+   "sha256": "959e209aefd7bb029edbd4ed9ff0e283d9ec63d2fd49865f1526cbfb428dbbd0",
+   "bytes": 40478
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc1_heat.out.json",
+   "sha256": "0efc8195fad3320bb5b6c987a17dbc543dca8c0758506ebf4b6d05fef700e9d4",
+   "bytes": 40418
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc2_heat.out.json",
+   "sha256": "7e9cbd40e54b977d83b8a4cd7e4112a2da83d7dccc8d47629e001c69bd7d6e0b",
+   "bytes": 40451
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc3_heat.out.json",
+   "sha256": "5bc5403e45bacefb53306947d1b67b80ba1d132c015cd67905acd720c6a25480",
+   "bytes": 40455
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc4_heat.out.json",
+   "sha256": "55531b5959140373f588f02517314181b583d30494025b23c825d12d7c8b91a7",
+   "bytes": 40455
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_drv/v_engine_ies134.py",
+   "sha256": "763e6bc4e0ea427953ec7d1507d245b1bf9dce42dca0721e2cd2c324f93c2403",
+   "bytes": 5484
+  },
+  {
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_drv/v_gate_run.py",
+   "sha256": "fbf5f89d1e10101fd7a99b95ca680fdf25e8c5080c2469bd23cbda5b85912185",
+   "bytes": 9049
+  }
+ ],
+ "deviations": [],
+ "fallback": null,
+ "notes": "S6a-2c independent verifier recompute (exploratory, declared partial; never an R3 verdict). Engine: own script v_engine_ies134.py on ef-ts (snapshot iescore 645279f, ai4r-ies-core), iescore_M2_tight, heat and cold; the heat network as assembled exported to a verifier xcase (K, decay from the declared laws). Reference: SolUtil 0.1.0 / Solverz 0.11.1 on k4080-ts (ai4r-ies-xval), own script v_solutil_ies134.py (not xval/drivers/heat_ext_solutil.py): own workbook, own loop signs, K override in the full model and in a rebuilt HydraFlow, pin row through a Model subclass during SolUtil's own mdl_dhs/mdl_temp, Cp 4182 rescaling, DhsFlow.run() then nr_method ite_tol 1e-10; S_h from an own term decomposition. SolUtil ran before this execution on the same xcase bytes (sha256 checked here); no engine value was compared outside this execution.",
+ "extra": {
+  "per_state": {
+   "legacy/abc1": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 3.637978807091713e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "04999fc901d55b91ae4b44b9d3247322e2fa7a781eec3fbe7dbcaca94a856269",
+     "build_s": 10.525652170181274,
+     "run_s": 0.18883347511291504,
+     "residual_families": {
+      "Mass_flow_continuity": 2.842170943040401e-14,
+      "loop_pressure": 6.522560269672795e-16,
+      "Ts": 0.0,
+      "Tr": 3.637978807091713e-12,
+      "Touts": 2.842170943040401e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 1.7763568394002505e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 5.684341886080802e-14,
+       "phi_slack": 2.842170943040401e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 1.4210854715202004e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 9.094947017729282e-13
+      },
+      {
+       "m": 2.1316282072803006e-14,
+       "Ts": 4.263256414560601e-14,
+       "Tr": 1.4210854715202004e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 9.094947017729282e-13
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 1.0658141036401503e-14,
+      "supply_mix_K": 2.842170943040401e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 4.531990068925844e-17,
+      "slack_nodal_MW_from_declared": 19.50653687229325
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 0.8687840830628977,
+     "row_of_that_max": "Tr_32",
+     "worst_F_row": "Tr_1",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "legacy/abc2": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "43afc6fe66de720131f974228b9f524035e98f234df82d456a4f816166b6bec3",
+     "build_s": 11.014840364456177,
+     "run_s": 1.0382962226867676,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 7.771561172376096e-16,
+      "Ts": 1.8189894035458565e-12,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 0.0,
+      "Toutr": 0.0,
+      "phi": 3.552713678800501e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 4.263256414560601e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.0658141036401503e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 4.263256414560601e-14,
+       "Ts": 4.263256414560601e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.0658141036401503e-14,
+       "maxF_after": 9.094947017729282e-13
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.0658141036401503e-14,
+       "maxF_after": 1.8189894035458565e-12
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 7.993605777301127e-15,
+      "supply_mix_K": 4.263256414560601e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 1.0324454386437852e-16,
+      "slack_nodal_MW_from_declared": 19.78494468506522
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 4503599627370496.0,
+     "row_of_that_max": "phi_2",
+     "worst_F_row": "Ts_14",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "legacy/abc3": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "9cecc210da5279178400ac9b162cf06c3ed931d7b67f2ab9c7968cbe125ce7e8",
+     "build_s": 10.943826913833618,
+     "run_s": 0.9822616577148438,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 3.4833247397614286e-15,
+      "Ts": 9.094947017729282e-13,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 1.4210854715202004e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 1.7763568394002505e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.7763568394002505e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 1.4210854715202004e-14,
+       "Ts": 0.0,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.0658141036401503e-14,
+       "maxF_after": 9.094947017729282e-13
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 0.0,
+       "maxF_after": 1.8189894035458565e-12
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 1.0658141036401503e-14,
+      "supply_mix_K": 1.4210854715202004e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 1.153002790596654e-16,
+      "slack_nodal_MW_from_declared": 20.032046160749584
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 1.1912714844949766,
+     "row_of_that_max": "loop_pressure",
+     "worst_F_row": "Tr_2",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "legacy/abc4": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "0d83c789095191b1a5afe552126df93ed29cb54c966354c08484e229d33153b6",
+     "build_s": 10.868892192840576,
+     "run_s": 0.8250963687896729,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 4.3021142204224816e-16,
+      "Ts": 1.1368683772161603e-13,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 1.4210854715202004e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 3.552713678800501e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 5.684341886080802e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.7763568394002505e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 1.4210854715202004e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 2.4868995751603507e-14,
+       "maxF_after": 3.637978807091713e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 2.1316282072803006e-14,
+       "maxF_after": 1.8189894035458565e-12
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 9.769962616701378e-15,
+      "supply_mix_K": 2.842170943040401e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 1.4148276243454028e-17,
+      "slack_nodal_MW_from_declared": 20.21609933665688
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 1.2005821182707372,
+     "row_of_that_max": "Tr_16",
+     "worst_F_row": "Tr_4",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "corrected/abc1": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "82eea95b87adb7e63f360470d4ba358e73e60a62475975d9bbed93a650f8304d",
+     "build_s": 10.840720653533936,
+     "run_s": 0.9505679607391357,
+     "residual_families": {
+      "Mass_flow_continuity": 1.7763568394002505e-14,
+      "loop_pressure": 4.996003610813204e-16,
+      "Ts": 1.1368683772161603e-13,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 2.842170943040401e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 1.7763568394002505e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 5.684341886080802e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 1.0658141036401503e-14,
+       "maxF_after": 9.094947017729282e-13
+      },
+      {
+       "m": 1.4210854715202004e-14,
+       "Ts": 1.4210854715202004e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 0.0,
+       "maxF_after": 1.3642420526593924e-12
+      },
+      {
+       "m": 2.1316282072803006e-14,
+       "Ts": 1.4210854715202004e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 0.0,
+       "maxF_after": 9.094947017729282e-13
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 1.7763568394002505e-14,
+      "supply_mix_K": 4.263256414560601e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 1.0574253714235806e-16,
+      "slack_nodal_MW_from_declared": 19.507278337950034
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 0.8687737389648751,
+     "row_of_that_max": "Tr_32",
+     "worst_F_row": "Tr_1",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "corrected/abc2": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "c2821726d7ce325f02251a3d99ea698832dd866b59714885183f8dfccf0aa795",
+     "build_s": 10.857109546661377,
+     "run_s": 0.9963939189910889,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 1.6792123247455493e-15,
+      "Ts": 9.094947017729282e-13,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 1.4210854715202004e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 1.7763568394002505e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 5.684341886080802e-14,
+       "Ts": 7.105427357601002e-14,
+       "Tr": 5.684341886080802e-14,
+       "phi_slack": 0.0,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 0.0,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 7.105427357601002e-15,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 1.4210854715202004e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 9.094947017729282e-13
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 7.105427357601002e-15,
+      "supply_mix_K": 2.842170943040401e-14,
+      "return_mix_K": 1.4210854715202004e-14,
+      "loop_law_rel": 1.474868375985227e-17,
+      "slack_nodal_MW_from_declared": 19.78568390493814
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 0.918072642304521,
+     "row_of_that_max": "Ts_8",
+     "worst_F_row": "Tr_1",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "corrected/abc3": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 9,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 9.094947017729282e-13,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "172cd25782cb41d91a4a0b98374378a22941915b8cb1fe6d2159c52379f36cbe",
+     "build_s": 10.990131616592407,
+     "run_s": 0.9763236045837402,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 3.7470027081099033e-16,
+      "Ts": 1.1368683772161603e-13,
+      "Tr": 9.094947017729282e-13,
+      "Touts": 1.4210854715202004e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 7.105427357601002e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 0.0,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 3.637978807091713e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 0.0,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 1.4210854715202004e-14,
+       "maxF_after": 3.637978807091713e-12
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 1.509903313490213e-14,
+      "supply_mix_K": 5.684341886080802e-14,
+      "return_mix_K": 4.263256414560601e-14,
+      "loop_law_rel": 8.647208912600161e-17,
+      "slack_nodal_MW_from_declared": 20.032785305723973
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 4503599627370496.0,
+     "row_of_that_max": "phi_2",
+     "worst_F_row": "Tr_4",
+     "achieved_le_tol_eff": true
+    }
+   },
+   "corrected/abc4": {
+    "engine": {
+     "converged": true,
+     "outer_iterations": 10,
+     "newton_iterations": 17,
+     "solver": "decoupled",
+     "message": "",
+     "ladder_used": false,
+     "n_stagnant": 0
+    },
+    "xcase_checks": {
+     "K_vs_engine_max_rel": 0.0,
+     "decay_vs_engine_max_rel": 0.0,
+     "loads_are_leaves": true,
+     "n_loads": 52,
+     "n_sources": 2
+    },
+    "solutil": {
+     "run_succeed": true,
+     "nstep": 2,
+     "succeed": true,
+     "ite_tol": 1e-10,
+     "max_abs_F": 1.8189894035458565e-12,
+     "pin_check": 0.0,
+     "pin_rows_replaced": 2,
+     "param_K_is_override": true,
+     "pinloop_equals_own_signs": true,
+     "K_head_sha256": "f84597936489025a10c8e33b63710025b6bc510805da0ceea572aff60b3c171b",
+     "K_solutil_own_sha256": "2280245abd42e04a7a67448fbbab4a9c393619e3e9d077a8135695222259a4f6",
+     "xlsx_sha256": "4679d644c12afe8e6a1632adf98cda589e46e1d3936cd6553aae9bf0a4f9a6bd",
+     "build_s": 11.042882680892944,
+     "run_s": 0.9422783851623535,
+     "residual_families": {
+      "Mass_flow_continuity": 1.4210854715202004e-14,
+      "loop_pressure": 6.453171330633722e-16,
+      "Ts": 9.094947017729282e-13,
+      "Tr": 1.8189894035458565e-12,
+      "Touts": 1.4210854715202004e-14,
+      "Toutr": 1.4210854715202004e-14,
+      "phi": 3.552713678800501e-15
+     },
+     "extra_newton_steps": [
+      {
+       "m": 8.526512829121202e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 2.842170943040401e-14,
+       "phi_slack": 2.4868995751603507e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 2.842170943040401e-14,
+       "Ts": 4.263256414560601e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 1.4210854715202004e-14,
+       "maxF_after": 1.8189894035458565e-12
+      },
+      {
+       "m": 1.4210854715202004e-14,
+       "Ts": 2.842170943040401e-14,
+       "Tr": 4.263256414560601e-14,
+       "phi_slack": 3.552713678800501e-15,
+       "maxF_after": 1.8189894035458565e-12
+      }
+     ],
+     "declared_residuals": {
+      "continuity_kg_s": 1.0658141036401503e-14,
+      "supply_mix_K": 1.4210854715202004e-14,
+      "return_mix_K": 2.842170943040401e-14,
+      "loop_law_rel": 5.659107632085848e-17,
+      "slack_nodal_MW_from_declared": 20.21683849313864
+     }
+    },
+    "floor_diag": {
+     "max_row_absF_over_eps_S_multi_term_rows": 0.8253898638789728,
+     "row_of_that_max": "Tr_46",
+     "worst_F_row": "Tr_2",
+     "achieved_le_tol_eff": true
+    }
+   }
+  }
+ },
+ "gate_env": {
+  "preset": null,
+  "set_by_harness": false
+ },
+ "harness": {
+  "xval_version": "1.3.0",
+  "files_sha256": "b9e736d5deca5db9e7e8cbd3da852cb4200bdc1b184ec6a49bbe7bef25fa52f8",
+  "files": 14
+ },
+ "results_root_default": true,
+ "private": false,
+ "compute": {
+  "qualname": "compute",
+  "module": "__main__",
+  "file": "/home/ef/code/ai4r-ies134-s6/vheat_drv/v_gate_run.py",
+  "sha256": "fbf5f89d1e10101fd7a99b95ca680fdf25e8c5080c2469bd23cbda5b85912185",
+  "main_script": "/home/ef/code/ai4r-ies134-s6/vheat_drv/v_gate_run.py",
+  "main_script_sha256": "fbf5f89d1e10101fd7a99b95ca680fdf25e8c5080c2469bd23cbda5b85912185"
+ },
+ "repo_after": {
+  "commit": "645279f86df7f59fd7a1db6f220e893d3b35b1ca",
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tree_verified": true,
+  "n_tree_mismatch": 0,
+  "changed_during_run": false
+ },
+ "work_logs": [
+  {
+   "name": "v_legacy_abc1_heat.stdout.txt",
+   "sha256": "00c40d650c34b1738b660932e616e27689a60ae3ba0163ff7958a8a01777c819",
+   "bytes": 295,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc1_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_legacy_abc2_heat.stdout.txt",
+   "sha256": "3b2af13edf7a5f63a967aa4bef22369df6a32d5dc12fca1e70d5b67e265b801e",
+   "bytes": 297,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc2_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_legacy_abc3_heat.stdout.txt",
+   "sha256": "a815d8069f4c2be966b014bea826dfe164203752fa8d94419f4fb5983c309d07",
+   "bytes": 295,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc3_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_legacy_abc4_heat.stdout.txt",
+   "sha256": "6aa6ccc5632b21c689a671d12d2941284920357b37934eeb9939df9df2f5e856",
+   "bytes": 297,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_legacy_abc4_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_corrected_abc1_heat.stdout.txt",
+   "sha256": "b167496c75e58492578448795a1cadd4adcd5f6102595bd647391e4fbe672156",
+   "bytes": 302,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc1_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_corrected_abc2_heat.stdout.txt",
+   "sha256": "1a6513dd147806036d6635ba2dbff920cb497a65d6df315f5b2a804f880dcf8e",
+   "bytes": 300,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc2_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_corrected_abc3_heat.stdout.txt",
+   "sha256": "0303923d6440ea301c2cfd1ac7b71ce5b1708f20a7c9bf8e668441c7f6b215f3",
+   "bytes": 300,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc3_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  },
+  {
+   "name": "v_corrected_abc4_heat.stdout.txt",
+   "sha256": "f2422146f6757fab6f88af15eca5b6db0ef76e310fed80c00e2f06547617de1a",
+   "bytes": 301,
+   "path": "/home/ef/code/ai4r-ies134-s6/vheat_work/solutil_out/v_corrected_abc4_heat.stdout.txt",
+   "copied_as": null,
+   "note": "hash only: the case is not public and the record is in the public tree (a server log can print the case's data)"
+  }
+ ]
+}

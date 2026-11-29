@@ -1,0 +1,191 @@
+{
+ "schema": "ai4r-s9-policy/1",
+ "paper_id": "toy2026",
+ "policy_version": "1.0.0",
+ "registered_date": "2026-10-29",
+ "status": "registered",
+ "supersedes": null,
+ "disclosure": "toy policy of the evaluator tests (EVAL, WP5)",
+ "pins": {},
+ "states": [
+  {
+   "id": "toy_state",
+   "kind": "original",
+   "case_ref": "case.good.json"
+  }
+ ],
+ "components": {
+  "tocnr1": {
+   "kind": "iteration_scheme",
+   "role": "proposed",
+   "rule_family": "two_step",
+   "rule_params": {
+    "theta": {
+     "value": "1/3"
+    },
+    "variant": {
+     "value": "jacobian_combo"
+    },
+    "lhs_Y": {
+     "value": 4
+    },
+    "lhs_X": {
+     "value": -2
+    },
+    "rhs_Y": {
+     "value": 1
+    },
+    "rhs_X": {
+     "value": 1
+    }
+   },
+   "jacobian_kind": "exact",
+   "cost_model": {
+    "F": 1,
+    "J": 2,
+    "factorizations": 2,
+    "solves": 2
+   }
+  },
+  "cnrm": {
+   "kind": "iteration_scheme",
+   "role": "baseline",
+   "rule_family": "newton",
+   "rule_params": {},
+   "entry": "library:newton"
+  }
+ },
+ "matrix": [
+  {
+   "id": "e1-tocnr1",
+   "state": "toy_state",
+   "component": "tocnr1",
+   "start": "flat",
+   "stop": "tight",
+   "target": "original",
+   "binding": true,
+   "sweep": null
+  },
+  {
+   "id": "e1-cnrm",
+   "state": "toy_state",
+   "component": "cnrm",
+   "start": "flat",
+   "stop": "tight",
+   "target": "original",
+   "binding": false,
+   "sweep": null
+  }
+ ],
+ "thresholds": {
+  "F2_rtol": {
+   "value": 1e-09,
+   "unit": "1",
+   "tier": "F",
+   "informed_by_golden": false,
+   "source": "design F2"
+  },
+  "T_electric_MVA": {
+   "value": 1e-08,
+   "unit": "MVA",
+   "tier": "T",
+   "informed_by_golden": true
+  }
+ },
+ "claims": [
+  {
+   "id": "C1",
+   "kind": "fewer_iterations",
+   "components": [
+    "tocnr1"
+   ],
+   "states": [
+    "toy_state"
+   ],
+   "compare_to": "cnrm",
+   "counting_rules": [
+    "iterations"
+   ],
+   "decision": {
+    "supported": "fewer under every counting rule"
+   }
+  }
+ ],
+ "decision_table": {
+  "order": [
+   "P",
+   "L",
+   "T",
+   "S",
+   "X",
+   "F",
+   "M",
+   "R"
+  ]
+ },
+ "published": [
+  {
+   "id": "toy-iter",
+   "key": "result[toy_state].system.iterations",
+   "class": "low_entropy",
+   "gated": false
+  },
+  {
+   "id": "toy-slack",
+   "key": "result[toy_state].electric.bus[1].p",
+   "class": "blind",
+   "gated": true,
+   "tol": {
+    "half_unit_last_digit": 0.005,
+    "authors_eps": 0.0
+   }
+  }
+ ],
+ "sealed": {
+  "source": "sealed_store",
+  "env": "AI4R_S9_SEALED",
+  "sha256": "1204073945a3cadb48dcdef0aeb68bf8aed50905ec6c66ca3bbabcf5e2db33f0"
+ },
+ "metamorphic": {
+  "plan": [
+   {
+    "id": "M1",
+    "kind": "load_scale",
+    "params": {
+     "delta_range": [
+      0.01,
+      0.05
+     ]
+    },
+    "binding": true
+   },
+   {
+    "id": "M2",
+    "kind": "relabel",
+    "params": {},
+    "binding": true
+   },
+   {
+    "id": "M3",
+    "kind": "start",
+    "params": {},
+    "binding": true
+   }
+  ],
+  "seed_sha256": "d9ce08f38bc82491ee4de285333c57e58bd7d36cfbd170bd56a146d48e80b4d8"
+ },
+ "ies134": {
+  "applicable": true,
+  "states": [
+   "abc1"
+  ],
+  "rules": [
+   {
+    "id": "one_way_chain",
+    "when": "outer passes equal 1",
+    "label": "DEGENERATE"
+   }
+  ]
+ },
+ "redact": false
+}
