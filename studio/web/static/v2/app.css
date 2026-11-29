@@ -1910,3 +1910,5 @@ aside.side .brand > span { font-size: 13.5px; white-space: nowrap; letter-spacin
 .card pre { max-width: 100%; overflow-x: auto; }
 .algo-bar .seg { flex-wrap: wrap; max-width: 100%; row-gap: 4px; }
 @media (max-width: 640px) { .algo-bar .spacer { display: none; } .algo-bar .algo-q { flex: 1 1 100%; } }
+/* mode tabs: the unselected tab stays readable on hover (the old dark-hero rule made it white on white) */
+.hero .mode-tabs button:not(.on):hover { color: var(--accent); background: var(--surface-3); }
