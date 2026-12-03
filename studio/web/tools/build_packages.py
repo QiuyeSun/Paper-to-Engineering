@@ -16,7 +16,8 @@ sha256 checked and every entry re-scanned locally before it enters the store.  T
 status.json (cross-checked on the server).  --host-map auto: the hint in batch_runs/hosts.json first, then every
 known host; the first that has papers/<KEY>/rounds/<best> wins.
 
-Cases: built locally from batch_runs/solve/<job>/ (the case json's "job"); dependency versions are asked from the
+Cases: built locally from batch_runs/solve/<job>/ (the case json's "job"), plus the case's verification simulation
+from cases/engineering_sims/<case_id>/ under sim/ when the repository has one; dependency versions are asked from the
 compute-host ai4r-batch environment (one ssh call; without it requirements.txt lists names only).
 
 Contents and exclusion rules: package_core.py.  --ies134-data adds the IES134 data (case, conditions, reference, the
@@ -258,14 +259,16 @@ def build_case_local(batch: Path, out: Path, cid: str, points_all: dict, secrets
     dest_dir = out / "cases"
     dest_dir.mkdir(parents=True, exist_ok=True)
     part = dest_dir / f"{cid}.zip.part"
-    res = pc.build_case(case, job, pts, part, license_text, versions_fn=vfn, stage_meta=stage, secrets=secrets)
+    sim_dir = REPO / "cases" / "engineering_sims" / cid   # 仿真验证 (sim/ in the package), when the case has one
+    res = pc.build_case(case, job, pts, part, license_text, versions_fn=vfn, stage_meta=stage, secrets=secrets,
+                        sim_dir=sim_dir if sim_dir.is_dir() else None)
     if res["problems"]:
         part.unlink()
         raise RuntimeError(f"verification failed: {res['problems'][:5]}")
     os.replace(part, dest_dir / f"{cid}.zip")
     meta_out = {"case": cid, "bytes": res["bytes"], "sha256": res["sha256"], "built": iso_fix(now_iso()),
                 "files": res["files"], "ies134_data": bool(res.get("ies134_data")), "omitted": res["omitted"],
-                "source": pc.SOURCE_LABEL_CASE}
+                "source": pc.SOURCE_LABEL_CASE, "sim": res.get("sim_status")}
     (dest_dir / f"{cid}.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
 
@@ -347,9 +350,10 @@ def main(argv=None):
                 continue
             report["cases"].append({x: res.get(x) for x in ("case", "bytes", "uncompressed", "files", "sha256",
                                                             "omitted", "scrubbed", "n_code", "n_figures", "staged",
-                                                            "attachments", "digitised", "requirements_dropped")})
+                                                            "attachments", "digitised", "requirements_dropped",
+                                                            "n_sim", "sim_status")})
             log(f"[case] {cid}: {res['bytes'] / 1048576:.2f} MB zip, {res['files']} files "
-                f"({res['n_figures']} figures, {res['n_code']} code), {len(res['omitted'])} omitted")
+                f"({res['n_figures']} figures, {res['n_code']} code, {res['n_sim']} sim), {len(res['omitted'])} omitted")
     if a.report:
         Path(a.report).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if report["errors"]:

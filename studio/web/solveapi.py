@@ -20,6 +20,7 @@ import datetime
 import email.parser
 import email.policy
 import json
+import os
 import re
 import secrets
 import sys
@@ -392,6 +393,168 @@ def mcp_bundle_info(store):
     return out
 
 
+# ---- engineering-case simulations (仿真验证) ------------------------------------------------------------------------
+# Verification simulations of the featured cases live in the repository, one folder per case:
+#   cases/engineering_sims/<case_id>/{sim.py, README.md, results.json, requirements.txt, figures/*.png}
+# sim_summary() turns results.json into a whitelisted, size-capped view ("sim" field of /api/cases and /api/cases/<id>);
+# sim_figure_file() is the only way a figure reaches the web (GET /files/_cases/<id>/sim/<name>.png): the case must be
+# featured, its results.json valid, and the file named in its "figures" list.
+SIM_ROOT = Path(os.environ.get("AI4R_SIM_ROOT") or common.REPO / "cases" / "engineering_sims")  # env: tests only
+SIM_STATUS = ("pass", "partial", "fail")
+SIM_FIG_RE = re.compile(r"figures/([A-Za-z0-9][A-Za-z0-9_-]{0,80}\.png)")
+SIM_FIG_MAX = 8 * 1048576
+SIM_JSON_MAX = 2 * 1048576
+SIM_PKG_RE = re.compile(r"[A-Za-z0-9_.-]{1,40}")
+SIM_CAP_RE = re.compile(r"!\[([^\]\n<>]{1,60})\]\(figures/([A-Za-z0-9][A-Za-z0-9_-]{0,80}\.png)\)")
+_sim_cache = {}   # case id -> (mtime_ns, size, summary or None)
+
+
+def _sim_text(v, n):
+    if not isinstance(v, str):
+        return None
+    v = v.replace("%%", "%").strip()  # a few results files carry printf-escaped percent signs
+    return v[:n] if v else None
+
+
+def _sim_value(v):
+    """A metric value: a finite number, a short string, or a short list of those."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return v if v == v and abs(v) != float("inf") else None
+    if isinstance(v, str):
+        return _sim_text(v, 120)
+    if isinstance(v, list) and 0 < len(v) <= 12:
+        out = [_sim_value(x) for x in v]
+        return out if all(x is not None and not isinstance(x, list) for x in out) else None
+    return None
+
+
+def _sim_dir(cid):
+    if not SID_RE.fullmatch(str(cid or "")) or str(cid).startswith(("-", "_")):
+        return None
+    root = Path(SIM_ROOT)
+    d = root / cid
+    try:
+        if root.is_symlink() or d.is_symlink() or not d.is_dir():
+            return None
+        d.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return None
+    return d
+
+
+def _sim_load(cid):
+    """Validated summary of cases/engineering_sims/<cid>/results.json (cached by mtime), or None."""
+    d = _sim_dir(cid)
+    if d is None:
+        return None
+    p = d / "results.json"
+    try:
+        if p.is_symlink() or not p.is_file():
+            return None
+        st = p.stat()
+        if st.st_size > SIM_JSON_MAX:
+            return None
+        hit = _sim_cache.get(cid)
+        if hit and hit[0] == st.st_mtime_ns and hit[1] == st.st_size:
+            return hit[2]
+        r = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    out = None
+    if isinstance(r, dict) and r.get("case") == cid and r.get("status") in SIM_STATUS:
+        metrics = []
+        for m in r.get("metrics") if isinstance(r.get("metrics"), list) else []:
+            if not isinstance(m, dict):
+                continue
+            name, val = _sim_text(m.get("name_zh"), 80), _sim_value(m.get("value"))
+            if name and val is not None:
+                metrics.append({"name": name, "value": val, "unit": _sim_text(m.get("unit"), 24) or "",
+                                "note": _sim_text(m.get("note_zh"), 200) or ""})
+        checks = []
+        for c in r.get("checks") if isinstance(r.get("checks"), list) else []:
+            if isinstance(c, dict) and _sim_text(c.get("name_zh"), 80) and isinstance(c.get("ok"), bool):
+                checks.append({"name": _sim_text(c.get("name_zh"), 80), "ok": c["ok"],
+                               "detail": _sim_text(c.get("detail_zh"), 200) or ""})
+        figs, caps = [], {}
+        try:  # figure captions: the alt text of the README's ![caption](figures/<name>.png) lines
+            rd = d / "README.md"
+            if not rd.is_symlink() and rd.is_file() and rd.stat().st_size <= SIM_JSON_MAX:
+                for cap, name in SIM_CAP_RE.findall(rd.read_text(encoding="utf-8")):
+                    caps.setdefault(name, cap.strip())
+        except (OSError, UnicodeDecodeError):
+            pass
+        for f in r.get("figures") if isinstance(r.get("figures"), list) else []:
+            mm = SIM_FIG_RE.fullmatch(f) if isinstance(f, str) else None
+            if mm and mm.group(1) not in [x["name"] for x in figs]:
+                fp = d / "figures" / mm.group(1)
+                try:
+                    ok = not fp.is_symlink() and fp.is_file() and 0 < fp.stat().st_size <= SIM_FIG_MAX
+                    if ok:
+                        with fp.open("rb") as fh:
+                            ok = fh.read(8) == b"\x89PNG\r\n\x1a\n"
+                except OSError:
+                    ok = False
+                if ok:
+                    figs.append({"name": mm.group(1), "url": f"/files/_cases/{cid}/sim/{mm.group(1)}",
+                                 "caption": caps.get(mm.group(1)) or None})
+        rt = r.get("runtime_s")
+        pk = r.get("packages") if isinstance(r.get("packages"), dict) else {}
+        out = {"status": r["status"], "title": _sim_text(r.get("title_zh"), 120),
+               "system": _sim_text(r.get("system_zh"), 800), "method": _sim_text(r.get("method_zh"), 800),
+               "baseline": _sim_text(r.get("baseline_zh"), 600),
+               "assumptions": [x for x in (_sim_text(a, 400) for a in (r.get("assumptions_zh") or [])
+                                           if isinstance(r.get("assumptions_zh"), list)) if x][:12],
+               "metrics": metrics[:30], "checks": checks[:20], "conclusion": _sim_text(r.get("conclusion_zh"), 2000),
+               "figures": figs[:6],
+               "runtime_s": round(float(rt), 1) if isinstance(rt, (int, float)) and not isinstance(rt, bool)
+               and 0 <= rt < 1e6 else None,
+               "python": r.get("python") if isinstance(r.get("python"), str) and SIM_PKG_RE.fullmatch(r["python"]) else None,
+               "packages": {k: v for k, v in list(pk.items())[:12] if isinstance(k, str) and isinstance(v, str)
+                            and SIM_PKG_RE.fullmatch(k) and SIM_PKG_RE.fullmatch(v)}}
+    _sim_cache[cid] = (st.st_mtime_ns, st.st_size, out)
+    return out
+
+
+def sim_summary(cid, brief=False):
+    """The "sim" field of a case: the full validated view, or (brief, for the case list) status + title only."""
+    s = _sim_load(cid)
+    if s is None:
+        return None
+    if brief:
+        return {"status": s["status"], "title": s["title"]}
+    return json.loads(json.dumps(s))  # a copy: callers may annotate it
+
+
+def _featured(store, cid):
+    feat = common.jload(Path(store.root) / "solver" / "cases" / "featured.json") or []
+    return isinstance(feat, list) and str(cid) in [str(x) for x in feat]
+
+
+def sim_figure_file(store, cid, name):
+    """Path of a figure of a featured case's simulation, or None (id / name not whitelisted, symlink, too large)."""
+    if not isinstance(name, str) or not SIM_FIG_RE.fullmatch("figures/" + name) or not _featured(store, cid):
+        return None
+    s = _sim_load(cid)
+    if s is None or name not in [f["name"] for f in s["figures"]]:
+        return None
+    d = _sim_dir(cid)
+    p = d / "figures" / name if d else None
+    try:
+        if p is None or (d / "figures").is_symlink() or p.is_symlink() or not p.is_file():
+            return None
+        p.resolve().relative_to(d.resolve())
+        if not 0 < p.stat().st_size <= SIM_FIG_MAX:
+            return None
+        with p.open("rb") as f:
+            if f.read(8) != b"\x89PNG\r\n\x1a\n":
+                return None
+    except (OSError, ValueError):
+        return None
+    return p
+
+
 def engine_label(e):
     """The model a case invoked, e.g. "Codex（GPT-6.1 Sol）"; older case files credited the model's own web search."""
     return re.sub(r"\s*(原生|内置)联网检索\s*", "", str(e or "")).strip() or None
@@ -424,6 +587,7 @@ def cases(store):
             pts = _problem_points().get(str(cid))
             if isinstance(pts, dict):
                 row["problem_points"] = pts
+            row["sim"] = sim_summary(str(cid), brief=True)
             out.append(row)
     return out
 
@@ -444,6 +608,7 @@ def case(store, cid):
     c["title"] = _case_titles().get(cid) or c.get("title")
     c["pdfs"] = pdf_index(Path(store.root) / "solve" / str(c["job"]), True) if SID_RE.fullmatch(str(c["job"])) else []
     c["package"] = case_package(store, cid)
+    c["sim"] = sim_summary(cid)
     return c
 
 
@@ -455,14 +620,15 @@ def _created_ts(j):
         return float("-inf")
 
 
-def listing(store):
+def listing(store, owner=None, internal=True):
+    """Latest solve jobs; a visitor (not internal) gets only the jobs submitted from their own browser."""
     root = Path(store.root) / "solve"
     if not root.is_dir():
         return []
     jobs = []
     for d in root.iterdir():
         j = common.jload(d / "job.json")
-        if isinstance(j, dict) and j.get("id"):
+        if isinstance(j, dict) and j.get("id") and (internal or (owner and j.get("owner") == owner)):
             jobs.append((d, j))
     jobs.sort(key=lambda x: (_created_ts(x[1]), str(x[1]["id"])), reverse=True)  # newest first, then cap
     rows = []
@@ -493,7 +659,7 @@ def model_opts(h, fields, opts):
                 ak = common.platform_key(h.store.cfg, model, internal)  # the quota is taken in create(), after every check passed
                 opts["platform_key"] = True
             if not re.fullmatch(r"[A-Za-z0-9._\-]{16,512}", ak):
-                raise SolveError(400, f"请填写 {spec.get('label', model)} 的 API Key（平台不提供模型额度，使用您自己的密钥）")
+                raise SolveError(400, f"请填写 {spec.get('label', model)} 的 API Key")
             keys["agent"] = ak
             opts["agent_key_hint"] = "平台提供" if opts.get("platform_key") else jobrunner.mask_key(ak)
             name = str(fields.get("agent_model") or "").strip()
@@ -524,7 +690,8 @@ def create(h):
     problem = str(fields.get("problem") or fields.get("prompt") or "").strip()[:MAX_PROBLEM]
     if len(problem) < 8 and not files:
         raise SolveError(400, "请描述要解决的潮流问题（可附上资料）")
-    opts = {"scope": fields.get("scope") or "auto", "effort": fields.get("effort") or None, "test_id": fields.get("test_id") or None}
+    opts = {"scope": fields.get("scope") or "auto", "effort": fields.get("effort") or None, "test_id": fields.get("test_id") or None,
+            "owner": h.owner(create=True) if hasattr(h, "owner") else None}
     if opts["effort"] and opts["effort"] not in jobrunner.EFFORTS:
         raise SolveError(400, "推理强度无效")
     keys = model_opts(h, fields, opts)
@@ -638,8 +805,23 @@ def retry(h, sid):
         j = runner.load(h.store.root, sid)
         if j.get("state") in ("running", "queued") and h.server.solve_alive(j):
             raise SolveError(409, "任务仍在运行")
-        step = next((st["name"] for st in j.get("steps") or [] if st.get("state") in ("error", "running", "pending", "waiting")), None)
+        step = next((st["name"] for st in j.get("steps") or [] if st.get("state") in ("error", "stopped", "running", "pending", "waiting")), None)
         if not step:
+            last = (j.get("turns") or [None])[-1]
+            if isinstance(last, dict) and last.get("state") in ("stopped", "error"):
+                if j.get("state") in ("turn_running", "turn_queued") and h.server.solve_alive(j):
+                    raise SolveError(409, "本轮仍在进行")
+                n = last.get("n")
+                _platform_charge(h, j, "solve_turn")
+
+                def requeue(jj):
+                    for t in jj.get("turns") or []:
+                        if t.get("n") == n:
+                            t.update(state="queued", error=None, finished=None)
+                    jj.update(state="turn_queued")
+                runner.locked_mutate(h.store.root, sid, requeue)
+                h.server.launch_turn(sid, n)
+                return {"ok": True, "turn": n}
             raise SolveError(409, "任务已完成")
         _platform_charge(h, j, "solve_retry")
         runner.locked_mutate(h.store.root, sid, lambda jj: jj.update(state="queued"))
@@ -677,7 +859,8 @@ def _start_repro(h, sid, name, data):
         jid = time.strftime("%y%m%d%H%M%S") + secrets.token_hex(3)
         try:
             jobrunner.create_job(s.root, jid, None, None, prompt, model, s.cfg, files=[(name, data)],
-                                 agent_key_hint=hint if key else None, agent_model=agent_model, agent_base_url=agent_base)
+                                 agent_key_hint=hint if key else None, agent_model=agent_model, agent_base_url=agent_base,
+                                 owner=sj.get("owner") or (h.owner(create=True) if hasattr(h, "owner") else None))
             break
         except FileExistsError:
             continue

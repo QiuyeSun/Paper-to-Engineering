@@ -147,7 +147,7 @@ def create(root, sid, problem, files, opts, cfg):
            "agent_key_hint": opts.get("agent_key_hint"), "mineru_key_hint": opts.get("mineru_key_hint"), "server_parse": opts.get("server_parse", True) is not False,
            "simulate_uploads": bool(sc.get("simulate_uploads")), "test_id": opts.get("test_id"), "host": opts.get("host"),
            "steps": [{"name": n, "label": l, "agent": AGENTS.get(n), "state": "pending"} for n, l in STEPS],
-           "log": [], "fulltext": [], "route": {}, "pid": None}
+           "log": [], "fulltext": [], "route": {}, "pid": None, "owner": opts.get("owner")}
     save(root, job)
     return job
 
@@ -297,7 +297,7 @@ def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, ou
                      f'unset OPENAI_API_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN; CH="$(mktemp -d)"; '
                      f'[ -f "$HOME/.codex/config.toml" ] && cp "$HOME/.codex/config.toml" "$CH/"; '
                      f'CODEX_HOME="$CH" CODEX_API_KEY="$K" {quoted} "$(cat {logrel}/prompt.md)" > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc.tmp; '
-                     f'/bin/rm -rf -- "${{CH:?}}"; K="$K" python3 -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
+                     f'/bin/rm -rf -- "${{CH:?}}"; K="$K" {helper_python(sc)} -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
                      f'mv {logrel}/rc.tmp {logrel}/rc')
         else:
             inner = (f'echo $$ > {logrel}/pid; {quoted} "$(cat {logrel}/prompt.md)" > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc')
@@ -385,6 +385,14 @@ def model_spec(cfg, model_id):
     return None
 
 
+def helper_python(sc):
+    """Interpreter for the small stdlib helper scripts inside an agent wrapper: the web server's own Python when the
+    job runs on this machine (on Windows `python3` in Git Bash is the Microsoft Store stub), python3 on a remote host."""
+    if sc.get("mode") == "local":
+        return shlex.quote(sys.executable.replace("\\", "/"))
+    return "python3"
+
+
 def claude_inner(job, logrel, mdl, effort, web):
     """Shell for one agent step with Claude Code (non-Codex models): same files as the Codex call (prompt.md in,
     codex.jsonl stream + last.txt answer + rc out).  The key is read from logrel/.k and that file is deleted first;
@@ -407,11 +415,12 @@ def claude_inner(job, logrel, mdl, effort, web):
     scrub = ("import os,sys\nk=os.environ.get('K','')\nfor f in sys.argv[1:]:\n try:\n  t=open(f,errors='ignore').read()\n"
              "  if k and k in t: open(f,'w').write(t.replace(k,'***'))\n except OSError:\n  pass\n")
     unset = "unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL OPENAI_API_KEY"
+    py = helper_python(getattr(job, "sc", None) or {})
     return (f'echo $$ > {logrel}/pid; K="$(cat {logrel}/.k 2>/dev/null)"; : > {logrel}/.k; /bin/rm -f -- {logrel}/.k; {unset}; '
             f'export PATH=$HOME/.local/bin:$HOME/.npm-global/bin:$PATH; '
             f'env {" ".join(env)} {" ".join(args)} < /dev/null > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc.tmp; '
-            f'python3 -c {shlex.quote(last)} {logrel}/codex.jsonl {logrel}/last.txt; '
-            f'K="$K" python3 -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
+            f'{py} -c {shlex.quote(last)} {logrel}/codex.jsonl {logrel}/last.txt; '
+            f'K="$K" {py} -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
             f'mv {logrel}/rc.tmp {logrel}/rc')
 
 
@@ -698,7 +707,7 @@ def run(root, sid, cfg, from_step=None):
     job = SolveJob(root, sid, cfg)
     names = [n for n, _ in STEPS]
     start = names.index(from_step) if from_step in names else 0
-    job.mutate(lambda j: (j.update(state="running", pid=os.getpid(), error=None), j.pop("stopped", None)))
+    job.mutate(lambda j: (j.update(state="running", pid=os.getpid(), error=None), j.pop("stopped", None), j.pop("user_stopped", None)))
     if start == 0:
         job.log("开始：方法检索与求解")
     for name in names[start:]:

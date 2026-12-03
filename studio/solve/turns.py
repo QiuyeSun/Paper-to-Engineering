@@ -179,7 +179,8 @@ def prep_turn_files(job, n):
 
 def prompt_for(job, n, mode, extra=""):
     host = job.sc["host"]
-    py = (job.sc.get("host_python") or {}).get(host, "python3")
+    py = (sys.executable.replace("\\", "/") if job.sc.get("mode") == "local"
+          else (job.sc.get("host_python") or {}).get(host, "python3"))
     p = (HERE / "prompts" / "followup.md").read_text(encoding="utf-8")
     p = p.replace("{N}", str(n)).replace("{PYTHON}", py).replace("{MODE}", mode).replace("{MODE_ZH}", MODES[mode])
     if mode == "explore":
@@ -207,7 +208,7 @@ def run_turn(root, sid, n, cfg):
         return 2
     mode = t.get("mode") or "ask"
     set_turn(job, n, state="running", started=common.now(), error=None)
-    job.mutate(lambda j: j.update(state="turn_running", pid=__import__("os").getpid()))
+    job.mutate(lambda j: (j.update(state="turn_running", pid=__import__("os").getpid()), j.pop("user_stopped", None)))
     job.log(f"第 {n} 轮追问开始（{MODES[mode]}）")
     tmo = int(job.sc.get("turn_timeout_min", 120))
     try:

@@ -96,7 +96,7 @@ def save_job(root, job):
 
 def create_job(root, jid, filename, data: bytes, prompt, model, cfg, rounds=None, files=None, main=None,
                mineru_key_hint=None, effort=None, agent_base_url=None, agent_model=None, agent_key_hint=None,
-               server_parse=True):
+               server_parse=True, owner=None):
     """files: [(name, bytes)] (paper + supplementary data / archives); filename + data = the single-file form.
     mineru_key_hint: masked hint of the user's MinerU API key (the key itself never reaches this function)."""
     d = job_dir(root, jid)
@@ -128,7 +128,7 @@ def create_job(root, jid, filename, data: bytes, prompt, model, cfg, rounds=None
         "agent_base_url": agent_base_url, "agent_model": agent_model, "agent_key_hint": agent_key_hint,
         "mineru_request": "api" if mineru_key_hint else "server", "mineru_key_hint": mineru_key_hint, "mineru_via": None,
         "server_parse": bool(server_parse),  # False: a visitor's job never uses the group's own MinerU servers
-        "key": None, "error": None, "hint": None,
+        "key": None, "error": None, "hint": None, "owner": owner,  # hash of the submitting browser's visitor id
         "steps": [{"name": n, "label_zh": l, "state": "pending", "started": None, "ended": None, "detail": None} for n, l in STEPS],
         "log": [{"t": common.now(), "text": f"收到论文 {m['name']}（{m['size'] / 1048576:.2f} MB" +
                  (f"，取自压缩包 {m['from']}" if m["from"] != "upload" else "") + "）", "level": "info"}],
@@ -736,7 +736,7 @@ def run(root, jid, cfg, from_step=None, mineru_key="", operator_key=""):
     start = names.index(from_step) if from_step in names else 0
     if from_step is None:  # resume at the first step not done
         start = next((i for i, s in enumerate(j["steps"]) if s["state"] != "done"), len(names))
-    job.mutate(lambda x: x.update(state="running", error=None, hint=None, pid=os.getpid()))
+    job.mutate(lambda x: (x.update(state="running", error=None, hint=None, pid=os.getpid()), x.pop("user_stopped", None)))
     for name in names[start:]:
         label = dict(STEPS)[name]
         job.step(name, state="running", started=common.now(), ended=None, detail=None)

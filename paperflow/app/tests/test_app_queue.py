@@ -94,6 +94,7 @@ def test_insert_steps_keeps_names_unique(tmp_path):
     assert [s["name"] for s in job["steps"]] == ["a", "c_2", "c_3", "b", "c"]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="uses POSIX pid 1 (init / launchd) as a process that is always alive")
 def test_one_worker_per_root_and_a_stale_lock_is_taken_over(tmp_path):
     root = _root(tmp_path)
     assert Q.take_lock(root) == os.getpid()

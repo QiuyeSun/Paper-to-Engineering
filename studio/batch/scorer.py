@@ -172,7 +172,7 @@ def hardcode_scan(work: Path, targets):
             for tid, v in vals:
                 if abs(x - v) <= 1e-9 * max(1.0, abs(v)):
                     line = txt.count("\n", 0, m.start()) + 1
-                    hits.append({"target": tid, "file": str(p.relative_to(work)), "line": line, "literal": m.group(0)})
+                    hits.append({"target": tid, "file": p.relative_to(work).as_posix(), "line": line, "literal": m.group(0)})
     return hits[:50]
 
 

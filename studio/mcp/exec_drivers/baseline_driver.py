@@ -96,7 +96,7 @@ def main():
             vers[m] = getattr(mod, "__version__", None)
     out["versions"] = vers
     out["modules"] = loaded_modules(root, [str(Path(x).resolve()) for x in a.forbid])
-    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, allow_nan=False))
+    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     print(json.dumps({"ok": out["ok"], "run_s": out.get("run_s")}))
 
 

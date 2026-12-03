@@ -416,7 +416,28 @@ def main(argv=None) -> None:
         os.environ["P2E_METHOD_PACKAGES"] = str(Path(a.method_packages).expanduser().resolve())
     _warn_missing_data()
     mcp = make_server(a.variant, a.host, a.port, raw_access=a.raw_access)
+    if a.transport == "stdio":
+        _preload_native_modules()
     mcp.run("stdio" if a.transport == "stdio" else "streamable-http")
+
+
+def _preload_native_modules(force: bool = False) -> None:
+    """Import the compiled modules the tools load lazily (numpy, scipy, the kit's iescore engine) before the stdio
+    loop starts.  On Windows, loading an extension DLL (scipy's BLAS) in a tool's worker thread while another thread
+    is blocked reading stdin hangs forever (2026-12-03 Windows 11 test: run_ies134_powerflow never returned)."""
+    if os.name != "nt" and not force:
+        return
+    import importlib
+    for name in ("numpy", "scipy", "scipy.linalg", "scipy.sparse", "scipy.sparse.linalg", "scipy.optimize"):
+        try:
+            importlib.import_module(name)
+        except Exception:  # noqa: BLE001 -- optional ([exec] extra); the tool reports what is missing
+            pass
+    try:
+        from . import class_checks, ies134  # noqa: F401
+        ies134.engine()
+    except Exception:  # noqa: BLE001 -- no kit / engine: the tools return their own error envelope
+        pass
 
 
 if __name__ == "__main__":

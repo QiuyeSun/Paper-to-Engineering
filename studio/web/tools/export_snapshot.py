@@ -85,8 +85,8 @@ KEY_RE = re.compile(r"\b[A-Z0-9]{8}\b")
 
 # API endpoints the exporter handles itself; any other literal api("/api/...") in app.js is fetched as-is
 HANDLED = {"/api/overview", "/api/v2/meta", "/api/v2/papers", "/api/v2/showcase", "/api/compare", "/api/cases",
-           "/api/config", "/api/solve", "/api/jobs", "/api/mcp/bundle"}
-NEVER = re.compile(r"^/api/(jobs|uploads?|logs?|config|admin|sync|supp-links)\b")
+           "/api/config", "/api/solve", "/api/jobs", "/api/mcp/bundle", "/api/history"}
+NEVER = re.compile(r"^/api/(jobs|uploads?|logs?|config|admin|sync|supp-links|history/)\b")
 # the only PDFs that may be published: those listed for a featured case (/api/cases/<id> "pdfs"), under these folders
 CASE_PDF = re.compile(r"/api/solve/[A-Za-z0-9_]+/upload/(?:(?:supplied|raw|fulltext_pdf)/[^/]+|turns/T\d{1,2}_files/[^/]+)\.pdf", re.I)
 
@@ -168,7 +168,7 @@ def secret_values(cfg_path=None, environ=None):
                 walk(v, cred)
         elif isinstance(x, str) and cred:
             v = x.strip()
-            if v.startswith(("/", "~")):
+            if v.startswith(("/", "~")) or re.match(r"[A-Za-z]:[\\/]|\\\\", v):  # POSIX, ~ or Windows path
                 out.update(_key_file_values(v))
             elif len(v) >= 12 and not v.startswith("http") and not re.search(r"\s", v):
                 out.add(v)
@@ -286,6 +286,35 @@ def fetch_file(fx: Fetcher, snap: Snapshot, url, why, speculative=False):
         body = scrub_text(body.decode("utf-8", errors="replace")).encode("utf-8")
     snap.put(url, body, ct)
     return True
+
+
+# 仿真验证 figures of a featured case: /files/_cases/<CASE_ID>/sim/<name>.png (server.serve_file whitelists them)
+SIM_FIG_ROUTE = re.compile(r"^/files/_cases/([A-Za-z0-9_-]{4,64})/sim/([A-Za-z0-9][A-Za-z0-9_-]{0,80}\.png)$")
+
+
+def export_case_sim(fx: Fetcher, snap: Snapshot, cid, cd):
+    """Fetch the figures named in a case's "sim" field into the snapshot.  A figure the server does not give (or whose
+    URL is not the standard route of this case) is dropped from the exported JSON, so the page never shows a broken
+    image; a "sim" field without a valid status is exported as null."""
+    s = cd.get("sim")
+    if not isinstance(s, dict) or s.get("status") not in ("pass", "partial", "fail"):
+        if "sim" in cd:
+            cd["sim"] = None
+        return
+    keep = []
+    for f in s.get("figures") or []:
+        url = f.get("url") if isinstance(f, dict) else None
+        m = SIM_FIG_ROUTE.match(url or "")
+        if not m or m.group(1) != cid:
+            snap.skipped.append((str(url)[:200], "sim figure outside the standard route"))
+            continue
+        st, body, ct = fx.get(url)
+        if st != 200 or not body.startswith(b"\x89PNG\r\n\x1a\n"):
+            snap.missing.append((url, st, f"case {cid} sim figure"))
+            continue
+        snap.put(url, body, "image/png")
+        keep.append(f)
+    s["figures"] = keep
 
 
 def md_links(text):
@@ -871,6 +900,7 @@ def main(argv=None):
         m.pop("api_model", None)
     snap.put_json("/api/config", cfg)
     snap.put_json("/api/jobs", [])
+    snap.put_json("/api/history", {"items": [], "readonly": True})  # read-only copy: the sidebar history block stays hidden
     cases = fx.json("/api/cases")
     snap.put_json("/api/cases", cases)
     featured_jobs = [c.get("job") for c in cases if c.get("job")]
@@ -899,6 +929,7 @@ def main(argv=None):
         cid, job = c.get("id"), c.get("job")
         cd = fx.json("/api/cases/" + q(cid))
         case_pkg[cid] = cd["package"] = pkgs.offer(snap, "case", cid, cd.get("package", MISSING))
+        export_case_sim(fx, snap, cid, cd)
         snap.put_json("/api/cases/" + q(cid), cd)
         for s in all_strings(cd):
             case_keys.update(KEY_RE.findall(s))

@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import sys
@@ -507,15 +508,17 @@ class PaperPackageTests(unittest.TestCase):
                                       leak_reviewed={"T2": "0.167 in the blind copy is an input load (Table 12)."}),
                              versions_fn=VF)
         readme = self.names(res)["README.md"].decode()
-        self.assertIn("盲本泄漏检查", readme)
-        self.assertIn("`T2`（值 0.167）：经审计核实为巧合", readme)
+        self.assertIn("结果泄漏检查", readme)
+        self.assertIn("`T2`（值 0.167）：经校核为巧合", readme)
         self.assertIn("input load (Table 12)", readme)
-        self.assertIn("`T4`（值 9）：尚未经审计复核", readme)
-        self.assertIn("有 1 个目标值也出现在盲本中", readme)
-        self.assertIn("Blind-copy leak check", readme)
+        self.assertIn("`T4`（值 9）：尚未校核", readme)
+        self.assertIn("有 1 个目标值也出现在隐去结果的论文文本中", readme)
+        self.assertIn("Result-leak check", readme)
+        for old in ("AI4R", "Studio", "审计", "盲本", "A 级", "隐藏目标"):  # public wording: product name and site terms only
+            self.assertNotIn(old, readme)
         r2 = self.names(pc.build_paper(self.cfg(blind_leaks=[{"id": "T2", "value": "0.167"}],
                                                 leak_reviewed={"T2": "coincidence"}), versions_fn=VF))
-        self.assertIn("已经审计核实为巧合", r2["README.md"].decode())
+        self.assertIn("已校核为巧合", r2["README.md"].decode())
 
     def test_ies134_method_shipped_when_referenced(self):
         I = self.P / "ies134"
@@ -994,14 +997,16 @@ class PaperPackageTests(unittest.TestCase):
             {"id": "T6", "status": "skip", "reason": "audit: Printed ($8227.6, Sec. 4)"},
             {"id": "T7", "status": "missing"}]})
         readme = self.names(pc.build_paper(self.cfg(), versions_fn=VF))["README.md"].decode()
-        self.assertIn("论文的 7 个候选目标中有 2 个经审计剔除、不计入得分", readme)
+        self.assertIn("论文的 7 个候选目标中有 2 个经校核剔除、不计入得分", readme)
         self.assertIn("- `T5`：Table 3 prints 0 certificates", readme)
         self.assertIn("- `T6`：Printed ($8227.6, Sec. 4)", readme)
         self.assertNotIn("封存的隐藏目标", readme)
         self.assertIn("`repro/score.json` 含评分所用的论文已发表目标值", readme)
         self.assertIn("repro/score.json contains the paper's published target values used for scoring", readme)
-        self.assertIn("2 of 7 candidate targets were removed from scoring by an audit", readme)
+        self.assertIn("2 of 7 candidate targets were removed from scoring by an independent check", readme)
         self.assertEqual(pc.audit_exclusions(b"not json"), ([], 0))
+        self.assertIn("- 工程迁移：修改后迁移到工程模型库（IES134）", readme)
+        self.assertIn("- 通过层级：隐去原文结果", readme)
 
     def test_empty_file_never_matches_an_author_file(self):
         w(self.P / "work" / "paper" / "supplied" / "author_code" / "tb" / "docs" / ".placeholder", b"")
@@ -1138,14 +1143,73 @@ class CasePackageTests(unittest.TestCase):
         head = f["README.md"].split("## 题目", 1)[0]
         self.assertNotIn("仿真代码、", head)
         self.assertNotIn("图表与仿真代码", head)
-        self.assertIn("本包不含仿真代码", head)
+        self.assertNotIn("本包不含仿真代码", f["README.md"])  # 2026-12-03: plain wording, no "does not contain" line
+        self.assertIn("未随包分发", f["README.md"].split("## 文件", 1)[1])
+        self.assertNotIn("sim/", f["README.md"])
         self.assertNotIn("simulation code (code", f["README.md"])
-        self.assertIn("contains no simulation code", f["README.md"])
+        self.assertIn("that working code is not included", f["README.md"])
         self.assertIn("`work/T1/run_final.py`", f["answer.md"].split("关于回答中提到的文件", 1)[1])
         self.assertIn("`work/T1/data/*.json`", f["answer.md"])
         self.assertIn("not included", f["answer.md"])
         self.assertNotIn("and code)", f["NOTICE"].splitlines()[0])
         self.assertNotIn("figures and simulation code", f["NOTICE"])
+
+    def test_case_package_with_simulation(self):
+        """cases/engineering_sims/<id>/ ships under sim/ (whitelisted files only, byte-identical, in MANIFEST); the
+        README describes sim/ and how to run it; the root requirements.txt ignores sim/ (it has its own)."""
+        sd = self.tmp / "sims" / "case_test"
+        sim_py = "import numpy as np\nimport scipy\nimport matplotlib\nprint(np.pi)\n"
+        w(sd / "sim.py", sim_py)
+        w(sd / "README.md", "# 仿真验证\n数据：公开算例（CC BY 4.0）。\n")
+        w(sd / "requirements.txt", "numpy>=1.24\nscipy>=1.10\nmatplotlib>=3.7\n")
+        res_json = {"case": "case_test", "status": "partial", "title_zh": "测试仿真验证", "system_zh": "33 节点系统",
+                    "method_zh": "牛顿法", "baseline_zh": "前推回代", "conclusion_zh": "结论：收敛。负荷 50%%。",
+                    "runtime_s": 12.4, "python": "3.9.12", "packages": {"numpy": "2.0.2"}}
+        w(sd / "results.json", json.dumps(res_json, ensure_ascii=False))
+        w(sd / "figures" / "conv.png", PNG)
+        w(sd / "figures" / "notes.txt", "not shipped")
+        w(sd / "scratch.py", "not shipped")
+        w(sd / "__pycache__" / "sim.cpython-39.pyc", b"\x00")
+        out = self.tmp / "case_sim.zip"
+        res = pc.build_case(self.case, self.J, {}, out, "Apache License\n", sim_dir=sd,
+                            versions_fn=lambda mods: {m: (m, "1.0") for m in mods})
+        self.assertEqual(res["problems"], [])
+        self.assertEqual(res["n_sim"], 5)
+        self.assertEqual(res["sim_status"], "partial")
+        with zipfile.ZipFile(out) as z:
+            f = {n.split("/", 1)[1]: z.read(n) for n in z.namelist()}
+        sims = sorted(n for n in f if n.startswith("sim/"))
+        self.assertEqual(sims, ["sim/README.md", "sim/figures/conv.png", "sim/requirements.txt", "sim/results.json", "sim/sim.py"])
+        self.assertEqual(f["sim/sim.py"].decode(), sim_py)
+        self.assertEqual(f["sim/figures/conv.png"], PNG)
+        man = f["MANIFEST.sha256"].decode()
+        for n in sims:
+            self.assertIn(f"{hashlib.sha256(f[n]).hexdigest()}  {n}", man)
+        self.assertNotIn("scipy", f["requirements.txt"].decode())  # root requirements: the solve code only
+        readme = f["README.md"].decode()
+        self.assertNotIn("本包不含仿真代码", readme)
+        self.assertIn("`sim/`：仿真验证", readme)
+        self.assertIn("## 仿真验证（部分通过）", readme)
+        self.assertIn("cd sim", readme)
+        self.assertIn("python sim.py      # 约 12 s", readme)
+        self.assertIn("Python 3.9.12、numpy 2.0.2", readme)
+        self.assertIn("负荷 50%。", readme)
+        self.assertIn("python sim.py", readme.split("## English", 1)[1])
+        notice = f["NOTICE"].decode()
+        self.assertIn("verification simulation in sim/", notice)
+        self.assertIn("sim/README.md", notice)
+
+    def test_case_without_valid_simulation_ships_no_sim(self):
+        sd = self.tmp / "sims" / "case_test"
+        w(sd / "README.md", "x")
+        w(sd / "results.json", "{broken")
+        w(sd / "sim.py", "print(1)\n")
+        res = pc.build_case(self.case, self.J, {}, self.tmp / "c.zip", "Apache License\n", sim_dir=sd,
+                            versions_fn=lambda mods: {})
+        self.assertEqual((res["n_sim"], res["sim_status"]), (0, None))
+        res = pc.build_case(self.case, self.J, {}, self.tmp / "d.zip", "Apache License\n", sim_dir=self.tmp / "nope",
+                            versions_fn=lambda mods: {})
+        self.assertEqual(res["n_sim"], 0)
 
 
 if __name__ == "__main__":

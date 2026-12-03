@@ -26,7 +26,7 @@
     capRule: "若补充条件层有目标用于标定缺失参数，且剩余可独立核对的目标少于 3 个，即使达标比例不低于 60% 也只记为部分复现。",
     year: "年份", venue: "期刊", authorsTbd: "作者信息待补充",
     // scope note (dispatch papers and deferred papers are not shown)
-    scopeNote: () => "统计范围：与 IES134 综合能源系统最相关的 200 篇已开展复现的能流计算及相关分析论文（含未复现），每篇只计一次；“其他”类包括状态估计、安全域等相关分析。",
+    scopeNote: () => "统计范围：200 篇已开展复现的能流计算及相关分析论文（含未复现），每篇只计一次；“其他”类含状态估计、安全域等相关分析。",
     wosNote: (d, n) => `引用次数取自 Web of Science 核心合集（截至 ${d || "—"}）${n ? `；其中 ${n} 篇未在 Web of Science 中匹配，改用 OpenAlex 等来源，以浅色数字加 ◦ 标出，悬停可查看来源` : ""}。`,
     wosVisible: (n, d) => `${n}${d ? `（截至 ${d}）` : ""}`,
     dupTitle: "重复记录", dupText: "该条目与另一条记录是同一篇论文，统计时只计一次。",
@@ -36,12 +36,12 @@
     // home
     heroTitle: "Paper-to-Engineering",
     heroSub: "面向电力工程问题的算法优选多智能体框架",
-    heroLead: "描述一个电力工程问题，平台依据目标与约束从文献库中检索候选算法，展示各算法在原论文算例上的复现依据和迁移到目标系统后的同工况比较，给出推荐方案、选用依据与适用条件；也可上传一篇潮流计算论文，复现其主要结论。",
+    heroLead: "描述一个电力工程问题，平台依据目标与约束从文献库中检索候选算法，展示各算法在原论文算例上的复现依据和迁移到工程模型库（IES134）后的同工况比较，给出推荐方案、选用依据与适用条件；也可上传一篇潮流计算论文，复现其主要结论。",
     composerPh: "请上传论文 PDF（可附算例数据、代码等），说明要复现的内容和扩展应用需求。",
     composerHint: "支持论文 PDF、Markdown / TeX / Word 与算例数据、代码或压缩包",
     sendKey: "发送",
     suggestTitle: "快捷提问", suggestNote: "点击填入输入框，可修改后发送",
-    modeTabs: [["solve", "工程问题求解", "从工程问题出发检索、比较并推荐算法"], ["repro", "学术论文复现", "上传论文，复现其主要结论并迁移到目标系统"]],
+    modeTabs: [["solve", "工程问题求解", "从工程问题出发检索、比较并推荐算法"], ["repro", "学术论文复现", "上传论文，复现其主要结论并迁移到工程模型库（IES134）"]],
     suggest: [
       ["复现潮流结果", "复现所提潮流计算方法，与原文对比方法比较计算性能，并在其他测试系统上验证可扩展性。", "复现原文算例并比较计算性能"],
       ["提取算例数据", "提取论文算例的网络拓扑、线路与管道参数、负荷和运行数据，整理为结构化文件（csv / json），便于其他实验直接使用。", "整理为可复用的结构化数据"],
@@ -56,7 +56,7 @@
     solvePh: "请提出您的问题，包括研究对象、运行场景、求解需求等，可附算例数据或论文。",
     solveHint: "可附算例数据（csv / xlsx / mat / json）或相关论文",
     solveScope: [["auto", "自动", "本地方法库优先，找不到对口方法时联网检索"], ["local", "仅本地方法库", "只在已复现论文与本地文献库中检索"], ["online", "本地 + 联网", "无论本地结果如何都联网检索补充"], ["novel", "寻找新思路", "除已有方法外，组合或改进多篇论文的方法"]],
-    kpiDisplay: "纳入统计", kpiRepro: "复现成功", kpiPartial: "部分复现", kpiFailed: "未复现", kpiIes: "完成 IES134 对比",
+    kpiDisplay: "纳入统计", kpiRepro: "复现成功", kpiPartial: "部分复现", kpiFailed: "未复现", kpiIes: "完成工程迁移",
     unitPaper: "篇",
     casesTitle: "学术论文复现案例", casesSub: "隐去原文结果后独立复现，按论文数值逐项校核，复现图与论文原图逐张对照",
     caseOrig: "论文原图", caseRepro: "本平台复现", caseKey: "重点案例", caseMatch: (m) => `图形吻合度 ${m}/10`,
@@ -67,19 +67,19 @@
     noJobs: "还没有上传任务", noJobsHint: "将论文 PDF（及算例数据）拖入上方输入框即可开始。", noActs: "暂无动态",
 
     // dashboard
-    dashTitle: "复现总览", dashLead: "已开展复现的能流计算及相关分析论文结果汇总；以下各项指标均按纳入统计的论文计算，每篇只计一次。",
-    dKpiRate: "复现成功率", dKpiBlind: "隐去原文结果即通过", dKpiClaims: "论文结论验证（条）", dKpiIes: "完成方法迁移", dKpiTime: "AI 用时",
+    dashTitle: "复现总览", dashLead: "已开展复现的能流计算及相关分析论文结果汇总，每篇只计一次。",
+    dKpiRate: "复现成功率", dKpiBlind: "隐去原文结果即通过", dKpiClaims: "原文结论得到验证（条）", dKpiIes: "开展方法迁移", dKpiTime: "AI 用时",
     dRateSub: (p, n) => `含部分复现为 ${p}，共 ${n} 篇`,
     dBlindSub: (n) => (n ? `占复现成功的比例` : "尚无复现成功的论文"),
-    dClaimsSub: (a, b, c) => `按结论条数计：未得到验证 ${a} · 持平 ${b} · 未测量 ${c}`,
+    dClaimsSub: (a, b, c) => `未得到验证 ${a} 条 · 与对比方法持平 ${b} 条；另有 ${c} 条未测量`,
     dByClass: "各类别复现结果", dByClassSub: "按分类统计，每篇论文只计一次，各类合计等于纳入统计总数",
     dLadder: "复现信息层级：首次通过核验的层级",
-    dLadderSub: "信息逐级开放：先隐去原文结果独立复现，未通过再开放原文结果，仍未通过则补充算例条件；每篇只记首次通过核验的层级",
+    dLadderSub: "先隐去原文结果独立复现，未通过再逐级开放原文结果、补充算例条件；每篇只记首次通过的层级",
     dLadderCum: "累计复现率",
     dScatter: "WoS 引用与核验通过率",
     dScatterX: (d) => `WoS 引用次数（对数坐标${d ? "，截至 " + d : ""}）`, dScatterY: "核验通过率（通过条数 / 总条数）",
     dScatterMissing: (n) => `${n} 篇未在 Web of Science 中匹配到，未绘入图中。`,
-    dIes: "工程应用 / 方法迁移", dIesSub: "复现成功或部分复现的论文，迁移到目标系统的完成情况",
+    dIes: "工程应用 / 方法迁移", dIesSub: "复现成功或部分复现的论文迁移到工程模型库的完成情况",
     dActs: "最新动态",
     lineRepro: "复现成功阈值 60%", linePartial: "部分复现阈值 30%",
 
@@ -101,7 +101,7 @@
     facts: { tier: "复现层级", ok: "达标目标", rounds: "复现轮数", time: "AI 用时" },
     methodTitle: "方法概述", methodProposed: "论文方法", methodCase: "原始算例", methodModel: "模型类型",
     methodEmpty: "方法摘要尚未生成",
-    secFigs: "结果图对照", secTargets: "数值目标对比", secIes: "IES134 对比", secClaims: "论文结论核验", secMore: "更多信息",
+    secFigs: "结果图对照", secTargets: "数值目标对比", secIes: "迁移结果", secClaims: "论文结论核验", secMore: "更多信息",
     subnav: { figs: "结果图", targets: "数值目标", ies: "IES134", claims: "结论核验", more: "过程与报告" },
     figSide: "左右对照", figStack: "上下对照",
     figOrig: "论文原图", figRepro: "本平台复现",
@@ -111,7 +111,7 @@
     figNone: "暂无图片", figNoneHint: "每轮复现会生成 2–4 张结果图。",
     figCite: (who, year, venue) => `论文原图来源：${who}${year ? "，" + year : ""}${venue ? "，" + venue : ""}。原图版权归原作者与出版方所有，仅用于本页对照。`,
     figRowOrig: "论文原图", figRowRepro: "本平台复现",
-    targetsHidden: "隐藏目标：从论文摘取的数值结果，盲复现时对复现 AI 隐藏，仅用于评分。",
+    targetsHidden: "数值目标是从论文中摘取的计算结果，盲复现时对智能体隐藏，仅用于评分。容差在研读论文时按数值来源设定（表格数值从严，读图数值放宽）；复现值落在“论文值 ± 容差”内即为容差内，容差下方的小字为换算后的等效值。",
     targetsCols: ["物理量", "工况", "论文值", "复现值", "相对误差", "容差", "状态"],
     targetsCount: (n, extra, tag) => `${n} 个评分目标${extra ? `（另有 ${extra} 个不计分）` : ""} · 取最好的一轮（${tag}）`,
     skipTip: "经独立核查，该目标不宜作为复现评分依据（例如只能从论文图中粗略读取），不计分。",
@@ -125,19 +125,21 @@
     auditDrop: "核查剔除", auditDropTip: (r) => "独立核查：" + r,
     enTip: (q) => "论文原文中的物理量：" + q,
     // IES134 on the paper page
-    iesHead: "IES134 对比：与牛顿–拉夫逊法比较",
-    iesFailedRepro: "该论文未复现成功，其 IES134 对比基于未经验证的实现，不予展示，也不计入统计。",
+    iesHead: "迁移到 IES134：与牛顿–拉夫逊法同工况比较",
+    iesFailedRepro: "该论文未复现成功，迁移结果基于未经验证的实现，不予展示，也不计入统计。",
     iesNodes: "111 个电节点 · 100 个气节点 · 104 个热节点 · 9 个冷节点",
-    iesNotRun: "未进行 IES134 对比", iesNotRunHint: "仅复现成功或部分复现的方法进入 IES134 对比，避免比较未经验证的实现。",
-    iesRunning: "IES134 对比进行中", iesRunningHint: "正在将复现方法移植到 IES134，并与该类问题的基准方法对比。",
-    iesFailed: "IES134 对比没有产出结果", iesFailedHint: "两次运行均未得到计算结果。",
-    iesWaiting: "等待复现完成", iesWaitingHint: "复现成功或部分复现后自动进入 IES134 对比。",
+    iesNotRun: "未开展工程迁移", iesNotRunHint: "仅复现成功或部分复现的方法迁移到 IES134，避免比较未经验证的实现。",
+    iesRunning: "工程迁移进行中", iesRunningHint: "正在将复现方法迁移到 IES134，并与该类问题的基准方法在相同工况下比较。",
+    iesFailed: "工程迁移没有产出结果", iesFailedHint: "两次运行均未得到计算结果。",
+    iesWaiting: "等待复现完成", iesWaitingHint: "复现成功或部分复现后自动迁移到 IES134。",
     iesSummary: "对比结论", iesCarriers: "参与能流",
+    iesAdaptedNote: "方法假设与 IES134 不完全一致，结果基于修改后的算例；修改内容见过程记录中的迁移修改说明。",
+    iesMethodAdaptedNote: "IES134 算例数据未作修改，方法用法作了适配；适配内容见过程记录中的迁移修改说明。",
     iesAdapted: "本结果基于修改后的 IES134",
     iesAdaptedLead: "该方法假设与 IES134 不一致，AI 对算例（或方法用法）作了修改，修改内容均有记录。以下结论仅适用于修改后的设置。",
     iesMethodAdapted: "本结果中方法的用法针对 IES134 做了调整",
     iesMethodAdaptedLead: "IES134 算例数据未作修改；该方法的部分假设与 IES134 不一致，已对其用法作出调整，调整内容均有记录。以下结论适用于调整后的用法。",
-    iesNotRunPartial: "该论文暂未进行 IES134 对比。",
+    iesNotRunPartial: "该论文暂未开展工程迁移。",
     iesChange: (i) => `修改 ${i}`, iesReason: "原因",
     iesNA: "方法不适用于 IES134",
     iesTopoChanged: "IES134 拓扑在对比中已修改，详见上方修改说明。",
@@ -187,19 +189,19 @@
     claimsNote: "迭代次数、计算时间等指标的统计口径（外/内层迭代、收敛判据、硬件）可能与原文不同；方向不一致时，请结合复现报告中的口径说明判断。",
     ratio: (r) => `论文方法 / 对比方法 = ${r}`,
     // collapsed blocks
-    moreProcess: "复现过程（轮次）", moreSupp: "补充数据线索", moreReports: "报告", moreAudit: "校核项", moreFeas: "可行性评估",
+    moreProcess: "复现过程（轮次）", moreSupp: "补充数据线索", moreReports: "复现与工程应用报告", moreAudit: "校验项", moreFeas: "可行性评估",
     suppUploaded: (n, b) => `上传时附带补充材料 ${n} 个文件（${b}），已随论文提交给 AI。`,
     suppFoot: "线索由智能体整理并复核；链接仅检测可访问性，具体内容以原始来源为准。",
     suppNone: "没有补充数据线索。",
 
     // compare
-    cmpTitle: "横向比较", cmpLead: "将每篇论文的复现结论、论文结论核验和 IES134 表现列入同一张表。点击列标题排序；悬停结论标记查看具体数字。",
+    cmpTitle: "横向比较", cmpLead: "将每篇论文的复现结论、论文结论核验和在工程模型库（IES134）上的表现列入同一张表。点击列标题排序；悬停结论标记查看具体数字。",
     cmpCols: { paper: "论文", method: "方法", cls: "类别", verdict: "复现结论", score: "核验通过率", claims: "结论核验", ies: "IES134<br>与基准方法相比", appl: "适用性", speed: "相对牛顿法<br>速度" },
     effortTitle: "推理强度", effortDefault: "（默认，与论文库复现设置一致）",
     effort: [["low", "低", "速度快、成本低，适合结构简单的论文"], ["medium", "中", "速度与推理深度兼顾"], ["high", "高", "推理更充分，耗时更长"], ["xhigh", "超高", "适合推导复杂、条件较多的论文"], ["max", "极高", "最充分的推理，耗时最长"]],
-    modelTitle: "复现所用模型", modelOwnKey: "填写自己的 Key", modelPlatform: "本地部署", modelKeyOptPh: "本地部署：可留空使用部署方配置的接口，也可填写自己的 API Key", modelPlatformTip: "本地部署服务器可用", modelKeyPh: "粘贴该模型的 API Key", modelBasePh: "接口地址（Anthropic 兼容），例如 https://…", modelNamePh: "模型名称",
-    modelKeyNote: "平台不提供模型额度。密钥只用于本次任务，保存在服务器内存中，不写入磁盘；服务器重启后需重新填写。同一厂商的各模型共用一个 Key。", modelRemember: "在本浏览器记住",
-    modelKeyMissing: "请为所选模型填写自己的 API Key（平台不提供模型额度）", modelCustomMissing: "请填写自定义接口的地址和模型名称",
+    modelTitle: "技术引擎（底层模型）", modelOwnKey: "填写自己的 Key", modelPlatform: "本地部署", modelKeyOptPh: "本地部署：可留空使用部署方配置的接口，也可填写自己的 API Key", modelPlatformTip: "本地部署服务器可用", modelKeyPh: "粘贴该模型的 API Key", modelBasePh: "接口地址（Anthropic 兼容），例如 https://…", modelNamePh: "模型名称",
+    modelKeyNote: "密钥只用于本次任务，保存在服务器内存中，不写入磁盘；服务器重启后需重新填写。同一厂商的各模型共用一个 Key。", modelRemember: "在本浏览器记住",
+    modelKeyMissing: "请为所选模型填写 API Key", modelCustomMissing: "请填写自定义接口的地址和模型名称",
     keyUsed: (h) => `已使用你的 API Key（${h}）提交`,
     cmpFoot: "结论核验：✓ 得到验证 · ✗ 未得到验证 · = 持平 · ? 未测量。相对牛顿法速度 = 牛顿法计算时间 / 论文方法计算时间（基态，大于 1 表示更快）；任一方法在基态未收敛时不比较速度。",
     lbTitle: "IES134 方法对比汇总", lbSub: "按能流分组；同一方法可归入多个能流",
@@ -211,11 +213,11 @@
 
     // method page
     methodPageTitle: "评测规则",
-    methodPageLead: "智能体分工、判断逻辑与校核环节，以及所有论文共用的评分规则和统计口径。目标系统的拓扑、工况与运行结果见“工程模型库”。",
+    methodPageLead: "智能体分工、判断逻辑与校核环节，以及所有论文共用的评分规则和统计口径。工程模型库（IES134）的拓扑、工况与运行结果见“工程模型库”页。",
     frameworkPageTitle: "工程模型库",
-    frameworkPageLead: "算法迁移与同工况比较所用的目标系统。目前收录 IES134 电–气–热–冷综合能源系统：拓扑、设备、标准工况与基态运行结果。",
+    frameworkPageLead: "工程模型库是复现后方法迁移所用的工程系统与数据集。目前收录 IES134 电–气–热–冷综合能源系统：复现成功的方法迁移到这一系统上，与同类基准方法在相同工况下比较。",
     mFrame: "总体框架", mPipeline: "论文复现流程", mSolveFlow: "方法检索与求解流程", mRules: "规则",
-    mScoring: "评分规则", mTaxonomy: "论文分类", mCounting: "统计口径", mFlow: "潮流计算的统一设置", mCite: "引用数据来源", mIes: "IES134 系统介绍", mAnti: "结果可信性保障",
+    mScoring: "评分规则", mTaxonomy: "论文分类", mCounting: "统计口径", mFlow: "潮流计算的统一设置", mCite: "引用数据来源", mIes: "工程模型库（IES134）介绍", mAnti: "结果可信性保障",
     mIesLead: "IES134 是本项目采用的电–气–热–冷综合能源系统算例（134 个节点）。下图为论文中的系统结构图，悬停节点编号查看基态潮流参考解。",
     taxDef: {
       power_flow: "仅含电网的潮流计算方法，如牛顿–拉夫逊法改进、快速分解法、全纯嵌入法等。",
@@ -367,6 +369,8 @@
     term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>',
   };
   const icon = (n, c) => `<svg class="i ${c || ""}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -682,6 +686,13 @@
   const leafChip = (c) => `<span class="chip cls" data-tip="${esc(UI.taxDef[leafOf(c)] || "")}">${esc(leafZh(leafOf(c)))}</span>`;
   const car3 = (groups, withText) => `<span class="carriers">${(groups || []).map((g) => `<span class="carrier ${CAR3[g].cls}" data-tip="${CAR3[g].zh}"><span class="dot">${icon(CAR3[g].ic)}</span>${withText ? CAR3[g].zh : ""}</span>`).join("")}</span>`;
   const iesBadge = (v) => (v ? badge(v, IESV[v] || v, "", IESTIP[v]) : "");
+  // 工程迁移状态（与总览“工程应用 / 方法迁移”同一口径；不出现目标系统名与基准方法比较）
+  const migOf = (c) => {
+    const a = c && c.ies134 && c.ies134.applicable;
+    if (iesOk(c)) return a === "yes" ? ["ok", "直接迁移完成"] : a === "adapted" ? ["info", "修改后迁移完成"] : ["warn", "假设不符，未迁移"];
+    return a === "no" ? ["warn", "假设不符，未迁移"] : null;
+  };
+  const migBadge = (c) => { const m = migOf(c); return m ? badge(m[0], m[1]) : '<span class="faint" style="font-size:12px">未开展迁移</span>'; };
   const applBadge = (a) => (a ? badge(a === "yes" ? "yes" : a === "adapted" ? "adapted" : "no", APPL[a] || a) : "");
   function citeTip(x) { return !x ? UI.wosMissing : x.src === "WoS" ? UI.wosAsOf(x.date) : UI.wosOther(x.src, x.date); }
   function citeNum(x) { return !x ? UI.dash : x.src === "WoS" ? thousands(x.n) : `<span class="cite-alt">${thousands(x.n)}<sup class="cite-mark" aria-label="非 WoS 来源">◦</sup></span>`; }
@@ -972,7 +983,7 @@
             <div style="position:relative" id="model-wrap"><button type="button" class="cbtn lab" id="model-btn" data-tip="选择模型厂商与模型，并填写自己的 API Key">${icon("cpu", "sm")}<span class="ck">模型</span><span class="cv" id="model-label">请选择</span>${icon("chevD", "caret")}</button></div>
             <div style="position:relative"><button type="button" class="cbtn lab" id="effort-btn" data-tip="推理强度：中（默认，与论文库复现设置一致）">${icon("activity", "sm")}<span class="ck">推理强度</span><span class="cv" id="effort-label">中</span>${icon("chevD", "caret")}</button></div>
             <div style="position:relative" hidden><button type="button" class="cbtn" id="mode-btn" data-tip="复现轮次：盲复现 2 轮 · 对照数值 2 轮 · 补充条件 1–2 轮"><span class="ladder-mini"><i style="background:var(--tierA)"></i><i style="background:var(--tierB)"></i><i style="background:var(--tierC)"></i></span><span id="mode-label">轮次 A2·B2·C1–2</span>${icon("chevD", "caret")}</button></div>
-            <div style="position:relative" id="parse-wrap"><button type="button" class="cbtn lab" id="parse-btn" data-tip="PDF 转文本：使用自己的 MinerU API Key">${icon("fileText", "sm")}<span class="ck">PDF 解析</span><span class="cv" id="parse-label">MinerU</span>${icon("chevD", "caret")}</button></div>
+            <div style="position:relative" id="parse-wrap"><button type="button" class="cbtn lab" id="parse-btn" data-tip="PDF 解析：把上传的论文 PDF 转为文本，供智能体阅读">${icon("fileText", "sm")}<span class="ck">PDF 解析</span><span class="cv" id="parse-label">MinerU</span>${icon("chevD", "caret")}</button></div>
             <div style="position:relative" id="scope-wrap" hidden><button type="button" class="cbtn lab" id="scope-btn" data-tip="${esc(UI.solveScope[0][2])}">${icon("search", "sm")}<span class="ck">检索范围</span><span class="cv" id="scope-label">${esc(UI.solveScope[0][1])}</span>${icon("chevD", "caret")}</button></div>
             <button type="submit" class="send" id="send-btn" disabled aria-label="${UI.sendKey}">${icon("up")}</button>
           </div>
@@ -983,7 +994,7 @@
       </div></section>
       <section class="home-sec"><div class="sec-head"><h2>工程问题求解案例</h2></div><div id="solve-cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
       <section class="home-sec"><div class="sec-head"><h2>${esc(UI.casesTitle)}</h2></div><div id="cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
-      <section class="home-sec">${mcpLink()}</section>`;
+      <section class="home-sec"><div class="sec-head"><h2>使用方式</h2></div>${usageModes("web")}</section>`;
     wireComposer();
     try {
       const [cards] = await Promise.all([loadCards(), loadMeta()]);
@@ -992,12 +1003,12 @@
       loadSolveCases(g);
     } catch (e) { const el = $("#cases"); if (live(g) && el) el.innerHTML = errorBox(e); }
   }
-  const CASE_PER = 6;
+  const CASE_PER = 6, CASE_SHOW = 6;  // 小老师 11-27：只列 4–8 个典型案例；展示集已按类别轮排，取前 6 个（每类一篇）
   async function loadCases(g, page) {
     const box = $("#cases"); if (!box) return;
     if (!state.cases) { try { state.cases = await api("/api/v2/showcase"); } catch (e) { if (live(g)) box.innerHTML = errorBox(e); return; } }
     if (!live(g) || !$("#cases")) return;
-    const all = state.cases || [];
+    const all = (state.cases || []).slice(0, CASE_SHOW);
     if (!all.length) { box.innerHTML = empty("image", UI.caseNone, ""); return; }
     const n = Math.max(1, Math.ceil(all.length / CASE_PER)); page = Math.min(Math.max(1, page), n);
     const list = pageSlice(all, page, CASE_PER);
@@ -1010,9 +1021,8 @@
         </div>
         <div class="case-t">${esc(c.title || c.key)}</div>
         <div class="case-m">${esc([((cache.cards || []).find((x) => x.key === c.key) || { meta: {} }).meta.label || c.label, c.venue].filter(Boolean).join(" · "))}</div>
-        <div class="case-l">${esc(c.blurb_zh || "")}</div>
         <div class="case-f">${verdictBadge(c.final)}${c.tier && c.final === "reproduced" ? tierTag(c.tier) : ""}${isNum(c.wos) ? `<span class="spacer"></span><span class="faint" style="font-size:12px" data-tip="${esc(UI.wosAsOf(META().wos_date))}">引用 ${thousands(c.wos)}</span>` : c.cite && isNum(c.cite.n) ? `<span class="spacer"></span><span class="faint" style="font-size:12px" data-tip="${esc(citeTip(c.cite))}">引用 ${citeNum(c.cite)}</span>` : ""}</div></a>`).join("")}</div>
-      ${pager("cases", all.length, page, CASE_PER, UI.caseTotal)}`;
+      ${all.length > CASE_PER ? pager("cases", all.length, page, CASE_PER, UI.caseTotal) : ""}`;
     wirePager(box, "cases", (p) => { loadCases(g, p); const h = $("#cases"); if (h) h.closest("section").scrollIntoView({ behavior: "smooth", block: "start" }); });
   }
   function actIcon(t) { t = t || ""; if (/→ reproduced|完成：rep|复现成功/.test(t)) return "check"; if (/失败|failed|错误/.test(t)) return "alert"; if (/IES134/.test(t)) return "net"; if (/prep/.test(t)) return "book"; return "activity"; }
@@ -1068,7 +1078,7 @@
     const ROUNDS_DEFAULT = { A: 2, B: 2, C: 1, Cb: 1 };
     const rounds = Object.assign({}, ROUNDS_DEFAULT);
     const shortModel = (lab) => String(lab || "").replace(/^Codex\s*·\s*GPT/, "ChatGPT").replace(/^Codex\s*·\s*/, "").replace(/（Anthropic 兼容）/, "");
-    const setModelLabel = (m) => { $("#model-label").textContent = shortModel(m.label); $("#model-btn").setAttribute("data-tip", "模型：" + m.label + (needsKey(m) ? "（使用您自己的 API Key）" : "")); };
+    const setModelLabel = (m) => { $("#model-label").textContent = shortModel(m.label); $("#model-btn").setAttribute("data-tip", "模型：" + m.label + (needsKey(m) ? "（需填写 API Key）" : "")); };
     const cRange = () => `${rounds.C}${rounds.Cb ? "–" + (rounds.C + rounds.Cb) : ""}`;
     const modeFull = () => `复现轮次：盲复现 ${rounds.A} 轮 · 开放原文结果 ${rounds.B} 轮 · 补充条件 ${cRange()} 轮（A = 盲复现，B = 开放原文结果，C = 补充算例条件）`;
     const modeLabel = () => { const b = $("#mode-btn"); if (b) b.setAttribute("data-tip", modeFull()); return `轮次 A${rounds.A}·B${rounds.B}·C${cRange()}`; };
@@ -1253,7 +1263,7 @@
       menu.innerHTML = `<div class="mh">三层复现层级（轮数可调，复现成功即停止）</div><div class="ladder">` + ["A", "B", "C"].map((t, i) => `
         ${i ? '<div class="arrow"></div>' : ""}<div class="st"><span class="tier ${t}" style="width:34px;height:28px">${t}</span><span><b>${TIER[t].long}</b><small>${TIER[t].desc}</small></span><span class="rctl">${stepper(t)}<small>轮</small></span></div>`).join("") +
         `<div class="st" style="padding-top:0"><span></span><span><small>补充算例条件层满足以下条件时追加轮次：得分 ≥ 45% 或提升 ≥ 15 个百分点</small></span><span class="rctl">${stepper("Cb")}<small>轮</small></span></div>` +
-        `<div class="arrow"></div><div class="st"><span class="tier" style="width:34px;height:28px;background:var(--text-2)">I</span><span><b>IES134 对比</b><small>复现成功或部分复现后，与该类问题的基准方法及论文中的对比方法比较</small></span><span class="chip">1 次</span></div></div>` +
+        `<div class="arrow"></div><div class="st"><span class="tier" style="width:34px;height:28px;background:var(--text-2)">I</span><span><b>工程迁移（IES134）</b><small>复现成功或部分复现后，把方法迁移到工程模型库，检查是否适用</small></span><span class="chip">1 次</span></div></div>` +
         `<div class="mh" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500"><span>默认 盲复现 2 轮 · 开放原文结果 2 轮 · 补充算例条件 1 轮（视效果追加 1 轮）；某层设为 0 即跳过该层</span><span class="spacer"></span><button type="button" class="btn ghost sm" id="rounds-reset">恢复默认</button></div>`;
       const LIM = { A: [0, 5], B: [0, 5], C: [0, 5], Cb: [0, 2] };
       const refresh = () => { $$(".stepper", menu).forEach((st) => { $("b", st).textContent = rounds[st.dataset.k]; }); $("#mode-label").textContent = modeLabel(); };
@@ -1403,7 +1413,7 @@
       ["award", UI.dKpiRate, pct(k.rate), "", UI.dRateSub(pct(k.rateP), k.n), [[c.reproduced, "var(--ok)"], [c.partial, "var(--warn)"], [c.failed, "var(--bad)"]], k.n],
       ["eyeOff", UI.dKpiBlind, thousands(tiers.A), UI.unitPaper, c.reproduced ? `${UI.dBlindSub(1)} ${pct(tiers.A / c.reproduced)}` : UI.dBlindSub(0), [[tiers.A, "var(--tierA)"], [tiers.B, "var(--tierB)"], [tiers.C, "var(--tierC)"]], c.reproduced],
       ["scale", UI.dKpiClaims, thousands(cl.supported), measured ? `/ ${measured}` : "", UI.dClaimsSub(cl.not_supported, cl.tie, cl.not_measured), [[cl.supported, "var(--ok)"], [cl.tie, "var(--info)"], [cl.not_supported, "var(--bad)"]], measured],
-      ["net", UI.dKpiIes, thousands(k.ies), UI.unitPaper, `复现成功或部分复现的 ${c.reproduced + c.partial} 篇中已完成迁移比较`, [[k.ies, "var(--info)"], [Math.max(0, c.reproduced + c.partial - k.ies), "var(--mute-line)"]], c.reproduced + c.partial],
+      ["net", UI.dKpiIes, thousands(k.ies), UI.unitPaper, `复现成功或部分复现的 ${c.reproduced + c.partial} 篇中已开展迁移`, [[k.ies, "var(--info)"], [Math.max(0, c.reproduced + c.partial - k.ies), "var(--mute-line)"]], c.reproduced + c.partial],
     ];
     // per-leaf stacked bars; level-1 rows group the leaves
     const rows = [];
@@ -1422,9 +1432,9 @@
     const migBaseL = disp.filter((x) => x.final === "reproduced" || x.final === "partial");
     const appl = (kk) => migBaseL.filter((x) => iesOk(x) && x.ies134.applicable === kk).length;
     const migDone = appl("yes") + appl("adapted"), migBase = migBaseL.length;
-    const mig = [["直接迁移完成", appl("yes"), "var(--ok)", "方法的假设与目标系统一致，直接运行并通过核验"],
+    const mig = [["直接迁移完成", appl("yes"), "var(--ok)", "方法的假设与工程模型库中的系统一致，直接运行并通过核验"],
       ["修改后迁移完成", appl("adapted"), "var(--info)", "对算例或方法作出有记录的修改后运行并通过核验"],
-      ["假设不符，未迁移", appl("no"), "var(--warn)", "方法对网络类型、设备或边界条件的假设与目标系统不符"],
+      ["假设不符，未迁移", appl("no"), "var(--warn)", "方法对网络类型、设备或边界条件的假设与工程模型库中的系统不符"],
       ["尚未完成迁移", migBase - migDone - appl("no"), "var(--mute)", "尚未运行，或运行未完成"]];
     view.innerHTML = `
       ${pageHead(UI.dashTitle, UI.dashLead, `<div class="faint" style="font-size:12.5px;text-align:right">${UI.dataAt(rel(o.last_update))}</div>`)}
@@ -1442,7 +1452,7 @@
       </div>
       <div class="grid g-2-1 dash-ies-row" style="margin-top:16px">
         <div class="card fade-in"><div class="row wrap"><h3 style="margin:0">${icon("trend")}${UI.dScatter}</h3><span class="spacer"></span><div class="legend">${["reproduced", "partial", "failed"].map((kk) => `<span><i style="background:${VCOLOR[kk]};border-radius:50%"></i>${VERDICT[kk]}</span>`).join("")}</div></div>
-          <p class="card-sub">${esc(UI.scoreTip)}${noWos ? " " + esc(UI.dScatterMissing(noWos)) : ""}</p>${scatter(disp, wd)}</div>
+          ${noWos ? `<p class="card-sub">${esc(UI.dScatterMissing(noWos))}</p>` : ""}${scatter(disp, wd)}</div>
         <div class="card fade-in ies-card"><h3>${icon("net")}${UI.dIes}</h3><p class="card-sub">${UI.dIesSub}</p>${hbars(mig.map(([l, v, col, tip]) => ({ label: l, value: v, color: col, tip: `${l}：${v} 篇\n${tip}` })))}
           <div class="mig-total"><b class="num">${pct(migDone / Math.max(1, migBase))}</b><span>迁移完成率（${migDone} / ${migBase} 篇）</span></div></div>
       </div>
@@ -1493,7 +1503,6 @@
         </div><span class="spacer"></span>
         <select class="select" id="f-sort">${Object.entries(UI.sortBy).map(([k, l]) => `<option value="${k}" ${f.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       </div>
-      ${wosNote(disp)}
       <div id="lib-body"></div>`;
     const base = () => {
       const q = f.q.trim().toLowerCase();
@@ -1526,10 +1535,10 @@
       const keyHtml = hits.length ? keyBlock(hits) : "";
       if (!list.length) { body.innerHTML = keyHtml || `<div class="card">${empty("search", UI.noMatch, UI.noMatchHint)}</div>`; return; }
       if (f.view === "rep") {
-        body.innerHTML = `<p class="scope-note" style="margin-top:0">${esc(UI.repNote)}</p>` + leaves.map((leaf) => {
+        body.innerHTML = leaves.map((leaf) => {
           const grp = list.filter((c) => leafOf(c) === leaf).sort(repCmp);
           if (!grp.length) return "";
-          return `<section class="rep-group"><div class="rep-head"><h2>${esc(leafZh(leaf))}</h2><span class="faint">${grp.length > GRID_PER ? `代表性 ${GRID_PER} 篇 / 共 ${grp.length} 篇` : `共 ${grp.length} 篇`}</span><span class="spacer"></span><span class="faint rep-def">${esc(UI.taxDef[leaf] || "")}</span></div>
+          return `<section class="rep-group"><div class="rep-head"><h2>${esc(leafZh(leaf))}</h2><span class="faint">${grp.length > GRID_PER ? `代表性 ${GRID_PER} 篇 / 共 ${grp.length} 篇` : `共 ${grp.length} 篇`}</span></div>
             <div class="paper-grid">${grp.slice(0, GRID_PER).map(paperCard).join("")}</div>${grp.length > GRID_PER ? `<div class="rep-more"><button type="button" class="btn sm" data-leaf-all="${esc(leaf)}">${esc(UI.repMore(grp.length))}${icon("chevR", "sm")}</button></div>` : ""}</section>`;
         }).join("");
         $$("[data-leaf-all]", body).forEach((b) => b.addEventListener("click", () => {
@@ -1563,7 +1572,7 @@
         ${ring(scoreOf(c), c.final, 0, capped(c.final, c.best) ? UI.capNote : "")}</div>
       <div class="mid">${verdictBadge(c.final)}${c.final === "reproduced" && c.best ? tierTag(c.best.tier) : ""}${leafChip(c)}${car3(carrierGroups(c))}${c.n_pairs ? `<span class="chip" data-tip="论文原图与复现图可对照查看">${icon("image", "sm")}${esc(UI.pairsChip(c.n_pairs))}</span>` : ""}</div>
       <div class="method">${esc(c.one_line_zh || c.method_zh || "")}</div>
-      <div class="bottom">${c.best ? `<span class="faint num" style="font-size:12px"${capped(c.final, c.best) ? ` data-tip="${esc(UI.capRule)}"` : ""}>${c.best.n_ok}/${c.best.n} 个目标达标${capped(c.final, c.best) ? "（标定后可独立核对的目标不足 3 个）" : ""}</span>` : ""}<span class="spacer"></span>${iesOk(c) ? `<span class="faint" style="font-size:12px">IES134</span>${iesBadge(c.ies134.verdict)}` : '<span class="faint" style="font-size:12px">未进行 IES134 对比</span>'}</div>
+      <div class="bottom">${c.best ? `<span class="faint num" style="font-size:12px"${capped(c.final, c.best) ? ` data-tip="${esc(UI.capRule)}"` : ""}>${c.best.n_ok}/${c.best.n} 个目标达标${capped(c.final, c.best) ? "（标定后可独立核对的目标不足 3 个）" : ""}</span>` : ""}<span class="spacer"></span>${migBadge(c)}</div>
     </a>`;
   }
 
@@ -1613,7 +1622,7 @@
     const showIes = ies && iesOk(d);
     // order agreed on 2026-11-27: what the paper gives -> what was added or changed -> the code -> check on the
     // original case -> engineering migration; process and check records last
-    const sections = [["paper", "原论文信息"], ["cond", "补充与修改条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ["more", "过程与校核记录"]];
+    const sections = [["paper", "原论文信息"], ["cond", "补充条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ["more", "过程记录"]];
     view.innerHTML = `
       <div class="crumbs"><a href="#/papers">${UI.crumbsLib}</a>${icon("chevR")}<span>${esc(m.label || d.key)}</span></div>
       <div class="phead fade-in">
@@ -1628,11 +1637,11 @@
         <div class="pd-main">
           <nav class="subnav" id="subnav">${sections.map(([id, l], i) => `<a href="#s-${id}" data-s="${id}"><i>${i + 1}</i>${esc(l)}</a>`).join("")}</nav>
           <section id="s-paper" class="section">${secTitle(1, "原论文信息", "原文给出的方法、算例与待检验的结论")}${methodCard(d) || `<p class="faint">${esc(UI.authorsTbd)}</p>`}</section>
-          <section id="s-cond" class="section">${secTitle(2, "补充与修改条件", "复现时开放或补充了哪些信息，迁移时作了哪些修改")}${condSection(d)}</section>
+          <section id="s-cond" class="section">${secTitle(2, "补充条件", "复现时逐级开放或补充的信息")}${condSection(d)}</section>
           <section id="s-code" class="section">${secTitle(3, "生成的代码", "智能体实际编写并运行的代码（非原作者代码）")}${codeSection(d)}</section>
-          <section id="s-check" class="section">${secTitle(4, "原算例核验", "隐去原文结果独立复现后，与原文结果逐项核对")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block">${targetsSection(d)}</div><div class="sub-block">${claimsSection(d)}</div></section>
-          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "迁移到目标系统（IES134）后的同工况结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
-          <section id="s-more" class="section">${secTitle(6, "过程与校核记录", "各轮运行记录、复现报告与校核项")}${moreBlocks(d)}</section>
+          <section id="s-check" class="section">${secTitle(4, "原算例核验", "隐去原文结果独立复现后，与原文结果逐项核对")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div><div class="sub-block">${claimsSection(d)}</div></section>
+          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "迁移到工程模型库（IES134）后的同工况结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
+          <section id="s-more" class="section">${secTitle(6, "过程记录", "各轮运行记录、复现报告与校核项")}${moreBlocks(d)}</section>
         </div>
         <aside class="pd-rail">${paperRail(d, sections)}</aside>
       </div>`;
@@ -1667,18 +1676,15 @@
     const mig = iesOk(d) ? (ies.applicable === "yes" ? "直接迁移完成" : ies.applicable === "adapted" ? "修改后迁移完成" : "假设不符，未迁移") : (ies && ies.applicable === "no" ? "假设不符，未迁移" : "未开展");
     const row = (l, v, cls) => `<div class="rr"><span>${esc(l)}</span><b class="${cls || ""}">${v}</b></div>`;
     return `<div class="rail card">
-      <div class="rail-h">核验结论</div>
-      <div class="rail-v">${verdictBadge(final)}</div>
-      ${row("核验通过", best.n ? `<span class="num">${best.n_ok}/${best.n}</span> 条` : "—")}
-      ${row("首次通过层级", esc(lvl))}
-      ${row("运行轮次", `${(d.history || []).length} 轮`)}
+      <div class="rail-v">${verdictBadge(final)}${best.n ? `<span class="rail-n"><b class="num">${best.n_ok}/${best.n}</b> 目标在容差内</span>` : ""}</div>
+      ${row("通过层级", esc(lvl))}
       ${row("工程迁移", esc(mig))}
       ${d.package ? `<div class="rail-dl">${pkgBtn(d.package, "下载复现资料", PKG_TIP_PAPER)}</div>` : ""}
-      <div class="rail-h" style="margin-top:14px">本页内容</div>
+      <div class="rail-h rail-toc-h" style="margin-top:10px">本页内容</div>
       <nav class="rail-nav">${sections.map(([id, l], i) => `<a href="#s-${id}" data-s="${id}"><i>${i + 1}</i>${esc(l)}</a>`).join("")}</nav>
     </div>`;
   }
-  // 补充与修改条件: information opened per round, supplemented case conditions with sources, migration changes
+  // 补充条件: information opened per round and the supplemented case conditions with sources
   function condSection(d) {
     const hist = d.history || [], best = d.best || {};
     const rounds = hist.length ? `<div class="cond-rounds">${hist.map((h) => {
@@ -1690,23 +1696,28 @@
     const up = mm.supplied && mm.supplied.n_files ? `<p class="muted" style="margin:0 0 8px">${esc(UI.suppUploaded(mm.supplied.n_files, bytes(mm.supplied.bytes || 0)))}</p>` : "";
     const usedC = hist.some((h) => h.tier === "C");
     const supp = up + (leads.length ? `<div class="leads">${leads.slice(0, 6).map(leadRow).join("")}</div>` : "");
-    const ad = ((d.ies134 || {}).adaptations || []);
-    const adapt = ad.length ? `<ul class="cond-list">${ad.map((x) => `<li><b>${esc(x.change_zh || "")}</b>${x.reason_zh ? `<small>依据：${esc(x.reason_zh)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="faint" style="margin:0">迁移时未修改方法或算例。</p>`;
-    return `<div class="grid g2">
-      <div class="card"><h3>${icon("layers")}信息逐级开放记录</h3>${rounds}
-        ${usedC || supp ? `<div class="sub-h" style="margin-top:14px">补充的算例条件及来源</div>${supp || `<p class="faint" style="margin:0">见过程与校核记录中的补充说明。</p>`}` : `<p class="faint" style="margin:12px 0 0;font-size:12.5px">未进入补充算例条件层。</p>`}</div>
-      <div class="card"><h3>${icon("wrench")}迁移到目标系统时的修改</h3>${adapt}</div>
-    </div>`;
+    return `<div class="card"><h3>${icon("layers")}信息逐级开放记录</h3>${rounds}
+        ${usedC || supp ? `<div class="sub-h" style="margin-top:14px">补充的算例条件及来源</div>${supp || `<p class="faint" style="margin:0">见过程记录中的补充说明。</p>`}` : `<p class="faint" style="margin:12px 0 0;font-size:12.5px">未进入补充算例条件层。</p>`}</div>`;
   }
   // 生成的代码: file list from the public download package, shown on demand
   function codeSection(d) {
     if (!d.package) return `<div class="card"><p class="faint" style="margin:0">该论文暂无可公开的代码资料包。</p></div>`;
     return `<div class="card code-card" id="code-card"><div class="row wrap"><div class="code-files" id="code-files"><div class="skel" style="height:34px;width:60%"></div></div><span class="spacer"></span>${pkgBtn(d.package, "下载代码与数据", PKG_TIP_PAPER)}</div><pre class="code-view" id="code-view" hidden></pre></div>`;
   }
+  // core method files first (model, solver, equations), then other modules, run scripts, and report / check helpers last;
+  // the first file opens by default
+  const CODE_CORE = /model|solver|method|equation|newton|flow|network|hydraul|thermal|core|algorithm/;
+  const CODE_HELPER = /artifact|report|plot|figure|fig_|valid|verify|check|util|helper|write|summar|bench|compar|diagnos|export|make_/;
+  function codeRank(f) {
+    const n = String(f.path || "").split("/").pop().toLowerCase().replace(/\.py$/, "");
+    if (CODE_HELPER.test(n)) return 3;
+    if (/^(run|run_all|main|run_.*)$/.test(n)) return 2;
+    return CODE_CORE.test(n) ? 0 : 1;
+  }
   function wireCode(root, d) {
     const box = $("#code-files", root); if (!box || !d.package) return;
     api(`/api/v2/papers/${encodeURIComponent(d.key)}/code`).then((r) => {
-      const fs = ((r && r.files) || []).slice().sort((a, b) => (a.stage === "ies134") - (b.stage === "ies134"));
+      const fs = ((r && r.files) || []).slice().sort((a, b) => codeRank(a) - codeRank(b) || (a.stage === "ies134") - (b.stage === "ies134") || a.path.localeCompare(b.path));
       if (!fs.length) { box.innerHTML = `<span class="faint">资料包中没有代码文件。</span>`; return; }
       const lab = (f) => f.stage === "ies134" ? "迁移" : "复现";
       box.innerHTML = fs.map((f, i) => `<button type="button" class="code-f${i ? "" : " on"}" data-f="${esc(f.path)}"><span class="chip">${lab(f)}</span><code>${esc(f.path.split("/").pop())}</code><small>${bytes(f.size)}</small></button>`).join("");
@@ -1731,9 +1742,9 @@
       const b = c.best || {}, live = ["running", "queued"].includes(c.final), mt = c.meta || {};
       const vcls = mt.variant_label ? (mt.variant_label.includes("部分") ? "partial" : "failed") : c.final;  // a curated verdict replaces the automatic one
       const res = live ? `<span class="faint">${esc(c.stage_zh || "进行中")}</span>` : b.n ? `${badge(vcls, mt.variant_label || c.label_zh || c.final)}<span class="num">${mt.variant_label ? "见说明" : `${b.n_ok}/${b.n} 个目标${b.tier && TIER[b.tier] ? ` · ${esc(TIER[b.tier].name)}` : ""}`}</span>` : badge(c.final, c.label_zh || c.final);
-      return `<a class="vr-row" href="#/paper/${encodeURIComponent(c.key)}"><b>${esc(mt.agent_label || mt.agent_model || c.key)}</b>${res}${c.ies134 && c.ies134.verdict ? `<span class="faint">IES134：${esc(IESV[c.ies134.verdict] || c.ies134.verdict)}</span>` : ""}<span class="spacer"></span>${icon("chevR", "sm")}</a>${mt.variant_note ? `<p class="vr-note">${esc(mt.variant_note)}</p>` : ""}`;
+      return `<a class="vr-row" href="#/paper/${encodeURIComponent(c.key)}"><b>${esc(mt.agent_label || mt.agent_model || c.key)}</b>${res}${migOf(c) ? `<span class="faint">工程迁移：${esc(migOf(c)[1])}</span>` : ""}<span class="spacer"></span>${icon("chevR", "sm")}</a>${mt.variant_note ? `<p class="vr-note">${esc(mt.variant_note)}</p>` : ""}`;
     };
-    return `<div class="card variant-runs fade-in"><h3>${icon("layers")}国产大模型独立复现</h3><p class="card-sub">同一论文、同一复现流程与评分规则，改由国产大模型完成读论文、设隐藏目标、编码复现和 IES134 对比。隐藏目标由各模型分别摘取，尚未经过主记录那样的独立复核，结果单独列出，不计入平台统计。</p>${vs.map(row).join("")}</div>`;
+    return `<div class="card variant-runs fade-in"><h3>${icon("layers")}国产大模型独立复现</h3><p class="card-sub">同一论文、同一复现流程与评分规则，改由国产大模型完成读论文、设隐藏目标、编码复现和工程迁移。隐藏目标由各模型分别摘取，尚未经过主记录那样的独立复核，结果单独列出，不计入平台统计。</p>${vs.map(row).join("")}</div>`;
   }
   function verdictHero(d) {
     const best = d.best || {}, final = d.final, hist = d.history || [], lv = d.live || {};
@@ -1754,7 +1765,8 @@
       return `<div class="tl ${hs.length ? "reached" : ""} ${win ? "win" : ""} ${skip ? "skip" : ""} ${curTier === t ? "cur reached" : ""}" style="--nc:${TIER[t].color};--c:${TIER[t].color}" data-tip="${esc(TIER[t].long + "：" + TIER[t].desc)}"><div class="node">${win ? icon("check") : "ABC".indexOf(t) + 1}</div><div class="nm">${TIER[t].name}</div><div class="ds">${hs.length ? hs.map((h) => `第 ${String(h.tag).slice(1)} 轮 ${pct(h.score)}`).join(" · ") : curTier === t ? "进行中" : skip ? (winTier ? "已复现，无需此层" : "未进行") : TIER[t].max}</div></div>`;
     }).join("");
     const ies = d.ies134, iesV = iesOk(d) ? ies.verdict : null;
-    const iesStep = `<div class="tl ${iesV ? "reached win" : ""} ${iesV && !tiersHit("C").length ? "via" : ""}" style="--nc:${iesV ? IESCOLOR[iesV] : "var(--text-3)"};--c:${iesV ? IESCOLOR[iesV] : "var(--text-3)"}"><div class="node">${iesV ? icon("net") : "4"}</div><div class="nm">工程迁移</div><div class="ds">${iesV ? esc(IESV[iesV] || iesV) + (ies.applicable === "adapted" ? " · 修改后" : "") : "未进行"}</div></div>`;
+    const migS = migOf(d), migC = migS ? (migS[0] === "ok" ? "var(--ok)" : migS[0] === "info" ? "var(--info)" : "var(--warn)") : "var(--text-3)";
+    const iesStep = `<div class="tl ${iesV ? "reached win" : ""} ${iesV && !tiersHit("C").length ? "via" : ""}" style="--nc:${iesV ? migC : "var(--text-3)"};--c:${iesV ? migC : "var(--text-3)"}"><div class="node">${iesV ? icon("net") : "4"}</div><div class="nm">工程迁移</div><div class="ds">${migS ? esc(migS[1]) : "未开展"}</div></div>`;
     const big = (final === "running" || final === "queued" || final === "skipped" || (final === "error" && !best.tag));
     return `<div class="card verdict-hero fade-in ${vcls}">
       <div>${big ? `<div class="vh-icon">${icon(final === "running" ? "loader" : final === "error" ? "alert" : "clock", final === "running" ? "lg spin" : "lg")}</div>` : ring(best.score, final, 112, capped(final, best) ? UI.capNote : "")}</div>
@@ -1874,13 +1886,16 @@
       const z0 = tz[r.id] || {}, z = Object.assign({}, z0, { name_zh: auditScrub(z0.name_zh), meaning_zh: auditScrub(z0.meaning_zh), cond_zh: auditScrub(z0.cond_zh) }), ui = unitInfo(z.unit || r.unit), u = ui.u;
       const re = r.rel_err;
       const tolTxt = r.tol_abs != null && isNum(r.tol_rel) ? `±${vu(r.tol_abs, u)} ${UI.tolOr} ±${pctTol(r.tol_rel)}` : r.tol_abs != null ? `±${vu(r.tol_abs, u)}` : isNum(r.tol_rel) ? `±${pctTol(r.tol_rel)}` : "—";
+      // the same tolerance in the other form, so absolute and relative tolerances read alike
+      const ref0 = isNum(r.ref) && r.ref !== 0 ? Math.abs(r.ref) : null;
+      const tolEq = !ref0 || (r.tol_abs != null && isNum(r.tol_rel)) ? "" : r.tol_abs != null && isNum(r.tol_abs) ? `≈ ±${pct(r.tol_abs / ref0, r.tol_abs / ref0 < 0.1 ? 1 : 0)}` : isNum(r.tol_rel) ? `≈ ±${num(r.tol_rel * ref0)}${u ? " " + u : ""}` : "";
       const unitNote = ui.note ? `<span class="tm">${esc(ui.note)}</span>` : "";
       const name = z.name_zh ? `<div class="tq" data-tip="${esc(UI.enTip(r.quantity || ""))}">${esc(z.name_zh)}${unitNote}</div>${z.meaning_zh ? `<div class="tm">${esc(z.meaning_zh)}</div>` : ""}` : `<div class="tq en">${esc(r.quantity || r.id)}${unitNote}</div>`;
       const st = badge(r.status, TSTAT[r.status] || r.status, "", r.status === "skip" && !r.calibrated ? UI.skipTip : "") + (r.calibrated ? ` <span class="chip warn-soft" data-tip="${esc(UI.calibratedTip)}">${UI.calibrated}</span>` : "");
       return `<tr class="row-${esc(r.status)}"><td class="tname"><span class="tid mono">${esc(r.id)}</span>${name}</td><td class="tcond">${esc(z.cond_zh || "—")}</td>
         <td class="r num">${r.ref == null && r.status === "missing" ? `<span class="faint" data-tip="${esc(UI.sealedTip)}">${UI.sealed}</span>` : vu(r.ref, u)}</td><td class="r num strong">${vu(r.got, u)}</td>
         <td class="r num">${isNum(re) ? (re === 0 ? "0%" : re < 0.0001 ? "<0.01%" : pct(re, re < 0.1 ? 2 : 1)) : isNum(r.abs_err) ? `Δ ${vu(r.abs_err, u)}` : "—"}</td>
-        <td class="r num faint">${tolTxt}</td><td class="nowrap">${st}</td></tr>`;
+        <td class="r num faint">${tolTxt}${tolEq ? `<small class="tol-eq">${esc(tolEq)}</small>` : ""}</td><td class="nowrap">${st}</td></tr>`;
     }).join("");
     const C = UI.targetsCols;
     return head + `<div class="card pad-0"><div class="table-wrap"><table class="t targets"><thead><tr><th>${C[0]}</th><th>${C[1]}</th><th class="r">${C[2]}</th><th class="r">${C[3]}</th><th class="r">${C[4]}</th><th class="r">${C[5]}</th><th>${C[6]}</th></tr></thead><tbody>${body}</tbody></table></div>
@@ -1896,8 +1911,9 @@
     });
   }
   function wireTargets(root, d) {
-    const sec = $("#s-targets", root);
-    const go = (p) => { sec.innerHTML = targetsSection(d, p); labelCells(sec); wirePager(sec, "tg", go); };
+    const sec = $("#s-targets", root); if (!sec) return;
+    // page change: redraw the table in place and keep its header in view
+    const go = (p) => { sec.innerHTML = targetsSection(d, p); labelCells(sec); wirePager(sec, "tg", go); if (sec.getBoundingClientRect().top < 0) scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 110 }); };
     wirePager(sec, "tg", go);
   }
   // reviewer bookkeeping and pipeline housekeeping are not shown to visitors
@@ -1916,8 +1932,8 @@
       else if ((m = /复现\s*([ABC]\d+)\s*开始/.exec(t)) && hist[m[1]]) put("s" + m[1], e.t, `${roundWords(m[1])}开始`);
       else if ((m = /^\s*([ABC]\d+)\s*结束/.exec(t)) && hist[m[1]]) { const h = hist[m[1]]; put("e" + m[1], e.t, `${roundWords(m[1])}结束：${VERDICT[h.verdict] || h.verdict}（${h.n_ok}/${h.n} 个目标在容差内）`); }
       else if (/^\s*完成[：:]/.test(t) && isAttempted(d)) put("done", e.t, `复现完成：${VERDICT[d.final]}`);
-      else if (/IES134 对比开始/.test(t) && iesOk(d)) put("i0", e.t, "IES134 对比开始");
-      else if (/IES134 对比完成/.test(t) && iesOk(d)) put("i1", e.t, `IES134 对比完成：${APPL[d.ies134.applicable] || ""}${d.ies134.applicable ? "，" : ""}${IESV[d.ies134.verdict] || ""}`);
+      else if (/IES134 对比开始/.test(t) && iesOk(d)) put("i0", e.t, "工程迁移开始");
+      else if (/IES134 对比完成/.test(t) && iesOk(d)) put("i1", e.t, `工程迁移完成${d.ies134.applicable ? "：" + (APPL[d.ies134.applicable] || "") : ""}`);
     });
     return out;
   }
@@ -2021,7 +2037,7 @@
   function reportsCard(d) {
     const r = Object.assign({}, d.reports || {});
     delete r["brief.md"];
-    const names = [["REPORT.md", "复现报告"], ["ASSUMPTIONS.md", "假设与补充"], ["ADAPTATION.md", "IES134 修改说明"], ["REPORT_IES134.md", "IES134 报告"]];
+    const names = [["REPORT.md", "复现报告"], ["ASSUMPTIONS.md", "自主理解与假设"], ["ADAPTATION.md", "迁移修改说明"], ["REPORT_IES134.md", "工程应用报告"]];
     d._reports = r;
     const first = names.find(([n]) => r[n]);
     if (!first) return `<div class="card">${empty("fileText", "暂无报告", "每轮复现结束后会写出中文复现报告与假设记录。")}</div>`;
@@ -2175,22 +2191,20 @@
         <div class="tbl-wrap"><table class="t"><thead><tr><th>方法</th><th>状态</th><th class="r">步数/迭代</th><th class="r">计算时间 (s)</th>${ek.map((e) => `<th class="r" data-tip="与精度参照相比 · ${esc(e)}">${esc(errKeyZh(e))}</th>`).join("")}</tr></thead><tbody>${ms.map(row).join("")}</tbody></table></div>
         ${r.note_zh ? `<div class="card-foot">${esc(zhTerms(r.note_zh))}</div>` : ""}</div>`;
     }).join("");
-    return `<div class="sub-sec"><h3 class="sub-title">与类别基准的对比</h3>${ies.verdict_basis_zh ? `<p class="sec-lead">${esc(ies.verdict_basis_zh)}</p>` : ""}${tables}</div>`;
+    return `<div class="sub-sec"><h3 class="sub-title">与类别基准的对比</h3>${tables}</div>`;
   }
   function iesSection(d) {
     const ies = d.ies134, v2 = d.v2 || {}, cases = ies.cases || {};
     const adapted = isAdapted(d), tx = iesText(d);
-    const callout = adapted ? `<div class="callout v-warn fade-in" style="margin-bottom:16px"><div class="ic">${icon("wrench")}</div><div>
-        <h4>${caseModified(d) ? UI.iesAdapted : UI.iesMethodAdapted}</h4><p style="color:var(--text-2);margin-top:0">${caseModified(d) ? UI.iesAdaptedLead : UI.iesMethodAdaptedLead}</p>
-        ${(ies.adaptations || []).map((a, i) => `<div class="lab">${UI.iesChange(i + 1)}</div><p><b>${esc(zhTerms((a && a.change_zh) || (typeof a === "string" ? a : "")))}</b></p>${a && a.reason_zh ? `<div class="lab">${UI.iesReason}</div><p>${esc(zhTerms(a.reason_zh))}</p>` : ""}`).join("")}
-        ${v2.ies_topology_changed ? `<p class="faint">${UI.iesTopoChanged}</p>` : ""}</div></div>` :
+    // adapted methods: one line on what the result applies to; the change list stays in the 迁移修改说明 report
+    const callout = adapted ? `<p class="faint ies-adapt-note">${icon("info", "sm")} ${esc(caseModified(d) ? UI.iesAdaptedNote : UI.iesMethodAdaptedNote)}</p>` :
       ies.applicable === "no" ? `<div class="callout v-skipped" style="margin-bottom:16px"><div class="ic">${icon("info")}</div><div><h4>${UI.iesNA}</h4><p>${esc(tx.summary)}</p></div></div>` : "";
     const sw = tx.strengths.length || tx.weaknesses.length ? `<div class="sw" style="margin-top:14px"><div class="col s"><h4>${icon("check")}${UI.strengths}</h4><ul>${tx.strengths.map((s) => `<li>${icon("check", "sm")}<span>${esc(s)}</span></li>`).join("") || '<li class="faint">—</li>'}</ul></div>
         <div class="col w"><h4>${icon("alert")}${UI.weaknesses}</h4><ul>${tx.weaknesses.map((s) => `<li>${icon("minus", "sm")}<span>${esc(s)}</span></li>`).join("") || '<li class="faint">—</li>'}</ul></div></div>` : "";
     const topo = v2.topology;
     const cb = ies.class_baseline;
     if (cb) {
-      return `<div class="section-title"><h2>IES134 对比：与${esc(cb.name_zh || "类别基准")}比较</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}${ies.verdict ? badge(ies.verdict, IESV[ies.verdict] || ies.verdict, "lg", IESTIP[ies.verdict]) : ""}</div></div>
+      return `<div class="section-title"><h2>迁移到 IES134：与${esc(cb.name_zh || "类别基准")}同工况比较</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}</div></div>
       <p class="faint" style="margin:-6px 0 14px;font-size:12.5px">${icon("info", "sm")} 该类问题不以稳态牛顿–拉夫逊法为基准，此处采用该类问题公认的基准方法；基准的选取依据见“评测规则”。</p>
       ${callout}
       ${tx.summary && ies.applicable !== "no" ? `<div class="card fade-in"><h3>${icon("msg")}${UI.iesSummary}</h3><div class="prose"><p>${esc(tx.summary)}</p></div>${sw}</div>` : sw}
@@ -2198,9 +2212,9 @@
       <div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3><div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>
       ${(d.ies134_figures || []).length ? `<details class="more" data-k="iesfigs" style="margin-top:16px"><summary><span>${UI.iesFigs}</span><span class="count">${d.ies134_figures.length} 张</span><span class="spacer"></span>${icon("chevD", "sm caret")}</summary><div class="more-body">${gallery(d.key, d.ies134_figures, "ies")}</div></details>` : ""}`;
     }
-    return `<div class="section-title"><h2>${UI.iesHead}</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}${ies.verdict ? badge(ies.verdict, IESV[ies.verdict] || ies.verdict, "lg", IESTIP[ies.verdict]) : ""}</div></div>
+    return `<div class="section-title"><h2>${UI.iesHead}</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}</div></div>
       ${callout}
-      ${tx.summary && ies.applicable !== "no" ? `<div class="card fade-in"><h3>${icon("msg")}${UI.iesSummary}</h3><div class="prose"><p>${esc(tx.summary)}</p></div>${sw}${suiteLine(ies)}</div>` : sw + suiteLine(ies)}
+      ${tx.summary && ies.applicable !== "no" ? `<div class="card fade-in"><h3>${icon("msg")}${UI.iesSummary}</h3><div class="prose"><p>${esc(tx.summary)}</p></div>${sw}</div>` : sw}
       <div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3>
         <div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>
       ${convBlock(d, cases)}
@@ -2483,7 +2497,7 @@
   }
   // every paper page: the same structure figure, labelled as the IES134 reference solution (not the paper's method)
   function mountFlow(el, g, devText, d) {
-    const mod = d && isAdapted(d) ? "该论文在修改后的 IES134 上运行（修改说明见上文），本图仍为原始网络。" : "";
+    const mod = d && isAdapted(d) ? "该论文在修改后的 IES134 上运行（修改内容见过程记录中的迁移修改说明），本图仍为原始网络。" : "";
     return mountStructure(el, g, { devText, caption: `<b>IES134 基态潮流分布（参考解）</b>：图中数值为原始 IES134 网络用牛顿–拉夫逊法求得的基态参考解，不是该论文方法的计算结果；该论文方法与参考解的偏差见上文对比。${mod}悬停节点编号或线路查看数值，叠加色线标出各网流量最大、最小与近零流量的支路。` });
   }
 
@@ -2604,23 +2618,26 @@
   }
 
   const STEP_ICON = { parse: "fileText", stage: "db", dispatch: "cpu", prep: "book", A: "eyeOff", B: "target", C: "wrench", IES134: "net", done: "award" };
+  const jobDone = (j) => j.state === "done" && (!j.paper || j.paper.stage === "done" || j.dry);
+  const jobRunning = (j) => j.state !== "failed" && j.state !== "stopped" && !jobDone(j);
   async function pageJob(id, g) {
-    view.innerHTML = `<div class="crumbs"><a href="#/jobs">任务</a>${icon("chevR")}<span>${esc(id)}</span></div><div class="card"><div class="skel" style="height:80px"></div></div>`;
+    view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>论文复现</span></div><div class="card"><div class="skel" style="height:80px"></div></div>`;
     let last = "";
     const load = async () => {
       let j;
-      try { j = await api("/api/jobs/" + encodeURIComponent(id)); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该任务", '<a href="#/jobs">返回任务列表</a>') : errorBox(e); return !!last; }
+      try { j = await api("/api/jobs/" + encodeURIComponent(id)); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该任务", '<a href="#/">返回工作台</a>') : errorBox(e); return !!last; }
       if (!live(g)) return false;
-      const sig = JSON.stringify([j.state, j.pipeline, (j.log || []).length, j.paper && (j.paper.events || []).length]);
+      const sig = JSON.stringify([j.state, j.pipeline, (j.log || []).length, j.paper && (j.paper.events || []).length, (j.package || {}).state]);
       if (sig !== last) {
-        const nearBottom = last && innerHeight + scrollY > document.body.scrollHeight - 200;
+        const first = !last, nearBottom = innerHeight + scrollY > document.body.scrollHeight - 260, y = scrollY;
         last = sig; renderJob(j);
-        if (nearBottom) scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });  // follow new messages
+        if (first ? jobRunning(j) : nearBottom && jobRunning(j)) scrollTo({ top: document.body.scrollHeight, behavior: first ? "auto" : "smooth" });  // follow new messages
+        else if (!first) scrollTo(0, y);
       }
-      return !(j.state === "failed" || (j.state === "done" && (!j.paper || j.paper.stage === "done" || j.dry)));
+      return jobRunning(j);
     };
     const keep = await load();
-    if (keep && live(g)) { const t = setInterval(async () => { if (!(await load())) clearInterval(t); }, 3000); state.timers.push(t); }
+    if (keep && live(g)) { const t = setInterval(async () => { if (!(await load())) { clearInterval(t); loadHistory(true); } }, 3000); state.timers.push(t); }
   }
   // which PDF parser a job used (job.json keeps only mineru_via and a masked key hint)
   const agentText = (j) => (j.agent_key_hint ? `模型 API Key：${j.agent_key_hint}` : "");
@@ -2643,39 +2660,53 @@
   // 下载我的复现结果: the visitor's own run, packed on request (code, inputs, results, reports)
   function jobPkgBtn(j) {
     const pk = j.package || {};
-    if (pk.state === "ready" && pk.url) return `<a class="btn" href="${esc(pk.url)}" download data-tip="本任务生成的代码、输入数据、复现结果与报告${pk.bytes ? "（" + bytes(pk.bytes) + "）" : ""}">${icon("download", "sm")}<span>下载我的复现结果</span></a>`;
-    if (pk.state === "building") return `<button type="button" class="btn" disabled>${icon("loader", "sm spin")}<span>正在打包…</span></button>`;
-    if (!pk.can) return "";
-    return `<button type="button" class="btn" id="jobpkg-btn" data-tip="${esc(pk.state === "failed" ? "上次打包失败：" + (pk.error || "") + "，可重试" : "打包本任务生成的代码、输入数据、复现结果与报告")}">${icon("download", "sm")}<span>${pk.state === "failed" ? "重新生成下载资料" : "生成下载资料"}</span></button>`;
+    if (pk.state === "ready" && pk.url) return `<a class="btn sm" href="${esc(pk.url)}" download data-tip="本任务生成的代码、输入数据、复现结果与报告${pk.bytes ? "（" + bytes(pk.bytes) + "）" : ""}">${icon("download", "sm")}<span>下载我的复现结果</span></a>`;
+    if (pk.state === "building") return `<button type="button" class="btn sm" disabled>${icon("loader", "sm spin")}<span>正在打包…</span></button>`;
+    if (!pk.can || !j.mine) return "";
+    return `<button type="button" class="btn sm" id="jobpkg-btn" data-tip="${esc(pk.state === "failed" ? "上次打包失败：" + (pk.error || "") + "，可重试" : "打包本任务生成的代码、输入数据、复现结果与报告")}">${icon("download", "sm")}<span>${pk.state === "failed" ? "重新生成下载资料" : "生成下载资料"}</span></button>`;
   }
   function renderJob(j) {
     const pipe = j.pipeline || [];
-    const failed = j.state === "failed";
-    const running = !failed && j.state !== "done" || (j.paper && j.paper.stage !== "done" && !j.dry && j.state !== "failed");
-    const stLabel = failed ? badge("failed", "失败", "lg") : j.state === "done" && (!j.paper || j.paper.stage === "done" || j.dry) ? badge("done", j.paper ? j.paper.label_zh : "已完成", "lg") : badge("running", "进行中", "lg");
-    const steps = pipe.map((p) => `<div class="step ${esc(p.state)}"><div class="bul">${p.state === "done" ? icon("check") : p.state === "failed" ? icon("x") : p.state === "running" ? icon("loader") : icon(STEP_ICON[p.name] || "minus", "sm")}</div>
-      <div><div class="nm">${esc(p.label_zh)}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 暂缓</span>' : ""}</div>${p.detail ? `<div class="dt">${esc(zhEvent(p.detail))}</div>` : ""}</div></div>`).join("");
+    const failed = j.state === "failed", stopped = j.state === "stopped", done = jobDone(j), running = jobRunning(j);
+    const stLabel = failed ? badge("failed", "失败", "lg") : stopped ? badge("stopped", "已停止", "lg") : done ? badge("done", j.paper ? j.paper.label_zh : "已完成", "lg") : badge("running", "进行中", "lg");
+    const steps = pipe.map((p) => `<div class="step ${esc(p.state)}"><div class="bul">${stepBul(p.state, STEP_ICON[p.name])}</div>
+      <div><div class="nm">${esc(p.label_zh)}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 暂缓</span>' : p.state === "stopped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 已停止</span>' : ""}</div>${p.detail && p.state !== "stopped" ? `<div class="dt">${esc(zhEvent(p.detail))}</div>` : ""}</div></div>`).join("");
+    const nDone = pipe.filter((p) => p.state === "done" || p.state === "skipped").length;
+    const cur = pipe.find((p) => p.state === "running");
     const msgs = [];
-    (j.log || []).forEach((l) => msgs.push({ t: l.t, text: l.text, err: l.level === "error", src: "job" }));
-    ((j.paper && j.paper.events) || []).forEach((e) => msgs.push({ t: e.t, text: e.text, src: "paper", ok: /→ reproduced|完成：rep/.test(e.text || ""), err: /内部错误|失败/.test(e.text || "") }));
+    (j.log || []).forEach((l) => msgs.push({ t: l.t, text: l.text, level: l.level, src: "job" }));
+    ((j.paper && j.paper.events) || []).forEach((e) => msgs.push({ t: e.t, text: e.text, src: "paper", level: /内部错误|失败/.test(e.text || "") ? "error" : "" }));
     msgs.sort((a, b) => (a.t || "").localeCompare(b.t || ""));
-    const ext = (j.ext || ".pdf").slice(1);
-    const notes = [j.dry ? `<div class="callout v-info" style="margin-bottom:14px;grid-template-columns:28px 1fr;padding:12px 16px"><div class="ic" style="width:28px;height:28px">${icon("info", "sm")}</div><div><p style="margin:2px 0 0">试运行模式：仅记录流程步骤，未调用 MinerU 或计算服务器。</p></div></div>` : "",
-      j.demo ? `<div class="callout v-warn" style="margin-bottom:14px;grid-template-columns:28px 1fr;padding:12px 16px"><div class="ic" style="width:28px;height:28px">${icon("info", "sm")}</div><div><p style="margin:2px 0 0">演示模式：此任务的进度与结果为模拟数据，仅用于展示界面流程。</p></div></div>` : ""].join("");
-    view.innerHTML = `
-      <div class="crumbs"><a href="#/jobs">任务</a>${icon("chevR")}<span class="mono">${esc(j.id)}</span></div>
-      <div class="card fade-in" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div class="file-chip" style="border:0;background:transparent;padding:0"><span class="ft ${ext === "md" ? "md" : ""}" style="width:40px;height:46px;font-size:11px">${esc(ext.toUpperCase())}</span><span><div class="nm" style="font-size:16px;max-width:560px">${esc(j.title || j.filename)}</div><div class="sz">${esc(j.filename)} · ${bytes(j.size)}${(j.supplied || {}).n_files ? ` · 附件 ${j.supplied.n_files} 个（${bytes(j.supplied.bytes)}）` : ""} · ${esc(j.model_label || j.model || "")}${parserText(j) ? ` · ${esc(parserText(j))}` : ""}${agentText(j) ? ` · ${esc(agentText(j))}` : ""} · ${hm(j.created)}</div></span></div>
-        <span class="spacer"></span>${stLabel}${jobPkgBtn(j)}${j.paper_ready && j.key ? `<a class="btn primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}</div>
-      <div class="job-layout" style="margin-top:16px">
-        <div class="job-side"><div class="card steps fade-in"><h3>${icon("layers")}流水线</h3>${steps}</div>${attCard(j)}</div>
-        <div>${notes}
-          ${failed ? `<div class="card fail-card fade-in" style="margin-bottom:16px"><h3>${icon("alert")}「${esc((pipe.find((p) => p.state === "failed") || {}).label_zh || "任务")}」失败</h3><p style="margin:0 0 6px">${esc(j.error || "")}</p>${j.hint ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${icon("info", "sm")} ${esc(j.hint)}</p>` : ""}${retryKeyBox(j, pipe)}<button class="btn primary" id="retry-btn">${icon("refresh", "sm")}从此步重试</button></div>` : ""}
-          <div class="card fade-in"><h3>${icon("msg")}过程记录</h3><div class="chat">
-            <div class="bubble-row user"><span class="avatar">${icon("user")}</span><div class="bubble"><div>${esc(j.prompt || "（未附加说明，按默认流程复现论文主要结果）")}</div><div class="tm">${hm(j.created)} · 论文 ${esc(j.filename)}${(j.files || []).length > 1 ? ` · 另附 ${(j.files || []).length - 1} 个文件` : ""}</div></div></div>
-            ${msgs.map((m) => `<div class="bubble-row"><span class="avatar">${icon(m.src === "paper" ? "bot" : "cpu")}</span><div class="bubble ${m.err ? "err" : m.ok ? "ok" : ""}"><div>${evText(m.text)}</div><div class="tm">${hm(m.t)} · ${m.src === "paper" ? "复现流程" : "任务调度"}</div></div></div>`).join("")}
-            ${running ? `<div class="bubble-row"><span class="avatar">${icon("bot")}</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>` : ""}
-          </div></div></div></div>`;
+    const t1 = elapsed(j.created, running ? null : j.updated);
+    const notes = [j.dry ? `<div class="ev ev-box"><div class="sub-h">${icon("info", "sm")}试运行模式</div><p>仅记录流程步骤，未调用 MinerU 或计算服务器。</p></div>` : "",
+      j.demo ? `<div class="ev ev-box warn"><div class="sub-h">${icon("info", "sm")}演示模式</div><p>此任务的进度与结果为模拟数据，仅用于展示界面流程。</p></div>` : ""].join("");
+    const fileChips = `<div class="rk-tags" style="margin-top:6px"><span class="chip outline">${icon("fileText", "sm")}${esc(j.filename)} · ${bytes(j.size)}</span>${(j.files || []).length > 1 ? `<span class="chip outline">${icon("clip", "sm")}另附 ${(j.files || []).length - 1} 个文件</span>` : ""}</div>`;
+    const failCard = failed ? `<div class="card fail-card fade-in"><h3>${icon("alert")}「${esc((pipe.find((p) => p.state === "failed") || {}).label_zh || "任务")}」失败</h3><p style="margin:0 0 6px">${esc(j.error || "")}</p>${j.hint ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${icon("info", "sm")} ${esc(j.hint)}</p>` : ""}${j.mine ? `${retryKeyBox(j, pipe)}<button class="btn primary" data-job-retry>${icon("refresh", "sm")}从此步重试</button>` : ""}</div>` : "";
+    const stopBox = stopped ? `<div class="ev ev-box stop-box fade-in"><div class="sub-h">${icon("pause", "sm")}已停止${(j.user_stopped || {}).step ? ` · 停在「${esc((pipe.find((p) => p.name === j.user_stopped.step) || (j.steps || []).find((s) => s.name === j.user_stopped.step) || {}).label_zh || "")}」` : ""}</div><p>已完成的步骤与结果均已保留，可从停止处继续运行。</p>${j.mine ? `<button class="btn primary sm" data-job-retry>${icon("play", "sm")}继续运行</button>` : ""}</div>` : "";
+    const result = done && j.paper ? `${chatPhase("复现流程", "复现结果", hm(j.updated), "bot")}<div class="ev ev-box ans"><p><b>${esc(j.paper.label_zh || "")}</b>${j.paper.best && isNum(j.paper.best.score) ? ` · 最佳一轮 ${esc(roundWords(j.paper.best.tag))}，得分 ${Math.round(j.paper.best.score * 100)}%` : ""}</p>${j.paper_ready && j.key ? `<a class="btn sm primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}</div>` : "";
+    view.querySelector("#job-main") || (view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>论文复现</span></div><div id="job-main"></div>`);
+    $("#job-main").innerHTML = `
+      <div class="case-head card chat-head fade-in"><div class="cc-top">${stLabel}<span class="chip">${icon("cpu", "sm")}${esc(j.model_label || j.model || "")}</span>${parserText(j) ? `<span class="chip outline">${esc(parserText(j))}</span>` : ""}<span class="spacer"></span>${jobPkgBtn(j)}${j.paper_ready && j.key ? `<a class="btn sm primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}</div>
+        <h1>${esc(j.title || j.filename)}</h1>
+        <div class="cc-stats"><span>${icon("layers", "sm")}流水线 ${nDone} / ${pipe.length} 步</span><span>${icon("fileText", "sm")}${esc(j.filename)} · ${bytes(j.size)}</span>${(j.supplied || {}).n_files ? `<span>${icon("clip", "sm")}附件 ${j.supplied.n_files} 个（${bytes(j.supplied.bytes)}）</span>` : ""}${agentText(j) ? `<span>${icon("key", "sm")}${esc(agentText(j))}</span>` : ""}<span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已用时" : "用时"} ${dur(t1)}` : ""}</span></div></div>
+      <div class="case-wrap chat-wrap"><div class="case-conv chat-conv noanim">
+        ${chatUser("论文复现", "fileText", `<div class="q-text">${esc(j.prompt || "按默认流程复现论文主要结果，并迁移到 IES134 比较")}</div>`, fileChips)}
+        ${notes}
+        ${procBlock(running && cur ? esc(cur.label_zh) : failed ? "流程出错" : stopped ? "流程已停止" : "复现流程", `${nDone} / ${pipe.length} 步 · 过程记录 ${msgs.length} 条`, procLines(msgs), running, running)}
+        ${failCard}${stopBox}${result}
+        ${running ? chatTyping(cur ? `正在${cur.label_zh}…` : "排队中…") : ""}
+      </div>
+      <aside class="case-ws card live-ws" id="live-ws"><div class="ws-tabs" id="ws-toggle" role="button" tabindex="0" aria-expanded="false"><span class="on">流水线</span><span class="faint">${nDone} / ${pipe.length} 步</span><span class="spacer"></span><span class="ws-caret faint">${icon("chevR", "sm")}</span></div>
+        <div class="ws-body"><div class="steps live-steps">${steps}</div><div class="ws-sec"><div class="sub-h">任务信息</div><dl class="kv"><dt>编号</dt><dd class="mono">${esc(j.id)}</dd><dt>模型</dt><dd>${esc(j.model_label || j.model || "—")}</dd><dt>提交时间</dt><dd>${hm(j.created)}</dd></dl></div>${attCard(j).replace('class="card fade-in" style="margin-top:16px"', 'class="ws-sec"')}</div></aside></div>`;
+    // the bottom dock: what is happening now and the one action that fits (停止 / 继续运行 / 从此步重试)
+    let dk = $("#chat-dock");
+    if (!dk) { view.insertAdjacentHTML("beforeend", `<div class="case-bar card chat-dock ro" id="chat-dock"></div>`); dk = $("#chat-dock"); }
+    const curTxt = running ? `${cur ? esc(cur.label_zh) : "排队中"}${t1 != null ? ` · 已用时 ${dur(t1)}` : ""}` : failed ? "复现未完成：可从失败的步骤重试" : stopped ? "已停止：可从停止处继续运行" : "复现流程已完成";
+    dk.innerHTML = `<span class="dock-st">${running ? icon("loader", "sm spin") : failed ? icon("alert", "sm") : stopped ? icon("pause", "sm") : icon("check", "sm")}</span><span class="dock-t">${curTxt}</span><span class="spacer"></span>${
+      !j.mine ? (running ? '<span class="faint">只有提交者可以停止该任务</span>' : "") : running ? STOP_BTN() : failed || stopped ? `<button class="btn sm primary" data-job-retry>${icon(stopped ? "play" : "refresh", "sm")}${stopped ? "继续运行" : "从此步重试"}</button>` : ""}${done && j.paper_ready && j.key ? `<a class="btn sm primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}`;
+    const wrapEl = $(".case-wrap"); if (wrapEl) wrapEl.style.setProperty("--cb-h", dk.offsetHeight + "px");
+    const sb = $("#chat-stop");
+    if (sb) sb.addEventListener("click", () => stopJob(`/api/jobs/${encodeURIComponent(j.id)}/stop`, sb));
     if ((j.package || {}).state === "building") state.timers.push(setTimeout(() => { if (location.hash === "#/jobs/" + encodeURIComponent(j.id)) route(); }, 6000));
     const pb = $("#jobpkg-btn");
     if (pb) pb.addEventListener("click", async () => {
@@ -2683,15 +2714,14 @@
       try { await api(`/api/jobs/${encodeURIComponent(j.id)}/package`, { method: "POST" }); toast("正在打包本任务的代码、数据与报告，约需一两分钟"); setTimeout(() => { if (location.hash === "#/jobs/" + encodeURIComponent(j.id)) route(); }, 4000); }
       catch (e) { toast(e.message, "err"); pb.disabled = false; pb.innerHTML = `${icon("download", "sm")}<span>生成下载资料</span>`; }
     });
-    const rb = $("#retry-btn");
-    if (rb) rb.addEventListener("click", async () => {
-      rb.disabled = true;
+    $$("[data-job-retry]").forEach((rb) => rb.addEventListener("click", async () => {
+      $$("[data-job-retry]").forEach((b) => { b.disabled = true; });
       const ki = $("#retry-key"), key = ki ? ki.value.trim() : "";
       const opts = key ? { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ mineru_key: key }) } : { method: "POST" };
-      try { await api(`/api/jobs/${encodeURIComponent(j.id)}/retry`, opts); toast("已重新开始"); setTimeout(() => route(), 600); } catch (e) { toast(e.message, "err"); rb.disabled = false; }
-    });
+      try { await api(`/api/jobs/${encodeURIComponent(j.id)}/retry`, opts); toast(stopped ? "已继续运行" : "已重新开始"); loadHistory(true); setTimeout(() => route(), 600); } catch (e) { toast(e.message, "err"); $$("[data-job-retry]").forEach((b) => { b.disabled = false; }); }
+    }));
+    wireWs();
   }
-
 
   // =========================================================================================
   // 方法检索与求解 (problem -> ranked methods -> solution): #/solve/<id>
@@ -2783,56 +2813,116 @@
       ${bibBtns(`/api/solve/${encodeURIComponent(j.id)}/file/`, "全部题录（可导入 Zotero / EndNote）")}
       ${waiting ? `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="ft-go">${icon("play", "sm")}已上传，继续</button><button class="btn" id="ft-skip">跳过，仅依据摘要继续</button></div>` : ""}</div>`;
   }
+  // ---- shared conversation pieces: the live pages (#/solve, #/jobs) use the case replay's layout classes (case-head,
+  // case-wrap, case-conv, case-ws, case-bar), so a running conversation and a recorded showcase look the same ----------
+  const SOLVE_RUN = ["running", "queued", "turn_running", "turn_queued"];
+  const chatUser = (tag, ic, body, extra, attrs) => `<div class="bubble-row me ev"${attrs || ""}><div class="bubble"><div class="turn-tag">${icon(ic, "sm")}${tag}</div>${body}${extra || ""}</div></div>`;
+  const chatPhase = (agent, text, meta, ic) => `<div class="ev ev-phase">${agent ? `<span class="ev-ag">${icon(ic || AG_ICON[agent] || "bot", "sm")}${esc(agent)}</span>` : ""}<b>${text}</b>${meta ? `<span class="faint">${meta}</span>` : ""}</div>`;
+  const chatTyping = (text) => `<div class="ev ev-typing ev-think"><span class="typing"><i></i><i></i><i></i></span>${text ? `<span class="faint">${esc(text)}</span>` : ""}</div>`;
+  const stepBul = (st, ic) => (st === "done" ? icon("check") : st === "error" || st === "failed" ? icon("x") : st === "running" ? icon("loader") : st === "stopped" ? icon("pause", "sm") : icon(ic || "minus", "sm"));
+  const elapsed = (a, b) => { const x = parseT(a), y = b ? parseT(b) : new Date(); return x && y ? Math.max(0, (y - x) / 1000) : null; };
+  // the agents' log as compact process lines (过程记录), newest last
+  const procLines = (log) => (log || []).map((l) => `<div class="ev ev-act proc-l ${l.level === "error" ? "bad" : ""}">${icon(l.level === "error" ? "alert" : l.level === "warn" ? "info" : "activity", "sm")}<span class="ev-q">${evText(l.text)}</span><span class="faint num">${hm(l.t)}</span></div>`).join("");
+  // collapsible 智能体流程 block in the conversation: what the agents are doing now, the full log one click away
+  function procBlock(head, meta, lines, open, running) {
+    return `<details class="ev proc${running ? " run" : ""}" ${open ? "open" : ""}><summary>${running ? icon("loader", "sm spin") : icon("layers", "sm")}<b>${head}</b>${meta ? `<span class="faint">${meta}</span>` : ""}<span class="spacer"></span><span class="proc-tg faint">${icon("chevR", "sm")}</span></summary><div class="proc-body">${lines || '<p class="faint" style="margin:4px 0">暂无记录</p>'}</div></details>`;
+  }
+  // narrow screens: the side panel folds under its header; the choice survives the page's poll re-renders
+  function wireWs() {
+    const wt = $("#ws-toggle"), ws = $("#live-ws"); if (!wt || !ws) return;
+    const set = (on) => { ws.classList.toggle("open", on); wt.setAttribute("aria-expanded", on ? "true" : "false"); };
+    set(!!state.wsOpen);
+    const tg = () => { state.wsOpen = !ws.classList.contains("open"); set(state.wsOpen); };
+    wt.addEventListener("click", tg); wt.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } });
+  }
+  const STOP_BTN = (lab) => `<button type="button" class="btn sm stop-btn" id="chat-stop" data-tip="停止当前任务；已完成的步骤保留，可随时继续">${icon("stop", "sm")}<span>${lab || "停止"}</span></button>`;
+  async function stopJob(url, btn) {
+    if (btn) { btn.disabled = true; btn.innerHTML = `${icon("loader", "sm spin")}<span>正在停止…</span>`; }
+    try { await api(url, { method: "POST" }); toast("已停止"); loadHistory(true); setTimeout(route, 300); }
+    catch (e) { toast(e.message, "err"); if (btn) { btn.disabled = false; btn.innerHTML = `${icon("stop", "sm")}<span>停止</span>`; } }
+  }
+
   async function pageSolve(id, g) {
-    view.innerHTML = `<div class="crumbs"><a href="#/jobs">任务</a>${icon("chevR")}<span>方法检索</span>${icon("chevR")}<span class="mono">${esc(id)}</span></div><div class="card"><div class="skel" style="height:80px"></div></div>`;
+    view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解</span></div><div class="card"><div class="skel" style="height:80px"></div></div>`;
     let last = "";
     const load = async () => {
       let j;
-      try { j = await api(`/api/solve/${encodeURIComponent(id)}`); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该任务", '<a href="#/jobs">返回任务列表</a>') : errorBox(e); return !!last; }
+      try { j = await api(`/api/solve/${encodeURIComponent(id)}`); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该对话", '<a href="#/">返回工作台</a>') : errorBox(e); return !!last; }
       if (!live(g)) return false;
-      const sig = JSON.stringify([j.state, j.steps, (j.log || []).length, j.fulltext, (j.turns || []).map((t) => [t.state, t.n])]);
+      const sig = JSON.stringify([j.state, j.alive, j.steps, (j.log || []).length, j.fulltext, (j.turns || []).map((t) => [t.state, t.n]), !!j.solution]);
       if (sig !== last) {
-        // a poll re-render keeps what the reader opened or closed, the scroll position and an unsent follow-up draft
-        const detKeys = () => { const seen = {}; return $$("details", view).map((d) => { const sm = d.querySelector("summary"); const t = ((sm && sm.textContent) || "").replace(/\d+/g, "").trim(); seen[t] = (seen[t] || 0) + 1; return [d, t + "#" + seen[t]]; }); };  // summary text without counts
+        // a poll re-render keeps what the reader opened or closed and the scroll position; new messages are followed
+        // while the reader is at the bottom.  The composer is built once, so a draft and its focus survive.
+        const detKeys = () => { const seen = {}; return $$("#solve-main details").map((d) => { const sm = d.querySelector("summary"); const t = ((sm && sm.textContent) || "").replace(/\d+/g, "").trim(); seen[t] = (seen[t] || 0) + 1; return [d, t + "#" + seen[t]]; }); };
         const prev = last ? new Map(detKeys().map(([d, k]) => [k, d.open])) : null;
-        const y = window.scrollY, draft = last && $("#ask-text") ? $("#ask-text").value : "";
+        const y = window.scrollY, nearBottom = !last || innerHeight + scrollY > document.body.scrollHeight - 260;
+        const first = !last;
         last = sig; renderSolve(j);
-        if (prev) {
-          detKeys().forEach(([d, k]) => { if (prev.has(k)) d.open = prev.get(k); });
-          const ta = $("#ask-text"); if (ta && draft && !ta.disabled && !ta.value) ta.value = draft;
-          window.scrollTo(0, y);
-        }
+        if (prev) detKeys().forEach(([d, k]) => { if (prev.has(k) && !d.classList.contains("proc")) d.open = prev.get(k); });
+        if (first) { if (SOLVE_RUN.includes(j.state)) scrollTo({ top: document.body.scrollHeight }); }
+        else if (nearBottom && SOLVE_RUN.includes(j.state)) scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        else window.scrollTo(0, y);
       }
-      return ["running", "queued", "turn_running", "turn_queued"].includes(j.state);
+      return SOLVE_RUN.includes(j.state);
     };
     const keep = await load();
-    if (keep && live(g)) { const t = setInterval(async () => { if (!(await load())) clearInterval(t); }, 4000); state.timers.push(t); }
+    if (keep && live(g)) { const t = setInterval(async () => { if (!(await load())) { clearInterval(t); loadHistory(true); } }, 4000); state.timers.push(t); }
+  }
+  function solveStatus(j) {
+    if (["running", "queued"].includes(j.state) && j.alive === false) return ["failed", "已中断"];  // runner died without recording an error
+    if (SOLVE_RUN.includes(j.state)) return ["running", j.state.startsWith("turn") ? "追问处理中" : "进行中"];
+    return { done: ["done", "已完成"], error: ["failed", "出错"], waiting_fulltext: ["partial", "等待上传全文"], stopped: ["stopped", "已停止"] }[j.state] || ["queued", "排队中"];
+  }
+  function solveAside(j, nDone) {
+    const steps = (j.steps || []).map((p) => `<div class="step ${esc(p.state === "error" ? "failed" : p.state === "waiting" ? "running" : p.state)}"><div class="bul">${stepBul(p.state === "waiting" ? "running" : p.state, SSTEP_ICON[p.name])}</div>
+      <div><div class="nm">${esc(p.label)}${p.agent ? `<span class="faint" style="font-weight:500;font-size:12px"> · ${esc(p.agent)}</span>` : ""}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 跳过</span>' : p.state === "stopped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 已停止</span>' : ""}</div>${p.detail && p.state !== "stopped" ? `<div class="dt">${esc(p.detail)}</div>` : ""}</div></div>`).join("");
+    const raw = (j.pdfs || []).filter((r) => r.startsWith("raw/"));
+    const others = (j.files || []).filter((f) => !raw.includes("raw/" + f.name));
+    const repro = [...(j.fulltext || []).filter((x) => x.repro_job).map((x) => [x.repro_job, x.title || x.id]), ...(j.repro_jobs || []).map((x) => [x.job, x.name])];
+    return `<aside class="case-ws card live-ws" id="live-ws"><div class="ws-tabs" id="ws-toggle" role="button" tabindex="0" aria-expanded="false"><span class="on">智能体流程</span><span class="faint">${nDone} / ${(j.steps || []).length} 步</span><span class="spacer"></span><span class="ws-caret faint">${icon("chevR", "sm")}</span></div>
+      <div class="ws-body"><div class="steps live-steps">${steps}</div>
+        <div class="ws-sec"><div class="sub-h">任务信息</div><dl class="kv"><dt>编号</dt><dd class="mono">${esc(j.id)}</dd><dt>检索范围</dt><dd>${esc(j.scope_zh || "—")}</dd>${j.model_label ? `<dt>模型</dt><dd>${esc(j.model_label)}${j.agent_key_hint ? `<span class="faint">（API Key ${esc(j.agent_key_hint)}）</span>` : ""}</dd>` : ""}<dt>提交时间</dt><dd>${hm(j.created)}</dd></dl>
+          ${raw.length || others.length ? `<div class="sub-h" style="margin-top:12px">附件</div><div class="rk-tags">${raw.map((r) => pdfChip(r.slice(4), solvePdf(j, r))).join("")}${others.map((f) => `<span class="chip outline">${icon("fileText", "sm")}${esc(f.name)}</span>`).join("")}</div>` : ""}
+          ${repro.length ? `<div class="sub-h" style="margin-top:12px">发起的复现任务</div><div class="list">${repro.map(([jid, t]) => `<a class="list-item" href="#/jobs/${encodeURIComponent(jid)}"><span class="ico">${icon("play", "sm")}</span><span class="grow"><div class="t">${esc(stripTags(t || jid))}</div></span>${icon("chevR", "sm")}</a>`).join("")}</div>` : ""}
+          ${j.result_url ? `<a class="btn sm pkg-btn" style="margin-top:12px" href="${esc(j.result_url)}" download data-tip="推荐方案、方法排名、问题卡、候选方法与追问各轮的图和代码">${icon("download", "sm")}<span>下载本任务结果</span></a>` : ""}</div></div></aside>`;
   }
   function renderSolve(j) {
-    const stalled = ["running", "queued"].includes(j.state) && j.alive === false;  // runner died without recording an error
-    const running = ["running", "queued"].includes(j.state) && !stalled, failed = j.state === "error" || stalled;
-    if (stalled && !j.error) j.error = { msg: "任务已中断，尚未完成", hint: "点击「从此步重试」继续" };
-    const stLabel = failed ? badge("failed", "出错", "lg") : j.state === "done" ? badge("done", "已完成", "lg") : j.state === "waiting_fulltext" ? badge("partial", "等待上传全文", "lg") : badge("running", "进行中", "lg");
-    const steps = (j.steps || []).map((p) => `<div class="step ${esc(p.state === "error" ? "failed" : p.state === "waiting" ? "running" : p.state)}"><div class="bul">${p.state === "done" ? icon("check") : p.state === "error" ? icon("x") : p.state === "running" ? icon("loader") : icon(SSTEP_ICON[p.name] || "minus", "sm")}</div>
-      <div><div class="nm">${esc(p.label)}${p.agent ? `<span class="faint" style="font-weight:500;font-size:12px"> · ${esc(p.agent)}</span>` : ""}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 跳过</span>' : ""}</div>${p.detail ? `<div class="dt">${esc(p.detail)}</div>` : ""}</div></div>`).join("");
+    const [stCls, stLab] = solveStatus(j);
+    const stalled = stCls === "failed" && j.state !== "error";
+    const running = SOLVE_RUN.includes(j.state) && !stalled, failed = j.state === "error" || stalled;
+    if (stalled && !j.error) j.error = { msg: "任务已中断，尚未完成", hint: "点击「从此步继续」接着运行" };
+    const steps = j.steps || [], nDone = steps.filter((p) => p.state === "done" || p.state === "skipped").length;
+    const cur = steps.find((p) => p.state === "running" || p.state === "waiting");
+    const firstRun = running && !j.state.startsWith("turn");
     const loc = j.local, onl = j.online;
-    const interim = !j.solution && loc ? `<div class="card fade-in" style="margin-top:16px"><h3>${icon("db")}本地方法库检索结果<span class="faint" style="font-weight:500;font-size:12px">· 知识智能体</span><span class="spacer"></span>${loc.coverage ? badge(loc.coverage === "solved" ? "ok" : loc.coverage === "partial" ? "partial" : "failed", { solved: "本地库可解决", partial: "本地库部分解决", not_found: "本地库未找到" }[loc.coverage] || loc.coverage) : ""}</h3>${loc.coverage_zh ? `<p style="margin:0 0 10px">${esc(loc.coverage_zh)}</p>` : ""}${rankTable(loc.candidates)}</div>` : "";
-    const online = onl && (onl.candidates || []).length ? `<details class="card fade-in more" style="margin-top:16px" ${j.solution ? "" : "open"}><summary><b>联网检索到的论文（${onl.candidates.length} 篇）</b><span class="faint">文献智能体 · OpenAlex / Crossref / arXiv / Semantic Scholar</span></summary>
-      ${j.bib ? `<div style="display:flex;gap:8px;margin:10px 0"><button class="btn sm" id="bib-copy">${icon("fileText", "sm")}复制 BibTeX</button><a class="btn sm ghost" download="ai4r_${esc(j.id)}.bib" href="data:text/plain;charset=utf-8,${encodeURIComponent(j.bib)}">下载 .bib</a></div>` : ""}${rankTable(onl.candidates, "online")}</details>` : "";
-    const msgs = (j.log || []).map((l) => `<div class="bubble-row"><span class="avatar">${icon("bot")}</span><div class="bubble ${l.level === "error" ? "err" : ""}"><div>${esc(l.text)}</div><div class="tm">${hm(l.t)}</div></div></div>`).join("");
-    const err = failed && j.error ? `<div class="card fail-card fade-in" style="margin-bottom:16px"><h3>${icon("alert")}出错：${esc(j.error.msg || "")}</h3>${j.error.hint ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${icon("info", "sm")} ${esc(j.error.hint)}</p>` : ""}<button class="btn primary" id="solve-retry">${icon("refresh", "sm")}从此步重试</button></div>` : "";
-    view.innerHTML = `
-      <div class="crumbs"><a href="#/jobs">任务</a>${icon("chevR")}<span>方法检索</span>${icon("chevR")}<span class="mono">${esc(j.id)}</span></div>
-      <div class="card fade-in solve-q"><div class="solve-q-h">${icon("msg")}<b>用户问题</b><span class="chip">${esc(j.scope_zh || "")}</span>${(j.files || []).length ? `<span class="chip outline">附件 ${j.files.length} 个</span>` : ""}${(j.pdfs || []).filter((r) => r.startsWith("raw/")).map((r) => pdfChip(r.slice(4), solvePdf(j, r))).join("")}<span class="spacer"></span>${j.model_label ? `<span class="chip" data-tip="本任务调用的模型${j.agent_key_hint ? `（API Key ${esc(j.agent_key_hint)}）` : ""}">${icon("cpu", "sm")}${esc(j.model_label)}</span>` : ""}${j.result_url ? `<a class="btn sm pkg-btn" href="${esc(j.result_url)}" download data-tip="推荐方案、方法排名、问题卡、候选方法与追问各轮的图和代码">${icon("download", "sm")}<span>下载本任务结果</span></a>` : ""}${stLabel}</div><p>${esc(j.problem || "")}</p></div>
-      <div class="job-layout" style="margin-top:16px">
-        <div class="job-side"><div class="card steps fade-in"><h3>${icon("layers")}智能体流程</h3>${steps}</div></div>
-        <div>${err}${problemCardHtml(j.problem_card)}
-          ${j.solution ? `<div style="margin-top:16px">${solutionHtml(j.solution, j.solution_md)}</div>` : ""}
-          ${interim}${fulltextCard(j)}${online}${turnsHtml(j)}
-          <details class="card fade-in more" style="margin-top:16px" ${running ? "open" : ""}><summary><b>过程记录</b><span class="faint">${(j.log || []).length} 条</span></summary><div class="chat">${msgs}${running ? `<div class="bubble-row"><span class="avatar">${icon("bot")}</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>` : ""}</div></details>
-        </div></div>`;
+    const title = (j.problem_card && j.problem_card.title_zh) || String(j.problem || "工程问题").replace(/\s+/g, " ").slice(0, 60);
+    const t1 = elapsed(j.created, running ? null : j.finished || j.updated);
+    const turnsN = (j.turns || []).length;
+    const head = `<div class="case-head card chat-head fade-in"><div class="cc-top">${badge(stCls, stLab, "lg")}<span class="chip">${esc(j.scope_zh || "")}</span>${(j.files || []).length ? `<span class="chip outline">${icon("clip", "sm")}附件 ${j.files.length} 个</span>` : ""}<span class="spacer"></span>${j.model_label ? `<span class="chip" data-tip="本任务调用的模型${j.agent_key_hint ? `（API Key ${esc(j.agent_key_hint)}）` : ""}">${icon("cpu", "sm")}${esc(j.model_label)}</span>` : ""}${j.result_url ? `<a class="btn sm pkg-btn" href="${esc(j.result_url)}" download data-tip="推荐方案、方法排名、问题卡、候选方法与追问各轮的图和代码">${icon("download", "sm")}<span>下载本任务结果</span></a>` : ""}</div>
+      <h1>${esc(title)}</h1>
+      <div class="cc-stats"><span>${icon("layers", "sm")}智能体流程 ${nDone} / ${steps.length} 步</span><span>${icon("db", "sm")}本地候选 ${((loc && loc.candidates) || []).length} 个</span><span>${icon("search", "sm")}联网候选 ${((onl && onl.candidates) || []).length} 篇</span><span>${icon("book", "sm")}全文 ${(j.fulltext || []).filter((x) => String(x.state || "").startsWith("delivered")).length} 篇</span><span>${icon("msg", "sm")}追问 ${turnsN} 轮</span><span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已用时" : "用时"} ${dur(t1)}` : ""}</span></div></div>`;
+    // ---- the conversation, in order --------------------------------------------------------------------------------
+    const rawPdfs = (j.pdfs || []).filter((r) => r.startsWith("raw/"));
+    const files = (j.files || []).length ? `<div class="rk-tags" style="margin-top:6px">${(j.files || []).map((f) => pdfChip(f.name, rawPdfs.includes("raw/" + f.name) ? solvePdf(j, "raw/" + f.name) : null)).join("")}</div>` : "";
+    const q = chatUser("工程问题", "msg", `<div class="q-text">${esc(j.problem || "")}</div>`, files);
+    const procHead = firstRun && cur ? `${esc(cur.agent || "智能体")} · ${esc(cur.label)}` : j.state === "waiting_fulltext" ? "等待上传论文全文" : failed ? "流程出错" : j.state === "stopped" && !(j.user_stopped || {}).turn ? "流程已停止" : "智能体流程";
+    const proc = procBlock(procHead, `${nDone} / ${steps.length} 步${t1 != null && !j.solution ? ` · ${dur(elapsed(j.created, firstRun ? null : j.updated))}` : ""} · 过程记录 ${(j.log || []).length} 条`, procLines(j.log), firstRun, firstRun);
+    const interim = !j.solution && loc ? `<div class="card fade-in"><h3>${icon("db")}本地方法库检索结果<span class="faint" style="font-weight:500;font-size:12px">· 知识智能体</span><span class="spacer"></span>${loc.coverage ? badge(loc.coverage === "solved" ? "ok" : loc.coverage === "partial" ? "partial" : "failed", { solved: "本地库可解决", partial: "本地库部分解决", not_found: "本地库未找到" }[loc.coverage] || loc.coverage) : ""}</h3>${loc.coverage_zh ? `<p style="margin:0 0 10px">${esc(loc.coverage_zh)}</p>` : ""}${rankTable(loc.candidates)}</div>` : "";
+    const online = onl && (onl.candidates || []).length ? `<details class="card fade-in more" ${j.solution ? "" : "open"}><summary><b>联网检索到的论文（${onl.candidates.length} 篇）</b><span class="faint">文献智能体 · OpenAlex / Crossref / arXiv / Semantic Scholar</span></summary>
+      ${j.bib ? `<div style="display:flex;gap:8px;margin:10px 0"><button class="btn sm" id="bib-copy">${icon("fileText", "sm")}复制 BibTeX</button><a class="btn sm ghost" download="p2e_${esc(j.id)}.bib" href="data:text/plain;charset=utf-8,${encodeURIComponent(j.bib)}">下载 .bib</a></div>` : ""}${rankTable(onl.candidates, "online")}</details>` : "";
+    const stopNote = j.state === "stopped" && !(j.user_stopped || {}).turn ? `<div class="ev ev-box stop-box fade-in"><div class="sub-h">${icon("pause", "sm")}已停止${(j.user_stopped || {}).step ? ` · 停在「${esc((steps.find((p) => p.name === j.user_stopped.step) || {}).label || "")}」` : ""}</div><p>已完成的步骤与结果均已保留，可从停止处继续。</p>${j.mine ? `<button class="btn primary sm" id="solve-retry">${icon("play", "sm")}从此步继续</button>` : ""}</div>` : "";
+    const err = failed && j.error ? `<div class="card fail-card fade-in"><h3>${icon("alert")}出错：${esc(j.error.msg || "")}</h3>${j.error.hint ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${icon("info", "sm")} ${esc(j.error.hint)}</p>` : ""}${j.mine ? `<button class="btn primary" id="solve-retry">${icon("refresh", "sm")}从此步继续</button>` : ""}</div>` : "";
+    const answer = j.solution ? `${chatPhase("求解智能体", "解决方案", t1 != null ? `第一轮回答 · ${hm(j.finished || j.updated)}` : "")}<div class="chat-ai">${solutionHtml(j.solution, j.solution_md)}</div>` : "";
+    const typing = firstRun ? chatTyping(cur ? `${cur.agent || "智能体"}正在${cur.label}…` : "排队中…") : "";
+    view.querySelector("#solve-main") || (view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解</span></div><div id="solve-main"></div>`);
+    $("#solve-main").innerHTML = `${head}
+      <div class="case-wrap chat-wrap"><div class="case-conv chat-conv noanim" id="chat-conv">
+        ${q}${proc}${j.problem_card ? `<div class="chat-ai">${problemCardHtml(j.problem_card)}</div>` : ""}${interim ? `<div class="chat-ai">${interim}</div>` : ""}${fulltextCard(j) ? `<div class="chat-ai">${fulltextCard(j)}</div>` : ""}
+        ${err}${stopNote}${answer}${online ? `<div class="chat-ai">${online}</div>` : ""}${turnsHtml(j)}${typing}
+        ${/* a single insertion point stays free here for future result blocks */ ""}
+      </div>${solveAside(j, nDone)}</div>`;
     const rb = $("#solve-retry");
-    if (rb) rb.addEventListener("click", async () => { rb.disabled = true; try { await api(`/api/solve/${encodeURIComponent(j.id)}/retry`, { method: "POST" }); toast("已重新开始"); setTimeout(route, 600); } catch (e) { toast(e.message, "err"); rb.disabled = false; } });
+    if (rb) rb.addEventListener("click", async () => { rb.disabled = true; try { await api(`/api/solve/${encodeURIComponent(j.id)}/retry`, { method: "POST" }); toast("已继续运行"); loadHistory(true); setTimeout(route, 600); } catch (e) { toast(e.message, "err"); rb.disabled = false; } });
     $$("input[data-ft]").forEach((inp) => inp.addEventListener("change", async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       const fd = new FormData(); fd.append("file", f, f.name);
@@ -2844,11 +2934,16 @@
     if ($("#ft-skip")) $("#ft-skip").addEventListener("click", once(go(true)));
     $$("[data-repro]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true;
-      try { const r = await api(`/api/solve/${encodeURIComponent(j.id)}/reproduce`, { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ item: b.dataset.repro }) }); location.hash = "#/jobs/" + encodeURIComponent(r.job_id); } catch (e) { toast(e.message, "err"); b.disabled = false; }
+      try { const r = await api(`/api/solve/${encodeURIComponent(j.id)}/reproduce`, { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ item: b.dataset.repro }) }); loadHistory(true); location.hash = "#/jobs/" + encodeURIComponent(r.job_id); } catch (e) { toast(e.message, "err"); b.disabled = false; }
     }));
-    wireAsk(j);
+    $$("[data-turn-retry]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await api(`/api/solve/${encodeURIComponent(j.id)}/retry`, { method: "POST" }); toast("本轮重新开始"); loadHistory(true); setTimeout(route, 500); } catch (e) { toast(e.message, "err"); b.disabled = false; }
+    }));
+    wireWs();
     const bc = $("#bib-copy");
     if (bc) bc.addEventListener("click", async () => { try { await navigator.clipboard.writeText(j.bib); toast("BibTeX 已复制"); } catch (e) { toast("复制失败，请用下载", "err"); } });
+    askDock(j);
   }
   function solveRow(r) {
     const lab = { done: ["done", "已完成"], error: ["failed", "出错"], waiting_fulltext: ["partial", "等待上传全文"], queued: ["queued", "排队中"] }[r.state] || ["running", "进行中"];
@@ -2939,7 +3034,7 @@
           <p>得分 = 落在容差内的目标所占比例，取最好的一轮。容差：物理量 2%–5%，迭代次数 ±1 次或 ±20%，计算时间之比 ±25%。三层依次进行，任一层达到 60% 即停止。${esc(UI.capRule)}</p>
           <ul><li><b>盲复现（≤ 2 轮）</b>：论文结果已从副本中删去，只依据方程、算法和输入数据复现。</li><li><b>开放原文结果（≤ 2 轮）</b>：可看到逐项误差，只能用来查找建模错误，不得为贴合数值而调参。</li><li><b>补充算例条件（1 轮，视效果追加 1 轮）</b>：可补充论文缺失的参数，最多标定两个确实未知的参数，并逐项记录。</li></ul>`)}
         ${rule("shield", UI.mAnti, `<ul><li><b>盲复现文本</b>：删除论文结果后再自动检查是否残留目标数值。</li><li><b>封存目标</b>：目标数值存放在复现智能体无法访问的位置，读完论文后正文与作者代码也一并封存。</li><li><b>独立重跑</b>：复现结束后由检查程序重新运行代码，结果必须可以再现。</li><li><b>硬编码扫描</b>：代码中与目标值相同的数字逐条列出并复核。</li><li><b>独立核查</b>：对评分有疑问的目标，由一名核查员提出修改，再由两名独立复核员分别复算，结果一致后方可生效。</li></ul>`)}
-        ${rule("net", "IES134 验证与对比基准", `<ul>
+        ${rule("net", "工程模型库（IES134）验证与对比基准", `<ul>
           <li><b>按类别选基准</b>：不同潮流问题采用该领域公认的基准方法（见下表）。稳态潮流以牛顿–拉夫逊法为基准；暂态/动态能流、概率能流、孤岛微网等问题不以稳态牛顿法为基准。</li>
           <li><b>统一设置</b>：同一工况下，论文方法、论文中的对比方法与基准方法采用相同的收敛容差、相同的初值（默认平启动，较差初值与病态工况另行设定）和同一参考解。</li>
           <li><b>标准工况集</b>：基态；轻载 ×0.5、×0.8；重载 ×1.2、×1.5、×2.0（负荷最多 2 倍）；较差初值；三种病态工况（初值使雅可比奇异、拓扑参数导致雅可比病态、弱电网重载）。结论统一按基态与负荷 ×0.8、×1.2 判定。</li>
@@ -2982,14 +3077,15 @@
   }
 
 
-  // 平台框架: overall multi-agent framework first, then the IES134 system it is validated on
+  // 工程模型库: what the library is, the IES134 system (structure figure with the reference solution), its components
   const IES134_REF = "孙秋野,王晶宇,胡旭光,等.综合能源仿真系统及其多场景数据集构建策略和案例[J/OL].电力系统自动化,1-34[2026-11-24].";
   const IES134_URL = "https://link.cnki.net/urlid/32.1180.TP.20260303.1814.004";
   async function pageFramework(_, g) {
     view.innerHTML = `
       ${pageHead(UI.frameworkPageTitle, UI.frameworkPageLead)}
-      <div class="sec-head left"><h2>${UI.mIes}</h2></div>
-      <p class="sec-lead">IES134 是本课题组已发表的电–气–热–冷综合能源仿真系统及其多场景数据集<sup><a href="#/framework" class="ref-jump" data-ref="ies-ref" title="跳转到参考文献 [1]">[1]</a></sup>，由工程应用场景抽象而来，含 134 个综合节点及电、气、热、冷四类能源子网。本平台在这一系统和数据集的基础上，对各篇论文的方法开展复现后的迁移验证与横向比较。下图为原论文中的系统结构图，悬停节点编号可查看基态潮流参考解。</p>
+      <div class="sec-head left"><h2>IES134 综合能源系统</h2></div>
+      <p class="sec-lead">IES134 是本课题组已发表的电–气–热–冷综合能源仿真系统及其多场景数据集<sup><a href="#/framework" class="ref-jump" data-ref="ies-ref" title="跳转到参考文献 [1]">[1]</a></sup>，由工程应用场景抽象而来，含 134 个综合节点及电、气、热、冷四类能源子网。下图为原论文中的系统结构图，悬停节点编号或线路可查看该处的基态潮流参考解。</p>
+      <div class="card fw-ref fade-in"><b>${icon("target", "sm")}基态潮流参考解</b><p>用经过校验的稳态牛顿–拉夫逊求解器求得的 IES134 基态运行点，包括各节点电压、功率、气压、流量与供回水温度等，作为方法迁移后结果的比较基准。</p></div>
       <div class="card pad-0" id="ies-structure"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div><div class="card ies-dev" id="m-dev" style="margin-top:16px"><h3>${icon("cpu")}系统组成</h3><div class="faint">${UI.flowLoading}</div></div>
       <div class="card fade-in" id="ies-ref" style="margin-top:16px"><h3>${icon("book")}参考文献</h3><p style="font-size:13px;line-height:1.7;margin:0">[1] ${esc(IES134_REF)}<a href="${IES134_URL}" target="_blank" rel="noopener">${IES134_URL}</a>.</p></div>`;
     mountStructure($("#ies-structure"), g);
@@ -3008,13 +3104,13 @@
       const nets = topo.networks || {}, dev = topo.devices || {};
       const DEVZH = { cchp: "冷热电联供（CCHP）", p2g: "电转气（P2G）", eb: "电锅炉", gb: "燃气锅炉", ts: "储热", ec: "电制冷机" };
       $("#m-dev").innerHTML = `<h3>${icon("cpu")}系统组成</h3><dl class="kv">${["electric", "gas", "heat", "cold"].filter((k) => nets[k]).map((k) => `<dt>${UI.flowTabs[k]}</dt><dd>${esc(UI.flowSize((nets[k].nodes || []).length, (nets[k].edges || []).length))}</dd>`).join("")}</dl>
-        <div class="sub-h" style="margin-top:14px">耦合设备</div><dl class="kv">${Object.keys(dev).filter((k) => (dev[k] || []).length).map((k) => `<dt>${esc(DEVZH[k] || k)}</dt><dd>${dev[k].length} 台</dd>`).join("")}</dl>
-        <p class="faint" style="font-size:12px;margin:12px 0 0">参考解：经校验的稳态求解器（牛顿–拉夫逊法）计算的 IES134 基态解</p>`;
+        <div class="sub-h" style="margin-top:14px">耦合设备</div><dl class="kv">${Object.keys(dev).filter((k) => (dev[k] || []).length).map((k) => `<dt>${esc(DEVZH[k] || k)}</dt><dd>${dev[k].length} 台</dd>`).join("")}</dl>`;
     } catch (e) { const el = $("#m-dev"); if (el && live(g)) el.innerHTML = `<p class="faint">${UI.flowLoadFail}</p>`; }
   }
 
   // =========================================================================================
-  // MCP 接入 (#/mcp): the Paper-to-Engineering MCP service for the user's own agent (Claude Code, Cursor, Cherry Studio, Codex)
+  // MCP 接入 (#/mcp): the Paper-to-Engineering MCP service for the user's own agent, in install order
+  // (what it is -> download & install -> configure the agent -> verify & example -> source & citation)
   // =========================================================================================
 
   // ---- public links and the IES134 citation (MCP 接入, 本地部署, 工程模型库) ------------------------------------------
@@ -3026,8 +3122,8 @@
       <a class="gh-card card" href="${GH.mcp}" target="_blank" rel="noopener noreferrer">${GH_SVG}<span><b>Paper-to-Engineering-MCP</b><small>独立分发的 MCP 服务包（p2e-mcp），接入自己的大模型智能体</small><code>github.com/QiuyeSun/Paper-to-Engineering-MCP</code></span>${icon("ext", "sm")}</a>
     </div>`;
   const citeBlock = () => `<div class="cite-box card fade-in">
-      <div class="cite-h">${icon("book", "sm")}<b>引用 IES134 算例与数据集</b></div>
-      <p class="mcp-p">IES134 算例与数据集出自孙秋野等，综合能源仿真系统及其多场景数据集构建策略和案例，电力系统自动化，2026，DOI 10.7500/AEPS20250627005。使用其数据或结果时欢迎引用该文；许可与署名见服务包内的 LICENSE 与 NOTICE。</p>
+      <div class="cite-h">${icon("book", "sm")}<b>引用工程模型库（IES134）算例与数据集</b></div>
+      <p class="mcp-p">工程模型库（IES134）的算例与数据集出自孙秋野等，综合能源仿真系统及其多场景数据集构建策略和案例，电力系统自动化，2026，DOI 10.7500/AEPS20250627005。使用其数据或结果时欢迎引用该文；许可与署名见服务包内的 LICENSE 与 NOTICE。</p>
       <div class="mcp-code"><div class="mcp-code-b"><pre><code>${esc(IES_CITE)}</code></pre><button type="button" class="btn sm ghost mcp-copy" data-copy="${esc(IES_CITE)}" aria-label="复制引用">${icon("check", "sm")}<span>复制</span></button></div></div>
     </div>`;
   // one delegated copy handler for every [data-copy] button (algorithm library, deploy page, citation)
@@ -3036,145 +3132,244 @@
     try { await navigator.clipboard.writeText(b.dataset.copy || ""); toast("已复制"); } catch (err) { toast("复制失败，请手动选中复制", "err"); }
   });
 
+  // the 12 tools of the default contract build, one line each (server docstrings carry the full descriptions)
   const MCP_TOOLS = [
-    ["search_methods", "方法库", "按问题描述检索已复现论文的方法：先判模型适用性再排序，不适用的移出排名并说明理由"],
-    ["get_method_card", "方法库", "方法档案：题录与 DOI、方法与模型、复现证据、IES134 迁移改动与各工况记录，并核对方法库与运行记录是否一致"],
-    ["check_applicability", "方法库", "对所述问题给出执行资格、模型适用性、比较性能三项状态，理由逐条指明依据的记录字段"],
-    ["list_problem_classes", "类别基准", "问题类别、各类公认对比基准（含牛顿法是否适合作基准）、基准包是否存在与是否通过验证、各类方法数"],
-    ["get_class_baseline", "类别基准", "某类问题的对比基准：基准方法与文献 DOI、基准包接口 run / reference、验证状态与适用场景"],
-    ["list_ies134_scenarios", "IES134", "IES134 稳态十工况与七个类别基准场景（动态、概率、孤岛、负荷裕度、状态估计），以及自定义负荷系数的允许范围与理由"],
-    ["get_ies134_reference", "IES134", "IES134 牛顿法参考解，每个物理量带单位与来源，并对该工况参考解做独立网络方程核验"],
-    ["run_ies134_powerflow", "计算", "用 iescore 计算 IES134 电–气–热–冷能流，独立核验网络方程并与存档参考解比对；负荷系数超出 0.5–2.0 或动态、概率场景拒绝执行"],
-    ["run_class_baseline", "计算", "在临时副本中执行登记的类别基准包，返回执行对象身份、带单位的输出与按类别列写的独立核验；包不能运行时如实报失败"],
-    ["run_method", "计算", "用指定论文的方法包计算 IES134 工况，identity 证明结果由该方法包生成，按“论文方法 / 包内引擎”分列核验，不回退到参考引擎"],
-    ["list_method_packages", "计算", "已登记的论文方法包与类别基准包，以及各自支持的工况与场景"],
-    ["verify_ies134_solution", "核验", "核验你给出的 IES134 解是否满足网络方程；字段必须带单位后缀（不猜单位），返回每组方程的最大残差、容差与所在元件"],
+    ["search_methods", "方法库", "按问题描述检索已复现论文的方法，先判适用性再排序"],
+    ["get_method_card", "方法库", "读取一篇论文的方法档案：题录、复现证据与 IES134 迁移记录"],
+    ["check_applicability", "方法库", "判断某方法对所述问题能否执行、模型是否适用"],
+    ["list_problem_classes", "类别基准", "列出问题类别，以及各类的对比基准与方法数"],
+    ["get_class_baseline", "类别基准", "读取某类问题的对比基准、文献出处与验证状态"],
+    ["list_ies134_scenarios", "IES134", "列出 IES134 的稳态工况、基准场景与负荷系数范围"],
+    ["get_ies134_reference", "IES134", "查询 IES134 参考解，每个物理量带单位与来源"],
+    ["run_ies134_powerflow", "计算", "计算 IES134 电–气–热–冷能流，并独立核验网络方程"],
+    ["run_class_baseline", "计算", "在临时副本中运行登记的类别基准包"],
+    ["run_method", "计算", "用指定论文的方法包计算 IES134 工况"],
+    ["list_method_packages", "计算", "列出可运行的论文方法包与类别基准包"],
+    ["verify_ies134_solution", "核验", "核验你自己算出的 IES134 解是否满足网络方程"],
   ];
-  const MCP_ENV = [
-    ["hash", "单位", "result 与 evidence 中的每个数值字段都在 units 中写明单位；缺单位的字段由契约自检列出，状态降为 warning。"],
-    ["target", "适用性", "执行资格、模型适用性、比较性能三项分别记录、互不推出；超出记录范围的请求不执行（status=refused），并说明是覆盖范围限制还是模型不符。"],
-    ["shield", "独立核验", "verification 只列本次调用实际运行的检查：网络方程按算例参数重新列写，不调用被核验的代码；无法运行的检查标为未核验，不计为通过。"],
-    ["book", "证据与来源", "evidence 给出复现得分与 IES134 迁移记录；provenance 给出逐文件 sha256、论文 DOI 与引擎版本，路径只写相对路径。"],
-  ];
-  // the labels envelope.py returns in verification.conclusion.label_zh; whether a number may be used is decided by
-  // conclusion.allowed alone (a pass with blockers is not allowed)
+  // verification.conclusion.label_zh as returned by envelope.py; a number is cited as a conclusion only when
+  // conclusion.allowed is true
   const MCP_VERDICT = [
-    ["ok", "已独立核验", "verdict = pass，allowed = true", "全部必需检查都已运行并通过，且没有阻断项", "可以作为结论"],
-    ["partial", "未独立核验", "verdict = 未核验，allowed = true", "没有未通过的检查，但部分必需检查无法运行（例如动态过程的瞬态轨迹没有独立参照）；标签后可附“已运行的 n 项通过，m 项未核验”", "可以作为结论，但须标注“未独立核验”并写明原因（verification.not_verified）"],
-    ["failed", "核验未通过", "verdict = fail，allowed = false", "至少一项必需检查未通过（verification.failed）", "不能作为结论，应如实说明哪项未通过"],
-    ["failed", "无可用结论", "status = refused / error，allowed = false", "请求超出记录范围、参数错误或包不能运行，没有可用的数值结果", "不能作为结论，转述 message_zh 中的原因"],
-    ["failed", "不能作为结论", "verdict = pass 或 未核验，但 allowed = false", "检查本身没有失败，但存在阻断项（conclusion.blockers_zh，如基准包自报未收敛、身份检查失败）", "不能作为结论，说明阻断原因"],
+    [[["ok", "已独立核验"]], "全部必需检查已运行并通过，可直接作为结论。"],
+    [[["partial", "未独立核验"]], "部分检查无法运行，可作为结论，但须注明“未独立核验”及原因。"],
+    [[["failed", "核验未通过"], ["failed", "无可用结论"], ["failed", "不能作为结论"]], "有检查未通过、请求超出范围或存在阻断项，不作为结论。"],
   ];
-  // the entry to #/mcp from 平台框架 and 工作台 (the top nav stays as it is)
-  const mcpLink = () => `<a class="card hover mcp-link fade-in" href="#/mcp"><span class="ico">${icon("link")}</span><span class="grow"><b>MCP 接入</b><span class="faint">在 Claude Code、Cursor、Cherry Studio、Codex 等智能体中调用平台的方法库、类别基准与 IES134 计算和核验工具</span></span>${icon("chevR")}</a>`;
-  const MCP_DIR_LS = "ai4r-v2-mcp-dir";
-  const MCP_DIR_DEFAULT = "/path/to/p2e-mcp";
-  // the folder the zip is extracted into: the parent of the typed p2e-mcp folder.  A typed path that does not end in
-  // /p2e-mcp gets that folder appended in the commands, so unzip target and later commands always agree.
-  const mcpParent = (dir) => (/\/p2e-mcp$/.test(dir) ? dir.replace(/\/p2e-mcp$/, "") || "/" : dir);
-  const mcpUnzip = (dir) => `unzip p2e-mcp.zip -d ${mcpParent(dir)}`;
-  const mcpDir = (v) => (/\/p2e-mcp$/.test(v) ? v : `${v}/p2e-mcp`);
-  // the command the clients start: the .venv route (step 2) or the uv route (step 3, `uv tool install` puts p2e-mcp
-  // into uv's tool bin directory, ~/.local/bin by default)
+  // one recorded call (run_ies134_powerflow, base case x1.2, 2026-12-03), abbreviated to the fields an answer uses
+  const MCP_EX_ASK = "用 p2e 计算工程模型库（IES134）负荷提高到 1.2 倍时的电–气–热–冷能流，给出电压最低和气压最低的节点，并说明结果是否经过核验。";
+  const MCP_EX_CALL = 'run_ies134_powerflow(condition="base", load_factor=1.2)';
+  const MCP_EX_RESULT = JSON.stringify({
+    tool: "run_ies134_powerflow", status: "ok", message_zh: "已求解，独立核验通过",
+    result: { condition: "load x1.2", converged: true,
+      ranges: { V_min: 0.9699, V_min_bus: "N129", P_gas_min_kPa: 274.91, P_gas_min_node: "N77" },
+      losses: { electric_P_MW: 1.130 } },
+    units: { "ranges.V_min": "p.u.", "ranges.P_gas_min_kPa": "kPa", "losses.electric_P_MW": "MW" },
+    applicability: { status: "有条件适用", reasons_zh: ["非标准工况：无存档参考解，只做独立方程核验"] },
+    verification: { verdict: "pass", summary_zh: "全部 17 项必需核验已运行并通过", conclusion: { allowed: true, label_zh: "已独立核验" } },
+    provenance: { engine: { name: "iescore", profile: "corrected" }, sources: [{ path: "data:kit/ies134/case_ies134_abc1.json", role: "基态算例" }] },
+  }, null, 2);
+  const MCP_EX_ANSWER = "负荷 1.2 倍时四个能流子系统均收敛。电压最低 0.970 p.u.（节点 N129），气压最低 274.9 kPa（节点 N77），电网有功损耗 1.13 MW。结果已独立核验：17 项网络方程检查全部通过。";
+  // the entry to #/mcp from 评测规则 and 工作台
+  const mcpLink = () => `<a class="card hover mcp-link fade-in" href="#/mcp"><span class="ico">${icon("link")}</span><span class="grow"><b>MCP 接入</b><span class="faint">在 WorkBuddy、TRAE、通义灵码、Claude Code 等智能体中调用平台的方法库、类别基准与工程模型库（IES134）的计算和核验工具</span></span>${icon("chevR")}</a>`;
+
+  // ---- install paths: macOS / Linux and Windows (待测试) ------------------------------------------------------------
+  const MCP_OS = [["posix", "macOS / Linux"], ["win", "Windows"]];
+  const MCP_LS = { posix: "ai4r-v2-mcp-dir", win: "ai4r-v2-mcp-dir-win", os: "ai4r-v2-mcp-os" };
+  const MCP_DIR_DEFAULT = { posix: "/path/to/p2e-mcp", win: "C:\\p2e\\p2e-mcp" };
+  // no spaces or quotes: the path goes unquoted into shell commands, and TRAE rejects a command with a space
+  const MCP_DIR_OK = { posix: /^\/[^\s"'`$\\]{1,199}$/, win: /^[A-Za-z]:(\\[^\s"'`$\\/:*?<>|]+)*\\?$/ };
+  const mcpSep = (os) => (os === "win" ? "\\" : "/");
+  // the folder the zip is extracted into is the parent of the p2e-mcp folder; a typed path that does not end in
+  // p2e-mcp gets that folder appended, so the unzip target and later commands always agree
+  const mcpDir = (v, os) => {
+    const s = mcpSep(os), t = v.replace(os === "win" ? /\\+$/ : /\/+$/, "");
+    return t.endsWith(s + "p2e-mcp") ? t : t + s + "p2e-mcp";
+  };
+  const mcpParent = (dir, os) => {
+    const p = dir.slice(0, -("p2e-mcp".length + 1));
+    return os === "win" ? (/^[A-Za-z]:$/.test(p) ? p + "\\" : p) : p || "/";
+  };
   const MCP_ROUTES = [["venv", "venv 安装"], ["uv", "uv 安装"]];
-  const mcpBin = (dir, route) => (route === "uv" ? "p2e-mcp" : `${dir}/.venv/bin/p2e-mcp`);
-  const MCP_UV_NOTE = "uv 安装时命令为 p2e-mcp（uv 默认装到 ~/.local/bin）；该目录不在 PATH 上、或客户端找不到命令时，换成 uv tool dir --bin 所示目录下 p2e-mcp 的绝对路径。";
-  function mcpClients(dir, route) {
-    const bin = mcpBin(dir, route);
-    const json = JSON.stringify({ mcpServers: { p2e: { command: bin, args: [] } } }, null, 2);
+  const mcpBin = (dir, route, os) => (route === "uv" ? "p2e-mcp" : os === "win" ? `${dir}\\.venv\\Scripts\\p2e-mcp.exe` : `${dir}/.venv/bin/p2e-mcp`);
+  function mcpSteps(dir, os) {
+    const par = mcpParent(dir, os);
+    const unzip = "解压服务包。压缩包内是一个 p2e-mcp 文件夹，把它的绝对路径填入上方输入框，本页的命令与配置随之更新。";
+    const check = "检查能否启动，显示版本号即可。服务由智能体按需启动，无需常驻。";
+    const exec = "[exec] 安装计算类工具（run_method、run_class_baseline）所需的科学计算库。";
+    if (os === "win") return [
+      [unzip, [["", `Expand-Archive p2e-mcp.zip -DestinationPath ${par}`]]],
+      ["安装，任选一种。", [["venv：建立虚拟环境并安装", `cd ${dir}\npy -3 -m venv .venv\n.venv\\Scripts\\python -m pip install ".[exec]"`], ["uv：安装为独立命令 p2e-mcp", `cd ${par}\nuv tool install ".\\p2e-mcp[exec]"`]], exec],
+      [check, [["", `# venv 安装\n${dir}\\.venv\\Scripts\\p2e-mcp.exe --version\n# uv 安装\np2e-mcp --version`]]],
+    ];
     return [
-      ["claude", "Claude Code", [
-        ["命令行添加（当前用户可用）", `claude mcp add --scope user p2e -- ${bin}`],
-        ["或写入项目根目录的 .mcp.json", json],
-      ], "添加后在会话中输入 /mcp 可查看连接状态与工具列表。"],
-      ["cursor", "Cursor", [
-        ["~/.cursor/mcp.json（全局）或项目内 .cursor/mcp.json", json],
-      ], "保存后在 Cursor 设置的 MCP 页面启用 p2e。"],
-      ["cherry", "Cherry Studio", [
-        ["设置 → MCP 服务器 → 添加服务器：类型选 STDIO，命令填下行，参数留空", bin],
-        ["或选择“从 JSON 导入”，粘贴", json],
-        ["也可先在本机启动 HTTP 服务，类型选“可流式传输的 HTTP”，URL 填 http://127.0.0.1:8765/mcp", `${bin} --transport http --port 8765`],
-      ], "HTTP 方式没有鉴权，只监听本机 127.0.0.1，不要对外开放。"],
-      ["codex", "Codex", [
-        ["~/.codex/config.toml", `[mcp_servers.p2e]\ncommand = "${bin}"\nargs = []\n# 计算类工具单次可能需要数分钟\ntool_timeout_sec = 600`],
-      ], "保存后重启 Codex，新会话即可调用。"],
+      [unzip, [["", `unzip p2e-mcp.zip -d ${par}`]]],
+      ["安装，任选一种。", [["venv：建立虚拟环境并安装", `cd ${dir}\npython3 -m venv .venv\n.venv/bin/pip install ".[exec]"`], ["uv：安装为独立命令 p2e-mcp", `cd ${par}\nuv tool install "./p2e-mcp[exec]"`]],
+        exec + "Debian / Ubuntu 提示缺少 ensurepip 时，先安装 python3.X-venv（如 sudo apt install python3.10-venv）。"],
+      [check, [["", `# venv 安装\n${dir}/.venv/bin/p2e-mcp --version\n# uv 安装（不在 PATH 上时用 "$(uv tool dir --bin)/p2e-mcp"）\np2e-mcp --version`]]],
+    ];
+  }
+  // ---- client tabs, domestic agents first.  Each entry follows the client's official MCP documentation (src). -----
+  function mcpClients(dir, route, os) {
+    const bin = mcpBin(dir, route, os);
+    const srv = (extra) => JSON.stringify({ mcpServers: { p2e: Object.assign({ command: bin, args: [] }, extra || {}) } }, null, 2);
+    const json = srv();
+    const dsEnv = os === "win"
+      ? `$env:ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"\n$env:ANTHROPIC_AUTH_TOKEN="<你的 DeepSeek API Key>"\n$env:ANTHROPIC_MODEL="deepseek-flash[1m]"`
+      : `export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic\nexport ANTHROPIC_AUTH_TOKEN=<你的 DeepSeek API Key>\nexport ANTHROPIC_MODEL=deepseek-flash[1m]`;
+    return [
+      { id: "workbuddy", g: "cn", name: "WorkBuddy", by: "腾讯", src: "https://cloud.tencent.com/document/product/1831/134525",
+        blocks: [["左侧栏「专家·技能·连接器」→「连接器」→ 右上角「自定义连接器」，按引导填入下面的 MCP 配置", json]],
+        check: "保存后在连接器列表中确认 p2e 已启用，即可在对话中提出 IES134 问题。" },
+      { id: "codebuddy", g: "cn", name: "CodeBuddy", by: "腾讯云代码助手", src: "https://www.codebuddy.cn/docs/ide/User-guide/MCP",
+        blocks: [["IDE：输入框左下角「+」→「MCP」→「配置 MCP」，在打开的 mcp.json 中加入", srv({ type: "stdio" })],
+          ["命令行（CodeBuddy Code）", `codebuddy mcp add --scope user p2e -- ${bin}`]],
+        check: "IDE 在「我的 MCP」中查看连接状态；命令行用 codebuddy mcp list，或在会话中输入 /mcp。" },
+      { id: "trae", g: "cn", name: "TRAE", by: "字节跳动", src: "https://docs.trae.cn/ide/add-mcp-servers",
+        blocks: [["设置 → MCP → 添加 → 手动添加，粘贴后确认", srv({ env: { RUN_MCP_TIMEOUT_MS: "600000" } })]],
+        note: "RUN_MCP_TIMEOUT_MS 把单次工具调用的超时设为 10 分钟，计算类工具可能需要数分钟。",
+        check: "确认后 p2e 出现在 MCP 列表中，在智能体对话中即可调用。" },
+      { id: "lingma", g: "cn", name: "通义灵码", by: "阿里云", src: "https://help.aliyun.com/zh/lingma/user-guide/guide-for-using-mcp",
+        blocks: [["头像 → 个人设置 → MCP 服务 → 右上角「+」→ 手工添加：类型 STDIO，名称填 p2e，命令填下行，参数留空", bin],
+          ["或选择配置文件添加，粘贴", json]],
+        note: "在智能体模式下使用；插件需 2.5.0 及以上版本。",
+        check: "状态图标显示连接成功后，展开即可看到 p2e 的工具列表。" },
+      { id: "qwen", g: "cn", name: "Qwen Code", by: "通义千问", src: "https://qwenlm.github.io/qwen-code-docs/zh/users/features/mcp/",
+        blocks: [["命令行添加（默认用户级，写入 ~/.qwen/settings.json）", `qwen mcp add p2e ${bin}`], ["或写入 ~/.qwen/settings.json", json]],
+        check: "qwen mcp list 查看连接；已在运行的 Qwen Code 重启后，会话中输入 /mcp 查看工具。" },
+      { id: "kimi", g: "cn", name: "Kimi Code", by: "月之暗面", src: "https://www.kimi.com/code/docs/kimi-code-cli/customization/mcp.html",
+        blocks: [["写入 ~/.kimi-code/mcp.json（也可在会话中输入 /mcp-config 交互添加）", srv({ toolTimeoutMs: 600000 })]],
+        note: "toolTimeoutMs 把单次工具调用的超时设为 10 分钟。",
+        check: "新开会话后输入 /mcp 查看连接状态（配置修改对新会话生效）。" },
+      { id: "cherry", g: "cn", name: "Cherry Studio", by: "可选 DeepSeek、通义千问、Kimi、GLM 等模型", src: "https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/",
+        blocks: [["设置 → MCP → MCP 服务器 → 添加：类型选 STDIO，命令填下行，参数留空", bin], ["或选择「从 JSON 导入」，粘贴", json],
+          ["也可先在本机启动 HTTP 服务，类型选“可流式传输的 HTTP”，地址填 http://127.0.0.1:8765/mcp", `${bin} --transport http --port 8765`]],
+        note: "HTTP 方式没有鉴权，只监听本机 127.0.0.1，不要对外开放。",
+        check: "在智能体的「编辑 → MCP」中启用 p2e，对话时即可调用。" },
+      { id: "deepseek", g: "cn", name: "DeepSeek / GLM", by: "经支持 MCP 的客户端使用", src: "https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code",
+        lead: "DeepSeek、智谱 GLM 等模型通过支持 MCP 的客户端调用 p2e：在 Cherry Studio 中选用这些模型（见上一页签），或让 Claude Code 改用它们的 Anthropic 兼容接口后添加 p2e。",
+        blocks: [["1. Claude Code 改用 DeepSeek（按 DeepSeek 官方接入说明；智谱 GLM 把接口地址换为 https://open.bigmodel.cn/api/anthropic，令牌换为智谱 API Key）", dsEnv],
+          ["2. 添加 p2e", `claude mcp add --scope user p2e -- ${bin}`]],
+        check: "启动 claude 后输入 /mcp，p2e 显示已连接即可。" },
+      { id: "claude", g: "intl", name: "Claude Code",
+        blocks: [["命令行添加（当前用户可用）", `claude mcp add --scope user p2e -- ${bin}`], ["或写入项目根目录的 .mcp.json", json]],
+        check: "在会话中输入 /mcp 查看连接状态与工具列表。" },
+      { id: "cursor", g: "intl", name: "Cursor",
+        blocks: [["~/.cursor/mcp.json（全局）或项目内 .cursor/mcp.json", json]],
+        check: "保存后在 Cursor 设置的 MCP 页面启用 p2e。" },
+      { id: "codex", g: "intl", name: "Codex",
+        blocks: [["~/.codex/config.toml", `[mcp_servers.p2e]\ncommand = ${JSON.stringify(bin)}\nargs = []\n# 计算类工具单次可能需要数分钟\ntool_timeout_sec = 600`]],
+        check: "保存后重启 Codex，新会话即可调用。" },
     ];
   }
   const codeBlock = (txt, label) => `<div class="mcp-code">${label ? `<div class="mcp-code-h">${esc(label)}</div>` : ""}<div class="mcp-code-b"><pre><code>${esc(txt)}</code></pre><button type="button" class="btn sm ghost mcp-copy" data-copy="${esc(txt)}" aria-label="复制">${icon("check", "sm")}<span>复制</span></button></div></div>`;
+  const mcpSec = (n, title, lead) => `<div class="sec-head left mcp-sec"><h2><span class="mcp-num">${n}</span>${esc(title)}</h2></div>${lead ? `<p class="sec-lead">${esc(lead)}</p>` : ""}`;
   async function pageMcp(_, g) {
-    let dir = MCP_DIR_DEFAULT;
-    try { const v = localStorage.getItem(MCP_DIR_LS); if (v && /^[^\s"'`$\\]{2,200}$/.test(v)) dir = mcpDir(v); } catch (e) { /* private window */ }
+    let os = "posix";
+    try { if (localStorage.getItem(MCP_LS.os) === "win") os = "win"; } catch (e) { /* private window */ }
+    const dirs = { posix: MCP_DIR_DEFAULT.posix, win: MCP_DIR_DEFAULT.win };
+    for (const o of ["posix", "win"]) {
+      try { const v = localStorage.getItem(MCP_LS[o]); if (v && v.length <= 200 && MCP_DIR_OK[o].test(v)) dirs[o] = mcpDir(v, o); } catch (e) { /* private window */ }
+    }
     view.innerHTML = `<div class="crumbs"><a href="#/framework">${UI.frameworkPageTitle}</a>${icon("chevR")}<span>MCP 接入</span></div>
-      ${pageHead("MCP 接入", "把平台的方法库、类别基准与 IES134 算例和计算引擎接入你自己的大模型智能体。服务在你的电脑上运行，智能体通过 MCP 协议调用；每次返回都带单位、适用性判定、独立核验与来源证据。")}
-      <div class="g-2-1 grid mcp-top">
-        <div class="card fade-in">
-          <h3>${icon("spark")}这是什么</h3>
-          <p class="mcp-p">Paper-to-Engineering MCP 服务把平台已有的能力封装为大模型可以直接调用的工具：检索已复现论文的方法、读取方法档案与类别基准、查询 IES134 工况与参考解、执行 IES134 能流计算与登记的方法包，并核验你自己算出的解。</p>
-          <p class="mcp-p">与只把数据“包一层”的做法不同，每个工具的返回都遵守同一份领域契约（p2e-domain-contract/1）：数值带单位、方法先判适用性、结果经过独立核验、来源可以追溯。大模型据此判断哪些数字可以直接引用、哪些需要标注，哪些不能作为结论。</p>
-          <p class="mcp-p faint">全部工具对数据只读、不联网；计算类工具只在系统临时目录的副本中运行，运行后删除。</p>
-        </div>
+      ${pageHead("MCP 接入", "把平台的方法库、类别基准和工程模型库（IES134）的算例与计算引擎接入你自己的大模型智能体：下载、安装、在智能体中配置，即可直接提问。")}
+      ${typeof usageModes === "function" ? usageModes("mcp") : ""}
+
+      ${mcpSec(1, "这是什么")}
+      <div class="card fade-in mcp-what">
+        <p class="mcp-p">p2e-mcp 是 Paper-to-Engineering 的 MCP 服务包，在你的电脑上运行，智能体通过 MCP 协议调用其中的 <span class="mcp-ntools">${MCP_TOOLS.length}</span> 个工具：检索已复现论文的方法，查询 IES134 工况与参考解，计算 IES134 能流，并核验你自己的解。</p>
+        <p class="mcp-p">每次返回都带单位、适用性判定、独立核验结论与数据来源，智能体据此判断哪些数字可以直接作为结论。服务包自带全部数据，对数据只读、不联网。</p>
+      </div>
+
+      ${mcpSec(2, "下载与安装")}
+      <div class="grid mcp-install">
         <div class="card fade-in mcp-dl" id="mcp-dl"><h3>${icon("download")}下载服务包</h3><div class="skel" style="height:90px"></div></div>
+        <div class="card fade-in">
+          <div class="mcp-bar">
+            <div class="dep-os mcp-os" role="tablist" aria-label="操作系统">${MCP_OS.map(([id, name]) => `<button type="button" role="tab" data-os="${id}" class="${id === os ? "on" : ""}">${esc(name)}${id === "win" ? "<small>待测试</small>" : ""}</button>`).join("")}</div>
+            <p class="faint mcp-req">需要 Python 3.10 或以上<span id="mcp-py"></span></p>
+          </div>
+          <label class="mcp-dir"><span>p2e-mcp 文件夹的绝对路径</span><input class="input mono" id="mcp-dir" spellcheck="false" autocomplete="off"></label>
+          <ol class="mcp-steps" id="mcp-steps"></ol>
+        </div>
       </div>
 
-      <div class="sec-head left" style="margin-top:32px"><h2>每次返回包含什么</h2></div>
-      <div class="g4 grid mcp-env">${MCP_ENV.map(([ic, t, d]) => `<div class="card fade-in"><h3>${icon(ic)}${esc(t)}</h3><p class="mcp-p">${esc(d)}</p></div>`).join("")}</div>
+      ${mcpSec(3, "在智能体中配置", "先选安装方式，再选你使用的智能体；配置中的命令路径按上一步填写的文件夹生成。")}
+      <div class="card fade-in pad-0" id="mcp-clients"></div>
 
-      <div class="sec-head left" style="margin-top:32px"><h2>结论标注规则</h2></div>
-      <p class="sec-lead">每次返回的 verification.conclusion 说明本次数值能否作为结论、应如何标注。智能体只按 conclusion.allowed 决定能否引用为结论（verdict = pass 但有阻断项时也不能），按 conclusion.label_zh 标注。服务返回的标签如下表。</p>
-      <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-vt"><thead><tr><th style="width:18%">标注</th><th style="width:24%">判定</th><th>含义</th><th style="width:30%">数值的用法</th></tr></thead>
-        <tbody>${MCP_VERDICT.map(([cls, lab, rule, mean, use]) => `<tr><td>${badge(cls, lab)}</td><td class="mono mcp-rule">${esc(rule)}</td><td>${esc(mean)}</td><td>${esc(use)}</td></tr>`).join("")}</tbody></table></div></div>
-
-      <div class="sec-head left" style="margin-top:32px"><h2>工具一览</h2></div>
-      <p class="sec-lead">默认的契约版提供以下 ${MCP_TOOLS.length} 个工具，另有资源 p2e://contract（契约全文）、p2e://methods/{key}（复现档案）等与提示词 solve_flow_problem（按“检索 → 档案 → 计算 → 核验 → 带单位与来源作答”的顺序回答工程问题）。</p>
-      <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-tools"><thead><tr><th style="width:26%">工具</th><th class="c-kind" style="width:12%">类别</th><th>作用</th></tr></thead>
+      ${mcpSec(4, "验证与示例")}
+      <div class="grid g3 mcp-verify">
+        <div class="card fade-in"><h3><span class="mcp-vn">1</span>能否启动</h3><p class="mcp-p">在终端运行上方第 3 步的命令，显示版本号即安装成功。</p></div>
+        <div class="card fade-in"><h3><span class="mcp-vn">2</span>是否已连接</h3><p class="mcp-p">在智能体的 MCP 列表中看到 p2e 已连接、共 <span class="mcp-ntools">${MCP_TOOLS.length}</span> 个工具，查看位置见各页签末行。</p></div>
+        <div class="card fade-in"><h3><span class="mcp-vn">3</span>试问一句</h3><p class="mcp-p">“调用 p2e 的 list_ies134_scenarios，列出工程模型库（IES134）的工况。”返回工况列表即接入完成。</p></div>
+      </div>
+      <h3 class="mcp-sub">工具一览</h3>
+      <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-tools"><thead><tr><th style="width:30%">工具</th><th class="c-kind" style="width:12%">类别</th><th>作用</th></tr></thead>
         <tbody>${MCP_TOOLS.map(([n, k, d]) => `<tr><td><code class="mcp-tn">${esc(n)}</code></td><td class="c-kind faint">${esc(k)}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></div>
-
-      <div class="sec-head left" style="margin-top:32px"><h2>安装</h2></div>
-      <div class="card fade-in">
-        <p class="mcp-p">需要 Python 3.10 或以上，macOS 或 Linux（计算类工具在子进程中执行登记代码）。<span id="mcp-py"></span></p>
-        <label class="mcp-dir"><span>解压目录的绝对路径</span><input class="input mono" id="mcp-dir" value="${esc(dir)}" spellcheck="false" autocomplete="off"></label>
-        <ol class="mcp-steps" id="mcp-steps"></ol>
+      <p class="faint mcp-note">另有资源 p2e://contract（返回格式与核验规则全文）、p2e://methods/{key}（复现档案）与提示词 solve_flow_problem（按“检索 → 档案 → 计算 → 核验 → 作答”的顺序回答工程问题）。</p>
+      <h3 class="mcp-sub">示例</h3>
+      <div class="grid g2 mcp-ex">
+        <div class="card fade-in">
+          <div class="mcp-ex-h">提问</div><p class="mcp-ex-q">${esc(MCP_EX_ASK)}</p>
+          <div class="mcp-ex-h">智能体调用</div><code class="mcp-ex-call mono">${esc(MCP_EX_CALL)}</code>
+          <div class="mcp-ex-h">智能体回答</div><p class="mcp-p">${esc(MCP_EX_ANSWER)}</p>
+          <div class="mcp-ex-h">核验结论的用法</div>
+          <ul class="mcp-vl">${MCP_VERDICT.map(([bs, t]) => `<li><span class="mcp-vb">${bs.map(([c, l]) => badge(c, l)).join("")}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+        </div>
+        <div class="card fade-in mcp-ex-r"><div class="mcp-ex-h">返回结果（节选）</div>${codeBlock(MCP_EX_RESULT)}</div>
       </div>
 
-      <div class="sec-head left" style="margin-top:32px"><h2>在智能体中配置</h2></div>
-      <div class="card pad-0 fade-in" id="mcp-clients"></div>
-
-      <div class="sec-head left" style="margin-top:32px"><h2>源码与引用</h2></div>
+      ${mcpSec(5, "源码与引用")}
       ${ghCards()}
       ${citeBlock()}`;
-    let tab = "claude", route = "venv";
+    let tab = "workbuddy", route = "venv";
+    const bindCopy = (sel) => $$(sel).forEach((b) => (b.dataset.bound = "1") && b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy || ""); toast("已复制"); } catch (err) { toast("复制失败，请手动选中复制", "err"); }
+    }));
     const draw = () => {
-      const steps = [
-        ["下载服务包，解压到你选定的目录（压缩包内是一个 p2e-mcp 文件夹），把解压出的 p2e-mcp 文件夹的绝对路径填入上面的输入框（下面的命令与配置随之更新）。", mcpUnzip(dir)],
-        ["建立虚拟环境并安装服务；[exec] 附加项装上计算类工具（run_method、run_class_baseline）所需的科学计算库，不装则这两个工具无法运行。Debian / Ubuntu 若提示缺少 ensurepip，先安装 python3.X-venv（如 sudo apt install python3.10-venv）。", `cd ${dir}\npython3 -m venv .venv\n.venv/bin/pip install ".[exec]"`],
-        ["或者用 uv 安装为独立命令（不需要上一步；下面“在智能体中配置”选“uv 安装”，命令即为 p2e-mcp）。", `cd ${mcpParent(dir)}\nuv tool install "./p2e-mcp[exec]"`],
-        ["检查能否启动（显示版本即可；服务平时由智能体按需启动，无需常驻）。", `# venv 安装\n${dir}/.venv/bin/p2e-mcp --version\n# uv 安装（不在 PATH 上时用 "$(uv tool dir --bin)/p2e-mcp"）\np2e-mcp --version`],
-      ];
-      $("#mcp-steps").innerHTML = steps.map(([t, c]) => `<li><p>${esc(t)}</p>${codeBlock(c)}</li>`).join("");
-      const cl = mcpClients(dir, route), cur = cl.find((c) => c[0] === tab) || cl[0];
-      $("#mcp-clients").innerHTML = `<div class="tabs mcp-route" role="tablist" aria-label="安装方式">${MCP_ROUTES.map(([id, name]) => `<button type="button" role="tab" data-r="${id}" class="${id === route ? "on" : ""}">${esc(name)}</button>`).join("")}</div>
-        <div class="tabs" role="tablist">${cl.map(([id, name]) => `<button type="button" role="tab" data-k="${id}" class="${id === cur[0] ? "on" : ""}">${esc(name)}</button>`).join("")}</div>
-        <div class="mcp-cl"><p class="faint mcp-note" style="margin:0 0 4px">${esc(route === "uv" ? MCP_UV_NOTE : `venv 安装时命令为 ${mcpBin(dir, "venv")}（第 2 步建立的虚拟环境）。`)}</p>${cur[2].map(([l, c]) => codeBlock(c, l)).join("")}<p class="faint mcp-note" style="margin:4px 0 0">${esc(cur[3])}</p></div>`;
-      $$("#mcp-clients .tabs button[data-k]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.k; draw(); }));
-      $$("#mcp-clients .tabs button[data-r]").forEach((b) => b.addEventListener("click", () => { route = b.dataset.r; draw(); }));
-      $$("#mcp-steps .mcp-copy, #mcp-clients .mcp-copy").forEach((b) => (b.dataset.bound = "1") && b.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(b.dataset.copy || ""); toast("已复制"); } catch (err) { toast("复制失败，请手动选中复制", "err"); }
-      }));
+      const dir = dirs[os];
+      $("#mcp-steps").innerHTML = mcpSteps(dir, os).map(([t, blocks, note]) => `<li><p>${esc(t)}</p>${blocks.map(([l, c]) => codeBlock(c, l)).join("")}${note ? `<p class="faint mcp-note">${esc(note)}</p>` : ""}</li>`).join("");
+      const cl = mcpClients(dir, route, os), cur = cl.find((c) => c.id === tab) || cl[0];
+      const grp = (gid, label) => `<div class="mcp-cg"><span class="mcp-cg-l">${esc(label)}</span><div class="mcp-seg" role="tablist">${cl.filter((c) => c.g === gid).map((c) => `<button type="button" role="tab" data-k="${c.id}" class="${c.id === cur.id ? "on" : ""}">${esc(c.name)}</button>`).join("")}</div></div>`;
+      const binNote = route === "uv"
+        ? "uv 安装时命令为 p2e-mcp；该目录不在 PATH 上、或智能体找不到命令时，换成 uv tool dir --bin 所示目录下 p2e-mcp 的绝对路径。"
+        : `venv 安装时命令为 ${mcpBin(dir, "venv", os)}。`;
+      $("#mcp-clients").innerHTML = `<div class="mcp-cl-top">
+          <div class="mcp-cg"><span class="mcp-cg-l">安装方式</span><div class="dep-os mcp-route" role="tablist" aria-label="安装方式">${MCP_ROUTES.map(([id, name]) => `<button type="button" role="tab" data-r="${id}" class="${id === route ? "on" : ""}">${esc(name)}</button>`).join("")}</div></div>
+          ${grp("cn", "国产智能体")}${grp("intl", "其他智能体")}
+        </div>
+        <div class="mcp-cl">
+          <div class="mcp-cl-h"><b>${esc(cur.name)}</b>${cur.by ? `<span class="faint">${esc(cur.by)}</span>` : ""}${cur.src ? `<a class="mcp-src" href="${esc(cur.src)}" target="_blank" rel="noopener noreferrer">官方说明${icon("ext", "sm")}</a>` : ""}</div>
+          ${cur.lead ? `<p class="mcp-p">${esc(cur.lead)}</p>` : ""}
+          <p class="faint mcp-note mcp-bin">${esc(binNote)}</p>
+          ${cur.blocks.map(([l, c]) => codeBlock(c, l)).join("")}
+          ${cur.note ? `<p class="faint mcp-note">${esc(cur.note)}</p>` : ""}
+          <p class="mcp-chk">${icon("check", "sm")}<span>${esc(cur.check)}</span></p>
+        </div>`;
+      $$("#mcp-clients button[data-k]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.k; draw(); }));
+      $$("#mcp-clients button[data-r]").forEach((b) => b.addEventListener("click", () => { route = b.dataset.r; draw(); }));
+      bindCopy("#mcp-steps .mcp-copy, #mcp-clients .mcp-copy");
     };
-    draw();
     const inp = $("#mcp-dir");
+    const setOs = (o) => {
+      os = o; inp.value = dirs[os]; inp.classList.remove("bad");
+      $$(".mcp-os button").forEach((b) => b.classList.toggle("on", b.dataset.os === os));
+      try { localStorage.setItem(MCP_LS.os, os); } catch (e) { /* ignore */ }
+      draw();
+    };
+    $$(".mcp-os button").forEach((b) => b.addEventListener("click", () => setOs(b.dataset.os)));
     inp.addEventListener("input", () => {
-      const v = inp.value.trim().replace(/\/+$/, "");
-      if (!/^[^\s"'`$\\]{2,200}$/.test(v)) { inp.classList.add("bad"); return; }
-      inp.classList.remove("bad"); dir = mcpDir(v); draw();
-      try { localStorage.setItem(MCP_DIR_LS, v); } catch (e) { /* ignore */ }
+      const v = inp.value.trim();
+      if (v.length > 200 || !MCP_DIR_OK[os].test(v)) { inp.classList.add("bad"); return; }
+      inp.classList.remove("bad"); dirs[os] = mcpDir(v, os); draw();
+      try { localStorage.setItem(MCP_LS[os], v); } catch (e) { /* ignore */ }
     });
+    setOs(os);
+    bindCopy(".mcp-ex-r .mcp-copy");
     let bd = null;
     try { bd = await api("/api/mcp/bundle"); } catch (e) { bd = null; }
     if (!live(g)) return;
     const box = $("#mcp-dl");
     if (!bd || !bd.url) {
-      box.innerHTML = `<h3>${icon("download")}下载服务包</h3><p class="mcp-p">服务包正在整理，暂未发布。发布后可在本页下载。</p><button class="btn primary" type="button" disabled>${icon("download", "sm")}下载 p2e-mcp.zip</button>`;
+      box.innerHTML = `<h3>${icon("download")}下载服务包</h3><p class="mcp-p">服务包也可在 GitHub 仓库 Paper-to-Engineering-MCP 的 Releases 获取。</p><a class="btn primary" href="${GH.mcp}/releases" target="_blank" rel="noopener noreferrer">${icon("ext", "sm")}<span>前往 Releases</span></a>`;
       return;
     }
     const rows = [["版本", bd.version], ["构建时间", bd.built ? String(bd.built).slice(0, 16).replace("T", " ") + (/Z$/.test(String(bd.built)) ? " UTC" : "") : null], ["文件数", isNum(bd.files) ? thousands(bd.files) : null],
@@ -3184,7 +3379,8 @@
       <p class="faint mcp-note" style="margin:10px 0 12px">含服务代码、方法库与复现记录、IES134 算例与参考解、类别基准包与论文方法包。</p>
       ${rows.length ? `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
       ${bd.sha256 ? `<div class="mcp-sha"><span class="faint">SHA-256</span><code class="mono">${esc(bd.sha256)}</code></div>` : ""}`;
-    if (bd.python) { const py = $("#mcp-py"); if (py) py.textContent = `本服务包要求 Python ${bd.python}。`; }
+    if (bd.python && bd.python.replace(/\s/g, "") !== ">=3.10") { const py = $("#mcp-py"); if (py) py.textContent = `（本服务包要求 Python ${bd.python}）`; }
+    if (isNum(bd.tools)) $$(".mcp-ntools").forEach((el) => (el.textContent = String(bd.tools)));
   }
 
   // =========================================================================================
@@ -3204,46 +3400,85 @@
   function turnsHtml(j) {
     const ts = j.turns || [];
     const base = `/api/solve/${encodeURIComponent(j.id)}/file/`;
-    const busy = ["turn_running", "turn_queued"].includes(j.state);
-    const items = ts.map((t) => {
+    const last = ts.length ? ts[ts.length - 1].n : null;
+    return ts.map((t) => {
       const a = t.answer || {}, m = TURN_MODE[t.mode] || TURN_MODE.ask;
       const reviews = t.reviews ? Object.entries(t.reviews).map(([lens, r]) => r ? `<div class="rv"><b>${esc(lens)}</b> ${esc(r.summary_zh || "")}<div class="rv-chips">${arr(r.verdicts).map((v) => { const x = VERD[v.verdict] || [v.verdict, "queued"]; return `<span class="chip ${x[1]}" data-tip="${esc(v.objection_zh || "")}">${esc(v.id)} ${x[0]}</span>`; }).join("")}</div></div>` : "").join("") : "";
-      return `<div class="turn fade-in"><div class="bubble-row me"><div class="bubble"><div class="turn-tag">${icon(m[1], "sm")}第 ${t.n} 轮 · ${m[0]} · 用户</div><div>${esc(t.user || "")}</div>${arr(t.files).length ? `<div class="rk-tags" style="margin-top:6px">${t.files.map((f) => pdfChip(f.name, solvePdf(j, `turns/T${t.n}_files/${f.name}`))).join("")}</div>` : ""}</div></div>
-        ${reviews ? `<div class="card" style="margin:10px 0"><h3>${icon("scale")}独立审查</h3>${reviews}</div>` : ""}
-        ${t.state === "done" && arr(a.fulltext_wanted).length ? `<div class="card" style="margin:10px 0"><h3>${icon("book")}请补充以下论文全文<span class="spacer"></span><span class="faint" style="font-size:12px;font-weight:500">下载 PDF 后在下方追问框附上</span></h3><div class="list">${a.fulltext_wanted.map((x) => `<div class="list-item" style="align-items:flex-start"><span class="ico">${icon("fileText")}</span><span class="grow"><div class="t">${esc(x.title || "")}</div>${refLine(x)}${x.why_zh ? `<div class="s ref">${esc(x.why_zh)}</div>` : ""}</span></div>`).join("")}</div>${bibBtns(base + `turns/T${t.n}/`, "题录文件")}</div>` : ""}
-        ${t.state === "done" && (t.answer_md || a.summary_zh) ? `<div class="card turn-ans"><h3>${icon("spark")}求解智能体 · 第 ${t.n} 轮回答${isNum(t.wall_s) ? `<span class="spacer"></span><span class="faint" style="font-size:12px;font-weight:500">用时 ${Math.round(t.wall_s / 60)} 分钟</span>` : ""}</h3><div class="md">${t.answer_md ? mdWithImgs(t.answer_md, base + `turns/T${t.n}/`) : esc(a.summary_zh)}</div></div>`
-          : t.state === "error" ? `<div class="card fail-card"><h3>${icon("alert")}本轮出错：${esc(t.error || "")}</h3></div>`
-          : `<div class="bubble-row"><span class="avatar">${icon("bot")}</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span> 智能体正在${t.mode === "review" ? "组织审查" : "检索、计算"}…</div></div>`}</div>`;
+      const files = arr(t.files).length ? `<div class="rk-tags" style="margin-top:6px">${t.files.map((f) => pdfChip(f.name, solvePdf(j, `turns/T${t.n}_files/${f.name}`))).join("")}</div>` : "";
+      const busy = t.state === "running" || t.state === "queued";
+      const again = j.mine && t.n === last && (t.state === "stopped" || t.state === "error") ? `<button class="btn sm" data-turn-retry="${t.n}">${icon("refresh", "sm")}重试本轮</button>` : "";
+      return `<div class="turn">${chatUser(`第 ${t.n} 轮 · ${m[0]}`, m[1], `<div class="q-text">${esc(t.user || "")}</div>`, files)}
+        ${busy ? chatPhase("求解智能体", `第 ${t.n} 轮 · ${t.mode === "review" ? "组织审查" : "检索、计算"}`, t.started ? `已用时 ${dur(elapsed(t.started))}` : "排队中") : ""}
+        ${reviews ? `<div class="ev ev-box"><div class="sub-h">${icon("scale", "sm")}独立审查</div>${reviews}</div>` : ""}
+        ${t.state === "done" && arr(a.fulltext_wanted).length ? `<div class="ev ev-box warn"><div class="sub-h">${icon("book", "sm")}请补充以下论文全文<span class="spacer"></span><span class="faint" style="font-weight:500">下载 PDF 后在下方对话框附上</span></div><div class="list">${a.fulltext_wanted.map((x) => `<div class="list-item" style="align-items:flex-start"><span class="ico">${icon("fileText")}</span><span class="grow"><div class="t">${esc(x.title || "")}</div>${refLine(x)}${x.why_zh ? `<div class="s ref">${esc(x.why_zh)}</div>` : ""}</span></div>`).join("")}</div>${bibBtns(base + `turns/T${t.n}/`, "题录文件")}</div>` : ""}
+        ${t.state === "done" && (t.answer_md || a.summary_zh) ? `${chatPhase("求解智能体", `第 ${t.n} 轮回答`, isNum(t.wall_s) ? `用时 ${dur(t.wall_s)}` : "")}<div class="ev ev-box ans turn-ans"><div class="md">${t.answer_md ? mdWithImgs(t.answer_md, base + `turns/T${t.n}/`) : esc(a.summary_zh)}</div></div>`
+          : t.state === "error" ? `<div class="ev ev-box err-box"><div class="sub-h">${icon("alert", "sm")}本轮出错</div><p>${esc(t.error || "")}</p>${again}</div>`
+          : t.state === "stopped" ? `<div class="ev ev-box stop-box"><div class="sub-h">${icon("pause", "sm")}本轮已停止</div>${again ? `<p>可以重试本轮，或在下方修改后重新提问。</p>${again}` : ""}</div>`
+          : chatTyping(`智能体正在${t.mode === "review" ? "组织审查" : "检索、计算"}…`)}</div>`;
     }).join("");
-    const box = j.solution ? `<form class="ask-box card" id="ask-form"><textarea id="ask-text" rows="2" placeholder="继续追问，例如：“采用推荐方法计算我的系统”“负荷增至 1.5 倍时能否收敛”“给出 10 个以上改进方案并进行对抗评审”…" ${busy ? "disabled" : ""}></textarea>
-      <div class="ask-bar"><label class="cbtn icon-only" data-tip="附上论文 PDF 或数据">${icon("clip")}<input type="file" id="ask-files" multiple hidden></label><span id="ask-fn" class="faint" style="font-size:12px"></span><span class="spacer"></span>
-      <select id="ask-parse" class="cbtn" data-tip="本轮附上的 PDF 如何转为文本">${[["server", "PDF 解析：服务器"], ["api", "PDF 解析：我的 MinerU Key"]].map(([k, t]) => `<option value="${k}" ${j.mineru_key_hint && k === "api" ? "selected" : ""}>${t}</option>`).join("")}</select>
-      <input id="ask-mkey" class="cbtn" type="password" autocomplete="off" placeholder="MinerU API Key" ${j.mineru_key_hint ? "" : "hidden"} style="width:160px">
-      <select id="ask-mode" class="cbtn">${Object.entries(TURN_MODE).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
-      <button class="btn primary sm" type="submit" ${busy ? "disabled" : ""}>${icon("up", "sm")}发送</button></div></form>` : "";
-    return (ts.length || j.solution) ? `<div class="sec-head left" style="margin-top:24px"><h2>${icon("msg")}追问与仿真</h2></div><div class="turns">${items}</div>${box}` : "";
   }
-  function wireAsk(j) {
-    const f = $("#ask-form"); if (!f) return;
-    const fi = $("#ask-files");
+  // the follow-up composer, pinned at the bottom in the replay bar's place.  Built once per page; every poll only updates
+  // its state (send / stop / disabled), so a draft, the chosen files and the focus survive re-renders.
+  function askDock(j) {
+    const running = SOLVE_RUN.includes(j.state) && j.alive !== false;
+    let dk = $("#chat-dock");
+    if (!j.mine) {
+      if (!dk) { view.insertAdjacentHTML("beforeend", `<div class="case-bar card chat-dock ro" id="chat-dock"></div>`); dk = $("#chat-dock"); }
+      dk.innerHTML = `${icon("info", "sm")}<span class="faint">${running ? "智能体正在处理该问题。" : ""}只有提出该问题的访客可以继续追问；可在工作台提出自己的问题。</span><span class="spacer"></span><a class="btn sm primary" href="#/">${icon("plus", "sm")}新对话</a>`;
+    } else if (!dk || !$("#ask-form", dk)) {
+      if (dk) dk.remove();
+      view.insertAdjacentHTML("beforeend", `<form class="case-bar card chat-dock" id="chat-dock"><div id="ask-form" class="ask-in">
+        <textarea id="ask-text" rows="1" maxlength="12000"></textarea>
+        <div class="ask-bar"><label class="cbtn icon-only" data-tip="附上论文 PDF 或数据">${icon("clip")}<input type="file" id="ask-files" multiple hidden></label><span id="ask-fn" class="faint ask-fn"></span><span class="spacer"></span>
+          <select id="ask-mode" class="cbtn" aria-label="追问类型">${Object.entries(TURN_MODE).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
+          <select id="ask-parse" class="cbtn" aria-label="PDF 解析方式" data-tip="本轮附上的 PDF 如何转为文本">${[["server", "PDF 解析：服务器"], ["api", "PDF 解析：我的 MinerU Key"]].map(([k, t]) => `<option value="${k}" ${j.mineru_key_hint && k === "api" ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <input id="ask-mkey" class="cbtn" type="password" autocomplete="off" placeholder="MinerU API Key" ${j.mineru_key_hint ? "" : "hidden"}>
+          <button class="send-btn" type="submit" id="ask-send" aria-label="发送"></button></div></div></form>`);
+      dk = $("#chat-dock");
+      wireAsk(j.id);
+    }
+    if (j.mine) {
+      const ta = $("#ask-text"), btn = $("#ask-send"), canAsk = !!j.solution && !running;
+      const why = running ? "智能体正在处理，可随时停止" : j.state === "waiting_fulltext" ? "请先在上方上传所需论文全文，或选择跳过" : !j.solution ? "首轮回答完成后可继续追问" : window.innerWidth < 640 ? "继续追问，或要求按推荐方法计算" : "继续追问，例如：“采用推荐方法计算我的系统”“负荷增至 1.5 倍时能否收敛”“给出 10 个以上改进方案并进行对抗评审”";
+      ta.placeholder = why;
+      ta.disabled = !j.solution && !running;
+      $$("#ask-mode, #ask-parse, #ask-files", dk).forEach((x) => { x.disabled = !canAsk; });
+      dk.dataset.state = running ? "running" : canAsk ? "ready" : "off";
+      btn.classList.toggle("is-stop", running);
+      btn.type = running ? "button" : "submit";
+      btn.disabled = !running && !canAsk;
+      btn.innerHTML = icon(running ? "stop" : "up");
+      btn.setAttribute("aria-label", running ? "停止" : "发送");
+      btn.setAttribute("data-tip", running ? "停止当前任务（已完成的步骤保留，可继续）" : "发送（Enter；Shift + Enter 换行）");
+      dk._sid = j.id;
+    }
+    const wrapEl = $(".case-wrap");
+    if (wrapEl && dk) wrapEl.style.setProperty("--cb-h", dk.offsetHeight + "px");
+  }
+  function wireAsk(sid) {
+    const f = $("#chat-dock"), fi = $("#ask-files"), ta = $("#ask-text");
     fi.addEventListener("change", () => { $("#ask-fn").textContent = Array.from(fi.files).map((x) => x.name).join("、"); });
     const ps = $("#ask-parse"), mk = $("#ask-mkey");
     try { const k = localStorage.getItem(MINERU_LS); if (k && mk) mk.value = k; } catch (e) { /* ignore */ }
     if (ps) ps.addEventListener("change", () => { mk.hidden = ps.value !== "api"; if (!mk.hidden) mk.focus(); });
+    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(200, ta.scrollHeight) + "px"; const w = $(".case-wrap"); if (w) w.style.setProperty("--cb-h", f.offsetHeight + "px"); };
+    ta.addEventListener("input", grow);
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && f.dataset.state === "ready") { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+    $("#ask-send").addEventListener("click", (e) => { if (f.dataset.state === "running") { e.preventDefault(); stopJob(`/api/solve/${encodeURIComponent(sid)}/stop`, $("#ask-send")); } });
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const msg = $("#ask-text").value.trim(); if (msg.length < 2 && !fi.files.length) { toast("请输入至少 2 个字的追问内容，或附上文件", "err"); $("#ask-text").focus(); return; }
+      if (f.dataset.state !== "ready") return;
+      const msg = ta.value.trim(); if (msg.length < 2 && !fi.files.length) { toast("请输入至少 2 个字的追问内容，或附上文件", "err"); ta.focus(); return; }
       const pdfs = Array.from(fi.files).some((x) => /\.pdf$/i.test(x.name));
-      if (ps && ps.value === "api" && pdfs && !mk.value.trim() && !j.mineru_key_hint) { toast("请填入你的 MinerU API Key，或改回服务器解析", "err"); mk.focus(); return; }
+      if (ps && ps.value === "api" && pdfs && !mk.value.trim()) { toast("请填入你的 MinerU API Key，或改回服务器解析", "err"); mk.focus(); return; }
       const fd = new FormData(); fd.append("message", msg); fd.append("mode", $("#ask-mode").value);
       if (ps && ps.value === "api" && mk.value.trim()) fd.append("mineru_key", mk.value.trim());
       Array.from(fi.files).forEach((x) => fd.append("files", x, x.name));
-      $$("button, textarea", f).forEach((b) => { b.disabled = true; });
-      try { await upload(`/api/solve/${encodeURIComponent(j.id)}/ask`, fd, () => {}); toast("已发送，智能体开始处理"); setTimeout(route, 500); }
-      catch (err) { toast(err.message, "err"); $$("button, textarea", f).forEach((b) => { b.disabled = false; }); }
+      f.dataset.state = "off"; $("#ask-send").disabled = true;
+      try { await upload(`/api/solve/${encodeURIComponent(sid)}/ask`, fd, () => {}); ta.value = ""; fi.value = ""; $("#ask-fn").textContent = ""; grow(); toast("已发送，智能体开始处理"); loadHistory(true); setTimeout(route, 400); }
+      catch (err) { toast(err.message, "err"); f.dataset.state = "ready"; $("#ask-send").disabled = false; }
     });
   }
-
   // ---- case replay ------------------------------------------------------------------------
   // 工程检索路径 (where the methods come from); not the 复现信息层级 A/B/C of a reproduction
   const PATHS = { 1: ["本地文献检索", "只检索已复现方法库与本地文献库", "db", "Local literature"], 2: ["本地＋联网检索", "本地检索后联网定位文献，补充全文后复现与仿真", "book", "Local + web search"], 3: ["多文献综合方案", "综合多篇文献的方法形成候选方案，经评审与仿真比较", "spark", "Multi-paper synthesis"] };
@@ -3258,16 +3493,40 @@
     case_cooling_net_kimi: "mef", case_heat_state_estimation_ds: "mef", case_pem_hydrogen_gas_kimi: "mef", case_mef_gnn_transfer_kimi: "mef", case_dyn_mef: "mef",
   };
   const caseNet = (c) => CASE_NET_OF[c.id] || "mef";
+  const CASE_SHOW_PER_NET = 2;
   const caseDomestic = (c) => /_(kimi|ds)$/.test(String(c.id));
   function orderCases(cs) {
     const rank = (c) => CASE_NET.findIndex(([k]) => k === caseNet(c));
     return cs.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || caseDomestic(b[0]) - caseDomestic(a[0]) || a[1] - b[1]).map((x) => x[0]);
   }
+  // 仿真验证 (cases/engineering_sims): status, system, method vs baseline, metrics, checks, figures, conclusion
+  const SIM_ST = { pass: ["仿真通过", "ok"], partial: ["部分通过", "partial"], fail: ["未通过", "failed"] };
+  const simNum = (x) => (isNum(x) ? num(x, { p: 6 }) : String(x ?? ""));
+  const simVal = (v) => (Array.isArray(v) ? v.map(simNum).join(" / ") : simNum(v));
+  function caseSimSection(c) {
+    const s = c && c.sim, st = s && SIM_ST[s.status];
+    if (!st) return "";
+    const figs = arr(s.figures).filter((f) => f && f.url);
+    const rt = isNum(s.runtime_s) ? `<span class="faint sim-rt" data-tip="本机单次运行用时">${icon("clock", "sm")}运行约 ${s.runtime_s < 1 ? "1" : Math.round(s.runtime_s)} s</span>` : "";
+    const row = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "");
+    return `<section class="case-sim card fade-in" id="case-sim">
+      <div class="section-title"><h2>仿真验证</h2>${badge(st[1], st[0])}<span class="spacer"></span>${rt}${pkgBtn(c.package, "下载仿真代码与数据", "资料包 sim/ 目录：仿真代码 sim.py、结果 results.json、结果图、依赖与说明，可在本地重跑")}</div>
+      ${s.title ? `<p class="sim-lead">${esc(s.title)}</p>` : ""}
+      <dl class="kv sim-kv">${row("系统", s.system)}${row("方法", s.method)}${row("对照", s.baseline)}</dl>
+      ${arr(s.assumptions).length ? `<details class="sim-assume"><summary>主要假设（${s.assumptions.length} 条）</summary><ul class="tight">${s.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
+      <div class="sim-grid">
+        ${arr(s.metrics).length ? `<div class="sim-block"><div class="sub-h">${icon("chart", "sm")}关键指标</div><div class="table-wrap"><table class="sim-metrics"><thead><tr><th>指标</th><th class="num">数值</th><th>说明</th></tr></thead><tbody>${s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.note ? `<div class="faint sim-note">${esc(m.note)}</div>` : ""}</td><td class="num">${esc(simVal(m.value))}${m.unit ? ` <span class="faint">${esc(m.unit)}</span>` : ""}</td><td class="faint">${esc(m.note || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+        ${arr(s.checks).length ? `<div class="sim-block"><div class="sub-h">${icon("check", "sm")}检验项 <span class="faint">${s.checks.filter((x) => x.ok).length} / ${s.checks.length} 项满足</span></div><ul class="sim-checks">${s.checks.map((x) => `<li class="${x.ok ? "ok" : "no"}"><span class="st">${icon(x.ok ? "check" : "x", "sm")}</span><div><b>${esc(x.name)}</b>${x.detail ? `<div class="faint">${esc(x.detail)}</div>` : ""}</div></li>`).join("")}</ul></div>` : ""}
+      </div>
+      ${figs.length ? `<div class="gallery sim-gallery">${figs.map((f, i) => { const cap = f.caption || `仿真结果图 ${i + 1}`; return `<figure class="fig" style="margin:0" data-i="${i}" data-src="${esc(f.url)}" data-cap="${esc(cap)}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(cap)}"><figcaption class="cap"><span>${esc(cap)}</span></figcaption></figure>`; }).join("")}</div>` : ""}
+      ${s.conclusion ? `<div class="sim-concl"><div class="sub-h">${icon("spark", "sm")}结论</div><p>${esc(s.conclusion)}</p></div>` : ""}
+    </section>`;
+  }
   function caseCard(c) {
     const p = PATHS[c.path] || ["", "", "spark"], k = c.counts || {};
     const net = (CASE_NET.find(([kk]) => kk === caseNet(c)) || ["", ""])[1];
     return `<a class="case-card card fade-in" href="#/case/${encodeURIComponent(c.id)}">
-      <div class="cc-top"><span class="chip outline">${esc(net)}</span><span class="path-tag p${esc(c.path)}" data-tip="工程检索路径：${esc(p[1])}">${icon(p[2], "sm")}${esc(p[0])}</span></div>
+      <div class="cc-top"><span class="chip outline">${esc(net)}</span><span class="path-tag p${esc(c.path)}" data-tip="工程检索路径：${esc(p[1])}">${icon(p[2], "sm")}${esc(p[0])}</span>${c.sim && c.sim.status === "pass" ? `<span class="chip ok-soft sim-tag" data-tip="本案例的方法已用独立编写的仿真代码验证">${icon("check", "sm")}已仿真验证</span>` : ""}</div>
       <h3>${esc(c.title)}</h3><p class="cc-q">${esc(c.tagline || c.problem || "")}</p>
       ${arr(c.highlights).length ? `<ul class="cc-hl">${c.highlights.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       <div class="cc-stats"><span data-tip="联网检索式条数">${icon("search", "sm")}${k.queries || 0}</span><span data-tip="阅读的论文全文">${icon("book", "sm")}${k.papers_read || 0}</span><span data-tip="运行代码 / 仿真次数">${icon("play", "sm")}${k.run || 0}</span><span data-tip="用户追问轮数">${icon("msg", "sm")}${c.turns || 0}</span><span class="spacer"></span><span class="faint" data-tip="智能体实际用时；回放时压缩了思考与检索等待">实际 ${fmtMin(c.real_s)}</span></div>
@@ -3280,6 +3539,9 @@
     if (!live(g)) return;
     if (!cs.length) { el.closest("section").hidden = true; return; }
     cs = orderCases(cs);
+    // 小老师 11-27：每类只列 4–8 个典型案例。工作台按研究对象各取 2 个（国产模型案例优先），共 8 个；其余案例仍可由链接直接打开
+    const perNet = {};
+    cs = cs.filter((c) => { const k = caseNet(c); perNet[k] = (perNet[k] || 0) + 1; return perNet[k] <= CASE_SHOW_PER_NET; });
     const PER_CASE = 4;  // one 2 x 2 page
     const draw = (page, scroll) => {
       state.casePage = page;
@@ -3301,7 +3563,8 @@
   function evLine(e, base) {
     const ag = e.agent ? `<span class="ev-ag">${icon(AG_ICON[e.agent] || (String(e.agent).startsWith("审查") ? "scale" : "bot"), "sm")}${esc(e.agent)}</span>` : "";
     switch (e.kind) {
-      case "user": return `<div class="bubble-row me ev" data-i="${e.i}"><div class="bubble">${e.turn ? `<div class="turn-tag">${icon((TURN_MODE[e.mode] || TURN_MODE.ask)[1], "sm")}第 ${e.turn} 轮追问 · 用户</div>` : `<div class="turn-tag">${icon("msg", "sm")}工程问题</div>`}${e.points ? pointsHtml(e.points, e.text) : `<div>${esc(e.text || "")}</div>`}${arr(e.files).length ? `<div class="rk-tags" style="margin-top:6px">${e.files.map((f) => pdfChip(f, (e.pdf || {})[f])).join("")}</div>` : ""}</div></div>`;
+      case "user": return chatUser(e.turn ? `第 ${e.turn} 轮追问 · 用户` : "工程问题", e.turn ? (TURN_MODE[e.mode] || TURN_MODE.ask)[1] : "msg", e.points ? pointsHtml(e.points, e.text) : `<div>${esc(e.text || "")}</div>`,
+        arr(e.files).length ? `<div class="rk-tags" style="margin-top:6px">${e.files.map((f) => pdfChip(f, (e.pdf || {})[f])).join("")}</div>` : "", ` data-i="${e.i}"`);
       case "phase": return `<div class="ev ev-phase" data-i="${e.i}">${ag}<b>${esc(e.text)}</b>${isNum(e.real_s) ? `<span class="faint">实际用时 ${fmtMin(e.real_s)}</span>` : ""}</div>`;
       case "say": return `<div class="ev ev-say" data-i="${e.i}">${esc(e.text)}</div>`;
       case "think": return "";
@@ -3376,9 +3639,11 @@
         ${c.note ? `<p class="faint" style="font-size:12.5px;margin:8px 0 0">${icon("info", "sm")} ${esc(c.note)}</p>` : ""}</div>
       <div class="case-wrap"><div class="case-conv" id="case-conv"></div>
         <aside class="case-ws card"><div class="ws-tabs"><span class="on">当前操作</span><span class="faint" id="ws-agent"></span><span class="spacer"></span><button type="button" class="btn sm ghost" id="ws-zoom" data-tip="放大查看当前操作">${icon("search", "sm")}放大</button></div><div id="ws-body" class="ws-body"><p class="faint">点击左侧任一步骤查看详情</p></div></aside></div>
+      ${caseSimSection(c)}
       <div class="case-bar card"><button class="btn sm primary" id="cb-play">${icon("pause", "sm")}</button><input type="range" id="cb-pos" min="0" max="${evs.length}" value="0"><span class="num faint" id="cb-n">0 / ${evs.length}</span>
         <button class="btn sm" id="cb-follow" hidden>${icon("chevD", "sm")}回到最新</button><select id="cb-speed" class="cbtn">${[1, 2, 4, 8].map((v) => `<option value="${v}" ${v === (evs.length > 250 ? 4 : 2) ? "selected" : ""}>${v}×</option>`).join("")}</select><button class="btn sm" id="cb-end">跳到结果</button></div>`;
     const conv = $("#case-conv"), ws = $("#ws-body");
+    if ($("#case-sim")) wireGallery($("#case-sim"));  // 仿真验证 figures open in the lightbox
     let pos = 0, playing = true, timer = null, sel = null, thinkFor = -1;
     // follow the newest step only while the reader is at the bottom; scrolling up to read stops the auto-scroll
     let stick = true, autoT = 0;
@@ -3515,60 +3780,62 @@
 
 
   // =========================================================================================
-  // 算法库: the open-source solvers and libraries the reproductions call (counts from the code the agents wrote for
-  // the 494 papers on the compute server, 2026-11-28), plus a few recommended for the gas / heat / dynamic cases
+  // 算法库: the open-source solvers and libraries the reproductions call, plus a few recommended for the gas / heat /
+  // dynamic cases. used = papers of the 200-paper statistical set whose agent-written code calls the library directly
+  // (the 173 with a public package; studio/web/tools/count_algo_usage.py, 2026-12-03). inst = in the install-all line.
   // =========================================================================================
   const ALGO_CATS = [["all", "全部"], ["pf", "潮流与电网分析"], ["num", "数值计算与加速"], ["opt", "优化建模与求解器"], ["mes", "气网 / 热网 / 多能流"]];
+  const ALGO_BASE = 173;  // reproduced 161 + partial 12 of the 200-paper statistical set
   const ALGOS = [
-    { id: "pandapower", name: "pandapower", cat: "pf", used: 216, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
+    { id: "pandapower", name: "pandapower", cat: "pf", used: 20, inst: true, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
       desc: "电力系统建模与分析库：牛顿–拉夫逊、快速解耦、直流潮流，最优潮流、状态估计、短路计算与拓扑搜索。平台用它搭建与核对配电网、输电网算例。",
       pip: "pip install pandapower", conda: "conda install -c conda-forge pandapower", check: "python -c \"import pandapower.networks as pn, pandapower as pp; n=pn.case9(); pp.runpp(n); print(n.res_bus)\"",
       home: "https://www.pandapower.org", repo: "https://github.com/e2nIEE/pandapower", pypi: "https://pypi.org/project/pandapower/" },
-    { id: "pypower", name: "PYPOWER", cat: "pf", used: 1, lic: "BSD-3", lang: "Python", by: "MATPOWER 的 Python 移植",
+    { id: "pypower", name: "PYPOWER", cat: "pf", used: 0, inst: true, lic: "BSD-3", lang: "Python", by: "MATPOWER 的 Python 移植",
       desc: "MATPOWER 的 Python 版本，提供标准 IEEE 算例与潮流、最优潮流程序，便于与论文中的 MATPOWER 结果直接对照。",
       pip: "pip install PYPOWER", check: "python -c \"from pypower.api import case9, runpf; runpf(case9())\"",
       repo: "https://github.com/rwl/PYPOWER", pypi: "https://pypi.org/project/PYPOWER/" },
-    { id: "opendss", name: "OpenDSSDirect.py", cat: "pf", used: 2, lic: "BSD-3", lang: "Python", by: "美国 EPRI OpenDSS",
+    { id: "opendss", name: "OpenDSSDirect.py", cat: "pf", used: 0, inst: true, lic: "BSD-3", lang: "Python", by: "美国 EPRI OpenDSS",
       desc: "配电网仿真引擎 OpenDSS 的 Python 接口：三相不平衡潮流、时序仿真、谐波与分布式电源接入分析。",
       pip: "pip install opendssdirect.py", check: "python -c \"import opendssdirect as dss; print(dss.Basic.Version())\"",
       home: "https://dss-extensions.org", repo: "https://github.com/dss-extensions/OpenDSSDirect.py", pypi: "https://pypi.org/project/OpenDSSDirect.py/" },
-    { id: "networkx", name: "NetworkX", cat: "pf", used: 141, lic: "BSD-3", lang: "Python", by: "NetworkX 社区",
+    { id: "networkx", name: "NetworkX", cat: "pf", used: 16, inst: true, lic: "BSD-3", lang: "Python", by: "NetworkX 社区",
       desc: "图与网络分析：判断辐射状 / 环状拓扑、生成树、前推回代的节点层次排序、管网回路识别。",
       pip: "pip install networkx", conda: "conda install -c conda-forge networkx", check: "python -c \"import networkx as nx; print(nx.is_tree(nx.path_graph(5)))\"",
       home: "https://networkx.org", repo: "https://github.com/networkx/networkx", pypi: "https://pypi.org/project/networkx/" },
-    { id: "scipy", name: "SciPy", cat: "num", used: 257, lic: "BSD-3", lang: "Python", by: "SciPy 社区",
+    { id: "scipy", name: "SciPy", cat: "num", used: 169, inst: true, lic: "BSD-3", lang: "Python", by: "SciPy 社区",
       desc: "稀疏矩阵与稀疏 LU 分解、非线性方程组求解（root / fsolve）、常微分方程积分与优化。复现代码中的牛顿类迭代大多基于它。",
       pip: "pip install scipy", conda: "conda install -c conda-forge scipy", check: "python -c \"import scipy, scipy.sparse.linalg as sl; print(scipy.__version__)\"",
       home: "https://scipy.org", repo: "https://github.com/scipy/scipy", pypi: "https://pypi.org/project/scipy/" },
-    { id: "numba", name: "Numba", cat: "num", used: 121, lic: "BSD-2", lang: "Python", by: "Anaconda",
+    { id: "numba", name: "Numba", cat: "num", used: 33, inst: true, lic: "BSD-2", lang: "Python", by: "Anaconda",
       desc: "Python 即时编译加速：雅可比矩阵组装、管网水力迭代等循环密集的计算可提速一到两个数量级，用于计算时间对比。",
       pip: "pip install numba", conda: "conda install numba", check: "python -c \"import numba; print(numba.__version__)\"",
       home: "https://numba.pydata.org", repo: "https://github.com/numba/numba", pypi: "https://pypi.org/project/numba/" },
-    { id: "sympy", name: "SymPy", cat: "num", used: 10, lic: "BSD-3", lang: "Python", by: "SymPy 社区",
+    { id: "sympy", name: "SymPy", cat: "num", used: 1, inst: true, lic: "BSD-3", lang: "Python", by: "SymPy 社区",
       desc: "符号计算：推导潮流方程的解析雅可比、核对论文公式与灵敏度表达式。",
       pip: "pip install sympy", check: "python -c \"import sympy as sp; x=sp.symbols('x'); print(sp.diff(sp.sin(x)*x, x))\"",
       home: "https://www.sympy.org", repo: "https://github.com/sympy/sympy", pypi: "https://pypi.org/project/sympy/" },
-    { id: "cvxpy", name: "CVXPY", cat: "opt", used: 25, lic: "Apache-2.0", lang: "Python", by: "斯坦福大学",
+    { id: "cvxpy", name: "CVXPY", cat: "opt", used: 2, inst: true, lic: "Apache-2.0", lang: "Python", by: "斯坦福大学",
       desc: "凸优化建模：二阶锥松弛最优潮流、半定松弛与鲁棒模型，可调用 Clarabel、SCS、HiGHS 等求解器。",
       pip: "pip install cvxpy", conda: "conda install -c conda-forge cvxpy", check: "python -c \"import cvxpy as cp; print(cp.installed_solvers())\"",
       home: "https://www.cvxpy.org", repo: "https://github.com/cvxpy/cvxpy", pypi: "https://pypi.org/project/cvxpy/" },
-    { id: "highs", name: "HiGHS", cat: "opt", used: 16, lic: "MIT", lang: "C++ / Python", by: "爱丁堡大学",
+    { id: "highs", name: "HiGHS", cat: "opt", used: 7, inst: true, lic: "MIT", lang: "C++ / Python", by: "爱丁堡大学",
       desc: "高性能开源线性规划与混合整数规划求解器，用于机组组合、分段线性化后的能流优化等模型。",
       pip: "pip install highspy", check: "python -c \"import highspy; print(highspy.Highs().version())\"",
       home: "https://highs.dev", repo: "https://github.com/ERGO-Code/HiGHS", pypi: "https://pypi.org/project/highspy/" },
-    { id: "pyomo", name: "Pyomo", cat: "opt", used: 3, lic: "BSD-3", lang: "Python", by: "美国桑迪亚国家实验室",
+    { id: "pyomo", name: "Pyomo", cat: "opt", used: 0, inst: true, lic: "BSD-3", lang: "Python", by: "美国桑迪亚国家实验室",
       desc: "代数建模语言：非线性最优潮流、多时段调度与随机规划，可接 IPOPT、HiGHS、Gurobi 等求解器。",
       pip: "pip install pyomo", conda: "conda install -c conda-forge pyomo ipopt", check: "python -c \"import pyomo.environ as pe; print(pe.SolverFactory('ipopt').available())\"",
       home: "https://www.pyomo.org", repo: "https://github.com/Pyomo/pyomo", pypi: "https://pypi.org/project/Pyomo/" },
-    { id: "casadi", name: "CasADi", cat: "opt", used: 1, lic: "LGPL-3", lang: "Python / MATLAB", by: "鲁汶大学等",
+    { id: "casadi", name: "CasADi", cat: "opt", used: 0, inst: true, lic: "LGPL-3", lang: "Python / MATLAB", by: "鲁汶大学等",
       desc: "非线性优化与最优控制：自动微分加 IPOPT，适合含动态约束的多能流优化与模型预测控制。",
       pip: "pip install casadi", check: "python -c \"import casadi; print(casadi.__version__)\"",
       home: "https://web.casadi.org", repo: "https://github.com/casadi/casadi", pypi: "https://pypi.org/project/casadi/" },
-    { id: "gurobi", name: "Gurobi", cat: "opt", used: 3, lic: "商业（学术可免费申请）", lang: "Python", by: "Gurobi Optimization",
+    { id: "gurobi", name: "Gurobi", cat: "opt", used: 1, lic: "商业（学术可免费申请）", lang: "Python", by: "Gurobi Optimization",
       desc: "商业混合整数规划求解器。pip 安装自带受限规模许可，完整规模需学术许可证。",
       pip: "pip install gurobipy", check: "python -c \"import gurobipy; print(gurobipy.gurobi.version())\"",
       home: "https://www.gurobi.com/academia/", pypi: "https://pypi.org/project/gurobipy/" },
-    { id: "pandapipes", name: "pandapipes", cat: "mes", used: 0, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
+    { id: "pandapipes", name: "pandapipes", cat: "mes", used: 2, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
       desc: "与 pandapower 同源的管网仿真库：天然气与供热管网的稳态水力、热力计算，可与电网耦合做多能流分析。推荐用于气网、热网算例。",
       pip: "pip install pandapipes", check: "python -c \"import pandapipes; print(pandapipes.__version__)\"",
       home: "https://www.pandapipes.org", repo: "https://github.com/e2nIEE/pandapipes", pypi: "https://pypi.org/project/pandapipes/" },
@@ -3589,31 +3856,47 @@
   // =========================================================================================
   // 本地部署 (#/deploy): download the project and run it on one's own computer or server
   // =========================================================================================
-  const DEPLOY_MODES = [
-    ["net", "网页版（本站）", "浏览论文库、复现结果与工程案例；填写自己的模型 API Key 与 MinerU Key 后可提交复现和求解任务。", ["无需安装", "只能使用 API（含 OpenAI · Codex）", "PDF 解析用自己的 MinerU Key"]],
-    ["term", "本地部署", "把整个平台装到自己的电脑或服务器，任务在本机运行，数据不离开本机。", ["可用本机已登录的 Codex CLI", "可用本地 MinerU 解析 PDF", "可接入自己的文献库与算例"]],
-    ["plug", "MCP 接入", "只把方法库、类别基准与 IES134 算例和计算引擎接入自己的智能体（Claude Code、Cursor、Codex 等）。", ["一个服务包，pip / uv 安装", "无需网页与计算服务器", "返回带单位、适用性与核验"]],
-  ];
+  // ---- usageModes(current): the three ways to use the platform (网页版 / 本地部署 / MCP 接入), one shared block -----------
+  // Same card for each way; the current page is marked 当前页, the other two link to their pages. current: "web" | "deploy" | "mcp".
+  function usageModes(current) {
+    const MODES = [
+      ["web", "#/", "net", "网页版", "在本站浏览论文库、复现结果与工程案例，填写自己的模型 API Key 后即可提交复现与求解任务。",
+        ["无需安装，打开即用", "使用自己的模型 API Key", "PDF 解析使用自己的 MinerU Key"], "进入工作台"],
+      ["deploy", "#/deploy", "term", "本地部署", "把整个平台装到自己的电脑或服务器上运行，任务与数据都留在本机。",
+        ["可用本机已登录的 Codex CLI", "可用本地 MinerU 解析 PDF", "可接入自己的文献库与算例"], "查看部署步骤"],
+      ["mcp", "#/mcp", "plug", "MCP 接入", "把方法库、类别基准与工程模型库（IES134）的算例和计算引擎接入自己的智能体。",
+        ["一个服务包，pip / uv 安装", "无需网页与计算服务器", "结果带单位、适用性与核验"], "查看接入方法"],
+    ];
+    return `<div class="dep-modes usage-modes">${MODES.map(([id, href, ic, t, d, pts, go]) => {
+      const on = id === current;
+      const body = `<h3>${icon(ic)}${esc(t)}${on ? `<span class="chip um-cur">当前页</span>` : ""}</h3><p class="mcp-p">${esc(d)}</p>
+        <ul>${pts.map((x) => `<li>${icon("check", "sm")}${esc(x)}</li>`).join("")}</ul>
+        <div class="um-go">${on ? `<span class="faint">正在浏览</span>` : `<span>${esc(go)}</span>${icon("chevR", "sm")}`}</div>`;
+      return on ? `<div class="card dep-mode um is-cur fade-in" aria-current="page">${body}</div>`
+        : `<a class="card hover dep-mode um fade-in" href="${href}">${body}</a>`;
+    }).join("")}</div>`;
+  }
   const DEPLOY_STEPS = [
-    ["获取代码", "从 GitHub 克隆本项目（也可在仓库页面 Code → Download ZIP 下载后解压）。", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering"],
-    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy", "py -3.11 -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy"],
-    ["安装智能体命令行工具（任选其一或都装）", "Codex CLI 用本机已登录的 OpenAI 账号；Claude Code 通过各厂商的 Anthropic 兼容接口调用 Kimi、DeepSeek、通义千问、智谱 GLM 与 Claude（填写自己的 API Key）。", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code", "# 先安装 Git for Windows（自带 Git Bash，智能体命令行经它运行）与 Node.js\nwinget install Git.Git OpenJS.NodeJS.LTS\n\n# Codex CLI\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code"],
-    ["放入 IES134 算例包", "复现完成后迁移到 IES134 需要算例包（算例、工况、参考解与 iescore 引擎），它随 MCP 服务包发布：在「MCP 接入」页或 MCP 仓库的 Releases 下载 p2e-mcp.zip，解压后复制到数据目录。", "unzip p2e-mcp.zip -d ./_p2e_mcp\nmkdir -p p2e_data/kit\ncp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/", "Expand-Archive p2e-mcp.zip -DestinationPath .\\_p2e_mcp\nNew-Item -ItemType Directory -Force p2e_data\\kit | Out-Null\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\kit\\ies134 p2e_data\\kit\\"],
-    ["填写配置", "复制示例配置。compute.mode 设为 local（任务在本机运行），mineru.mode 设为 api（自己的 MinerU Key）或 local（本机安装的 MinerU，见 env/mineru）。配置文件里不要写任何密钥：密钥在网页上填写，只保存在服务器内存中。", "cp studio/web/config.example.json studio/web/config.json\n# 编辑 studio/web/config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }", "Copy-Item studio\\web\\config.example.json studio\\web\\config.json\n# 用记事本编辑 studio\\web\\config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }"],
-    ["启动网页服务", "在本机启动后用浏览器打开。只在本机（127.0.0.1）访问时才提供 Codex CLI 与本地 MinerU；局域网或公网访问的用户仍需填写自己的 Key。", "python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/", "python -m studio.web.server --root .\\p2e_data --port 8780 --config studio\\web\\config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/"],
+    ["获取代码", "从 GitHub 克隆本项目（也可在仓库页面 Code → Download ZIP 下载后解压）。需要 Git、Python 3.10 及以上与 Node.js（安装智能体命令行用）。", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering", "# 先安装 Git for Windows（自带 Git Bash，智能体命令行经它运行）、Python 与 Node.js\n# 已安装的可跳过；装好后关闭并重新打开 PowerShell\nwinget install Git.Git Python.Python.3.11 OpenJS.NodeJS.LTS\n\ngit clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering"],
+    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境，以下各步都在激活了该环境的同一个终端窗口中执行。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml", "py -m venv .venv\n# 允许当前窗口运行本机脚本（虚拟环境激活脚本与 npm），关闭窗口即恢复\nSet-ExecutionPolicy -Scope Process RemoteSigned -Force\n.venv\\Scripts\\Activate.ps1\n# 本窗口内的 Python 统一按 UTF-8 读写文件（网页服务启动时会自动设置）\n$env:PYTHONUTF8 = \"1\"\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml"],
+    ["安装智能体命令行工具（任选其一或都装）", "Codex CLI 用本机已登录的 OpenAI 账号；Claude Code 通过各厂商的 Anthropic 兼容接口调用 Kimi、DeepSeek、通义千问、智谱 GLM 与 Claude（填写自己的 API Key）。", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code"],
+    ["放入 IES134 算例包与方法库", "迁移到 IES134 需要算例包（算例、工况、参考解与 iescore 引擎），工程问题求解需要已复现的方法库，两者都随 MCP 服务包发布：下载 p2e-mcp.zip（也可在「MCP 接入」页下载），解压后复制到数据目录。", "curl -LO https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip\nunzip p2e-mcp.zip -d ./_p2e_mcp\nmkdir -p p2e_data/kit p2e_data/solver\ncp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/\ncp -R ./_p2e_mcp/p2e-mcp/data/solver/library p2e_data/solver/", "Invoke-WebRequest https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip -OutFile p2e-mcp.zip\nExpand-Archive p2e-mcp.zip -DestinationPath .\\_p2e_mcp\nNew-Item -ItemType Directory -Force p2e_data\\kit, p2e_data\\solver | Out-Null\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\kit\\ies134 p2e_data\\kit\\\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\solver\\library p2e_data\\solver\\"],
+    ["填写配置", "复制示例配置，示例已按本机部署设置：compute.mode 与 solve.mode 为 local（任务在本机运行），mineru.mode 为 api（自己的 MinerU Key）；装有本机 MinerU 时可改为 local（见 env/mineru）。配置文件里不要写任何密钥：密钥在网页上填写，只保存在服务器内存中。", "cp studio/web/config.example.json studio/web/config.json\n# 需要时编辑 studio/web/config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }", "Copy-Item studio\\web\\config.example.json studio\\web\\config.json\n# 需要时编辑：notepad studio\\web\\config.json\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }"],
+    ["启动网页服务", "在本机启动后用浏览器打开。只在本机（127.0.0.1）访问时才提供 Codex CLI 与本地 MinerU；局域网或公网访问的用户仍需填写自己的 Key。论文库与案例从你自己提交的任务开始积累。", "python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/", "python -m studio.web.server --root .\\p2e_data --port 8780 --config studio\\web\\config.json\n# 浏览器打开 http://127.0.0.1:8780/v2/"],
   ];
   const DEPLOY_FAQ = [
-    ["Windows 能用吗？", "可以（待测试）：在上方切换到「Windows」查看 PowerShell 命令。需先安装 Git for Windows，智能体命令行经其自带的 Git Bash 运行；文件锁与进程管理已按 Windows 适配。也可在 WSL 2（Ubuntu）中按 macOS / Linux 步骤部署。遇到问题请在 GitHub 提交 Issue。"],
+    ["Windows 能用吗？", "可以：在上方切换到「Windows」，按 PowerShell 命令部署（Windows 11 上已按此流程完成部署、测试与 MCP 接入）。智能体命令行经 Git for Windows 自带的 Git Bash 运行；文件锁、进程管理与文字编码已按 Windows 适配，网页服务启动时自动使用 UTF-8。也可在 WSL 2（Ubuntu）中按 macOS / Linux 步骤部署。遇到问题请在 GitHub 提交 Issue。"],
+    ["Windows 上怎样安装 MCP 服务？", "解压 p2e-mcp.zip 后在 PowerShell 中进入 p2e-mcp 目录，运行 py -m venv .venv 与 .venv\\Scripts\\python.exe -m pip install \".[exec]\"，智能体里的命令填 p2e-mcp\\.venv\\Scripts\\p2e-mcp.exe 的完整路径；用 uv 时在解压目录运行 uv tool install \"./p2e-mcp[exec]\"，命令为 %USERPROFILE%\\.local\\bin\\p2e-mcp.exe。"],
     ["密钥存在哪里？", "模型 API Key 与 MinerU Key 在网页上随任务提交，只保存在服务进程内存与该任务的运行环境中，不写入配置文件与磁盘；勾选「在本浏览器记住」时只存在你自己的浏览器里。"],
     ["没有 GPU 能解析 PDF 吗？", "可以：选「MinerU（填写自己的 API Key）」走云端解析；也可直接上传 Markdown / LaTeX / Word，跳过 PDF 解析。"],
     ["能部署到服务器上供多人使用吗？", "可以：把 compute.mode 设为 ssh 并填写计算服务器，网页服务放在一台机器上，任务派发到计算服务器运行。经反向代理访问时，访客一律按网页版处理（需自己的 Key）。"],
   ];
   async function pageDeploy(_, g) {
     view.innerHTML = `${pageHead("本地部署", "下载本项目，在自己的电脑或服务器上运行 Paper-to-Engineering：论文复现、工程问题求解都在本机完成，可使用本机已登录的 Codex CLI 与本地 MinerU。")}
-      <div class="dep-modes">${DEPLOY_MODES.map(([ic, t, d, pts], i) => `<div class="card dep-mode fade-in${i === 1 ? " on" : ""}"><h3>${icon(ic)}${esc(t)}</h3><p class="mcp-p">${esc(d)}</p><ul>${pts.map((x) => `<li>${icon("check", "sm")}${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>
+      ${usageModes("deploy")}
 
       <div class="sec-head left" style="margin-top:32px"><h2>部署步骤</h2></div>
-      <div class="dep-os" role="tablist"><button type="button" class="on" data-os="posix">macOS / Linux</button><button type="button" data-os="win">Windows<small>待测试</small></button></div>
+      <div class="dep-os" role="tablist"><button type="button" class="on" data-os="posix">macOS / Linux</button><button type="button" data-os="win">Windows</button></div>
       <ol class="dep-steps" data-os="posix">${DEPLOY_STEPS.map(([t, d, c, w], i) => `<li class="card fade-in"><div class="dep-n">${i + 1}</div><div class="dep-b"><h3>${esc(t)}</h3><p class="mcp-p">${esc(d)}</p><div class="os-posix">${codeBlock(c)}</div><div class="os-win">${codeBlock(w || c)}</div></div></li>`).join("")}</ol>
 
       <div class="sec-head left" style="margin-top:32px"><h2>部署后检查</h2></div>
@@ -3639,16 +3922,16 @@
 
   async function pageAlgorithms(_, g) {
     let cat = "all", q = "";
-    const usedN = ALGOS.filter((a) => a.used > 0).length;
-    const all = "pip install " + ALGOS.filter((a) => a.pip && a.used > 0 && a.id !== "gurobi").map((a) => a.pip.replace("pip install ", "")).join(" ");
-    view.innerHTML = `${pageHead("算法库", "平台各智能体在复现与迁移中调用的开源算法库与求解器。点开查看用途与安装指令；数字为在已复现的 494 篇论文代码中调用该库的论文数。")}
+    const instL = ALGOS.filter((a) => a.inst && a.pip);
+    const all = "pip install " + instL.map((a) => a.pip.replace("pip install ", "")).join(" ");
+    view.innerHTML = `${pageHead("算法库", `平台各智能体在复现与迁移中调用的开源算法库与求解器。数字为纳入统计的 200 篇论文中，${ALGO_BASE} 篇复现成功或部分复现论文的代码直接调用该库的篇数。`)}
       <div class="algo-bar card">
         <div class="seg" id="algo-cat">${ALGO_CATS.map(([id, lab]) => `<button type="button" data-c="${id}" class="${id === cat ? "on" : ""}">${esc(lab)}</button>`).join("")}</div>
         <span class="spacer"></span>
         <label class="algo-q">${icon("search", "sm")}<input id="algo-q" type="search" placeholder="搜索名称或用途" autocomplete="off"></label>
       </div>
       <div class="algo-all card">
-        <div><b>一次安装平台调用的 ${usedN - 1} 个开源库</b><small>Python 3.10 及以上；建议先建立独立环境：<code>python -m venv p2e && source p2e/bin/activate</code></small></div>
+        <div><b>一次安装复现与迁移常用的 ${instL.length} 个开源库</b><small>Python 3.10 及以上；建议先建立独立环境：<code>python -m venv p2e && source p2e/bin/activate</code></small></div>
         <div class="cmd"><code>${esc(all)}</code><button type="button" class="btn sm ghost" data-copy="${esc(all)}">${icon("copy", "sm")}复制</button></div>
       </div>
       <div class="algo-grid" id="algo-grid"></div>`;
@@ -3661,7 +3944,7 @@
         const links = [a.home && ["官网", a.home], a.repo && ["源码", a.repo], a.pypi && ["PyPI 下载", a.pypi]].filter(Boolean);
         return `<article class="algo card fade-in">
           <header><div class="algo-ic">${esc(a.name.slice(0, 2))}</div><div class="algo-t"><h3>${esc(a.name)}</h3><small>${esc(a.by)} · ${esc(a.lang)} · ${esc(a.lic)}</small></div>
-            ${a.used ? `<span class="algo-used" data-tip="在已复现论文的代码中调用该库的论文数"><b>${a.used}</b>篇论文调用</span>` : `<span class="algo-used rec">推荐</span>`}</header>
+            ${a.used ? `<span class="algo-used" data-tip="${esc(`200 篇统计论文中，${ALGO_BASE} 篇复现成功或部分复现论文的代码直接调用该库的篇数`)}"><b>${a.used}</b>篇论文调用</span>` : `<span class="algo-used rec">推荐</span>`}</header>
           <p>${esc(a.desc)}</p>
           <div class="algo-cmds">${cmds.map(([t, c]) => `<div class="cmd"><span class="ct">${esc(t)}</span><code>${esc(c)}</code><button type="button" class="icon-btn sm" data-copy="${esc(c)}" aria-label="复制">${icon("copy", "sm")}</button></div>`).join("")}</div>
           <footer>${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${icon(t.startsWith("PyPI") ? "download" : "ext", "sm")}${esc(t)}</a>`).join("")}</footer>
@@ -3672,6 +3955,71 @@
     $$("#algo-cat button").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.c; $$("#algo-cat button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
     $("#algo-q").addEventListener("input", (e) => { q = e.target.value; draw(); });
   }
+
+  // ---- conversation history in the sidebar (owner-scoped on the server by an anonymous visitor cookie) ------------------
+  // 新对话 goes to the workbench; items are grouped 今天 / 昨天 / 近 7 天 / 更早 by last activity; running items spin and
+  // the list refreshes every 5 s while one runs.  The read-only snapshot answers readonly: true and the block stays hidden.
+  const HIST = { items: [], readonly: false, timer: 0, busy: false, last: "", loaded: false };
+  const HIST_ST = { running: ["进行中", ""], waiting: ["等待上传全文", "wait"], error: ["出错", "bad"], stopped: ["已停止", "stop"], done: ["", ""] };
+  const histHref = (x) => (x.kind === "solve" ? "#/solve/" : "#/jobs/") + encodeURIComponent(x.id);
+  function histGroup(t) {
+    const d = parseT(t); if (!d) return 3;
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const n = Math.round((day(new Date()) - day(d)) / 86400000);
+    return n <= 0 ? 0 : n === 1 ? 1 : n < 7 ? 2 : 3;
+  }
+  function renderHistory() {
+    const box = $("#side-hist"), nb = $("#side-new");
+    if (!box) return;
+    box.hidden = HIST.readonly || !HIST.loaded;
+    if (nb) nb.hidden = HIST.readonly;
+    if (box.hidden) return;
+    const cur = cleanHash();
+    const groups = [[], [], [], []];
+    HIST.items.forEach((x) => groups[histGroup(x.t)].push(x));
+    const row = (x) => {
+      const st = HIST_ST[x.state] || HIST_ST.done, href = histHref(x), on = cur === href;
+      return `<a class="hist-item${on ? " on" : ""}${x.state === "running" ? " run" : ""}" href="${href}" title="${esc(x.title)}${st[0] ? " · " + st[0] : ""}" data-k="${esc(x.kind)}" data-id="${esc(x.id)}">
+        <span class="hi-ic" aria-hidden="true">${icon(x.kind === "solve" ? "msg" : "book", "sm")}</span><span class="hi-t">${esc(x.title)}</span>
+        ${x.state === "running" ? `<span class="hi-st run" aria-label="进行中">${icon("loader", "sm spin")}</span>` : st[1] ? `<span class="hi-st ${st[1]}" aria-label="${esc(st[0])}"></span>` : ""}
+        <span class="hi-x" role="button" tabindex="0" aria-label="从历史中移除" data-tip="从历史中移除">${icon("x", "sm")}</span></a>`;
+    };
+    const names = ["今天", "昨天", "近 7 天", "更早"];
+    box.innerHTML = `<div class="side-g hist-h"><span>历史对话</span></div>${HIST.items.length ? groups.map((gr, i) => (gr.length ? `<div class="hist-g">${names[i]}</div>${gr.map(row).join("")}` : "")).join("")
+      : `<p class="hist-empty">提交的问题与复现任务会保存在这里，可随时回来查看进度与结果。</p>`}`;
+  }
+  async function loadHistory(force) {
+    if (HIST.busy && !force) return;
+    HIST.busy = true;
+    try {
+      const r = await api("/api/history");
+      HIST.readonly = !!(r && r.readonly);
+      HIST.items = (r && r.items) || [];
+      HIST.loaded = true;
+    } catch (e) {
+      if (!HIST.loaded) { HIST.readonly = true; }  // no history service (static snapshot): hide the block
+    } finally { HIST.busy = false; }
+    const sig = JSON.stringify([HIST.readonly, HIST.items, cleanHash()]);
+    if (sig !== HIST.last) { HIST.last = sig; renderHistory(); }
+    clearTimeout(HIST.timer);
+    if (!HIST.readonly) HIST.timer = setTimeout(() => loadHistory(), HIST.items.some((x) => x.state === "running") ? 5000 : 60000);
+  }
+  function markHistory() {  // highlight the open conversation without a request
+    const cur = cleanHash();
+    $$("#side-hist .hist-item").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === cur));
+  }
+  document.addEventListener("click", async (e) => {
+    const x = e.target.closest && e.target.closest("#side-hist .hi-x");
+    if (!x) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = x.closest(".hist-item");
+    try {
+      await api("/api/history/hide", { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ kind: a.dataset.k, id: a.dataset.id }) });
+      HIST.items = HIST.items.filter((it) => !(it.kind === a.dataset.k && it.id === a.dataset.id)); HIST.last = ""; renderHistory();
+      toast("已从历史中移除");
+    } catch (err) { toast(err.message, "err"); }
+  }, true);
+  document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("hi-x")) { e.preventDefault(); e.target.click(); } });
 
   // =========================================================================================
   // router
@@ -3684,7 +4032,7 @@
     try { localStorage.setItem(SIDE_LS, mode); } catch (e) { /* private window */ }
   }
   const sideOpen = (on) => document.documentElement.classList.toggle("side-open", on);
-  $$("#nav-links a[data-ico]").forEach((a) => a.insertAdjacentHTML("afterbegin", icon(a.dataset.ico)));
+  $$("#nav-links a[data-ico], #side-new").forEach((a) => a.insertAdjacentHTML("afterbegin", icon(a.dataset.ico)));
   $("#side-hide").innerHTML = icon("panel"); $("#side-show").innerHTML = icon("panel");
   $$(".side-gh").forEach((a) => a.insertAdjacentHTML("afterbegin", GH_SVG));
   $("#side-hide").addEventListener("click", () => (narrow() ? sideOpen(false) : setSide("hidden")));
@@ -3717,11 +4065,13 @@
     state.timers.forEach(clearInterval); state.timers = [];
     state.attach = null;
     $$(".lightbox").forEach((l) => (l._close ? l._close() : l.remove()));  // close() also drops its keydown listener
+    const dk = $("#chat-dock"); if (dk) dk.remove();  // the conversation dock belongs to one page
+    markHistory(); clearTimeout(HIST.soon); HIST.soon = setTimeout(() => loadHistory(), 400);
     const h = cleanHash();
     for (const [re, nav, fn] of ROUTES) {
       const m = re.exec(h);
       if (m) {
-        $$("#nav-links a").forEach((a) => a.classList.toggle("on", a.dataset.r === nav));
+        $$("#nav-links a[data-r]").forEach((a) => a.classList.toggle("on", a.dataset.r === nav));
         const tt = $("#tb-title"); if (tt) tt.textContent = NAV_TITLE[nav] || "";
         document.documentElement.classList.toggle("is-home", nav === "home" && fn === pageHome);
         sideOpen(false);
@@ -3758,5 +4108,6 @@
   loadMeta();
   refreshStatus();
   route();
+  loadHistory();
 })();
 

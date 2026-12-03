@@ -250,7 +250,7 @@ class StudioServerTest(unittest.TestCase):
     def test_static(self):
         st, data, h = self.get("/")
         self.assertEqual(st, 200)
-        self.assertIn(b"AI4R Studio", data)
+        self.assertIn(b"Paper-to-Engineering", data)
         self.assertIn("text/html", h["Content-Type"])
         self.assertEqual(self.get("/v2/app.js")[0], 200)   # the site lives under /v2/; / redirects there
         self.assertEqual(self.get("/v2/app.css")[0], 200)

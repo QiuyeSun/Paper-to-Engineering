@@ -242,7 +242,7 @@ def claude_once(workdir: Path, prompt: str, logdir: Path, effort: str, timeout_s
     base = _variant_base(workdir)
     if base is not None:  # a re-run of a paper with another model must not read the original run next to it
         deny += [f"Read({base}/**)", f"Grep({base}/**)", f"Glob({base}/**)", f"Bash(*{base}*)", f"Bash(*{base.name}/*)"]
-    cmd = [CLAUDE, "-p", prompt, "--output-format", "stream-json", "--verbose",
+    cmd = [*compat.cli_argv(CLAUDE), "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--permission-mode", "bypassPermissions", "--disallowedTools", *deny]
     if MODEL:
         cmd += ["--model", MODEL]
@@ -312,7 +312,7 @@ def codex_once(workdir: Path, prompt: str, logdir: Path, effort: str, timeout_s:
         return claude_once(workdir, prompt, logdir, effort, timeout_s, add_dirs)
     logdir.mkdir(parents=True, exist_ok=True)
     (logdir / "prompt.md").write_text(prompt)
-    cmd = [CODEX, "exec", "--skip-git-repo-check", "-C", str(workdir), "-s", "workspace-write",
+    cmd = [*compat.cli_argv(CODEX), "exec", "--skip-git-repo-check", "-C", str(workdir), "-s", "workspace-write",
            "-c", f'model_reasoning_effort="{effort}"', "--json", "-o", str(logdir / "last_message.txt")]
     if MODEL:
         cmd += ["-m", MODEL]
@@ -667,7 +667,7 @@ def build_work(pp: Paper):
         withheld = []
         dst = pp.work / "paper" / "supplied"
         for f in _supplied_files(sup):
-            rel = str(f.relative_to(sup))
+            rel = f.relative_to(sup).as_posix()
             hits = _supplied_leaks(f, t.get("targets", []))
             pol = next((w for w in policy if rel == w.get("path") or (w.get("prefix") and rel.startswith(w["prefix"]))), None)
             if rel in hidden or hits or pol:
@@ -957,9 +957,9 @@ def build_summary(pp: Paper):
     sc = jload(pp.rounds / best["tag"] / "score.json", {}) if best.get("tag") else {}
     figs = []
     if best.get("tag") and (pp.rounds / best["tag"] / "figures").is_dir():
-        figs = sorted(str(p.relative_to(pp.dir)) for p in (pp.rounds / best["tag"] / "figures").glob("*.png"))
+        figs = sorted(p.relative_to(pp.dir).as_posix() for p in (pp.rounds / best["tag"] / "figures").glob("*.png"))
     ies = jload(pp.ies / "ies134_results.json")
-    ies_figs = sorted(str(p.relative_to(pp.dir)) for p in (pp.ies / "figures").glob("*.png")) if (pp.ies / "figures").is_dir() else []
+    ies_figs = sorted(p.relative_to(pp.dir).as_posix() for p in (pp.ies / "figures").glob("*.png")) if (pp.ies / "figures").is_dir() else []
 
     def rd(p):
         try:
@@ -979,7 +979,7 @@ def build_summary(pp: Paper):
                     "REPORT_IES134.md": rd(pp.ies / "REPORT_IES134.md"), "ADAPTATION.md": rd(pp.ies / "ADAPTATION.md"),
                     "brief.md": rd(pp.work / "brief.md")},
         "notes": [{"name": p.name, "text": rd(p)} for p in sorted((pp.dir / "notes").glob("*.md"))] if (pp.dir / "notes").is_dir() else [],
-        "notes_figures": sorted(str(p.relative_to(pp.dir)) for p in (pp.dir / "notes").glob("*.png")) if (pp.dir / "notes").is_dir() else [],
+        "notes_figures": sorted(p.relative_to(pp.dir).as_posix() for p in (pp.dir / "notes").glob("*.png")) if (pp.dir / "notes").is_dir() else [],
         "built": now(),
     }
     jdump(pp.dir / "summary.json", summ)

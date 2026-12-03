@@ -33,6 +33,7 @@ try:  # run as `python -m studio.web.server` or as a plain script
     from . import uploads
     from . import v2data
     from . import solveapi
+    from . import history
 except ImportError:  # pragma: no cover
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import common  # type: ignore
@@ -41,6 +42,7 @@ except ImportError:  # pragma: no cover
     import uploads  # type: ignore
     import v2data  # type: ignore
     import solveapi  # type: ignore
+    import history  # type: ignore
 from studio import compat as _compat  # noqa: E402  (common puts the repo root on sys.path)
 
 
@@ -68,7 +70,7 @@ VERDICT_ZH = {
     "running": "进行中", "queued": "排队中", "error": "流程出错",
 }
 STAGE_ZH = {"prep": "读论文 · 设隐藏目标", "tier A": "盲复现", "tier B": "参考目标复现", "tier C": "补充条件复现",
-            "IES134": "IES134 对比", "done": "已完成"}
+            "IES134": "工程迁移（IES134）", "done": "已完成"}
 ROUND_SLOTS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 FILE_EXT = {".png", ".jpg", ".jpeg", ".svg", ".csv", ".json", ".md"}
 # /files: agent-written content is served inert (no scripts, no plugins) and text types as plain text
@@ -351,7 +353,7 @@ class Store:
             if d.is_dir():
                 pngs = sorted(d.glob("*.png"))
                 if pngs:
-                    return str(pngs[0].relative_to(self.papers_dir / key))
+                    return pngs[0].relative_to(self.papers_dir / key).as_posix()
         return None
 
     def claims_summary(self, claims):
@@ -479,9 +481,9 @@ class Store:
         sc = self._json(d / "rounds" / best["tag"] / "score.json") or {} if best.get("tag") else {}
         figs = []
         if best.get("tag") and (d / "rounds" / best["tag"] / "figures").is_dir():
-            figs = sorted(str(p.relative_to(d)) for p in (d / "rounds" / best["tag"] / "figures").glob("*.png"))
+            figs = sorted(p.relative_to(d).as_posix() for p in (d / "rounds" / best["tag"] / "figures").glob("*.png"))
         ies = self._json(d / "ies134" / "ies134_results.json")
-        ies_figs = sorted(str(p.relative_to(d)) for p in (d / "ies134" / "figures").glob("*.png")) if (d / "ies134" / "figures").is_dir() else []
+        ies_figs = sorted(p.relative_to(d).as_posix() for p in (d / "ies134" / "figures").glob("*.png")) if (d / "ies134" / "figures").is_dir() else []
         rb = d / "rounds" / best["tag"] if best.get("tag") else None
         return {
             "key": key, "meta": self.meta(key),
@@ -512,7 +514,7 @@ class Store:
             figs = []
             for sub in ((d / "rounds" / tag / "figures") if tag else None, d / "ies134" / "figures"):
                 if sub is not None and sub.is_dir():
-                    figs += [str(p.relative_to(d)) for p in sub.glob("*.png")]
+                    figs += [p.relative_to(d).as_posix() for p in sub.glob("*.png")]
         return {f for f in figs if isinstance(f, str) and (
             (tag and f.startswith(f"rounds/{tag}/figures/")) or f.startswith("ies134/figures/"))}
 
@@ -697,7 +699,7 @@ class Store:
 # =============================================================================================
 JOB_PIPELINE = [
     ("parse", "解析论文与附件"), ("stage", "登记论文"), ("dispatch", "派发任务"), ("prep", "读论文 · 设隐藏目标"),
-    ("A", "盲复现"), ("B", "参考目标"), ("C", "补充条件"), ("IES134", "IES134 对比"), ("done", "完成"),
+    ("A", "盲复现"), ("B", "参考目标"), ("C", "补充条件"), ("IES134", "工程迁移（IES134）"), ("done", "完成"),
 ]
 
 
@@ -752,19 +754,18 @@ def job_view(store: Store, job: dict):
             add(tier, label, "pending")
     ies_state = st.get("ies_state") or ""
     appl_zh = {"yes": "直接适用", "adapted": "修改后适用", "no": "不适用"}
-    iesv_zh = {"advantage": "优势", "parity": "持平", "disadvantage": "劣势", "mixed": "优劣并存", "not_applicable": "不适用"}
     if running and stage == "IES134":
-        add("IES134", "IES134 对比", "running", "在 IES134 上对比 Newton 基准")
+        add("IES134", "工程迁移（IES134）", "running", "迁移到 IES134，与同类基准方法在相同工况下比较")
     elif state == "error" and stage == "IES134":
-        add("IES134", "IES134 对比", "failed", err_line)
+        add("IES134", "工程迁移（IES134）", "failed", err_line)
     elif ies_state == "done":
-        add("IES134", "IES134 对比", "done", f"{appl_zh.get(st.get('ies_applicable'), st.get('ies_applicable'))} · 结论：{iesv_zh.get(st.get('ies_verdict'), st.get('ies_verdict'))}")
+        add("IES134", "工程迁移（IES134）", "done", appl_zh.get(st.get("ies_applicable"), st.get("ies_applicable")))
     elif ies_state.startswith("skipped") or (stage == "done" and state in ("skipped", "failed")) or state in ("prep_failed", "prep_error"):
-        add("IES134", "IES134 对比", "skipped", "未复现，未进入 IES134 对比" if ies_state.startswith("skipped") else None)
+        add("IES134", "工程迁移（IES134）", "skipped", "未复现，未开展迁移" if ies_state.startswith("skipped") else None)
     elif ies_state == "failed":
-        add("IES134", "IES134 对比", "failed", "IES134 未产出结果")
+        add("IES134", "工程迁移（IES134）", "failed", "迁移未产出结果")
     else:
-        add("IES134", "IES134 对比", "pending")
+        add("IES134", "工程迁移（IES134）", "pending")
     if errored:
         add("done", "完成", "failed", err_line)
     elif stage == "done":
@@ -777,7 +778,12 @@ def job_view(store: Store, job: dict):
     else:
         add("done", "完成", "pending")
     # a failed job step marks the following pipeline step context
+    if job.get("state") == "stopped":  # the orchestrator was ended by the user: nothing is running any more
+        for p in pipe:
+            if p.get("state") == "running":
+                p["state"] = "stopped"
     job["pipeline"] = pipe
+    job.pop("owner", None)
     if key and st:
         job["paper"] = {"key": key, "stage": stage, "state": state, "best": best, "history": hist,
                         "events": (st.get("events") or [])[-80:], "final": store.final_state(st),
@@ -852,6 +858,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
+        if getattr(self, "_new_vid", None):
+            self.send_header("Set-Cookie", history.cookie_header(self._new_vid, self._https()))
+            self._new_vid = None
         if self.close_connection:
             self.send_header("Connection", "close")
         self.end_headers()
@@ -916,7 +925,27 @@ class Handler(BaseHTTPRequestHandler):
             if o.scheme not in ("http", "https") or (o.netloc or "").lower() != host:
                 raise ApiError(403, "拒绝：跨站请求")
 
+    # ---- visitor id (history and job control, see history.py) --------------------------------------------------
+    def _https(self):
+        return (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower() == "https"
+
+    def owner(self, create=False):
+        """Owner hash of this browser's visitor id; with create, a new id is issued (Set-Cookie on this response)."""
+        tok = history.token_from_cookie(self.headers.get("Cookie")) or getattr(self, "_new_vid", None)
+        if not tok and create:
+            tok = self._new_vid = history.new_token()
+        return history.owner_of(tok) if tok else None
+
+    def can_control(self, job):
+        return history.controllable(job, self.owner(), self.is_internal())
+
+    def _guard(self, job, what="操作"):
+        """Jobs that record an owner accept actions only from that browser (and the server machine itself)."""
+        if job and job.get("owner") and not self.can_control(job):
+            raise ApiError(403, f"只有提交该任务的访客可以{what}")
+
     def _dispatch(self, method):
+        self._new_vid = None  # one handler serves several requests on a keep-alive connection
         try:
             u = urllib.parse.urlsplit(self.path)
             raw_path = u.path
@@ -1039,8 +1068,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(paper_code(solveapi.package_file(s, "papers", parts[2]), "/".join(parts[4:]) or None))
         if parts == ["mcp", "bundle"]:  # MCP 接入 page: the downloadable server bundle, or null when none is built
             return self.json(solveapi.mcp_bundle_info(s))
+        if parts == ["history"]:
+            return self.json({"items": history.listing(self.server, self.owner(create=True), self.is_internal()),  # type: ignore[arg-type]
+                              "readonly": False})
         if parts == ["solve"]:
-            return self.json(solveapi.listing(s))
+            return self.json(solveapi.listing(s, self.owner(), self.is_internal()))
         if parts == ["cases"]:
             return self.json(solveapi.cases(s))
         if len(parts) == 2 and parts[0] == "cases":
@@ -1072,7 +1104,10 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) == 2 and parts[0] == "solve":
             try:
                 j = common.jload(Path(s.root) / "solve" / parts[1] / "job.json") if solveapi.SID_RE.fullmatch(parts[1]) else None
-                return self.json(solveapi.view(s, parts[1], self.server.solve_alive(j) if j else None))  # type: ignore[attr-defined]
+                out = solveapi.view(s, parts[1], self.server.solve_alive(j) if j else None)  # type: ignore[attr-defined]
+                out["mine"] = bool(j) and self.can_control(j)  # stop / follow-up controls are shown to the owner only
+                out["user_stopped"] = (j or {}).get("user_stopped")
+                return self.json(out)
             except solveapi.SolveError as e:
                 raise ApiError(e.code, e.msg)
         if parts == ["compare"]:
@@ -1080,9 +1115,14 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["supp-links"]:
             return self.json(s.supp_view())
         if parts == ["jobs"]:
-            return self.json([job_view(s, j) for j in s.jobs()[:50]])
+            own, internal = self.owner(), self.is_internal()
+            return self.json([job_view(s, j) for j in s.jobs() if internal or (own and j.get("owner") == own)][:50])
         if len(parts) == 2 and parts[0] == "jobs":
-            return self.json(job_view(s, self._job(parts[1])))
+            j = self._job(parts[1])
+            out = job_view(s, j)
+            out["mine"] = self.can_control(j)
+            out["alive"] = self.server.job_alive(j) if j.get("state") in history.JOB_RUNNING else None  # type: ignore[attr-defined]
+            return self.json(out)
         raise ApiError(404, "接口不存在")
 
     def _job(self, jid):
@@ -1098,6 +1138,16 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in path.split("/")[2:] if p]
         if parts == ["jobs"]:
             return self.create_job()
+        if parts == ["history", "hide"]:
+            return self.hide_history()
+        if len(parts) == 3 and parts[0] == "jobs" and parts[2] == "stop":
+            return self.stop_job(parts[1])
+        if len(parts) == 3 and parts[0] == "solve" and parts[2] == "stop":
+            return self.stop_solve(parts[1])
+        if len(parts) >= 3 and parts[0] == "solve" and solveapi.SID_RE.fullmatch(parts[1]):
+            self._guard(common.jload(Path(self.store.root) / "solve" / parts[1] / "job.json"))
+        if len(parts) == 3 and parts[0] == "jobs" and parts[2] == "package":
+            self._guard(self._job(parts[1]))
         if parts and parts[0] == "solve":
             try:
                 if parts == ["solve"]:
@@ -1128,6 +1178,7 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) == 3 and parts[0] == "jobs" and parts[2] == "retry":
             new_key = self._retry_key()
             jid = self._job(parts[1])["id"]
+            self._guard(self._job(jid))
             with self.server.job_lock(jid):  # type: ignore[attr-defined]
                 j = self._job(jid)
                 steps = j.get("steps") or []
@@ -1135,8 +1186,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(409, "任务已完成，无需重试")
                 if j.get("state") in ("running", "queued") and self.server.job_alive(j):  # type: ignore[attr-defined]
                     raise ApiError(409, "任务仍在运行，无需重试")
-                failed = next((st["name"] for st in steps if st.get("state") == "failed"), None)
+                failed = next((st["name"] for st in steps if st.get("state") in ("failed", "stopped")), None)
                 step = failed or next((st["name"] for st in steps if st.get("state") != "done"), None) or "track"
+                if j.get("state") == "stopped" and step == "track":
+                    step = "dispatch"  # the orchestrator was ended: start it again (it resumes the paper's run)
                 if j.get("agent_key_hint") == "平台提供":  # a retry on the platform key runs the agents again: one quota unit
                     why = common.platform_quota_take(self.store.root, self.store.cfg, "repro_retry")
                     if why:
@@ -1147,6 +1200,56 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.launch_job(jid, step)  # type: ignore[attr-defined]
             return self.json({"job_id": jid, "from_step": step})
         raise ApiError(404, "接口不存在")
+
+    def _small_json(self):
+        n = self._content_length()
+        if n > 1 << 14:
+            self.close_connection = True
+            raise ApiError(413, "请求体过大")
+        return self.rfile.read(n) if n else b""
+
+    def hide_history(self):
+        try:
+            kind, ident = history.parse_hide(self._small_json())
+        except history.HistoryError as e:
+            raise ApiError(e.code, e.msg)
+        own, internal = self.owner(), self.is_internal()
+        base = Path(self.store.root) / ("solve" if kind == "solve" else "uploads") / ident
+        j = common.jload(base / "job.json")
+        if not isinstance(j, dict) or not history.visible(j, own, internal):
+            raise ApiError(404, "未找到该记录")
+        try:
+            history.hide(self.store.root, own, kind, ident)
+        except history.HistoryError as e:
+            raise ApiError(e.code, e.msg)
+        return self.json({"ok": True})
+
+    def stop_solve(self, sid):
+        self._drain_body()
+        try:
+            solveapi.jdir(self.store, sid)
+        except solveapi.SolveError as e:
+            raise ApiError(e.code, e.msg)
+        with self.server.job_lock("solve:" + sid):  # type: ignore[attr-defined]
+            j = common.jload(Path(self.store.root) / "solve" / sid / "job.json") or {}
+            if not self.can_control(j):
+                raise ApiError(403, "只有提交该任务的访客可以停止它")
+            if j.get("state") not in history.SOLVE_RUNNING:
+                raise ApiError(409, "任务当前没有在运行")
+            j = history.stop_solve(self.server, sid, j)
+        return self.json({"ok": True, "state": j.get("state")})
+
+    def stop_job(self, jid):
+        self._drain_body()
+        jid = self._job(jid)["id"]
+        with self.server.job_lock(jid):  # type: ignore[attr-defined]
+            j = self._job(jid)
+            if not self.can_control(j):
+                raise ApiError(403, "只有提交该任务的访客可以停止它")
+            if j.get("state") not in history.JOB_RUNNING:
+                raise ApiError(409, "任务当前没有在运行")
+            j = history.stop_job(self.server, jid, j)
+        return self.json({"ok": True, "state": j.get("state")})
 
     def is_internal(self):
         """A request made on the server machine itself (loopback, no reverse-proxy headers): the group's own use.
@@ -1269,7 +1372,7 @@ class Handler(BaseHTTPRequestHandler):
             if not agent_key:
                 pk = common.platform_key(s.cfg, model, self.is_internal()) if mdl.get("provider") != "custom" else None
                 if not pk:
-                    raise ApiError(400, f"请填写 {mdl.get('label', model)} 的 API Key（平台不提供模型额度，使用您自己的密钥）")
+                    raise ApiError(400, f"请填写 {mdl.get('label', model)} 的 API Key")
                 agent_key, platform_used = pk, True  # the quota is taken below, once every other check has passed
             agent_model = (fields.get("agent_model") or "").strip() or None  # optional override of the default model name
             if platform_used:
@@ -1321,7 +1424,7 @@ class Handler(BaseHTTPRequestHandler):
                                                mineru_key_hint=jobrunner.mask_key(mineru_key), effort=effort,
                                                agent_base_url=agent_base_url, agent_model=agent_model,
                                                agent_key_hint=("平台提供" if platform_used else jobrunner.mask_key(agent_key)) if agent_key else None,
-                                               server_parse=server_parse)
+                                               server_parse=server_parse, owner=self.owner(create=True))
                     break
                 except FileExistsError:
                     continue
@@ -1347,6 +1450,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.serve_package("papers", urllib.parse.unquote(parts[0]))
         if len(parts) == 3 and parts[0] == "_cases" and parts[2] == "package.zip":
             return self.serve_package("cases", urllib.parse.unquote(parts[1]))
+        if len(parts) == 4 and parts[0] == "_cases" and parts[2] == "sim":  # 仿真验证 figures of a featured case
+            p = solveapi.sim_figure_file(self.store, urllib.parse.unquote(parts[1]), urllib.parse.unquote(parts[3]))
+            if p is None:
+                raise ApiError(404, "文件不存在")
+            return self._send(200, p.read_bytes(), "image/png", "public, max-age=120",
+                              extra={"Content-Security-Policy": FILE_CSP})
         if len(parts) == 2 and parts[0] == "_mcp":
             if parts[1] != solveapi.MCP_BUNDLE_NAME:
                 raise ApiError(404, "文件不存在")
@@ -1633,8 +1742,9 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--config", default=None)
     a = ap.parse_args()
+    _compat.ensure_utf8_mode()  # Windows: UTF-8 mode for this server and every job it starts
     srv = make_server(a.root, a.port, a.host, a.config)
-    print(f"Paper-to-Engineering  http://{a.host}:{srv.server_address[1]}/   root={srv.store.root}  compute={srv.store.cfg['compute']['mode']}", flush=True)
+    print(f"Paper-to-Engineering  http://{a.host}:{srv.server_address[1]}/v2/   root={srv.store.root}  compute={srv.store.cfg['compute']['mode']}", flush=True)
     threading.Thread(target=_warm_views, args=(srv,), daemon=True).start()
     try:
         srv.serve_forever()

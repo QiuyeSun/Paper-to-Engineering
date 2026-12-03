@@ -595,12 +595,14 @@ def verify_zip(path, root: str, secrets=()):
 
 
 # ---- package texts ---------------------------------------------------------------------------------------------
-VERDICT_ZH = {("reproduced", "A"): "盲复现成功", ("reproduced", "B"): "参考目标后复现",
-              ("reproduced", "C"): "补充条件后复现", "reproduced": "复现成功", "partial": "部分复现",
+VERDICT_ZH = {("reproduced", "A"): "复现成功（隐去原文结果即通过）", ("reproduced", "B"): "复现成功（开放原文结果后通过）",
+              ("reproduced", "C"): "复现成功（补充算例条件后通过）", "reproduced": "复现成功", "partial": "部分复现",
               "failed": "未复现"}
-TIER_ZH = {"A": "A 级：未看结果的盲复现（只用论文给出的输入）", "B": "B 级：参考论文目标值后复现",
-           "C": "C 级：补充条件（作者提供的数据或代码）后复现"}
-APPLICABLE_ZH = {"yes": "可直接用于 IES134", "adapted": "改造后用于 IES134", "no": "不适用于 IES134"}
+TIER_ZH = {"A": "隐去原文结果：只凭论文的方法、算例与输入数据独立复现", "B": "开放原文结果：首次核验未通过后开放原文数值，用于定位建模错误",
+           "C": "补充算例条件：补充有来源的算例条件（作者数据或代码等）后重新运行"}
+TIER_EN = {"A": "results hidden", "B": "results opened", "C": "case conditions supplemented"}
+APPLICABLE_ZH = {"yes": "直接迁移到工程模型库（IES134）", "adapted": "修改后迁移到工程模型库（IES134）",
+                 "no": "方法假设与工程模型库（IES134）不符，未迁移"}
 
 
 def cite_line(meta: dict) -> str:
@@ -639,12 +641,12 @@ def leak_lines(cfg: dict):
         v = f"（值 {val}）" if val not in (None, "") else ""
         ve = f" (value {val})" if val not in (None, "") else ""
         if note:
-            zh.append(f"`{tid}`{v}：经审计核实为巧合，不是结果泄漏。审计记录：{note}")
-            en.append(f"{tid}{ve}: audited as a coincidence, not a leaked result ({note})")
+            zh.append(f"`{tid}`{v}：经校核为巧合，不是结果泄漏。校核记录：{note}")
+            en.append(f"{tid}{ve}: checked, a coincidence, not a leaked result ({note})")
         else:
             n_open += 1
-            zh.append(f"`{tid}`{v}：尚未经审计复核；该目标仍计入得分，对应结论应按“盲本中可能含结果值”理解。")
-            en.append(f"{tid}{ve}: not yet reviewed by an audit; the target is still counted in the score")
+            zh.append(f"`{tid}`{v}：尚未校核；该目标仍计入得分，对应结论应按“隐去结果的论文文本中可能含结果值”理解。")
+            en.append(f"{tid}{ve}: not yet checked; the target is still counted in the score")
     return zh, en, n_open
 
 
@@ -707,47 +709,47 @@ def paper_readme(cfg: dict, info: dict) -> str:
     L.append("")
     L.append("## 复现结论")
     if lz:
-        vz += ("（盲本中出现的目标值已经审计核实为巧合，见下）" if not n_open else
-               f"（有 {n_open} 个目标值也出现在盲本中、尚未经审计复核，见下）")
+        vz += ("；隐去结果的论文文本中出现的目标值已校核为巧合，见下" if not n_open else
+               f"；有 {n_open} 个目标值也出现在隐去结果的论文文本中、尚未校核，见下")
     L.append(f"- 结论：{vz}")
-    L.append(f"- 信息条件：{tier}")
-    L.append(f"- 得分：{score} 个隐藏目标（复现时不给智能体看的论文结果值）落在容差内（最佳轮次 {best.get('tag') or '—'}，"
-             "逐项评分见 `repro/score.json`）")
+    L.append(f"- 通过层级：{tier}")
+    L.append(f"- 数值目标：{score} 个落在容差内（数值目标是复现时对智能体隐藏的论文结果值；最佳轮次 {best.get('tag') or '—'}，"
+             "逐项核对见 `repro/score.json`）")
     aex = info.get("audit_excluded") or []
     if aex:
-        L.append(f"- 审计剔除：论文的 {info.get('n_target_rows') or len(aex)} 个候选目标中有 {len(aex)} 个经审计剔除、不计入得分"
+        L.append(f"- 校核剔除：论文的 {info.get('n_target_rows') or len(aex)} 个候选目标中有 {len(aex)} 个经校核剔除、不计入得分"
                  "（`repro/score.json` 中 status 为 `skip` 的行，原因写在 reason 字段）：")
         L += [f"  - `{x['id']}`：{_short(x['reason'])}" for x in aex[:12]]
         if len(aex) > 12:
             L.append(f"  - ……共 {len(aex)} 项，见 `repro/score.json`")
     if lz:
-        L.append("- 盲本泄漏检查：平台的检查发现下列目标值也出现在提供给智能体的盲本（删去结果后的论文文本）中：")
+        L.append("- 结果泄漏检查：下列目标值也出现在提供给智能体的隐去结果的论文文本中：")
         L += [f"  - {x}" for x in lz]
     st = info.get("results_status")
     if st and st.lower() not in STATUS_OK and verdict in ("reproduced", "partial") and not (
             verdict == "partial" and st.lower() == "partial"):
         L.append(f"- 关于 `repro/results.json` 中的 `\"status\": \"{st}\"`：这是智能体运行时对论文全部内容的自评"
-                 "（例如部分论断、扩展算例或耦合部分未实现）；平台结论只按审计后的隐藏目标逐项评分（`repro/score.json`），"
+                 "（例如部分论断、扩展算例或耦合部分未实现）；平台结论只按校核后的数值目标逐项评分（`repro/score.json`），"
                  f"两者口径不同，因此结论为“{VERDICT_ZH.get((verdict, best.get('tier')), verdict)}”而 status 为 `{st}`。")
     elif st and st.lower() in STATUS_OK and verdict == "partial":
-        L.append(f"- `repro/results.json` 中的 `status` 为 `{st}`（智能体自评）；平台结论按审计后的隐藏目标评分，"
+        L.append(f"- `repro/results.json` 中的 `status` 为 `{st}`（智能体自评）；平台结论按校核后的数值目标评分，"
                  "未全部落在容差内，故为“部分复现”。")
     if cfg.get("ies_applicable") and info.get("has_ies134"):
-        L.append(f"- IES134：{APPLICABLE_ZH.get(cfg['ies_applicable'], cfg['ies_applicable'])}，详见 "
+        L.append(f"- 工程迁移：{APPLICABLE_ZH.get(cfg['ies_applicable'], cfg['ies_applicable'])}，详见 "
                  f"`ies134/REPORT_IES134.md` 与 `ies134/ADAPTATION.md`")
     elif not info.get("has_ies134"):
         st_ies = str(cfg.get("ies_state") or "")
         if "skip" in st_ies.lower():
-            L.append(f"- IES134：平台记录中 IES134 阶段的状态为 `{st_ies}`：该阶段在本篇尚未复现成功时被跳过，"
-                     "复现成功后尚未补跑，因此本包没有 IES134 部分（也不含 IES134 数据）。")
+            L.append(f"- 工程迁移：未开展（记录状态 `{st_ies}`：迁移在本篇复现成功之前被跳过，之后尚未补跑），"
+                     "因此本包没有 IES134 部分（也不含 IES134 数据）。")
         else:
-            L.append("- IES134：平台记录中没有本篇的 IES134 适配结果，本包没有 IES134 部分。")
+            L.append("- 工程迁移：未开展，本包没有 IES134 部分。")
     L.append("")
     L.append("## 目录")
     has_res = "repro/results.json" in (info.get("files_shipped") or ())
     L.append("- `repro/`：最佳轮次的复现实现。`code/` 为代码，"
              + ("`results.json` 为计算结果，" if has_res else "计算结果 `results.json` 超过单文件 5 MB 上限、未随包分发（重跑后生成），")
-             + "`REPORT.md` 为复现报告，`ASSUMPTIONS.md` 为论文未写明而由平台补设的条件，`score.json` 为与隐藏目标的逐项核验"
+             + "`REPORT.md` 为复现报告，`ASSUMPTIONS.md` 为论文未写明而由平台补设的条件，`score.json` 为与数值目标的逐项核对"
              "（含评分所用的论文目标值），`figures/` 为生成的图和数据。")
     if info.get("work_inputs"):
         L.append("- " + "、".join(f"`repro/{w}`" for w in info["work_inputs"])
@@ -760,9 +762,9 @@ def paper_readme(cfg: dict, info: dict) -> str:
                  + ("，以及代码导入的平台标准算例加载器 `stdcases.py`（附 `INDEX.json` 子集）" if info.get("stdcases_loader")
                     else "") + "。")
     if info.get("has_ies134"):
-        L.append("- `ies134/`：把该方法用于 IES134 电–气–热–冷系统的适配说明（ADAPTATION.md）、对比报告"
-                 "（REPORT_IES134.md）、结果（ies134_results.json）、代码与图。`ies134/kit/` 为 iescore 引擎源码"
-                 "（Apache-2.0）、平台工具代码" + ("和 IES134 数据" if with_data else "") + "。"
+        L.append("- `ies134/`：把该方法迁移到工程模型库（IES134 电–气–热–冷综合能源系统）的迁移修改说明（ADAPTATION.md）、"
+                 "工程应用报告（REPORT_IES134.md）、结果（ies134_results.json）、代码与图。`ies134/kit/` 为 IES134 稳态潮流求解器"
+                 "源码（iescore，Apache-2.0）、平台工具代码" + ("和 IES134 数据" if with_data else "") + "。"
                  + ("`ies134/method/` 是 IES134 代码调用的方法代码（最佳轮次代码的副本）。" if info.get("ies134_method")
                     else "原目录中的 `ies134/method/` 与 `repro/` 相同且 IES134 代码不调用它，未重复打包。"))
     req = ["`requirements.txt`（全部依赖）"]
@@ -963,30 +965,30 @@ def paper_readme(cfg: dict, info: dict) -> str:
     L.append("## 未包含的文件")
     L.append("按平台的打包规则，论文全文与出版社图片、作者代码与补充材料、智能体运行日志与提示词、平台封存的目标文件"
              "（targets.json 等）、中间运行数据、缓存和密钥一律不打包。注意：`repro/score.json` 含评分所用的论文已发表目标值"
-             "（ref 字段，复现时对智能体隐藏）和审计剔除目标的原因（其中可能引用论文数值）；这些都是论文公开发表的结果。"
+             "（ref 字段，复现时对智能体隐藏）和校核剔除目标的原因（其中可能引用论文数值）；这些都是论文公开发表的结果。"
              "另有以下文件被单独剔除：")
     L.append(_md_list(info.get("omitted") or []))
     L.append("")
     L.append("## English")
-    en_leak = (" Blind-copy leak check: " + "; ".join(le) + ".") if le else ""
+    en_leak = (" Result-leak check of the redacted paper text: " + "; ".join(le) + ".") if le else ""
     en_status = (f" repro/results.json says status '{st}': that is the agent's own assessment of the whole paper; the "
-                 "platform verdict scores only the audited hidden targets (score.json)."
+                 "platform verdict scores only the checked numeric targets (score.json)."
                  if st and st.lower() not in STATUS_OK and verdict in ("reproduced", "partial")
                  and not (verdict == "partial" and st.lower() == "partial") else "")
     L.append(f"Download package of the Paper-to-Engineering reproduction of: {cite_line(meta)}. "
              "**This is the platform's own reproduction code, not the authors' source code.** "
-             f"Verdict: {verdict} (information tier {best.get('tier') or '-'}, {score} hidden targets within tolerance, "
+             f"Verdict: {verdict} (passing level: {TIER_EN.get(best.get('tier'), best.get('tier') or '-')}, {score} numeric targets within tolerance, "
              f"best round {best.get('tag') or '-'}"
              + (f"; {len(info.get('audit_excluded') or [])} of {info.get('n_target_rows')} candidate targets were removed "
-                "from scoring by an audit, see score.json" if info.get("audit_excluded") else "")
+                "from scoring by an independent check, see score.json" if info.get("audit_excluded") else "")
              + "). repro/score.json contains the paper's published target values used for scoring (hidden from the agent "
              f"during the run).{en_leak}{en_status} Python >= 3.11; `pip install -r requirements.txt` "
              f"(only PyPI packages are listed). Run `cd repro && python {entry or 'code/run.py'}`; it rewrites "
              "results.json, figures/ and report files such as REPORT.md, so MANIFEST.sha256 checks differ after a rerun. "
-             + (("The IES134 part is in `ies134/`; to regenerate ies134/ies134_results.json run, in order, in ies134/: "
+             + (("The migration to the engineering model library (the IES134 electricity-gas-heat-cooling system) is in `ies134/`; to regenerate ies134/ies134_results.json run, in order, in ies134/: "
                  + "; ".join(f"`{ies134_cmd(e, env)}`" for e, env in info.get("ies134_steps") or []) + ". "
                  if info.get("ies134_steps") else
-                 "The IES134 part is in `ies134/` (`cd ies134 && PYTHONPATH=kit python <entry>`). ")
+                 "The migration to the engineering model library (the IES134 electricity-gas-heat-cooling system) is in `ies134/` (`cd ies134 && PYTHONPATH=kit python <entry>`). ")
                 if info.get("has_ies134") else "")
              + (f"The IES134 data is included (no IES134_KIT_DIR needed); it is from {IES134_CITE_EN}, provided with the "
                 "platform packages for academic research; cite that paper when you use it. "
@@ -3015,16 +3017,18 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
     figs = sorted(r for r in files if r.startswith("figures/"))
     code = sorted(r for r in files if r.startswith("code/"))
     has_refs = "references.bib" in files or "references.ris" in files
+    sim = info.get("sim") if any(r.startswith("sim/") for r in files) else None
     have = ["题目"] + (["智能体给出的回答"] if "answer.md" in files else []) + \
         (["回答引用的参考文献题录"] if has_refs else []) + (["图表与数据文件"] if figs else []) + \
-        (["本案例的仿真代码"] if code else [])
+        (["本案例的仿真代码"] if code else []) + (["可在本地重跑的仿真验证（代码、结果与图）"] if sim else [])
     have_en = ["the question"] + (["the agent's public answer (first turn and follow-ups)"] if "answer.md" in files
                                   else []) + \
         (["the bibliographic records of the references it cites"] if has_refs else []) + \
-        (["its figures and data files"] if figs else []) + (["the case's own simulation code"] if code else [])
+        (["its figures and data files"] if figs else []) + (["the case's own simulation code"] if code else []) + \
+        (["a verification simulation you can re-run locally (sim/: code, results, figures)"] if sim else [])
     L = [f"# {title}（案例资料包 {cid}）", "",
          "> Paper-to-Engineering 工程问题求解案例：" + "、".join(have) + "。回答由平台智能体生成"
-         + ("，代码在计算服务器上实际运行" if code else "，所依据的计算在计算服务器上运行（本包不含仿真代码）")
+         + ("，代码在计算服务器上实际运行" if code else "，所依据的计算在计算服务器上运行")
          + "；文献全文与 PDF 不在包内。", "",
          "## 题目"]
     if pts:
@@ -3048,8 +3052,36 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
            if "references.bib" in files or "references.ris" in files else "- 本案例没有单独的参考文献题录"),
           f"- `figures/`：{len(figs)} 个图表与数据文件（按轮次分目录）" if figs else "- 无图表文件",
           f"- `code/`：{len(code)} 个本案例自己的仿真代码文件" if code
-          else "- 本包不含仿真代码：本地求解记录中没有本案例自己的仿真代码文件" + ("（图表与数据由计算服务器上的运行生成）" if figs else ""),
-          "- `MANIFEST.sha256`：文件哈希；`LICENSE` / `NOTICE`：许可与来源说明"]
+          else "- 求解时的工作代码在计算服务器上运行，未随包分发" + ("（图表与数据由该运行生成）" if figs else ""),
+          ]
+    if sim:
+        L += ["- `sim/`：仿真验证。`sim.py` 为唯一入口，`results.json` 为结果，`figures/` 为结果图，"
+              "`requirements.txt` 为依赖，`README.md` 为系统、假设、方法与对照的说明"]
+    L += ["- `MANIFEST.sha256`：文件哈希；`LICENSE` / `NOTICE`：许可与来源说明"]
+    if sim:
+        st = SIM_STATUS_ZH.get(sim.get("status"), "")
+        rt = sim.get("runtime_s")
+        L += ["", "## 仿真验证" + (f"（{st}）" if st else "")]
+        if sim.get("title_zh"):
+            L.append(f"- 内容：{_short(str(sim['title_zh']).replace('%%', '%'), 120)}")
+        if sim.get("system_zh"):
+            L.append(f"- 系统：{_short(str(sim['system_zh']).replace('%%', '%'), 220)}")
+        if sim.get("method_zh"):
+            L.append(f"- 方法：{_short(str(sim['method_zh']).replace('%%', '%'), 220)}")
+        if sim.get("baseline_zh"):
+            L.append(f"- 对照：{_short(str(sim['baseline_zh']).replace('%%', '%'), 220)}")
+        if sim.get("conclusion_zh"):
+            L.append(f"- 结论：{_short(str(sim['conclusion_zh']).replace('%%', '%'), 400)}")
+        L += ["", "运行（Python ≥ 3.9，只依赖 numpy、scipy、matplotlib）：", "", "```bash", "cd sim",
+              "pip install -r requirements.txt",
+              "python sim.py" + (f"      # 约 {max(1, round(rt))} s，重写 results.json 与 figures/" if isinstance(rt, (int, float)) else ""),
+              "```", ""]
+        pk = sim.get("packages") if isinstance(sim.get("packages"), dict) else {}
+        env = ([f"Python {sim['python']}"] if isinstance(sim.get("python"), str) else []) + \
+            [f"{k} {v}" for k, v in pk.items() if isinstance(k, str) and isinstance(v, str)]
+        L.append((f"在与包内结果相同的环境（{'、'.join(env[:6])}）下重跑，`results.json` 与包内一致（运行时间除外）；"
+                  "依赖版本不同时，迭代次数与末位数值可能略有不同。" if env else
+                  "重跑会重写 `results.json` 与 `figures/`。") + "系统数据与全部假设见 `sim/README.md`。")
     if code:
         L += ["", "## 运行代码", "代码按求解时的工作目录布局保存，Python >= 3.11，`pip install -r requirements.txt`"
               "（只列 PyPI 上可安装的包）。部分脚本读取求解时的输入或平台工具包（未随包分发），单独运行时请按报错补齐路径。"]
@@ -3069,7 +3101,9 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
              else "")
           + ("The answer and code were generated by the platform's agents and run on the platform's compute server; "
              if code else "The answer was generated by the platform's agents from computations run on the platform's "
-             "compute server; this package contains no simulation code; ")
+             "compute server" + ("; " if sim else " (that working code is not included); "))
+          + ("sim/ holds the verification simulation: run `cd sim && pip install -r requirements.txt && python sim.py`; "
+             if sim else "")
           + ("work/ files named in the answer are not included; " if info.get("answer_work_refs") else "")
           + "paper full texts and PDFs are not included. Platform-generated content: Apache-2.0 (LICENSE); see NOTICE.",
           ""]
@@ -3078,7 +3112,8 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
 
 def case_notice(case: dict, info: dict, files=None) -> str:
     files = files or {}
-    made = ["Answer text"] + [x for x, pre in (("figures", "figures/"), ("simulation code", "code/"))
+    made = ["Answer text"] + [x for x, pre in (("figures", "figures/"), ("simulation code", "code/"),
+                                               ("the verification simulation in sim/ (code, results, figures)", "sim/"))
                               if any(r.startswith(pre) for r in files)]
     L = [f"Paper-to-Engineering solve case {case.get('id')} (agent-written answer"
          + (" and code)" if any(r.startswith("code/") for r in files) else ")"),
@@ -3097,6 +3132,9 @@ def case_notice(case: dict, info: dict, files=None) -> str:
     if info.get("digitised"):
         third.append("- Points digitised by the platform from published figures (paper-derived inputs, not the authors' "
                      "data files): " + ", ".join(info["digitised"][:20]))
+    if any(r.startswith("sim/") for r in files):
+        third.append("- sim/: the public test-system data embedded in sim.py (network and load data of published "
+                     "benchmark systems) keep their own licences; sources and licences are listed in sim/README.md.")
     if info.get("mentions_ies134"):
         third.append(f"- IES134 system: {IES134_CITE_EN}. Results computed on IES134 are included only as figures / "
                      "tables of this case; please cite that paper when you use them.")
@@ -3114,16 +3152,53 @@ def case_notice(case: dict, info: dict, files=None) -> str:
     return "\n".join(L)
 
 
+SIM_TOP = ("sim.py", "README.md", "results.json", "requirements.txt")
+SIM_FIG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}\.png")
+SIM_STATUS_ZH = {"pass": "仿真通过", "partial": "部分通过", "fail": "未通过"}
+
+
+def collect_sim(sim_dir):
+    """The case's verification simulation (cases/engineering_sims/<case_id>/): {sim/<rel>: bytes} of the whitelisted
+    files (sim.py, README.md, results.json, requirements.txt, figures/*.png) and the parsed results.json; ({}, None)
+    when the folder or its results.json is missing.  Symlinks and files over MAX_FILE are skipped."""
+    d = Path(sim_dir) if sim_dir else None
+    if d is None or d.is_symlink() or not d.is_dir():
+        return {}, None
+    files = {}
+
+    def take(rel, p: Path):
+        try:
+            if p.is_symlink() or not p.is_file() or p.stat().st_size > MAX_FILE:
+                return
+            files["sim/" + rel] = p.read_bytes()
+        except OSError:
+            pass
+    for n in SIM_TOP:
+        take(n, d / n)
+    fd = d / "figures"
+    if fd.is_dir() and not fd.is_symlink():
+        for p in sorted(fd.iterdir()):
+            if SIM_FIG.fullmatch(p.name):
+                take("figures/" + p.name, p)
+    res = jload(d / "results.json") if "sim/results.json" in files else None
+    if not isinstance(res, dict) or "sim/sim.py" not in files:
+        return {}, None
+    return files, res
+
+
 def build_case(case: dict, job_dir, points: dict, out_zip, license_text: str, versions_fn=None, stage_meta=None,
-               secrets=()):
+               secrets=(), sim_dir=None):
     files, omitted, info = collect_case(case, job_dir, points, stage_meta)
     scrubbed = []
     _clean_all(files, omitted, secrets=secrets, report=scrubbed)
     _soft_cap(files, omitted)
+    sim_files, sim_res = collect_sim(sim_dir)
+    files.update(sim_files)   # after the soft cap: the simulation is always shipped whole (it is small)
+    info["sim"] = sim_res
     files["README.md"] = case_readme(case, info, files).encode("utf-8")
     files["NOTICE"] = case_notice(case, info, files).encode("utf-8")
     files["LICENSE"] = license_text.encode("utf-8")
-    mods = third_party_imports({r: b for r, b in files.items() if r.endswith(".py")})
+    mods = third_party_imports({r: b for r, b in files.items() if r.endswith(".py") and not r.startswith("sim/")})
     dropped = []
     if mods or any(r.startswith("code/") for r in files):
         vers = (versions_fn or resolve_versions)(mods) if mods else {}
@@ -3140,4 +3215,5 @@ def build_case(case: dict, job_dir, points: dict, out_zip, license_text: str, ve
             "problems": probs, "n_code": sum(1 for r in files if r.startswith("code/")),
             "n_figures": sum(1 for r in files if r.startswith("figures/")), "requirements_dropped": dropped,
             "staged": info.get("staged"), "attachments": info.get("attachments"), "digitised": info.get("digitised"),
-            "ies134_data": False}
+            "ies134_data": False, "n_sim": sum(1 for r in files if r.startswith("sim/")),
+            "sim_status": (sim_res or {}).get("status")}

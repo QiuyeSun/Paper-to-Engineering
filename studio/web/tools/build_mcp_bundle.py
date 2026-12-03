@@ -129,7 +129,7 @@ def config_secrets(cfg_path=None, environ=None):
                 rec(v, cred)
         elif isinstance(o, str) and cred:
             s = o.strip()
-            if s.startswith(("/", "~")):
+            if s.startswith(("/", "~")) or re.match(r"[A-Za-z]:[\\/]|\\\\", s):  # POSIX, ~ or Windows path
                 out.extend(_key_file_values(s))
             elif len(s) >= 12 and not s.startswith("http") and not re.search(r"\s", s):
                 out.append(s)
@@ -601,7 +601,7 @@ def readme(version: str, built: str, tools, resources, stats: dict) -> str:
     res = "、".join(f"`{r}`" for r in (resources or []))
     return f"""# Paper-to-Engineering MCP 服务（p2e-mcp {version}）
 
-Paper-to-Engineering 平台的 MCP（Model Context Protocol）服务端，供 Claude Code、Cursor、Cherry Studio、Codex 等大模型智能体调用：
+Paper-to-Engineering 平台的 MCP（Model Context Protocol）服务端，供 WorkBuddy、CodeBuddy、TRAE、通义灵码、Qwen Code、Kimi Code、Cherry Studio、Claude Code、Cursor、Codex 等大模型智能体调用：
 论文方法库检索与适用性判定、类别基准、IES134 电-气-热-冷综合能源算例的参考解与计算引擎、独立核验器，以及在本机
 临时副本中执行已登记的方法包和类别基准包。每个工具都返回统一信封：结果、单位、来源（文件 sha256、论文 DOI）、
 复现证据、适用性和本次运行的独立核验。
@@ -661,6 +661,51 @@ HTTP 模式没有身份认证和限流，只在本机 127.0.0.1 使用，不要�
   `"$(uv tool dir --bin)/p2e-mcp"` 的绝对路径。
 - pip + 虚拟环境：用该环境里 `.venv/bin/p2e-mcp` 的绝对路径。按上面的命令，`.venv` 建在 `p2e-mcp/` 所在的目录，
   即 `/path/to/.venv/bin/p2e-mcp`（`/path/to` 换成解压目录）；在已激活该环境的终端里 `which p2e-mcp` 可查。
+  Windows（待测试）上为 `.venv\\Scripts\\p2e-mcp.exe`，写进 JSON 时反斜杠要写成 `\\\\`。
+
+下面的 JSON 都是同一段 `mcpServers` 配置：
+
+```json
+{{
+  "mcpServers": {{
+    "p2e": {{ "command": "p2e-mcp", "args": [] }}
+  }}
+}}
+```
+
+### 国产智能体
+
+**WorkBuddy**（腾讯）：左侧栏「专家·技能·连接器」→「连接器」→ 右上角「自定义连接器」，按引导填入上面的 MCP 配置。
+
+**CodeBuddy**（腾讯云代码助手）：IDE 中输入框左下角「+」→「MCP」→「配置 MCP」，在打开的 `mcp.json`
+（`~/.codebuddy/mcp.json`）的 `mcpServers` 中加入 `"p2e": {{ "type": "stdio", "command": "p2e-mcp", "args": [] }}`；
+命令行版本：
+
+```bash
+codebuddy mcp add --scope user p2e -- p2e-mcp
+```
+
+**TRAE**（字节跳动）：设置 → MCP → 添加 → 手动添加，粘贴上面的配置。命令路径中不能有空格；计算类工具耗时较长，
+可在 `p2e` 下加 `"env": {{ "RUN_MCP_TIMEOUT_MS": "600000" }}`（单次工具调用超时，毫秒）。
+
+**通义灵码**（阿里云，插件 2.5.0 及以上，智能体模式）：头像 → 个人设置 → MCP 服务 → 右上角「+」→ 手工添加，
+类型 STDIO，名称 `p2e`，命令 `p2e-mcp`，参数留空；也可选择配置文件添加，粘贴上面的配置。
+
+**Qwen Code**（写入 `~/.qwen/settings.json`）：
+
+```bash
+qwen mcp add p2e p2e-mcp
+```
+
+**Kimi Code**（`~/.kimi-code/mcp.json`，也可在会话中用 `/mcp-config` 添加）：上面的配置，`p2e` 下可加
+`"toolTimeoutMs": 600000`。
+
+**DeepSeek、智谱 GLM 等模型**：通过支持 MCP 的客户端使用，例如在 Cherry Studio 中选用这些模型；或按各自官方说明
+让 Claude Code 改用其 Anthropic 兼容接口（DeepSeek：`ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`；
+智谱 GLM：`https://open.bigmodel.cn/api/anthropic`；`ANTHROPIC_AUTH_TOKEN` 填各自的 API Key），再按下面的
+Claude Code 方式添加 p2e。
+
+### 其他智能体
 
 **Claude Code**
 

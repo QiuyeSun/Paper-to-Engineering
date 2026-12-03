@@ -93,23 +93,23 @@ def stage(asset_dir: Path, paper: dict, out: Path):
                 entry["error"] = str(e)
                 files.append(entry)
                 continue
-            entry.update(path=str(dest.relative_to(sup)), members=len(members), skipped=len(skipped))
+            entry.update(path=dest.relative_to(sup).as_posix(), members=len(members), skipped=len(skipped))
             for f in sorted(p for p in dest.rglob("*") if p.is_file()):
-                rel = str(f.relative_to(sup))
+                rel = f.relative_to(sup).as_posix()
                 if f.suffix.lower() == ".pdf":
                     pdf_text(f)
                 t = ROLE_TIER.get(role) or (classify(rel, f) if role in ("mixed_code_data", "author_input_code") else None)
                 if t:
                     withhold.append({"path": rel, "from_tier": t, "why": f"{role}: {'author code' if t == 'C' else 'results'}"})
             for f in sorted(p for p in dest.rglob("*.txt") if p.with_suffix(".pdf").exists()):
-                rel = str(f.relative_to(sup))
+                rel = f.relative_to(sup).as_posix()
                 tier = next((w["from_tier"] for w in withhold if w["path"] == str(f.with_suffix(".pdf").relative_to(sup))), None)
                 if tier:
                     withhold.append({"path": rel, "from_tier": tier, "why": f"{role}: text of withheld PDF"})
         else:
             dst = uploads.uniq(rdir, name)
             shutil.copy2(src, dst)
-            rel = str(dst.relative_to(sup))
+            rel = dst.relative_to(sup).as_posix()
             entry["path"] = rel
             if dst.suffix.lower() == ".pdf":
                 entry["text"] = pdf_text(dst)

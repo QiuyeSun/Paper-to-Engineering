@@ -232,12 +232,20 @@ def copytree(src: Path, dst: Path, ignore=("__pycache__", "figures")):
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*ignore), symlinks=False)
 
 
+WINDOWS = os.name == "nt"
+
 def child_env(tmp: Path) -> dict:
     home = tmp / "home"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(home / "tmp"), "LANG": "en_US.UTF-8",
            "MPLBACKEND": "Agg", "MPLCONFIGDIR": str(home / "mpl"), "XDG_CACHE_HOME": str(home / "cache"),
            "NUMBA_CACHE_DIR": str(home / "numba"), "PYTHONNOUSERSITE": "1", "PYTHONHASHSEED": "0",
            "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+    if WINDOWS:
+        # Windows: the home / temp variables Python actually reads there, the system root DLL loading needs, and
+        # UTF-8 mode, so a package writing out.json without an explicit encoding does not write the ANSI code page
+        env.update({"USERPROFILE": str(home), "TEMP": str(home / "tmp"), "TMP": str(home / "tmp"),
+                    "SYSTEMROOT": os.environ.get("SYSTEMROOT", r"C:\Windows"), "PYTHONUTF8": "1",
+                    "PYTHONIOENCODING": "utf-8"})
     return env
 
 
@@ -246,8 +254,10 @@ def run_sandboxed(args: list, tmp: Path, timeout_s: float) -> dict:
     t0 = time.perf_counter()
     timed_out = False
     try:
+        # stdin=DEVNULL: on Windows a child that inherits the stdio server's stdin pipe (being read by another
+        # thread) blocks at start-up; a package never reads stdin anyway
         p = subprocess.run(args, cwd=tmp / "work", env=child_env(tmp), capture_output=True, text=True,
-                           timeout=float(timeout_s))
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=float(timeout_s))
         rc, out, err = p.returncode, p.stdout, p.stderr
     except OSError as exc:                       # interpreter missing / not executable
         rc, out, err = None, "", f"{type(exc).__name__}: {exc}"

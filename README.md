@@ -29,18 +29,21 @@ cd Paper-to-Engineering
 
 # 复现与迁移代码所需的科学计算库（建议独立环境）
 python3 -m venv .venv && source .venv/bin/activate
-pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy
+pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml
 
 # 智能体命令行工具（任选）：Codex CLI 用本机已登录的账号；Claude Code 通过各厂商的 Anthropic 兼容接口
 npm install -g @openai/codex && codex login
 npm install -g @anthropic-ai/claude-code
 
-# IES134 算例包：随 MCP 服务包发布（MCP 仓库 Releases 或网页「MCP 接入」页下载 p2e-mcp.zip）
+# IES134 算例包与方法库：随 MCP 服务包发布（MCP 仓库 Releases 或网页「MCP 接入」页）
+curl -LO https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip
 unzip p2e-mcp.zip -d ./_p2e_mcp
-mkdir -p p2e_data/kit && cp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/
+mkdir -p p2e_data/kit p2e_data/solver
+cp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/
+cp -R ./_p2e_mcp/p2e-mcp/data/solver/library p2e_data/solver/
 
 # 配置
-cp studio/web/config.example.json studio/web/config.json     # compute.mode = local，mineru.mode = api 或 local
+cp studio/web/config.example.json studio/web/config.json     # compute.mode 与 solve.mode = local，mineru.mode = api 或 local
 
 # 启动，浏览器打开 http://127.0.0.1:8780/v2/
 python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/config.json
@@ -48,7 +51,26 @@ python3 -m studio.web.server --root ./p2e_data --port 8780 --config studio/web/c
 
 - 在本机（127.0.0.1）访问时可选「Codex CLI（本地部署）」与本地 MinerU；局域网或经反向代理访问的用户按网页版处理，需填写自己的 Key。
 - 配置文件里不写任何密钥：模型 API Key 与 MinerU Key 在网页上随任务提交，只保存在服务进程内存中。
-- Windows（待测试）：先安装 Git for Windows（智能体命令行经其自带的 Git Bash 运行）与 Python 3.10+，在 PowerShell 中执行上面对应的命令（`.venv\Scripts\Activate.ps1`、`Expand-Archive`、`Copy-Item`），详见网页「本地部署」页的 Windows 选项卡；也可在 WSL 2 中按上述 macOS / Linux 步骤部署。
+- Windows 11（PowerShell）：先 `winget install Git.Git Python.Python.3.11 OpenJS.NodeJS.LTS`（Git for Windows 自带的 Git Bash 用于运行智能体命令行），重新打开 PowerShell 后按下面的顺序执行；网页服务启动时自动切换到 UTF-8。也可在 WSL 2 中按上述 macOS / Linux 步骤部署。
+
+```powershell
+git clone https://github.com/QiuyeSun/Paper-to-Engineering.git
+cd Paper-to-Engineering
+py -m venv .venv
+Set-ExecutionPolicy -Scope Process RemoteSigned -Force      # 允许本窗口运行激活脚本与 npm
+.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = "1"
+pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml
+npm install -g @openai/codex @anthropic-ai/claude-code    # 任选；Codex CLI 再运行 codex login
+Invoke-WebRequest https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip -OutFile p2e-mcp.zip
+Expand-Archive p2e-mcp.zip -DestinationPath .\_p2e_mcp
+New-Item -ItemType Directory -Force p2e_data\kit, p2e_data\solver | Out-Null
+Copy-Item -Recurse .\_p2e_mcp\p2e-mcp\data\kit\ies134 p2e_data\kit\
+Copy-Item -Recurse .\_p2e_mcp\p2e-mcp\data\solver\library p2e_data\solver\
+Copy-Item studio\web\config.example.json studio\web\config.json
+python -m studio.web.server --root .\p2e_data --port 8780 --config studio\web\config.json
+```
+
 - 更详细的说明见网页「本地部署」页（`#/deploy`）与 [`studio/web/README.md`](studio/web/README.md)。
 
 ## 目录

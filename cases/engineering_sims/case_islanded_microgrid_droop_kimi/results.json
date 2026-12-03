@@ -1,0 +1,163 @@
+{
+ "case": "case_islanded_microgrid_droop_kimi",
+ "status": "pass",
+ "title_zh": "孤岛微网下垂频率联立潮流（改进牛顿–拉夫逊法）仿真验证",
+ "system_zh": "38 节点配电系统（Singh & Misra 2007，MATPOWER case38si，12.66 kV），总负荷按题意缩放为 3.2 MW，ZIP 负荷；节点 34/35/37/38 接 4 台下垂电源：储能变流器 2 台（各 1.0 MVA）、燃气内燃机 1 台（2.0 MVA）、光伏–储能 1 台（1.2 MVA）",
+ "method_zh": "Mumtaz 等（2016）改进牛顿–拉夫逊法：系统角频率与参考节点电压幅值并入状态量，Ybus 随频率更新，P–f、Q–V 下垂方程与 ZIP 负荷在每次迭代同步更新，解析雅可比矩阵",
+ "baseline_zh": "常规牛顿法，将容量最大的内燃机强设为平衡节点（频率固定 50 Hz），其余电源按设定值作 PQ 节点",
+ "assumptions_zh": [
+  "题目未给网络参数，采用公开 38 节点系统 case38si 的拓扑与支路阻抗；电压等级为该算例的 12.66 kV，未单独建模 0.4 kV 侧，电源经算例中的连接支路（34–38）接入",
+  "负荷按比例缩放到 3.2 MW（缩放系数 0.8614）；ZIP 系数假设为恒阻抗 0.3、恒电流 0.3、恒功率 0.4，有功无功相同，不计负荷频率特性",
+  "电源容量、接入节点、有功设定值 Pref（额定的 50%%）与 Qref=0 为假设值；mp=1%%/额定有功，nq=5%%/（0.6×额定视在功率），空载电压设定 V0=1.05 p.u.，额定频率 50 Hz",
+  "支路电抗随频率线性变化 X(ω)=X·ω/ω0；不计逆变器滤波电抗和容量限幅",
+  "PSCAD 电磁暂态模型不可得，改用独立编写的相量域时域仿真（下垂控制+功率低通滤波 τ=0.05 s，RK4 步长 1 ms）对照稳态值",
+  "节点 36 的电源接口未接电源，保留为空节点"
+ ],
+ "metrics": [
+  {
+   "name_zh": "系统稳态频率（MNR）",
+   "value": 49.93605,
+   "unit": "Hz",
+   "note_zh": "频率作为未知量求出"
+  },
+  {
+   "name_zh": "MNR 迭代次数",
+   "value": 4,
+   "unit": "次",
+   "note_zh": "平启动，容差 1e-10 p.u."
+  },
+  {
+   "name_zh": "网损",
+   "value": 123.07,
+   "unit": "kW",
+   "note_zh": "ZIP 负荷按实际电压计算后合计"
+  },
+  {
+   "name_zh": "最低节点电压",
+   "value": 0.9512,
+   "unit": "p.u.",
+   "note_zh": "节点 33"
+  },
+  {
+   "name_zh": "BESS-1 出力（MNR）",
+   "value": [
+    0.6279,
+    0.5416
+   ],
+   "unit": "MW, Mvar",
+   "note_zh": "[P, Q]"
+  },
+  {
+   "name_zh": "BESS-2 出力（MNR）",
+   "value": [
+    0.6279,
+    0.4458
+   ],
+   "unit": "MW, Mvar",
+   "note_zh": "[P, Q]"
+  },
+  {
+   "name_zh": "Gas ICE 出力（MNR）",
+   "value": [
+    1.2558,
+    0.151
+   ],
+   "unit": "MW, Mvar",
+   "note_zh": "[P, Q]"
+  },
+  {
+   "name_zh": "PV-BESS 出力（MNR）",
+   "value": [
+    0.7535,
+    0.9037
+   ],
+   "unit": "MW, Mvar",
+   "note_zh": "[P, Q]"
+  },
+  {
+   "name_zh": "BESS-1 有功（内燃机强设平衡节点）",
+   "value": 0.5,
+   "unit": "MW",
+   "note_zh": "相对 MNR 偏差 20.4%"
+  },
+  {
+   "name_zh": "BESS-2 有功（内燃机强设平衡节点）",
+   "value": 0.5,
+   "unit": "MW",
+   "note_zh": "相对 MNR 偏差 20.4%"
+  },
+  {
+   "name_zh": "Gas ICE 有功（内燃机强设平衡节点）",
+   "value": 1.6295,
+   "unit": "MW",
+   "note_zh": "相对 MNR 偏差 29.8%"
+  },
+  {
+   "name_zh": "PV-BESS 有功（内燃机强设平衡节点）",
+   "value": 0.6,
+   "unit": "MW",
+   "note_zh": "相对 MNR 偏差 20.4%"
+  },
+  {
+   "name_zh": "强设平衡节点法最大功率分配偏差",
+   "value": 29.8,
+   "unit": "%",
+   "note_zh": "频率被固定为 50 Hz，内燃机承担全部不平衡功率"
+  },
+  {
+   "name_zh": "MNR 与时域仿真频率差",
+   "value": 2.9e-11,
+   "unit": "Hz",
+   "note_zh": "时域仿真为独立实现"
+  }
+ ],
+ "checks": [
+  {
+   "name_zh": "MNR 收敛",
+   "ok": true,
+   "detail_zh": "平启动 4 次迭代，最大失配 9.7e-13 p.u.（容差 1e-10）"
+  },
+  {
+   "name_zh": "雅可比矩阵解析式与中心差分一致",
+   "ok": true,
+   "detail_zh": "最大相对误差 9.3e-11"
+  },
+  {
+   "name_zh": "有功按下垂系数分担",
+   "ok": true,
+   "detail_zh": "各电源 mp·(P−Pref) 极差 0.0e+00，即有功增量按 1/mp 分配"
+  },
+  {
+   "name_zh": "与相量时域仿真稳态一致",
+   "ok": true,
+   "detail_zh": "频率差 2.9e-11 Hz，有功最大差 3.83e-05 kW，无功最大差 2.33e-05 kvar，电压最大差 9.1e-10 p.u."
+  },
+  {
+   "name_zh": "节点电压在 0.95–1.05 p.u.",
+   "ok": true,
+   "detail_zh": "最低 0.9512 p.u.（节点 33），最高 1.0437 p.u."
+  },
+  {
+   "name_zh": "电源出力不超容量",
+   "ok": true,
+   "detail_zh": "视在功率/额定：BESS-1 82.9%，BESS-2 77.0%，Gas ICE 63.2%，PV-BESS 98.0%"
+  },
+  {
+   "name_zh": "负荷扫描 0.6–1.4 倍均收敛",
+   "ok": true,
+   "detail_zh": "迭代次数：0.6×:4，0.8×:4，1.0×:4，1.2×:4，1.4×:4"
+  }
+ ],
+ "conclusion_zh": "MNR 平启动 4 次迭代收敛，系统频率 49.9360 Hz，各电源有功增量严格按 1/mp 分担，与独立相量时域仿真的稳态频率差 2.9e-11 Hz、功率差小于 3.8e-05 kW/kvar。强设内燃机为平衡节点时其有功 1.629 MW，较下垂分担值 1.256 MW 高 29.8%，与题述“相差 30% 以上”的量级一致（偏差大小取决于设定值）。方法可直接嵌入现有牛顿程序（增加 ω 一列与两行全局平衡方程）。本仿真采用公开算例与假设参数，6 节点算例与 PSCAD 对照未做。",
+ "figures": [
+  "figures/convergence_frequency.png",
+  "figures/power_sharing.png"
+ ],
+ "runtime_s": 6.6,
+ "python": "3.9.12",
+ "packages": {
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "matplotlib": "3.9.4"
+ }
+}

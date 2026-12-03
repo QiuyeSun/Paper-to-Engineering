@@ -157,7 +157,7 @@ def extract_archive(data: bytes, name: str, dest: Path, budget: _Budget):
             out = uniq(out.parent, out.name)
         with opener() as fh:
             n = _copy_limited(fh, out, min(budget.lim["max_member_mb"] * 1048576, max(size_hint, 0) + 1048576))
-        members.append({"path": str(out.relative_to(dest)), "size": n})
+        members.append({"path": out.relative_to(dest).as_posix(), "size": n})
 
     try:
         if s == ".zip":
@@ -224,11 +224,11 @@ def _extract_external(data, name, dest, budget):
         for f in sorted(out.rglob("*")):
             if f.is_symlink() or not f.is_file():
                 if f.is_symlink():
-                    skipped.append({"name": str(f.relative_to(out)), "why": "符号链接"})
+                    skipped.append({"name": f.relative_to(out).as_posix(), "why": "符号链接"})
                 continue
-            rel = safe_rel(str(f.relative_to(out)))
+            rel = safe_rel(f.relative_to(out).as_posix())
             if rel is None or (kind_of(rel) == "unknown" and suffix(rel) != ""):
-                skipped.append({"name": str(f.relative_to(out))[:200], "why": "不安全路径或不支持的类型"})
+                skipped.append({"name": f.relative_to(out).as_posix()[:200], "why": "不安全路径或不支持的类型"})
                 continue
             budget.take(f.stat().st_size)
             t = dest / rel
@@ -428,7 +428,7 @@ def store(job_dir: Path, files, main_hint=None, limits=None):
             if q.exists():
                 q = uniq(q.parent, q.name)
             shutil.copyfile(p, q)
-            e["path"] = str(q.relative_to(sup))
+            e["path"] = q.relative_to(sup).as_posix()
             manifest.append({"path": e["path"], "size": e["size"], "from": "upload"})
     if main_info is None:  # look for the paper inside the unpacked archives
         cands = [m for m in manifest if suffix(m["path"]) == ".pdf"]

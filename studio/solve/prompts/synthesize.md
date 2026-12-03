@@ -30,6 +30,13 @@ Rules:
 - Combination proposals must be technically coherent: name exactly which component comes from which paper, why the
   pieces fit (variables, time scales, assumptions), what new risk the combination introduces, and how to verify it.
 - Write in professional mainland-Chinese engineering language; keep English method names where they are standard.
+- State a verification simulation plan for the recommended method (`plan.verification_sim`): the test system to use
+  (a named public benchmark or IES134, with the data source; say which parameters must be assumed), the proposed
+  method and the baseline it is run against, the scenarios (base case plus the stress / fault / extreme cases that
+  exercise the problem's main difficulty), the quantitative pass criteria (convergence, residual tolerance, error
+  against a reference solution or an independent model, physical limits), and an estimate of the effort. The plan
+  must be executable by a single self-contained script with numpy / scipy / matplotlib; describe it, do not claim
+  results from it.
 
 Write `out/solution.json`:
 ```
@@ -41,7 +48,10 @@ Write `out/solution.json`:
     "why_zh": "...", "evidence_zh": "...", "verified": "reproduced | partial | paper_only"}
  ],
  "plan": {"title_zh": "推荐方案名称", "steps_zh": ["步骤 1 …", "…"], "inputs_needed_zh": ["…"],
-          "expected_zh": "预期效果与依据", "baseline_zh": "应当与何种基准方法比较及原因", "risks_zh": ["…"]},
+          "expected_zh": "预期效果与依据", "baseline_zh": "应当与何种基准方法比较及原因", "risks_zh": ["…"],
+          "verification_sim": {"system_zh": "测试系统、数据来源与需假设的参数", "method_zh": "所提方法",
+                               "baseline_zh": "对照方法", "scenarios_zh": ["基态", "压力 / 故障 / 极端工况 …"],
+                               "criteria_zh": ["可量化的通过判据"], "effort_zh": "预计工作量"}},
  "combination": {"needed": true, "name_zh": "", "components": [{"ref": "...", "part_zh": "取该论文的哪一部分"}],
                  "rationale_zh": "", "new_risks_zh": [""], "verification_zh": ""},
  "transfer_notes_zh": ["跨行业迁移的对应关系（如有）"],
@@ -50,7 +60,7 @@ Write `out/solution.json`:
  "limitations_zh": ["本回答的局限：未读到全文的论文、只依据摘要的判断等"]}
 ```
 and `out/solution.md` — the same answer as a readable Chinese report (≤ 120 lines): 结论、推荐方法排名（表格）、
-推荐方案步骤、组合/改进方案（如有）、验证建议与对比基准、局限。
+推荐方案步骤、组合/改进方案（如有）、验证仿真方案（测试系统、对照方法、工况、通过判据）、局限。
 Reply with one line: answer_type and the top-3 refs.
 
 Write your short progress messages (what you are about to do / what you found) in Chinese; they are shown to the engineer live.

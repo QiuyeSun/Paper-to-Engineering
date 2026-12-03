@@ -76,6 +76,89 @@ def kill_tree(pid, hard=True):
         pass
 
 
+def cmdline(pid):
+    """Command line of a running process (POSIX, via ps), or None when it is gone or cannot be read (Windows)."""
+    try:
+        pid = int(pid or 0)
+    except (TypeError, ValueError):
+        return None
+    if pid <= 1 or WINDOWS:
+        return None
+    r = subprocess.run(["ps", "-o", "stat=,command=", "-p", str(pid)], capture_output=True, text=True, check=False)
+    line = (r.stdout or "").strip()
+    if r.returncode != 0 or not line or line.startswith("Z"):  # a zombie has finished already
+        return None
+    return line.split(None, 1)[1] if " " in line else ""
+
+
+def _children_map():
+    r = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=False)
+    kids = {}
+    for line in (r.stdout or "").splitlines():
+        try:
+            p, pp = (int(x) for x in line.split())
+        except ValueError:
+            continue
+        kids.setdefault(pp, []).append(p)
+    return kids
+
+
+def descendants(pid):
+    """All descendants of pid (POSIX), children first found by ppid; [] on Windows (taskkill /T covers them)."""
+    if WINDOWS:
+        return []
+    kids, out, todo = _children_map(), [], [int(pid)]
+    while todo:
+        for c in kids.get(todo.pop(), []):
+            if c not in out:
+                out.append(c)
+                todo.append(c)
+    return out
+
+
+def stop_tree(pid, grace=2.0):
+    """Stop pid and everything it started, also children that moved into their own session (agent wrappers):
+    SIGTERM to the whole tree and to the process groups led by its members, SIGKILL to what is left after grace s.
+    The calling process and its own group are never signalled."""
+    try:
+        pid = int(pid or 0)
+    except (TypeError, ValueError):
+        return
+    if pid <= 1:
+        return
+    if WINDOWS:
+        kill_tree(pid, hard=True)
+        return
+    me, mygrp = os.getpid(), os.getpgrp()
+    tree = [p for p in [pid] + descendants(pid) if p > 1 and p != me]
+    groups = set()
+    for p in tree:
+        try:
+            g = os.getpgid(p)
+        except OSError:
+            continue
+        if g == p and g != mygrp:  # only groups whose leader belongs to this tree
+            groups.add(g)
+
+    def send(sig):
+        for g in groups:
+            try:
+                os.killpg(g, sig)
+            except OSError:
+                pass
+        for p in tree:
+            try:
+                os.kill(p, sig)
+            except OSError:
+                pass
+
+    send(signal.SIGTERM)
+    t0 = time.time()
+    while time.time() - t0 < grace and any(cmdline(p) is not None for p in tree):
+        time.sleep(0.1)
+    send(signal.SIGKILL)
+
+
 def link_dir(src, dst):
     """Make dst point at the directory src: a symlink, else (Windows without symlink rights) a junction, else a copy."""
     src, dst = Path(src), Path(dst)
@@ -94,11 +177,55 @@ def bash():
     """Path of a bash for agent command lines: bash on POSIX, Git for Windows' bash on Windows."""
     if not WINDOWS:
         return "bash"
+    git = shutil.which("git")  # Git for Windows puts only Git\cmd on PATH; its bash is Git\bin\bash.exe
     for c in (shutil.which("bash"),
-              *(Path(os.environ.get(v, "")) / "Git" / "bin" / "bash.exe" for v in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData"))):
+              *((Path(git).resolve().parents[1] / "bin" / "bash.exe",) if git else ()),
+              *(Path(os.environ.get(v, "")) / "Git" / "bin" / "bash.exe" for v in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData")),
+              Path(os.environ.get("LocalAppData", "")) / "Programs" / "Git" / "bin" / "bash.exe"):  # winget --scope user
         if c and Path(c).is_file() and "system32" not in str(c).lower():  # System32\bash.exe is the WSL launcher
             return str(c)
     raise FileNotFoundError("未找到 bash：Windows 本机部署请先安装 Git for Windows（自带 Git Bash），或改在 WSL 2 中部署")
+
+
+def cli_argv(prog) -> list:
+    """argv prefix that starts a command-line tool.  On Windows an npm-installed CLI (codex, claude) is a .cmd shim, and
+    cmd.exe cuts a multi-line argument (the prompt) at its first line break, so the shim is replaced by the
+    `node <script>` (or native .exe) it would run.  Anything else, and every POSIX path, is returned unchanged."""
+    p = str(prog)
+    if not WINDOWS or not p.lower().endswith((".cmd", ".bat")):
+        return [p]
+    import re
+    try:
+        txt = Path(p).read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return [p]
+    m = re.search(r'"%(?:~)?dp0%\\?(node_modules\\[^"%]+\.(?:js|mjs|cjs|exe))"', txt)  # not the "%dp0%\node.exe" probe
+    if not m:
+        return [p]
+    target = Path(p).parent.joinpath(*re.split(r"[\\/]", m.group(1)))
+    if not target.is_file():
+        return [p]
+    if target.suffix.lower() == ".exe":  # e.g. Claude Code's shim starts its native claude.exe
+        return [str(target)]
+    node = Path(p).parent / "node.exe"
+    return [str(node) if node.is_file() else (shutil.which("node") or "node"), str(target)]
+
+
+def ensure_utf8_mode():
+    """On Windows, re-run the current command in Python's UTF-8 mode (-X utf8) unless it already runs in it, and
+    exit with the child's return code.  Chinese Windows defaults to the GBK code page, so the many read_text() /
+    write_text() / open() calls without an explicit encoding would fail on the UTF-8 data files; PYTHONUTF8=1 is
+    also inherited by every process the server starts (job runner, orchestrator, solve runner).  No-op on POSIX."""
+    if not WINDOWS or sys.flags.utf8_mode:
+        return
+    os.environ["PYTHONUTF8"] = "1"
+    argv = list(getattr(sys, "orig_argv", None) or [sys.executable, *sys.argv])
+    p = subprocess.Popen([sys.executable, "-X", "utf8", *argv[1:]])
+    while True:
+        try:
+            sys.exit(p.wait())
+        except KeyboardInterrupt:  # Ctrl+C reaches the child too (same console); wait for it to finish
+            continue
 
 
 def home_path(p: str) -> str:

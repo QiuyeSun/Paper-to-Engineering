@@ -101,15 +101,16 @@
  },
  "solve": {
   "_comment": "Problem-solving workflow. simulate_uploads: deliver requested full texts from the local store (testing only; labelled 模拟)",
-  "mode": "ssh",
-  "host": "ef",
+  "_modes": "local = run the agents on this machine (local deployment; needs BATCH_ROOT/solver/library from p2e-mcp.zip); ssh = mirror the job to host and run them there (host, root, host_python)",
+  "mode": "local",
+  "host": "compute-host",
   "root": "~/ai4r-solve",
-  "codex": "~/.local/bin/codex",
+  "codex": "codex",
   "timeout_min": 40,
   "simulate_uploads": false,
   "turn_timeout_min": 150,
   "host_python": {
-   "ef": "~/miniforge3/envs/ai4r-batch/bin/python",
+   "compute-host": "~/miniforge3/envs/ai4r-batch/bin/python",
    "gpu-host": "~/anaconda3/envs/ai4r-batch/bin/python"
   }
  },

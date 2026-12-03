@@ -14,6 +14,10 @@ from paperflow.app import paths as PA
 from paperflow.app import plans as P
 from paperflow.app.worker import Worker
 
+# the worker runs agent, evaluation, reveal and migration steps only inside a sandbox (bwrap / macOS); on Windows it
+# refuses them by design (worker.CONFINED), so these step-running tests do not apply there
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="sandboxed steps are refused on Windows by design")
+
 FAKE_CLI = r'''
 import json, os, sys, time
 from pathlib import Path

@@ -104,7 +104,10 @@ def test_texts(bundle):
     readme = (d / "README.md").read_text(encoding="utf-8")
     assert readme.lstrip().startswith("# Paper-to-Engineering MCP 服务")
     for s in ("uv tool install", "pip install", "claude mcp add", ".mcp.json", "~/.cursor/mcp.json", "Cherry Studio",
-              "[mcp_servers.p2e]", "127.0.0.1", "search_methods", "run_method"):
+              "[mcp_servers.p2e]", "127.0.0.1", "search_methods", "run_method",
+              # domestic agents (2026-12-03), each as documented by the client's own MCP guide
+              "WorkBuddy", "codebuddy mcp add --scope user p2e -- p2e-mcp", "RUN_MCP_TIMEOUT_MS", "通义灵码",
+              "qwen mcp add p2e p2e-mcp", "~/.kimi-code/mcp.json", "https://api.deepseek.com/anthropic"):
         assert s in readme, s
     for t in (readme, notice):
         assert not REGION.search(t)

@@ -73,13 +73,16 @@ IES134 结果也按真实形状生成（分能流的迭代次数、大量为 nul
 `GET /api/health · /api/config · /api/overview · /api/papers · /api/papers/<key> · /api/compare · /api/jobs · /api/jobs/<id>`
 `POST /api/jobs`（multipart：`files`（可多个）/`file`、`main`、`prompt`、`model`、`rounds`、可选 `mineru_key`；或原始请求体 + `X-Filename` / `X-Prompt` / `X-Model` / `X-Rounds`，值做 URL 编码）
 `POST /api/jobs/<id>/retry`（从失败的那一步重跑；可选 JSON 请求体 `{"mineru_key": "..."}` 换一个新密钥）· `GET /files/<key>/<relpath>`（白名单，见下）。
+`GET /api/history`（侧边栏历史对话：本访客的求解与复现任务，按最近活动排序）· `POST /api/history/hide`（JSON `{"kind": "solve"|"job", "id": "..."}`，只对本访客隐藏，不删除任务）。
+`POST /api/solve/<id>/stop` · `POST /api/jobs/<id>/stop`：停止运行中的任务（结束整个进程树，状态记为 `stopped`，已完成的步骤保留；之后可用对应的 `retry` 从停止处继续）。
+访客身份：首次提交时下发 HttpOnly Cookie `p2e_vid`，任务的 `job.json` 只存其哈希 `owner`。`/api/solve`、`/api/jobs`、`/api/history` 只列出本访客的任务；停止、重试、追问、上传、打包只允许提交者本人（服务器本机直连不受限，并能看到没有 `owner` 的旧任务）。公开快照里 `/api/history` 为 `{"items": [], "readonly": true}`，历史区不显示。
 所有错误均返回 JSON（`{"error": "..."}`），不向客户端输出 traceback；API 响应 `Cache-Control: no-cache, no-store`。
 
 ## 配置 / Config (`studio/web/config.json`)
 
 见 `config.example.json`。没有 config.json 时为安全的 **dry** 模式（只记录步骤，不连服务器）。
 
-- `compute.mode`：`ssh`（rsync 到 `compute.host:compute.root/papers/up_<id>/src`，nohup 启动 `orchestrator.py run-one` 并记录远端 PID）、`local`（仅 Linux/macOS：编排器依赖 `fcntl`）、`dry`、`demo`（模拟进度，界面标注“演示模式”）。
+- `compute.mode`：`ssh`（rsync 到 `compute.host:compute.root/papers/up_<id>/src`，nohup 启动 `orchestrator.py run-one` 并记录远端 PID）、`local`（在本机运行编排器；Linux / macOS / Windows 均可，Windows 的文件锁与进程树经 `studio/compat.py` 适配）、`dry`、`demo`（模拟进度，界面标注“演示模式”）。
 - 跟踪步骤每 4 次轮询检查一次编排器是否存活（ssh：`kill -0 PID`；本机：进程句柄），status 进入 `error` / `prep_failed` 或进程退出时立即失败并给出 runner.log 最后一行，可“从派发重试”。
 - MinerU 重试会先复用服务器上已完成的解析结果；否则解析到新的输出目录。
 - `compute.launch`：`run-one`（默认；同步时不带 `READY`，避免正在 `run --watch` 的批处理重复接手）或 `watch`（只同步，交给 watch 批处理）。
@@ -110,7 +113,7 @@ manifest.json
 ```
 
 rsync 带 `--no-links --max-size=25m`：符号链接不复制，单个文件不超过 25 MB。缺少 rsync/ssh 时写入失败状态而不是崩溃，`--loop` 会在下一轮继续。
-Windows（待测试）：本机模式下文件锁、进程树与目录链接经 `studio/compat.py` 适配；`bash -lc`（智能体命令行、mineru.mode=local）使用 Git for Windows 自带的 Git Bash；compute.mode=ssh 需要 OpenSSH 与 rsync（可用 WSL 2）。
+Windows（2026-12-03 在 Windows 11 上按「本地部署」页完成部署、测试与 MCP 接入，记录见 `docs/windows_deploy_test_20261203.md`）：本机模式下文件锁、进程树与目录链接经 `studio/compat.py` 适配；网页服务启动时以 UTF-8 模式（`-X utf8`）重新运行自身，所起的任务进程随之使用 UTF-8；npm 安装的 codex / claude 命令绕过 `.cmd` 包装直接启动（cmd.exe 会把多行提示词截断在第一行）；`bash -lc`（智能体命令行、mineru.mode=local）使用 Git for Windows 自带的 Git Bash；compute.mode=ssh 需要 OpenSSH 与 rsync（可用 WSL 2）。
 
 上传任务的 `track` 步骤对单篇论文使用同一套规则（`common.PAPER_INCLUDES`）。`sync.py --print-cmd` 可查看完整命令，`--dry-run` 只预览。
 
