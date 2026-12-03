@@ -8,7 +8,8 @@ Run (from the repository root):
     studio/mcp/.venv/bin/python studio/mcp/p2e_mcp.py --transport http    # streamable HTTP on 127.0.0.1:8765
 Distributed as the p2e-mcp bundle (studio/mcp/tools/build_mcp_bundle.py): `p2e-mcp` / `python -m p2e_mcp`.
 """
-__version__ = "0.4.0"
+__version__ = "0.4.1"
+# 0.4.1 (2026-12-03): Windows fixes (numpy/scipy preload, UTF-8 child I/O), README for domestic agents.
 
 import os as _os
 # 0.4.0 renamed the service ai4r-mcp -> p2e-mcp; the old AI4R_* variable names keep working.
