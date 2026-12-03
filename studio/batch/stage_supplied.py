@@ -103,7 +103,7 @@ def stage(asset_dir: Path, paper: dict, out: Path):
                     withhold.append({"path": rel, "from_tier": t, "why": f"{role}: {'author code' if t == 'C' else 'results'}"})
             for f in sorted(p for p in dest.rglob("*.txt") if p.with_suffix(".pdf").exists()):
                 rel = f.relative_to(sup).as_posix()
-                tier = next((w["from_tier"] for w in withhold if w["path"] == str(f.with_suffix(".pdf").relative_to(sup))), None)
+                tier = next((w["from_tier"] for w in withhold if w["path"] == f.with_suffix(".pdf").relative_to(sup).as_posix()), None)
                 if tier:
                     withhold.append({"path": rel, "from_tier": tier, "why": f"{role}: text of withheld PDF"})
         else:
@@ -117,7 +117,7 @@ def stage(asset_dir: Path, paper: dict, out: Path):
             if t:
                 withhold.append({"path": rel, "from_tier": t, "why": f"{role}"})
                 if entry.get("text"):
-                    withhold.append({"path": str(dst.with_suffix(".txt").relative_to(sup)), "from_tier": t, "why": f"{role}: text"})
+                    withhold.append({"path": dst.with_suffix(".txt").relative_to(sup).as_posix(), "from_tier": t, "why": f"{role}: text"})
         files.append(entry)
     man = {"source": "literature_pack/" + asset_dir.name + "/paper_index.json", "paper": paper.get("paper"),
            "notes": paper.get("notes"), "blind_input_policy": paper.get("blind_input_policy"),

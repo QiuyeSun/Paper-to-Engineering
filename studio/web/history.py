@@ -16,6 +16,7 @@ groups over ssh (in the background).  Nothing is deleted: 从此步继续 (retry
 """
 from __future__ import annotations
 
+import subprocess
 import datetime
 import hashlib
 import json
@@ -202,12 +203,55 @@ def _stop_popen_or_pid(srv, proc_key, pid, needles):
     return False
 
 
+def _lsof_cwd(pid):
+    """macOS without psutil: the cwd from lsof, or None when lsof is unavailable."""
+    import shutil
+    if not shutil.which("lsof"):
+        return None
+    try:
+        out = subprocess.run(["lsof", "-a", "-p", str(int(pid)), "-d", "cwd", "-Fn"], capture_output=True, text=True,
+                             timeout=10).stdout
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    for line in out.splitlines():
+        if line.startswith("n"):
+            return Path(line[1:]).resolve()
+    return Path("/nonexistent-process-cwd")  # process gone: never matches
+
+
+def _cwd_is(pid, d):
+    """True when the process runs in directory d (or its cwd cannot be read, e.g. no psutil and no /proc)."""
+    try:
+        cwd = Path(f"/proc/{pid}/cwd").resolve(strict=True) if Path("/proc").is_dir() else None
+    except OSError:
+        return False
+    if cwd is None:
+        try:
+            import psutil  # optional
+            cwd = Path(psutil.Process(pid).cwd()).resolve()
+        except ImportError:
+            cwd = _lsof_cwd(pid)
+            if cwd is None:
+                return True
+        except Exception:  # noqa: BLE001  (process gone or not accessible)
+            return False
+    try:
+        return cwd == Path(d).resolve()
+    except OSError:
+        return False
+
+
 def _remote(host, cmd):
     threading.Thread(target=jobrunner.ssh, args=(host, cmd, 90), daemon=True).start()
 
 
-REMOTE_AGENTS = ('for f in logs/*/pid; do d="${f%/pid}"; [ -f "$d/rc" ] && continue; p="$(cat "$f" 2>/dev/null)"; '
-                 '[ -n "$p" ] && kill -SIG -- -"$p" 2>/dev/null; done')
+# Agent wrappers are started with cwd = the job directory (runner.run_agent: cd <rd> && ...): signal a pid only while it
+# still runs in this job's directory, so a stale pid file never reaches a process that reused the pid; the KILL pass
+# then removes the pid files of the stopped steps.
+REMOTE_AGENTS = ('here="$(pwd -P)"; for f in logs/*/pid; do d="${f%/pid}"; [ -f "$d/rc" ] && continue; '
+                 'p="$(cat "$f" 2>/dev/null)"; [ -n "$p" ] || continue; '
+                 '[ "$(readlink /proc/"$p"/cwd 2>/dev/null)" = "$here" ] && kill -SIG -- -"$p" 2>/dev/null; '
+                 '[ SIG = KILL ] && rm -f "$f"; done')
 
 
 def stop_solve(srv, sid, j):
@@ -223,8 +267,12 @@ def stop_solve(srv, sid, j):
             pid = int(pf.read_text().strip() or 0)
         except (OSError, ValueError):
             continue
-        if _owned(pid, [f"logs/{pf.parent.name}/pid"]):
+        if pid and _owned(pid, [f"logs/{pf.parent.name}/pid"]) and _cwd_is(pid, d):
             compat.stop_tree(pid)
+        try:
+            pf.unlink()  # a stopped step never writes rc: drop its pid file so later stops cannot reach a reused pid
+        except OSError:
+            pass
     sc = runner.scfg(srv.store.cfg)
     if sc.get("mode") == "ssh":
         host = j.get("host") or sc.get("host")

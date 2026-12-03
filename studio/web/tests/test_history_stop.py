@@ -274,6 +274,36 @@ class HistoryStopTest(unittest.TestCase):
         self.assertEqual(self.post(f"/api/solve/{sid}/stop", a)[0], 200)
         self.assertTrue(alive(other.pid))
 
+    def test_ownerless_job_refuses_remote_actions(self):
+        """Older jobs and featured cases have no owner: remote visitors may not ask, retry or reproduce on them."""
+        a, _ = self.visitor()
+        sid = "s26120307000001aa"
+        self.solve_job(sid, None, state="done")
+        for act in ("ask", "retry", "continue", "reproduce"):
+            self.assertEqual(self.post(f"/api/solve/{sid}/{act}", a, b'{"message": "x"}')[0], 403, act)
+        jid = "26120307000001bb"
+        self.repro_job(jid, None)
+        self.assertEqual(self.post(f"/api/jobs/{jid}/retry", a)[0], 403)
+
+    def test_stale_agent_pid_file_removed_and_not_signalled(self):
+        """A stopped step never writes rc: its pid file is removed, and a pid running elsewhere is never signalled."""
+        a, oa = self.visitor()
+        sid = "s26120308000001aa"
+        d = self.solve_job(sid, oa)
+        other = subprocess.Popen([PY, "-c", "import time; time.sleep(60)  # logs/T2/pid"], cwd=str(self.tmp))
+        self.sleepers.append(other)
+        (d / "logs" / "T2").mkdir(parents=True)
+        (d / "logs" / "T2" / "pid").write_text(str(other.pid))
+        self.assertEqual(self.post(f"/api/solve/{sid}/stop", a)[0], 200)
+        self.assertTrue(alive(other.pid), "a process outside the job directory must not be stopped")
+        self.assertFalse((d / "logs" / "T2" / "pid").exists())
+
+    def test_remote_agent_stop_checks_cwd(self):
+        cmd = history.REMOTE_AGENTS.replace("SIG", "KILL")
+        self.assertIn("/proc/", cmd)
+        self.assertIn('rm -f "$f"', cmd)
+        self.assertNotIn('rm -f', history.REMOTE_AGENTS.replace("SIG", "TERM").replace('[ TERM = KILL ] && rm -f', ''))
+
     def test_cross_site_stop_refused(self):
         a, oa = self.visitor()
         sid = "s26120306000001aa"

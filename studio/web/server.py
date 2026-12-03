@@ -940,8 +940,9 @@ class Handler(BaseHTTPRequestHandler):
         return history.controllable(job, self.owner(), self.is_internal())
 
     def _guard(self, job, what="操作"):
-        """Jobs that record an owner accept actions only from that browser (and the server machine itself)."""
-        if job and job.get("owner") and not self.can_control(job):
+        """Actions on a job are taken only by the browser that submitted it and by the server machine itself; jobs with
+        no recorded owner (older jobs, featured cases) only from the server machine (history.controllable)."""
+        if job and not self.can_control(job):
             raise ApiError(403, f"只有提交该任务的访客可以{what}")
 
     def _dispatch(self, method):
