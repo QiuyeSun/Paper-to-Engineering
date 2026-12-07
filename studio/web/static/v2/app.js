@@ -67,14 +67,14 @@
     noJobs: "还没有上传任务", noJobsHint: "将论文 PDF（及算例数据）拖入上方输入框即可开始。", noActs: "暂无动态",
 
     // dashboard
-    dashTitle: "复现总览", dashLead: "已开展复现的能流计算及相关分析论文结果汇总，每篇只计一次。",
+    dashTitle: "复现总览", dashLead: "已开展复现论文的结果汇总。",
     dKpiRate: "复现成功率", dKpiBlind: "隐去原文结果即通过", dKpiClaims: "原文结论得到验证（条）", dKpiIes: "开展方法迁移", dKpiTime: "AI 用时",
     dRateSub: (p, n) => `含部分复现为 ${p}，共 ${n} 篇`,
     dBlindSub: (n) => (n ? `占复现成功的比例` : "尚无复现成功的论文"),
     dClaimsSub: (a, b, c) => `未得到验证 ${a} 条 · 与对比方法持平 ${b} 条；另有 ${c} 条未测量`,
     dByClass: "各类别复现结果", dByClassSub: "按分类统计，每篇论文只计一次，各类合计等于纳入统计总数",
     dLadder: "复现信息层级：首次通过核验的层级",
-    dLadderSub: "先隐去原文结果独立复现，未通过再逐级开放原文结果、补充算例条件；每篇只记首次通过的层级",
+    dLadderSub: "每篇只记首次通过的层级",
     dLadderCum: "累计复现率",
     dScatter: "WoS 引用与核验通过率",
     dScatterX: (d) => `WoS 引用次数（对数坐标${d ? "，截至 " + d : ""}）`, dScatterY: "核验通过率（通过条数 / 总条数）",
@@ -84,7 +84,7 @@
     lineRepro: "复现成功阈值 60%", linePartial: "部分复现阈值 30%",
 
     // library
-    libTitle: "论文库", libLead: "已开展复现的能流计算及相关分析论文，按潮流类型分类；每类列出代表性论文，可展开查看该类全部。",
+    libTitle: "论文库", libLead: "已开展复现的能流计算及相关分析论文，按潮流类型分类。",
     repMore: (n) => `查看本类全部 ${n} 篇`,
     viewRep: "返回各类代表性论文", viewAll: "全部论文",
     repNote: "每类最多列出 12 篇：复现成功的论文优先，其中盲复现成功者靠前，再按 WoS 被引次数排序。",
@@ -706,18 +706,18 @@
   // the scorer caps a >=60% result at partial when calibration leaves fewer than 3 independently checked targets
   const capped = (final, best) => final === "partial" && !!best && isNum(best.score) && best.score >= 0.6;
   function ring(score, final, size, note) {
-    size = size || 46;
-    const sw = size > 80 ? 8 : 4, r = (size - sw) / 2 - 1, c = 2 * Math.PI * r;
+    size = size || 52;
+    const sw = size > 80 ? 8 : 3, r = (size - sw) / 2 - 1, c = 2 * Math.PI * r;
     const v = isNum(score) ? Math.max(0, Math.min(1, score)) : 0;
-    const col = VCOLOR[final] || "var(--accent)";
+    const col = "var(--text-2)";  // neutral: the verdict badge is the only coloured outcome mark
     const txt = isNum(score) ? Math.round(score * 100) : "—";
-    const fs = size > 80 ? size * 0.26 : size * 0.3;
+    const fs = size > 80 ? size * 0.26 : 16;
     return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${UI.score} ${pct(score)}" data-tip="${esc(note ? UI.scoreTip + "\n" + note : UI.scoreTip)}">
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="${sw}"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--border)" stroke-width="${sw}"/>
       ${v > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:${col}" stroke-width="${sw}"
         stroke-dasharray="${(c * v).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ""}
       <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" style="fill:var(--text);font-size:${fs}px">${txt}${isNum(score) && size > 80 ? '<tspan style="font-size:' + fs * 0.5 + 'px;fill:var(--text-3)">%</tspan>' : ""}</text>
-      ${size > 80 ? `<text x="50%" y="${size / 2 + fs * 0.9}" text-anchor="middle" style="fill:var(--text-3);font-size:11px;font-weight:500">${UI.score}</text>` : ""}
+      ${size > 80 ? `<text x="50%" y="${size / 2 + fs * 0.9}" text-anchor="middle" style="fill:var(--text-3);font-size:12px;font-weight:500">${UI.score}</text>` : ""}
     </svg>`;
   }
   function skeleton(kind) {
@@ -733,7 +733,7 @@
   function toast(msg, kind) {
     let t = $("#toast");
     if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
-    t.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;padding:10px 16px;border-radius:8px;font-size:13.5px;box-shadow:var(--shadow-lg);transition:opacity .3s;max-width:90vw;" +
+    t.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:var(--shadow-lg);transition:opacity .3s;max-width:90vw;" +
       (kind === "err" ? "background:var(--bad);color:#fff;" : "background:var(--text);color:var(--bg);");
     t.textContent = msg; t.style.opacity = "1";
     clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = "0"; }, 3600);
@@ -895,7 +895,7 @@
     let g = "";
     for (let k = 0; k <= Math.floor(xmax); k += 1) { const v = k === 0 ? 0 : Math.pow(10, k); const x = X(v); g += `<line class="gridl" x1="${x}" x2="${x}" y1="${T}" y2="${H - B}"/><text x="${x}" y="${H - B + 18}" text-anchor="middle">${num(v)}</text>`; }
     [0, 0.25, 0.5, 0.75, 1].forEach((s) => { g += `<line class="gridl" x1="${L}" x2="${W - R}" y1="${Y(s)}" y2="${Y(s)}"/><text x="${L - 8}" y="${Y(s) + 4}" text-anchor="end">${s * 100}%</text>`; });
-    const th = [[0.6, UI.lineRepro, "var(--ok)"], [0.3, UI.linePartial, "var(--warn)"]].map(([s, l, c]) => `<line x1="${L}" x2="${W - R}" y1="${Y(s)}" y2="${Y(s)}" style="stroke:${c}" stroke-dasharray="5 4" stroke-width="1.2" opacity=".8"/><text x="${W - R - 4}" y="${Y(s) - 5}" text-anchor="end" style="fill:${c};font-weight:600">${l}</text>`).join("");
+    const th = [[0.6, UI.lineRepro, "var(--ok)"], [0.3, UI.linePartial, "var(--warn)"]].map(([s, l, c]) => `<line x1="${L}" x2="${W - R}" y1="${Y(s)}" y2="${Y(s)}" style="stroke:var(--border-strong)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${W - R - 4}" y="${Y(s) - 5}" text-anchor="end" style="fill:var(--text-3);font-size:12px;font-weight:500">${l}</text>`).join("");
     const dotsSvg = pts.slice().sort((a, b) => wosOf(a) - wosOf(b)).map((c) => {
       const x = X(wosOf(c)), y = Y(scoreOf(c));
       const tip = `${c.meta.label || c.key}\n${c.title_zh || c.meta.title || ""}\n${leafZh(leafOf(c))} · ${VERDICT[c.final] || c.final} · ${UI.score} ${pct(scoreOf(c))}${c.best && c.best.n ? `（${c.best.n_ok}/${c.best.n} 条）` : ""}\n${UI.wos} ${thousands(wosOf(c))}${wosDate ? "（截至 " + wosDate + "）" : ""}`;
@@ -971,7 +971,7 @@
   async function pageHome(_, g) {
     view.innerHTML = `
       <section class="hero"><div class="hero-in fade-in">
-        <h1>${esc(UI.heroTitle)}<span class="sub">${esc(UI.heroSub)}</span></h1>
+        <h1>${esc(UI.heroTitle)}<span class="sub">${(([a, b]) => b === undefined ? esc(a) : `<span class="ib">${esc(a)}</span><span class="ib">电力系统${esc(b)}</span>`)(UI.heroSub.split("电力系统"))}</span></h1>
         <div class="mode-tabs" id="mode-tabs" role="tablist">${UI.modeTabs.map(([id, lab, tip]) => `<button type="button" role="tab" data-mode="${id}" data-tip="${esc(tip)}">${icon(id === "solve" ? "target" : "fileText", "sm")}<b>${esc(lab)}</b></button>`).join("")}</div>
         <form class="composer" id="composer" autocomplete="off">
           <div class="drop-overlay"><div class="in">${icon("cloud")}<span>松开即可添加论文与数据文件</span><small>论文 PDF（先由 MinerU 转为文本）· Markdown / TeX / Word · 数据（csv / xlsx / mat / json…）· 代码（.m / .py…）· 压缩包 · 文件夹</small></div></div>
@@ -985,7 +985,7 @@
             <div style="position:relative" hidden><button type="button" class="cbtn" id="mode-btn" data-tip="复现轮次：盲复现 2 轮 · 对照数值 2 轮 · 补充条件 1–2 轮"><span class="ladder-mini"><i style="background:var(--tierA)"></i><i style="background:var(--tierB)"></i><i style="background:var(--tierC)"></i></span><span id="mode-label">轮次 A2·B2·C1–2</span>${icon("chevD", "caret")}</button></div>
             <div style="position:relative" id="parse-wrap"><button type="button" class="cbtn lab" id="parse-btn" data-tip="PDF 解析：把上传的论文 PDF 转为文本，供智能体阅读">${icon("fileText", "sm")}<span class="ck">PDF 解析</span><span class="cv" id="parse-label">MinerU</span>${icon("chevD", "caret")}</button></div>
             <div style="position:relative" id="scope-wrap" hidden><button type="button" class="cbtn lab" id="scope-btn" data-tip="${esc(UI.solveScope[0][2])}">${icon("search", "sm")}<span class="ck">检索范围</span><span class="cv" id="scope-label">${esc(UI.solveScope[0][1])}</span>${icon("chevD", "caret")}</button></div>
-            <button type="submit" class="send" id="send-btn" disabled aria-label="${UI.sendKey}">${icon("up")}</button>
+            <button type="submit" class="send" id="send-btn" disabled aria-label="${UI.sendKey}" title="⌘/Ctrl + Enter ${UI.sendKey}">${icon("up")}</button>
           </div>
         </form>
         <div class="composer-hint"><span id="composer-hint-text">${esc(UI.composerHint)}</span><span class="nowrap"><kbd class="mono">⌘/Ctrl</kbd> + <kbd class="mono">Enter</kbd> ${UI.sendKey}</span></div>
@@ -1032,7 +1032,7 @@
     const cur = (j.pipeline || []).filter((p) => p.state === "running").map((p) => p.label_zh)[0];
     return `<a class="list-item" href="#/jobs/${encodeURIComponent(j.id)}"><span class="ico">${icon(j.ext === ".md" ? "fileText" : "file")}</span>
       <span class="grow"><div class="t">${esc(j.title || j.filename)}</div><div class="s">${esc(j.prompt || "（无附加说明）")}</div></span>
-      <span style="text-align:right"><div>${badge(st, lab)}</div><div class="s faint" style="font-size:11.5px;margin-top:3px">${cur ? esc(cur) + " · " : ""}${rel(j.created)}</div></span></a>`;
+      <span style="text-align:right"><div>${badge(st, lab)}</div><div class="s faint" style="font-size:12px;margin-top:3px">${cur ? esc(cur) + " · " : ""}${rel(j.created)}</div></span></a>`;
   }
 
   // ---- attachments: the paper plus supplementary data, code and archives --------------------
@@ -1124,6 +1124,7 @@
       const solve = m === "solve";
       form.classList.toggle("solve-mode", solve);
       $("#composer-hint-text").textContent = solve ? UI.solveHint : UI.composerHint; $("#scope-wrap").hidden = !solve;
+      $("#clip-btn").dataset.tip = solve ? UI.solveHint : "附加论文与数据（可多选）";
       ta.placeholder = solve ? UI.solvePh : UI.composerPh;
       $$(".suggest button").forEach((b) => { b.hidden = (SUGGEST[+b.dataset.s][3] === "solve") !== solve; b.classList.remove("on"); });
       $$("#mode-tabs button").forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
@@ -1437,17 +1438,17 @@
       ["假设不符，未迁移", appl("no"), "var(--warn)", "方法对网络类型、设备或边界条件的假设与工程模型库中的系统不符"],
       ["尚未完成迁移", migBase - migDone - appl("no"), "var(--mute)", "尚未运行，或运行未完成"]];
     view.innerHTML = `
-      ${pageHead(UI.dashTitle, UI.dashLead, `<div class="faint" style="font-size:12.5px;text-align:right">${UI.dataAt(rel(o.last_update))}</div>`)}
-      <div class="kpi-row fade-in">${tiles.map(([ic, l, v, s, d, bar, tot]) => `<div class="card kpi"><div class="l"><span class="ic">${icon(ic)}</span>${esc(l)}</div><div class="v">${v}<small>${esc(s)}</small></div>
+      ${pageHead(UI.dashTitle, UI.dashLead, `<div class="faint" style="font-size:12px;text-align:right">${UI.dataAt(rel(o.last_update))}</div>`)}
+      <div class="kpi-row fade-in">${tiles.map(([ic, l, v, s, d, bar, tot]) => `<div class="card kpi"><div class="l">${icon(ic)}${esc(l)}</div><div class="v">${v}<small>${esc(s)}</small></div>
         ${bar ? `<div class="bar">${tot ? bar.map(([n, col]) => `<i style="width:${(n / tot) * 100}%;background:${col}"></i>`).join("") : ""}</div>` : '<div class="bar" style="background:transparent"></div>'}<div class="d">${esc(d)}</div></div>`).join("")}</div>
       ${scopeNote(cards)}
       <div class="grid g2" style="margin-top:16px">
-        <div class="card fade-in"><h3>${icon("grid")}${UI.dByClass}</h3><p class="card-sub">${UI.dByClassSub}</p>${stackRows(rows)}
+        <div class="card fade-in"><h3>${icon("grid")}${UI.dByClass}</h3>${stackRows(rows)}
           <div class="legend" style="margin-top:12px">${["reproduced", "partial", "failed"].map((kk) => `<span><i style="background:${VCOLOR[kk]}"></i>${VERDICT[kk]} <b>${c[kk]}</b></span>`).join("")}<span class="faint">合计 <b>${k.n}</b></span></div></div>
         <div class="card fade-in"><h3>${icon("layers")}${UI.dLadder}</h3><p class="card-sub">${UI.dLadderSub}</p>
           <div class="ladder-bar">${k.n ? ladderSegs.filter((s) => s.value).map((s) => `<div data-tip="${esc(s.tip)}" style="width:${(s.value / k.n) * 100}%;background:${s.color}">${s.value}</div>`).join("") : ""}</div>
-          <div class="legend" style="margin-top:12px">${ladderSegs.map((s) => `<span data-tip="${esc(s.tip)}"><i style="background:${s.color}"></i>${esc(s.label)} <b>${s.value}</b></span>`).join("")}</div>
-          <div class="cum-grid">${[["A", "盲复现", cum(tiers.A)], ["B", "开放原文结果", cum(tiers.A + tiers.B)], ["C", "补充算例条件", cum(c.reproduced)]].map(([t, l, v]) => `<div data-tip="${esc(`${l}后的累计复现率 = 截至该层复现成功的论文 / 纳入统计的 ${k.n} 篇`)}"><div class="row" style="gap:6px">${tierTag(t)}</div><div class="cv num">${pct(v)}</div><div class="faint" style="font-size:11px">${UI.dLadderCum}</div></div>`).join("")}</div>
+          <div class="legend" style="margin-top:12px">${ladderSegs.map((s) => `<span data-tip="${esc(s.tip)}"><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")}</div>
+          <div class="cum-grid">${[["A", "盲复现", cum(tiers.A)], ["B", "开放原文结果", cum(tiers.A + tiers.B)], ["C", "补充算例条件", cum(c.reproduced)]].map(([t, l, v]) => `<div data-tip="${esc(`${l}后的累计复现率 = 截至该层复现成功的论文 / 纳入统计的 ${k.n} 篇`)}"><div class="cl">${esc((TIER[t] || {}).name || l)}</div><div class="cv num">${pct(v)}</div><div class="faint" style="font-size:12px">${UI.dLadderCum}</div></div>`).join("")}</div>
         </div>
       </div>
       <div class="grid g-2-1 dash-ies-row" style="margin-top:16px">
@@ -1538,8 +1539,8 @@
         body.innerHTML = leaves.map((leaf) => {
           const grp = list.filter((c) => leafOf(c) === leaf).sort(repCmp);
           if (!grp.length) return "";
-          return `<section class="rep-group"><div class="rep-head"><h2>${esc(leafZh(leaf))}</h2><span class="faint">${grp.length > GRID_PER ? `代表性 ${GRID_PER} 篇 / 共 ${grp.length} 篇` : `共 ${grp.length} 篇`}</span></div>
-            <div class="paper-grid">${grp.slice(0, GRID_PER).map(paperCard).join("")}</div>${grp.length > GRID_PER ? `<div class="rep-more"><button type="button" class="btn sm" data-leaf-all="${esc(leaf)}">${esc(UI.repMore(grp.length))}${icon("chevR", "sm")}</button></div>` : ""}</section>`;
+          return `<section class="rep-group"><div class="rep-head"><h2>${esc(leafZh(leaf))}</h2>${grp.length > GRID_PER ? `<span class="faint num" data-tip="${esc(`代表性 ${GRID_PER} 篇 / 共 ${grp.length} 篇`)}">${GRID_PER} / ${grp.length}</span>` : `<span class="faint">共 ${grp.length} 篇</span>`}</div>
+            <div class="paper-grid">${grp.slice(0, GRID_PER).map((c) => paperCard(c, true)).join("")}</div>${grp.length > GRID_PER ? `<div class="rep-more"><button type="button" class="btn sm" data-leaf-all="${esc(leaf)}">${esc(UI.repMore(grp.length))}${icon("chevR", "sm")}</button></div>` : ""}</section>`;
         }).join("");
         $$("[data-leaf-all]", body).forEach((b) => b.addEventListener("click", () => {
           f.view = "all"; f.leaf = b.dataset.leafAll; f.l1 = l1Of(f.leaf); f.page = 1;
@@ -1563,16 +1564,16 @@
     [["#f-ver", "verdict"], ["#f-car", "carrier"], ["#f-year", "year"], ["#f-sort", "sort"]].forEach(([s, k]) => $(s).addEventListener("change", (e) => { f[k] = e.target.value; f.page = 1; draw(); }));
     draw();
   }
-  function paperCard(c) {
+  function paperCard(c, grouped) {
     const m = c.meta;
     return `<a class="card hover pcard fade-in" href="#/paper/${encodeURIComponent(c.key)}">
       <div class="top"><div style="flex:1;min-width:0"><div class="lbl">${esc(m.label || c.key)}</div>
         <div class="ttl" title="${esc(m.title)}">${esc(m.title || c.key)}</div>
         <div class="meta">${esc([m.venue, m.year].filter(Boolean).join(" · "))}${m.venue || m.year ? " · " : ""}${wosText(c)}</div></div>
         ${ring(scoreOf(c), c.final, 0, capped(c.final, c.best) ? UI.capNote : "")}</div>
-      <div class="mid">${verdictBadge(c.final)}${c.final === "reproduced" && c.best ? tierTag(c.best.tier) : ""}${leafChip(c)}${car3(carrierGroups(c))}${c.n_pairs ? `<span class="chip" data-tip="论文原图与复现图可对照查看">${icon("image", "sm")}${esc(UI.pairsChip(c.n_pairs))}</span>` : ""}</div>
+      <div class="mid">${verdictBadge(c.final)}${c.final === "reproduced" && c.best ? tierTag(c.best.tier) : ""}${grouped === true ? "" : leafChip(c)}${car3(carrierGroups(c))}</div>
       <div class="method">${esc(c.one_line_zh || c.method_zh || "")}</div>
-      <div class="bottom">${c.best ? `<span class="faint num" style="font-size:12px"${capped(c.final, c.best) ? ` data-tip="${esc(UI.capRule)}"` : ""}>${c.best.n_ok}/${c.best.n} 个目标达标${capped(c.final, c.best) ? "（标定后可独立核对的目标不足 3 个）" : ""}</span>` : ""}<span class="spacer"></span>${migBadge(c)}</div>
+      <div class="bottom">${c.best ? `<span class="faint num" style="font-size:12px"${capped(c.final, c.best) ? ` data-tip="${esc(UI.capRule)}"` : ""}>${c.best.n_ok}/${c.best.n} 个目标达标${capped(c.final, c.best) ? "（标定后可独立核对的目标不足 3 个）" : ""}</span>` : ""}${c.n_pairs ? `<span class="faint pc-pairs" data-tip="论文原图与复现图可对照查看">${esc(UI.pairsChip(c.n_pairs))}</span>` : ""}<span class="spacer"></span>${migOf(c) ? `<span class="faint pc-mig">${esc(migOf(c)[1])}</span>` : `<span class="faint pc-mig">未开展迁移</span>`}</div>
     </a>`;
   }
 
@@ -1635,11 +1636,11 @@
       ${variantBanner(d)}
       <div class="pd-layout">
         <div class="pd-main">
-          <nav class="subnav" id="subnav">${sections.map(([id, l], i) => `<a href="#s-${id}" data-s="${id}"><i>${i + 1}</i>${esc(l)}</a>`).join("")}</nav>
+          <nav class="subnav" id="subnav">${sections.map(([id, l]) => `<a href="#s-${id}" data-s="${id}">${esc(l)}</a>`).join("")}</nav>
           <section id="s-paper" class="section">${secTitle(1, "摘要")}${abstractCard(d)}</section>
-          <section id="s-cond" class="section">${secTitle(2, "补充条件", "复现时逐级开放或补充的信息")}${condSection(d)}</section>
-          <section id="s-code" class="section">${secTitle(3, "生成的代码", "智能体实际编写并运行的代码（非原作者代码）")}${codeSection(d)}</section>
-          <section id="s-check" class="section">${secTitle(4, "原算例核验", "隐去原文结果独立复现后，与原文结果逐项核对")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div>${d.final === "failed" ? "" : `<div class="sub-block">${claimsSection(d)}</div>`}</section>
+          <section id="s-cond" class="section">${secTitle(2, "补充条件")}${condSection(d)}</section>
+          <section id="s-code" class="section">${secTitle(3, "生成的代码", "非原作者代码")}${codeSection(d)}</section>
+          <section id="s-check" class="section">${secTitle(4, "原算例核验")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div>${d.final === "failed" ? "" : `<div class="sub-block">${claimsSection(d)}</div>`}</section>
           <section id="s-ies" class="section">${secTitle(5, "工程迁移", "能否迁移、为适配工程模型库（IES134）改动的条件与运行结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
           <section id="s-more" class="section">${secTitle(6, "过程记录", "各轮运行记录、复现报告与校核项")}${moreBlocks(d)}</section>
         </div>
@@ -1680,24 +1681,25 @@
       ${row("通过层级", esc(lvl))}
       ${row("工程迁移", esc(mig))}
       ${d.package ? `<div class="rail-dl">${pkgBtn(d.package, "下载复现资料", PKG_TIP_PAPER)}</div>` : ""}
-      <div class="rail-h rail-toc-h" style="margin-top:10px">本页内容</div>
-      <nav class="rail-nav">${sections.map(([id, l], i) => `<a href="#s-${id}" data-s="${id}"><i>${i + 1}</i>${esc(l)}</a>`).join("")}</nav>
+      <nav class="rail-nav" aria-label="页内导航">${sections.map(([id, l]) => `<a href="#s-${id}" data-s="${id}">${esc(l)}</a>`).join("")}</nav>
     </div>`;
   }
   // 补充条件: information opened per round and the supplemented case conditions with sources
   function condSection(d) {
     const hist = d.history || [], best = d.best || {};
+    const seenTier = {};
     const rounds = hist.length ? `<div class="cond-rounds">${hist.map((h) => {
       const t = TIER[h.tier] || {}; const win = best.tag === h.tag && best.verdict === "reproduced";
-      return `<div class="cr ${win ? "win" : ""}"><span class="tier ${esc(h.tier)}">${esc(h.tier)}</span><span><b>第 ${esc(String(h.tag).slice(1))} 轮 · ${esc(t.name || h.tier)}</b><small>${esc(t.desc || "")}</small></span><span class="num">${h.n ? `${h.n_ok}/${h.n}` : "—"}</span>${win ? `<span class="chip ok-soft">首次通过</span>` : ""}</div>`;
+      const first = !seenTier[h.tier]; seenTier[h.tier] = 1;
+      return `<div class="cr ${win ? "win" : ""}"><span class="cr-t">${esc(t.name || h.tier)}</span><span><b>第 ${esc(String(h.tag).slice(1))} 轮</b>${first && t.desc ? `<small>${esc(t.desc)}</small>` : ""}</span><span class="num">${h.n ? `${h.n_ok}/${h.n}` : "—"}</span>${win ? `<span class="chip ok-soft">首次通过</span>` : ""}</div>`;
     }).join("")}</div>` : `<p class="faint">尚无复现轮次。</p>`;
     const r = d.supp_leads || {}, leads = (r.leads || []).filter((x) => x.used || x.kind === "standard_case" || x.url);
     const mm = d.meta || {};
     const up = mm.supplied && mm.supplied.n_files ? `<p class="muted" style="margin:0 0 8px">${esc(UI.suppUploaded(mm.supplied.n_files, bytes(mm.supplied.bytes || 0)))}</p>` : "";
     const usedC = hist.some((h) => h.tier === "C");
     const supp = up + (leads.length ? `<div class="leads">${leads.slice(0, 6).map(leadRow).join("")}</div>` : "");
-    return `<div class="card"><h3>${icon("layers")}信息逐级开放记录</h3>${rounds}
-        ${usedC || supp ? `<div class="sub-h" style="margin-top:14px">补充的算例条件及来源</div>${supp || `<p class="faint" style="margin:0">见过程记录中的补充说明。</p>`}` : `<p class="faint" style="margin:12px 0 0;font-size:12.5px">未进入补充算例条件层。</p>`}</div>`;
+    return `<div class="card"><div class="cr-cap">信息逐级开放记录</div>${rounds}
+        ${usedC || supp ? (supp ? `<div class="sub-h" style="margin-top:14px">补充的算例条件及来源</div>${supp}` : "") : `<p class="faint" style="margin:12px 0 0;font-size:12px">未进入补充算例条件层。</p>`}</div>`;
   }
   // 生成的代码: file list from the public download package, shown on demand
   function codeSection(d) {
@@ -1720,7 +1722,7 @@
       const fs = ((r && r.files) || []).slice().sort((a, b) => codeRank(a) - codeRank(b) || (a.stage === "ies134") - (b.stage === "ies134") || a.path.localeCompare(b.path));
       if (!fs.length) { box.innerHTML = `<span class="faint">资料包中没有代码文件。</span>`; return; }
       const lab = (f) => f.stage === "ies134" ? "迁移" : "复现";
-      box.innerHTML = fs.map((f, i) => `<button type="button" class="code-f${i ? "" : " on"}" data-f="${esc(f.path)}"><span class="chip">${lab(f)}</span><code>${esc(f.path.split("/").pop())}</code><small>${bytes(f.size)}</small></button>`).join("");
+      box.innerHTML = fs.map((f, i) => `<button type="button" class="code-f${i ? "" : " on"}" data-f="${esc(f.path)}"><span class="cf-tag">${lab(f)}</span><code>${esc(f.path.split("/").pop())}</code><small>${bytes(f.size)}</small></button>`).join("");
       const view_ = $("#code-view", root);
       const show = (f) => { view_.hidden = false; view_.textContent = "加载中…"; api(`/api/v2/papers/${encodeURIComponent(d.key)}/code/${f.split("/").map(encodeURIComponent).join("/")}`).then((x) => { view_.textContent = x.text; }).catch((e) => { view_.textContent = e.message; }); };
       $$(".code-f", box).forEach((b) => b.addEventListener("click", () => { $$(".code-f", box).forEach((x) => x.classList.toggle("on", x === b)); show(b.dataset.f); }));
@@ -1751,8 +1753,8 @@
     const sub = final === "running" ? `正在${esc(d.stage_zh || "")}${lv.round ? " · " + esc(lv.round) : ""}` :
       final === "queued" ? (lv.state === "prepared" ? "论文研读完成，隐藏目标已封存，等待复现" : "已登记，等待批处理调度") :
         final === "skipped" ? esc(lv.skip_reason || "暂缓：待补充数据后处理") :
-          final === "error" ? `处理中断：<span class="mono" style="font-size:12.5px">${esc(lv.error || "原因未记录")}</span>` :
-            best.tag ? `<b class="num">${best.n_ok}/${best.n}</b> 个论文数值目标落在容差内${capped(final, best) ? `；<span data-tip="${esc(UI.capRule)}">${esc(UI.capNote)}</span>` : ""}` : "没有得到可评分的结果";
+          final === "error" ? `处理中断：<span class="mono" style="font-size:12px">${esc(lv.error || "原因未记录")}</span>` :
+            best.tag ? (capped(final, best) ? `<span data-tip="${esc(UI.capRule)}">${esc(UI.capNote)}</span>` : "") : "没有得到可评分的结果";
     const facts = [[UI.facts.tier, best.tier && TIER[best.tier] ? TIER[best.tier].name : "—"], [UI.facts.ok, best.n ? `${best.n_ok}/${best.n}` : "—"], [UI.facts.rounds, hist.length]];
     const vcls = { reproduced: "v-ok", partial: "v-partial", failed: "v-failed", skipped: "v-skipped", running: "v-running", queued: "v-queued", error: "v-failed" }[final] || "";
     const tiersHit = (t) => hist.filter((h) => h.tier === t);
@@ -1762,27 +1764,27 @@
     const ladder = ["A", "B", "C"].map((t) => {
       const hs = tiersHit(t), win = winTier === t;
       const skip = !hs.length && curTier !== t && ((winTier && order.indexOf(t) > order.indexOf(winTier)) || (lastRun && order.indexOf(t) > order.indexOf(lastRun) && ["reproduced", "partial", "failed", "error"].includes(final)));
-      return `<div class="tl ${hs.length ? "reached" : ""} ${win ? "win" : ""} ${skip ? "skip" : ""} ${curTier === t ? "cur reached" : ""}" style="--nc:${TIER[t].color};--c:${TIER[t].color}" data-tip="${esc(TIER[t].long + "：" + TIER[t].desc)}"><div class="node">${win ? icon("check") : "ABC".indexOf(t) + 1}</div><div class="nm">${TIER[t].name}</div><div class="ds">${hs.length ? hs.map((h) => `第 ${String(h.tag).slice(1)} 轮 ${pct(h.score)}`).join(" · ") : curTier === t ? "进行中" : skip ? (winTier ? "已复现，无需此层" : "未进行") : TIER[t].max}</div></div>`;
+      return `<div class="tl ${hs.length ? "reached" : ""} ${win ? "win" : ""} ${skip ? "skip" : ""} ${curTier === t ? "cur reached" : ""}" style="--nc:${TIER[t].color};--c:${TIER[t].color}" data-tip="${esc(TIER[t].long + "：" + TIER[t].desc)}"><div class="node">${win ? icon("check") : "ABC".indexOf(t) + 1}</div><div class="nm">${TIER[t].name}</div><div class="ds" title="${esc(hs.length ? hs.map((h) => `第 ${String(h.tag).slice(1)} 轮 ${pct(h.score)}`).join(" · ") : curTier === t ? "进行中" : skip ? (winTier ? "已复现，无需此层" : "未进行") : TIER[t].max)}">${hs.length ? hs.map((h) => `第 ${String(h.tag).slice(1)} 轮 ${pct(h.score)}`).join(" · ") : curTier === t ? "进行中" : skip ? (winTier ? "已复现，无需此层" : "未进行") : TIER[t].max}</div></div>`;
     }).join("");
     const ies = d.ies134, iesV = iesOk(d) ? ies.verdict : null;
     const migS = migOf(d), migC = migS ? (migS[0] === "ok" ? "var(--ok)" : migS[0] === "info" ? "var(--info)" : "var(--warn)") : "var(--text-3)";
-    const iesStep = `<div class="tl ${iesV ? "reached win" : ""} ${iesV && !tiersHit("C").length ? "via" : ""}" style="--nc:${iesV ? migC : "var(--text-3)"};--c:${iesV ? migC : "var(--text-3)"}"><div class="node">${iesV ? icon("net") : "4"}</div><div class="nm">工程迁移</div><div class="ds">${migS ? esc(migS[1]) : "未开展"}</div></div>`;
+    const iesStep = `<div class="tl ${iesV ? "reached win" : ""} ${iesV && !tiersHit("C").length ? "via" : ""}" style="--nc:${iesV ? migC : "var(--text-3)"};--c:${iesV ? migC : "var(--text-3)"}"><div class="node">${iesV ? icon("net") : "4"}</div><div class="nm">工程迁移</div><div class="ds" title="${migS ? esc(migS[1]) : "未开展"}">${migS ? esc(migS[1]) : "未开展"}</div></div>`;
     const big = (final === "running" || final === "queued" || final === "skipped" || (final === "error" && !best.tag));
     return `<div class="card verdict-hero fade-in ${vcls}">
       <div>${big ? `<div class="vh-icon">${icon(final === "running" ? "loader" : final === "error" ? "alert" : "clock", final === "running" ? "lg spin" : "lg")}</div>` : ring(best.score, final, 112, capped(final, best) ? UI.capNote : "")}</div>
-      <div><div class="vh-lab">${UI.verdictLabel}</div><div class="vt">${esc(VERDICT[final] || d.label_zh || final)}${final === "reproduced" && best.tier && TIER[best.tier] ? `<span class="vt-tier">（${esc(TIER[best.tier].name)}）</span>` : ""}</div>
-        ${d.one_line_zh ? `<p class="vh-line">${esc(d.one_line_zh)}</p>` : ""}<div class="vs">${sub}</div>
+      <div><div class="vt">${esc(VERDICT[final] || d.label_zh || final)}</div>
+        ${d.one_line_zh ? `<p class="vh-line">${esc(d.one_line_zh)}</p>` : ""}${sub ? `<div class="vs">${sub}</div>` : ""}
         <div class="facts">${facts.map(([l, v]) => `<div class="fact"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join("")}</div></div>
-      <div><div class="faint" style="font-size:12px;margin-bottom:12px;text-align:center">信息逐级开放 → 工程迁移</div><div class="tier-ladder">${ladder}${iesStep}</div></div>
+      <div><div class="tier-ladder">${ladder}${iesStep}</div></div>
     </div>`;
   }
 
   // section 1 of a paper page: the paper's own abstract, verbatim (English stays English, Chinese stays Chinese)
   function abstractCard(d) {
     const a = d.v2 && d.v2.abstract;
-    if (!a || !a.text) return `<div class="card abstract-card fade-in"><p class="faint" style="margin:0">摘要待补充。</p></div>`;
+    if (!a || !a.text) return `<div class="abstract-card fade-in"><p class="faint" style="margin:0">摘要待补充。</p></div>`;
     const zh = /[\u4e00-\u9fff]/.test(a.text.slice(0, 120));
-    return `<div class="card abstract-card fade-in"><div class="abs-text" lang="${zh ? "zh" : "en"}">${a.text.split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div></div>`;
+    return `<div class="abstract-card fade-in"><div class="abs-text" lang="${zh ? "zh" : "en"}">${a.text.split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div></div>`;
   }
   function methodCard(d) {
     const p = d.paper || {}, mo = (d.v2 && d.v2.model) || d.model;
@@ -1972,11 +1974,11 @@
       const mName = cz.metric_zh || (mz && mz[0]) || "", mUnit = cz.unit != null && cz.unit !== "" ? cz.unit : mz ? mz[1] : "";
       const stZh = cz.statement_zh || c.statement_zh;
       const ov = ((d.v2 && d.v2.claims_override) || {})[c.id], verdict = (ov && ov.verdict) || c.verdict;
-      return `<div class="card claim fade-in"><div><div class="mt"><span class="mono" style="font-weight:700;color:var(--text-2)">${esc(c.id)}</span>${mName ? `<span class="chip outline">${esc(mName)}${mUnit ? `（${esc(unitInfo(mUnit).u || mUnit)}）` : ""}</span>` : ""}</div><div class="st ${stZh ? "" : "en"}" style="margin-top:6px">${esc(zhTerms(stZh) || c.statement || "")}</div></div>
+      return `<div class="card claim fade-in"><div><div class="mt"><span class="mono" style="font-weight:600;color:var(--text-2)">${esc(c.id)}</span>${mName ? `<span class="chip outline">${esc(mName)}${mUnit ? `（${esc(unitInfo(mUnit).u || mUnit)}）` : ""}</span>` : ""}</div><div class="st ${stZh ? "" : "en"}" style="margin-top:6px">${esc(zhTerms(stZh) || c.statement || "")}</div></div>
         <div class="cmp"><div class="side"><div class="h"><span>${UI.claimPaper}</span><span>${lowerBetter ? UI.lowerBetter : UI.higherBetter}</span></div><div class="bars">${bar(UI.claimProp, pp.proposed, false, bp === "p")}${bar(UI.claimBase, pp.baseline, true, bp === "b")}</div></div>
           <div class="side"><div class="h"><span>${UI.claimOurs}</span></div><div class="bars">${bar(UI.claimProp, ou.proposed, false, bo === "p")}${bar(UI.claimBase, ou.baseline, true, bo === "b")}</div></div></div>
         <div class="claim-foot">${badge(verdict, CLAIMV[verdict] || verdict, "lg")}<span class="faint" style="font-size:12px">${isNum(c.ratio) && !ov ? esc(UI.ratio(num(c.ratio, { p: 3 }))) : ""}</span>${ov && ov.reason_zh ? `<div class="claim-note">${esc(zhTerms(ov.reason_zh))}</div>` : ""}</div></div>`;
-    }).join("")}</div><div class="faint" style="font-size:12.5px;margin-top:10px">${icon("info", "sm")} ${esc(UI.claimsNote)}</div>`;
+    }).join("")}</div><div class="faint" style="font-size:12px;margin-top:10px">${icon("info", "sm")} ${esc(UI.claimsNote)}</div>`;
   }
 
   // ---- collapsed blocks at the bottom -------------------------------------------------------------
@@ -2016,11 +2018,11 @@
     const DATA = { complete: "数据完整", mostly: "数据基本完整", partial: "数据部分缺失", missing: "数据缺失" };
     const pl = (d.paper || {}).ies134 || {};
     return `<div class="card fade-in"><h3>${icon("flask")}${UI.moreFeas}</h3>
-      <div class="row" style="gap:14px"><div style="font-size:30px;font-weight:720;letter-spacing:-.02em" class="num">${isNum(s) ? s : "—"}<span class="faint" style="font-size:14px;font-weight:500"> / 5</span></div><div><div class="feas">${bars}</div>${f.data ? `<div style="margin-top:8px">${badge(f.data === "complete" ? "ok" : f.data === "mostly" ? "info" : f.data === "partial" ? "warn" : "bad", DATA[f.data] || f.data)}</div>` : ""}</div></div>
+      <div class="row" style="gap:14px"><div style="font-size:28px;font-weight:600" class="num">${isNum(s) ? s : "—"}<span class="faint" style="font-size:14px;font-weight:500"> / 5</span></div><div><div class="feas">${bars}</div>${f.data ? `<div style="margin-top:8px">${badge(f.data === "complete" ? "ok" : f.data === "mostly" ? "info" : f.data === "partial" ? "warn" : "bad", DATA[f.data] || f.data)}</div>` : ""}</div></div>
       ${f.why_zh ? `<p class="prose" style="margin:14px 0 0">${esc(f.why_zh)}</p>` : ""}
       ${Array.isArray(f.solver_needs) && f.solver_needs.length ? `<div class="row wrap" style="margin-top:12px"><span class="faint" style="font-size:12px">求解需求</span>${f.solver_needs.map((x) => `<span class="chip outline mono">${esc(x)}</span>`).join("")}</div>` : ""}
-      ${pl.plan_zh || pl.risk_zh ? `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);font-size:12.5px"><div class="faint" style="margin-bottom:4px">IES134 预判（读论文时）</div>${pl.plan_zh ? `<div>${esc(pl.plan_zh)}</div>` : ""}${pl.risk_zh ? `<div class="muted" style="margin-top:4px">${icon("alert", "sm")} ${esc(pl.risk_zh)}</div>` : ""}</div>` : ""}
-      ${!isNum(s) ? `<p class="faint" style="font-size:12.5px;margin-top:10px">读完论文后给出可行性评分（1–5，表示数据完整程度与实现难度）。</p>` : ""}</div>`;
+      ${pl.plan_zh || pl.risk_zh ? `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);font-size:12px"><div class="faint" style="margin-bottom:4px">IES134 预判（读论文时）</div>${pl.plan_zh ? `<div>${esc(pl.plan_zh)}</div>` : ""}${pl.risk_zh ? `<div class="muted" style="margin-top:4px">${icon("alert", "sm")} ${esc(pl.risk_zh)}</div>` : ""}</div>` : ""}
+      ${!isNum(s) ? `<p class="faint" style="font-size:12px;margin-top:10px">读完论文后给出可行性评分（1–5，表示数据完整程度与实现难度）。</p>` : ""}</div>`;
   }
 
   function roundsCard(d) {
@@ -2033,7 +2035,7 @@
         <div class="rv">${badge(h.verdict, VERDICT[h.verdict] || h.verdict, "nodot")}${h.tag === best.tag ? ' <span class="chip accent" style="height:20px;font-size:11px">最佳</span>' : ""}</div>
         <div class="scorewrap"><div class="scorebar" style="--c:${col}"><div class="f" style="width:${(h.score || 0) * 100}%"></div><div class="m" style="left:30%"></div><div class="m pass" style="left:60%"></div></div><b>${pct(h.score)}</b></div>
         <div class="num hide-sm">${h.n_ok}/${h.n} <span class="faint">目标</span></div>
-        <div class="num hide-sm faint" style="font-size:12.5px">${dur(h.wall_s)}</div>
+        <div class="num hide-sm faint" style="font-size:12px">${dur(h.wall_s)}</div>
         <div class="flags flags-col">${flags || '<span class="faint" style="font-size:12px">无异常</span>'}</div></div>`;
     }).join("");
     const emptyTxt = d.final === "skipped" ? ["暂未进入复现", esc((d.live || {}).skip_reason || "暂缓：待补充数据后处理。")] :
@@ -2085,7 +2087,7 @@
     checks.push(d.best && d.best.tag ? (hits.length ? ["warn", "hash", "代码硬编码检查", `代码中有 ${hits.length} 处数值常量与目标值相同：${hits.slice(0, 3).map((h) => `${h.file}:${h.line}（${h.target}）`).join("，")}。仅作标记，不改变得分。`] : ["ok", "hash", "代码硬编码检查", "源代码中未发现与目标值相同的数字字面量。"]) : ["na", "hash", "代码硬编码检查", "尚无可扫描的代码。"]);
     checks.push(a.sealed_access == null ? ["na", "lock", "隐藏目标访问检查", "尚无复现日志。"] : a.sealed_access ? ["warn", "lock", "隐藏目标访问检查", "复现日志中出现了隐藏目标的存放路径，已人工复核。"] : ["ok", "lock", "隐藏目标访问检查", "所有轮次的复现日志中均未访问隐藏目标。"]);
     checks.push(a.rerun_ok == null ? ["na", "refresh", "独立重跑检查", "最佳轮次尚无重跑记录。"] : a.rerun_ok ? ["ok", "refresh", "独立重跑检查", "复现结束后由检查程序重新运行代码，结果可以再现。"] : ["warn", "refresh", "独立重跑检查", "检查程序独立重跑未成功，最佳轮次结果的可再现性尚未确认。"]);
-    const to = (a.timeouts || []).length ? `<div class="faint" style="font-size:12.5px;margin-top:10px">${icon("clock", "sm")} 超时轮次：${a.timeouts.map(esc).join("、")}（按固定时限截断，不延长）</div>` : "";
+    const to = (a.timeouts || []).length ? `<div class="faint" style="font-size:12px;margin-top:10px">${icon("clock", "sm")} 超时轮次：${a.timeouts.map(esc).join("、")}（按固定时限截断，不延长）</div>` : "";
     return `<div class="audit">${checks.map(([s, ic, h, p]) => `<div class="chk ${s} fade-in"><div class="h"><span class="st">${icon(s === "ok" ? "check" : s === "warn" ? "alert" : "minus")}</span>${h}</div><p>${esc(p)}</p></div>`).join("")}</div>${to}`;
   }
 
@@ -2222,7 +2224,7 @@
     const flow = `<div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3><div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>`;
     const cb = ies.class_baseline;
     if (cb) {
-      return head + migCard(d) + `<p class="faint" style="margin:12px 0 0;font-size:12.5px">${icon("info", "sm")} 该类问题的运行结果与${esc(cb.name_zh || "类别基准")}在同一工况下列出；基准的选取依据见“评测规则”。</p>`
+      return head + migCard(d) + `<p class="faint" style="margin:12px 0 0;font-size:12px">${icon("info", "sm")} 该类问题的运行结果与${esc(cb.name_zh || "类别基准")}在同一工况下列出；基准的选取依据见“评测规则”。</p>`
         + scenarioBlock(ies) + flow + figs;
     }
     return head + migCard(d) + flow + convBlock(d, cases) + robBlock(d, cases) + figs;
@@ -2468,11 +2470,11 @@
     const legend = br ? `<div class="br-legend"><span class="fl-t">叠加标注</span><span class="brl br-k-max"><i></i>本网流量最大</span><span class="brl br-k-min"><i></i>本网流量最小</span><span class="brl br-k-zero"><i></i>近零流量</span><span class="brl br-k-warn"><i></i>参考判据提示${nw ? `（${nw} 条）` : "（无）"}</span>
         <span class="faint" data-tip="${esc(Object.entries(br.limits || {}).map(([k, v]) => `${BR_NETZH[k]}：${v}`).join("\n") + "\n" + (br.capacity || ""))}">${icon("info", "sm")}判据说明</span></div>
         <div class="brk-list">${brKeyList(br)}</div>` : "";
-    el.innerHTML = `<div class="ies-bar"><div class="seg">${NETS.map(([k, t]) => `<button type="button" data-f="${k}" class="${k === "all" ? "on" : ""}">${t}</button>`).join("")}</div>
+    el.innerHTML = `<div class="ies-bar"><div class="tabs ies-tabs">${NETS.map(([k, t]) => `<button type="button" data-f="${k}" class="${k === "all" ? "on" : ""}">${t}</button>`).join("")}</div>
         ${br ? `<label class="br-tog"><input type="checkbox" checked> 突出显示重点支路</label>` : ""}
         <span class="spacer"></span><button type="button" class="btn sm ies-zoom">${icon("search", "sm")}放大查看</button></div>
       <div class="ies-fig" data-focus="all">${full}</div>${legend}
-      <div class="flow-cap">${o.caption || `<b>IES134 系统结构图</b>（论文原图矢量版）。悬停节点编号或任一线路，可查看该节点或支路的基态潮流参考解（电压、功率、气压、流量、供回水温度与热损失等，均注明单位）；按钮可单独突出某一网络，叠加的半透明色线标出各网流量最大、最小与近零流量的支路，点击下方条目可定位到图中。`}${o.devText ? `<div>${esc(o.devText)}</div>` : ""}</div>`;
+      <div class="flow-cap">${o.caption || `<b>IES134 系统结构图</b>（论文原图矢量版）。悬停节点或线路查看基态潮流参考解；按钮可单独突出某一网络。色线标出各网流量最大、最小与近零的支路，点击下方条目可定位。`}${o.devText ? `<div>${esc(o.devText)}</div>` : ""}</div>`;
     const fig = $(".ies-fig", el);
     label(fig);
     const setFocus = (k) => { fig.dataset.focus = k; $$(".ies-bar [data-f]", el).forEach((x) => x.classList.toggle("on", x.dataset.f === k)); };
@@ -2587,7 +2589,7 @@
     const drawLb = () => {
       $("#lb-grid").innerHTML = groups.map(([gk, list]) => `<div class="card pad-0 lb-group fade-in"><div class="lb-head">${car3([gk])}<h4>${CAR3[gk].zh}</h4><span class="spacer"></span><span class="faint" style="font-size:12px">${UI.lbMethods(list.length)}</span></div>
         ${list.length ? pageSlice(list, state.lb[gk], PER).map((r) => `<a class="lb-row" href="#/paper/${encodeURIComponent(r.key)}"><div style="min-width:0"><div class="t">${esc(r.label)}</div><div class="s" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.card.one_line_zh || r.method || "")}${r.ies134.applicable === "adapted" ? " · " + UI.adaptedShort : ""}</div></div>
-          <div style="text-align:right">${iesBadge(r.ies134.verdict)}<div class="speed" ${r.ies134.speed != null ? `data-tip="${esc(UI.speedTip(num(r.ies134.tp), num(r.ies134.tn)))}"` : (r.ies134.noConv ? `data-tip="${esc(UI.speedNoConv)}"` : "")}>${esc(speedTxt(r) || "—")}</div></div></a>`).join("") + `<div class="lb-pager">${pager("lb-" + gk, list.length, state.lb[gk], PER, UI.totalRows)}</div>` : `<div class="faint" style="padding:10px 18px 16px;font-size:12.5px">${UI.none}</div>`}</div>`).join("");
+          <div style="text-align:right">${iesBadge(r.ies134.verdict)}<div class="speed" ${r.ies134.speed != null ? `data-tip="${esc(UI.speedTip(num(r.ies134.tp), num(r.ies134.tn)))}"` : (r.ies134.noConv ? `data-tip="${esc(UI.speedNoConv)}"` : "")}>${esc(speedTxt(r) || "—")}</div></div></a>`).join("") + `<div class="lb-pager">${pager("lb-" + gk, list.length, state.lb[gk], PER, UI.totalRows)}</div>` : `<div class="faint" style="padding:10px 18px 16px;font-size:12px">${UI.none}</div>`}</div>`).join("");
       groups.forEach(([gk]) => wirePager($("#lb-grid"), "lb-" + gk, (p) => { state.lb[gk] = p; drawLb(); }));
     };
     if (rows.length) { draw(); fillSpeeds(); }
@@ -2606,7 +2608,7 @@
       const role = f.role === "paper" ? `<span class="role main">论文正文</span>` : `<span class="role">${arc ? "压缩包" : "补充材料"}</span>`;
       return `<div class="file-chip ${f.role === "paper" ? "is-main" : ""}"><span class="ft ${ftClass(f.name)}">${esc((arc ? "zip" : e || "file").slice(0, 4).toUpperCase())}</span><span style="min-width:0"><div class="nm">${esc(f.path || f.name)}</div><div class="sz">${role}${bytes(f.size)}${arc && f.members != null ? ` · 解压出 ${f.members} 个文件` : ""}</div></span></div>`;
     }).join("");
-    const fromArc = j.paper_from && j.paper_from !== "upload" ? `<p class="faint" style="margin:8px 0 0;font-size:12.5px">论文正文取自压缩包 ${esc(j.paper_from)}。</p>` : "";
+    const fromArc = j.paper_from && j.paper_from !== "upload" ? `<p class="faint" style="margin:8px 0 0;font-size:12px">论文正文取自压缩包 ${esc(j.paper_from)}。</p>` : "";
     const top = (sup.top || []).length ? `<div class="faint" style="margin-top:10px;font-size:12px;line-height:1.7">复现 AI 可见的补充文件（前 ${Math.min(12, sup.top.length)} 个）：<br>${sup.top.map((x) => `<span class="mono">${esc(x)}</span>`).join("<br>")}${sup.n_files > sup.top.length ? `<br>… 共 ${sup.n_files} 个` : ""}</div>` : "";
     return `<div class="card fade-in" style="margin-top:16px"><h3>${icon("clip")}附件</h3><div class="att-list">${rows}</div>${fromArc}${top}
       <p class="faint" style="margin:10px 0 0;font-size:12px">补充文件随论文一并提供给文献智能体与复现智能体；含论文结果的文件在盲复现层暂不提供。${sup.n_skipped ? `另有 ${sup.n_skipped} 个不支持或不安全的条目未解压。` : ""}</p></div>`;
@@ -2955,7 +2957,7 @@
     const lab = { done: ["done", "已完成"], error: ["failed", "出错"], waiting_fulltext: ["partial", "等待上传全文"], queued: ["queued", "排队中"] }[r.state] || ["running", "进行中"];
     return `<a class="list-item" href="#/solve/${encodeURIComponent(r.id)}"><span class="ico">${icon("search")}</span>
       <span class="grow"><div class="t">${esc(r.title || r.problem)}</div><div class="s">${esc(r.problem || "")}</div></span>
-      <span style="text-align:right"><div>${badge(lab[0], lab[1])}</div><div class="s faint" style="font-size:11.5px;margin-top:3px">${r.answer_type ? esc(ANSWER[r.answer_type] || "") + " · " : ""}${rel(r.created)}</div></span></a>`;
+      <span style="text-align:right"><div>${badge(lab[0], lab[1])}</div><div class="s faint" style="font-size:12px;margin-top:3px">${r.answer_type ? esc(ANSWER[r.answer_type] || "") + " · " : ""}${rel(r.created)}</div></span></a>`;
   }
 
   // orthogonal polyline through pts [[x, y], ...] with every corner rounded (radius r, smaller on short legs)
@@ -2975,7 +2977,7 @@
   function frameSvg(nLib) {
     const W = 1240, bw = 196, bh = 64, gap = 40, x0 = 30;
     const box = (x, y, t, s, a, col, opt) => `<g><rect x="${x}" y="${y}" width="${opt && opt.w || bw}" height="${opt && opt.h || bh}" rx="7" style="fill:${opt && opt.fill || "var(--surface)"};stroke:${col}" stroke-width="1.6"/>
-      <text x="${x + (opt && opt.w || bw) / 2}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:650;fill:${opt && opt.tc || "var(--text)"}">${t}</text>
+      <text x="${x + (opt && opt.w || bw) / 2}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:${opt && opt.tc || "var(--text)"}">${t}</text>
       <text x="${x + (opt && opt.w || bw) / 2}" y="${y + 39}" text-anchor="middle" style="font-size:11px;fill:${opt && opt.sc || "var(--text-3)"}">${s}</text>
       ${a ? `<text x="${x + (opt && opt.w || bw) / 2}" y="${y + 55}" text-anchor="middle" style="font-size:10.5px;font-weight:600;fill:${col}">${a}</text>` : ""}</g>`;
     const ar = (x1, y1, x2, y2, col, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col || "var(--text-3)"};${dash ? "stroke-dasharray:5 4;" : ""}" stroke-width="1.6" marker-end="url(#fah)"/>`;
@@ -2984,7 +2986,7 @@
     const r1 = [["提交论文", "PDF · 数据 · 代码", "", "var(--border-strong)"], ["研读论文、设隐藏目标", "提取方程、算例与数值目标", "文献智能体", A], ["盲复现 → 对照 → 补充", "生成并调试代码", "代码智能体", A], ["检查程序评分", "重跑、按隐藏目标评分、查硬编码", "验证智能体", A], ["IES134 验证", "与该类问题的基准方法比较", "电网智能体", A]];
     const r3 = [["描述工程问题", "问题描述 · 算例资料", "", "var(--border-strong)"], ["问题分析", "能流种类、稳态/动态、难点", "总控智能体", G], ["方法库检索", "已复现方法 → 文献库 → WoS 检索池", "知识智能体", G], ["联网检索、索取全文", "学术数据库 · 跨行业方法", "文献智能体", G], ["精读与求解", "方法排名 · 方案 · 组合改进", "求解智能体", G]];
     return `<svg viewBox="0 0 ${W} 350" role="img" aria-label="平台总体框架"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text-3)"/></marker></defs>
-      <text x="${x0}" y="30" style="font-size:12px;font-weight:650;fill:${A}">论文复现</text><text x="${x0}" y="${y3 - 12}" style="font-size:12px;font-weight:650;fill:${G}">方法检索与求解</text>
+      <text x="${x0}" y="30" style="font-size:12px;font-weight:600;fill:${A}">论文复现</text><text x="${x0}" y="${y3 - 12}" style="font-size:12px;font-weight:600;fill:${G}">方法检索与求解</text>
       ${r1.map((b, i) => box(X(i), y1, b[0], b[1], b[2], b[3])).join("")}${r1.slice(1).map((_, i) => ar(X(i) + bw, y1 + bh / 2, X(i + 1) - 4, y1 + bh / 2)).join("")}
       ${box(X(1), ym, "复现方法库", `源自 ${nLib || ""} 篇论文的已检验方法：代码、复现档案、IES134 结果与适用条件`, "", "var(--lib-fill)", { w: 3 * bw + 2 * gap, h: 50, fill: "var(--lib-fill)", tc: "#fff", sc: "rgba(255,255,255,.86)" })}
       <path d="${rpath([[X(4) + bw / 2, y1 + bh], [X(4) + bw / 2, ym + 25], [X(3) + bw + 4, ym + 25]], 14)}" fill="none" style="stroke:${A}" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#fah)"/>
@@ -2996,7 +2998,7 @@
   }
   function solveFlowSvg() {
     const box = (x, y, w, h, t, s, col, opt) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${opt && opt.fill || "var(--surface)"};stroke:${col};${opt && opt.dash ? "stroke-dasharray:5 4;" : ""}" stroke-width="1.6"/>
-      <text x="${x + w / 2}" y="${y + h / 2 - (s ? 5 : -4)}" text-anchor="middle" style="font-size:13px;font-weight:650;fill:${opt && opt.tc || "var(--text)"}">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" style="font-size:11px;fill:${opt && opt.sc || "var(--text-3)"}">${s}</text>` : ""}</g>`;
+      <text x="${x + w / 2}" y="${y + h / 2 - (s ? 5 : -4)}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:${opt && opt.tc || "var(--text)"}">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" style="font-size:11px;fill:${opt && opt.sc || "var(--text-3)"}">${s}</text>` : ""}</g>`;
     const ar = (x1, y1, x2, y2, col, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col || "var(--border-strong)"};${dash ? "stroke-dasharray:4 4;" : ""}" stroke-width="1.6" marker-end="url(#sah)"/>`;
     const y = 70, h = 64;
     const dx = 618, dy = y + h / 2;
@@ -3007,11 +3009,11 @@
       ${box(170, y, 140, h, "问题分析", "形成问题卡", "var(--ok)")}
       ${box(340, y, 200, h, "本地方法库检索", "已复现 → 文献库 → WoS 池", "var(--ok)")}
       <polygon points="${dx},${dy - 40} ${dx + 62},${dy} ${dx},${dy + 40} ${dx - 62},${dy}" style="fill:var(--surface);stroke:var(--warn)" stroke-width="1.6"/>
-      <text x="${dx}" y="${dy - 3}" text-anchor="middle" style="font-size:12px;font-weight:650;fill:var(--text)">本地可解决？</text><text x="${dx}" y="${dy + 13}" text-anchor="middle" style="font-size:10.5px;fill:var(--text-3)">或要求新思路</text>
+      <text x="${dx}" y="${dy - 3}" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--text)">本地可解决？</text><text x="${dx}" y="${dy + 13}" text-anchor="middle" style="font-size:10.5px;fill:var(--text-3)">或要求新思路</text>
       ${box(720, y, 180, h, "联网检索", "学术数据库 · 跨行业方法", "var(--ok)")}
       ${box(930, y, 130, h, "索取全文", "请用户补充 PDF", "var(--ok)")}
       <g><rect x="${rx}" y="${y}" width="${rw}" height="${h}" rx="6" style="fill:var(--accent-soft);stroke:var(--accent)" stroke-width="1.8"/>
-        <text x="${rc}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:650;fill:var(--text)">精读与求解</text>${sub2(rc, y + 39, "方法排名 · 推荐方案", "组合改进 · 对比基准")}</g>
+        <text x="${rc}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:var(--text)">精读与求解</text>${sub2(rc, y + 39, "方法排名 · 推荐方案", "组合改进 · 对比基准")}</g>
       ${ar(140, dy, 166, dy)}${ar(310, dy, 336, dy)}${ar(540, dy, dx - 66, dy)}
       ${ar(dx + 62, dy, 716, dy, "var(--bad)")}<text x="${dx + 72}" y="${dy - 8}" style="font-size:11px;fill:var(--bad)">否</text>
       ${ar(900, dy, 926, dy)}${ar(1060, dy, 1086, dy)}
@@ -3025,12 +3027,11 @@
 
   async function pageMethod(_, g) {
     let ruleNo = 0;
-    const rule = (ic, t, body, id) => `<div class="card rule fade-in" ${id ? `id="${id}"` : ""}><div class="ic num">${String(++ruleNo).padStart(2, "0")}</div><div><h4>${esc(t)}</h4>${body}</div></div>`;
+    const rule = (ic, t, body, id) => `<div class="rule fade-in" ${id ? `id="${id}"` : ""}><div><h4><span class="rule-n num">${String(++ruleNo).padStart(2, "0")}</span>${esc(t)}</h4>${body}</div></div>`;
     view.innerHTML = `
       ${pageHead(UI.methodPageTitle, UI.methodPageLead)}
       <div class="sec-head left"><h2>${UI.mFrame}</h2></div>
       <div class="card flow fade-in" style="padding:20px 22px 10px" id="m-frame">${frameSvg("")}</div>
-      ${mcpLink()}
       <div class="card fade-in" style="margin-top:16px"><h3>${icon("grid")}${UI.mTaxonomy}</h3><p class="card-sub">两级分类，互不重叠：每篇论文只归入一个小类。冷网与热网并为一类。</p><div id="m-tax" class="tax"></div></div>
       <div class="sec-head left" style="margin-top:28px"><h2>${UI.mRules}</h2></div>
       <div class="grid g2">
@@ -3061,8 +3062,7 @@
 #2 TS=(&quot;energy flow*&quot; OR &quot;power flow*&quot; OR &quot;load flow*&quot; OR &quot;gas flow*&quot; OR &quot;heat flow*&quot; OR &quot;thermal-hydraulic&quot; OR &quot;hydraulic-thermal&quot; OR &quot;thermo-hydraulic&quot; OR &quot;hydraulic and thermal&quot; OR &quot;hydraulic model*&quot; OR &quot;hydraulic analysis&quot; OR &quot;hydraulic calculation*&quot; OR &quot;hydraulic simulation*&quot; OR &quot;state estimation&quot; OR &quot;steady-state analysis&quot; OR &quot;steady state analysis&quot; OR &quot;steady-state simulation*&quot; OR &quot;steady-state model*&quot; OR &quot;transient analysis&quot; OR &quot;transient simulation*&quot; OR &quot;transient model*&quot; OR &quot;dynamic simulation*&quot; OR &quot;dynamic analysis&quot; OR &quot;dynamic model*&quot; OR &quot;numerical simulation*&quot; OR &quot;network simulation*&quot; OR &quot;pipeline simulation*&quot; OR &quot;flow calculation*&quot; OR &quot;flow analysis&quot; OR &quot;flow model*&quot; OR &quot;flow distribution&quot; OR &quot;contingency analysis&quot; OR &quot;observability&quot; OR &quot;stability analysis&quot; OR &quot;security assessment&quot; OR &quot;sensitivity analysis&quot; OR &quot;composition tracking&quot; OR &quot;hydrogen tracking&quot; OR &quot;quality tracking&quot; OR &quot;temperature dynamics&quot; OR &quot;quasi-dynamic&quot;)
 #3 TI=(&quot;energy flow*&quot; OR &quot;power flow*&quot; OR &quot;load flow*&quot; OR &quot;gas flow*&quot; OR &quot;heat flow*&quot; OR hydraulic* OR &quot;state estimation&quot; OR observability OR model* OR simulat* OR calculat* OR analys* OR solution* OR solver* OR algorithm* OR method* OR dynamic* OR transient* OR &quot;steady-state&quot; OR &quot;steady state&quot; OR stability OR security OR contingency OR estimat* OR probabilistic OR uncertain* OR tracking OR &quot;quasi-dynamic&quot;)
 #4 TI=(dispatch* OR scheduling OR schedule* OR planning OR &quot;unit commitment&quot; OR market* OR bidding OR pricing OR price* OR trading OR &quot;demand response&quot; OR expansion OR sizing OR siting OR &quot;capacity configuration&quot; OR &quot;capacity allocation&quot; OR forecast* OR &quot;reinforcement learning&quot; OR review OR survey OR overview OR &quot;state of the art&quot; OR &quot;carbon emission*&quot; OR &quot;life cycle&quot; OR &quot;techno-economic&quot; OR exergy OR &quot;energy management&quot;)
-#5 (#1 AND #2 AND #3) NOT #4</pre></details></div>
-          <p id="m-count" class="faint"></p><p id="m-wos" class="faint"></p>`, "rule-scope")}
+#5 (#1 AND #2 AND #3) NOT #4</pre></details><p class="m-meta faint"><span id="m-count"></span><span id="m-wos"></span></p></div>`, "rule-scope")}
       </div>
       <div class="card fade-in" style="margin-top:16px"><h3>${icon("scale")}各类潮流问题的对比基准</h3><p class="card-sub">依据各类论文全文中实际采用的对比方法，选取领域内公认、引用广泛的代表性方法作为基准，并纳入本课题组的相关研究成果；文献信息均经独立核对。</p><div id="m-base"></div></div>`;
     try {
@@ -3070,15 +3070,15 @@
       if (!live(g)) return;
       const meta = META(), disp = cards.filter(inDisplay), sc = scopeCounts(cards);
       const fr = $("#m-frame"); if (fr) fr.innerHTML = frameSvg(disp.filter((c) => c.final === "reproduced" || c.final === "partial").length);
-      $("#m-count").textContent = `当前纳入统计 ${disp.length} 篇。`;
+      $("#m-count").textContent = `当前纳入统计 ${disp.length} 篇`;
       const bl = meta.baselines || [];
       const mb = $("#m-base");
       const NEWTON = { yes: ["ok", "适用"], partly: ["partial", "仅作精度参考"], no: ["failed", "不适用"] };
-      if (mb) mb.innerHTML = bl.length ? `<div class="tbl-wrap"><table class="t base-t stk"><thead><tr><th style="width:19%">问题类别</th><th style="width:27%">对比基准</th><th style="width:136px">牛顿法</th><th class="hide-sm">选取依据</th></tr></thead><tbody>${bl.map((b) => `<tr><td>${esc(b.class_zh)}</td><td><b>${esc(b.baseline_zh)}</b>${b.ref ? `<div class="faint" style="font-size:12px">${esc(b.ref)}</div>` : ""}${b.accuracy_zh ? `<div class="faint" style="font-size:12px">精度参照：${esc(b.accuracy_zh)}</div>` : ""}</td><td>${NEWTON[b.newton] ? badge(NEWTON[b.newton][0], NEWTON[b.newton][1]) : ""}</td><td class="hide-sm faint" style="font-size:12.5px;line-height:1.6">${esc(b.why_zh || "")}</td></tr>`).join("")}</tbody></table></div>` : "";
-      $("#m-wos").textContent = meta.wos_date ? `引用数据截至 ${meta.wos_date}。` : "";
+      if (mb) mb.innerHTML = bl.length ? `<div class="tbl-wrap"><table class="t base-t stk"><thead><tr><th style="width:19%">问题类别</th><th style="width:27%">对比基准</th><th style="width:136px">牛顿法</th><th class="hide-sm">选取依据</th></tr></thead><tbody>${bl.map((b) => `<tr><td>${esc(b.class_zh)}</td><td><b>${esc(b.baseline_zh)}</b>${b.ref ? `<div class="faint" style="font-size:12px">${esc(b.ref)}</div>` : ""}${b.accuracy_zh ? `<div class="faint" style="font-size:12px">精度参照：${esc(b.accuracy_zh)}</div>` : ""}</td><td>${NEWTON[b.newton] ? badge(NEWTON[b.newton][0], NEWTON[b.newton][1]) : ""}</td><td class="hide-sm faint" style="font-size:12px;line-height:1.6">${esc(b.why_zh || "")}</td></tr>`).join("")}</tbody></table></div>` : "";
+      $("#m-wos").textContent = meta.wos_date ? `引用数据截至 ${meta.wos_date}` : "";
       $("#m-tax").innerHTML = meta.tree.map((t) => `<div class="tax-l1"><div class="tax-h">${esc(t.zh)}<span class="faint">${disp.filter((c) => t.leaves.includes(leafOf(c))).length} 篇</span></div>
         ${t.leaves.map((leaf) => `<div class="tax-leaf"><b>${esc(leafZh(leaf))}</b><span class="num faint">${disp.filter((c) => leafOf(c) === leaf).length} 篇</span><p>${esc(UI.taxDef[leaf] || "")}</p></div>`).join("")}</div>`).join("") +
-        `<div class="tax-l1 out"><div class="tax-h">${esc(leafZh("dispatch"))}<span class="faint">不展示</span></div><div class="tax-leaf"><p>${esc(UI.taxDef.dispatch)}</p></div></div>`;
+        `<p class="tax-out faint">${esc(leafZh("dispatch"))} 不展示：${esc(UI.taxDef.dispatch)}</p>`;
     } catch (e) { /* the static text above stays useful */ }
   }
 
@@ -3090,8 +3090,7 @@
     view.innerHTML = `
       ${pageHead(UI.frameworkPageTitle, UI.frameworkPageLead)}
       <div class="sec-head left"><h2>IES134 综合能源系统</h2></div>
-      <p class="sec-lead">IES134 是本课题组已发表的电–气–热–冷综合能源仿真系统及其多场景数据集<sup><a href="#/framework" class="ref-jump" data-ref="ies-ref" title="跳转到参考文献 [1]">[1]</a></sup>，由工程应用场景抽象而来，含 134 个综合节点及电、气、热、冷四类能源子网。下图为原论文中的系统结构图，悬停节点编号或线路可查看该处的基态潮流参考解。</p>
-      <div class="card fw-ref fade-in"><b>${icon("target", "sm")}基态潮流参考解</b><p>用经过校验的稳态牛顿–拉夫逊求解器求得的 IES134 基态运行点，包括各节点电压、功率、气压、流量与供回水温度等，作为方法迁移后结果的比较基准。</p></div>
+      <p class="sec-lead">IES134 是本课题组已发表的电–气–热–冷综合能源仿真系统及其多场景数据集<sup><a href="#/framework" class="ref-jump" data-ref="ies-ref" title="跳转到参考文献 [1]">[1]</a></sup>，由工程应用场景抽象而来，含 134 个综合节点及电、气、热、冷四类能源子网。下图为原论文中的系统结构图，悬停节点编号或线路可查看该处的基态潮流参考解。基态潮流参考解用经过校验的稳态牛顿–拉夫逊求解器求得的 IES134 基态运行点，包括各节点电压、功率、气压、流量与供回水温度等，作为方法迁移后结果的比较基准。</p>
       <div class="card pad-0" id="ies-structure"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div><div class="card ies-dev" id="m-dev" style="margin-top:16px"><h3>${icon("cpu")}系统组成</h3><div class="faint">${UI.flowLoading}</div></div>
       <div class="card fade-in" id="ies-ref" style="margin-top:16px"><h3>${icon("book")}参考文献</h3><p style="font-size:13px;line-height:1.7;margin:0">[1] ${esc(IES134_REF)}<a href="${IES134_URL}" target="_blank" rel="noopener">${IES134_URL}</a>.</p></div>`;
     mountStructure($("#ies-structure"), g);
@@ -3175,7 +3174,6 @@
   }, null, 2);
   const MCP_EX_ANSWER = "负荷 1.2 倍时四个能流子系统均收敛。电压最低 0.970 p.u.（节点 N129），气压最低 274.9 kPa（节点 N77），电网有功损耗 1.13 MW。结果已独立核验：17 项网络方程检查全部通过。";
   // the entry to #/mcp from 评测规则 and 工作台
-  const mcpLink = () => `<a class="card hover mcp-link fade-in" href="#/mcp"><span class="ico">${icon("link")}</span><span class="grow"><b>MCP 接入</b><span class="faint">在 WorkBuddy、TRAE、通义灵码、Claude Code 等智能体中调用平台的方法库、类别基准与工程模型库（IES134）的计算和核验工具</span></span>${icon("chevR")}</a>`;
 
   // ---- install paths: macOS / Linux and Windows (待测试) ------------------------------------------------------------
   const MCP_OS = [["posix", "macOS / Linux"], ["win", "Windows"]];
@@ -3267,7 +3265,7 @@
     ];
   }
   const codeBlock = (txt, label) => `<div class="mcp-code">${label ? `<div class="mcp-code-h">${esc(label)}</div>` : ""}<div class="mcp-code-b"><pre><code>${esc(txt)}</code></pre><button type="button" class="btn sm ghost mcp-copy" data-copy="${esc(txt)}" aria-label="复制">${icon("check", "sm")}<span>复制</span></button></div></div>`;
-  const mcpSec = (n, title, lead) => `<div class="sec-head left mcp-sec"><h2><span class="mcp-num">${n}</span>${esc(title)}</h2></div>${lead ? `<p class="sec-lead">${esc(lead)}</p>` : ""}`;
+  const mcpSec = (n, title, lead) => `<div class="sec-head left mcp-sec"><h2>${esc(title)}</h2></div>${lead ? `<p class="sec-lead">${esc(lead)}</p>` : ""}`;
   async function pageMcp(_, g) {
     let os = "posix";
     try { if (localStorage.getItem(MCP_LS.os) === "win") os = "win"; } catch (e) { /* private window */ }
@@ -3275,12 +3273,12 @@
     for (const o of ["posix", "win"]) {
       try { const v = localStorage.getItem(MCP_LS[o]); if (v && v.length <= 200 && MCP_DIR_OK[o].test(v)) dirs[o] = mcpDir(v, o); } catch (e) { /* private window */ }
     }
-    view.innerHTML = `<div class="crumbs"><a href="#/framework">${UI.frameworkPageTitle}</a>${icon("chevR")}<span>MCP 接入</span></div>
+    view.innerHTML = `
       ${pageHead("MCP 接入", "把平台的方法库、类别基准和工程模型库（IES134）的算例与计算引擎接入你自己的大模型智能体：下载、安装、在智能体中配置，即可直接提问。")}
       ${typeof usageModes === "function" ? usageModes("mcp") : ""}
 
       ${mcpSec(1, "这是什么")}
-      <div class="card fade-in mcp-what">
+      <div class="fade-in mcp-what">
         <p class="mcp-p">p2e-mcp 是 Paper-to-Engineering 的 MCP 服务包，在你的电脑上运行，智能体通过 MCP 协议调用其中的 <span class="mcp-ntools">${MCP_TOOLS.length}</span> 个工具：检索已复现论文的方法，查询 IES134 工况与参考解，计算 IES134 能流，并核验你自己的解。</p>
         <p class="mcp-p">每次返回都带单位、适用性判定、独立核验结论与数据来源，智能体据此判断哪些数字可以直接作为结论。服务包自带全部数据，对数据只读、不联网。</p>
       </div>
@@ -3302,11 +3300,11 @@
       <div class="card fade-in pad-0" id="mcp-clients"></div>
 
       ${mcpSec(4, "验证与示例")}
-      <div class="grid g3 mcp-verify">
-        <div class="card fade-in"><h3><span class="mcp-vn">1</span>能否启动</h3><p class="mcp-p">在终端运行上方第 3 步的命令，显示版本号即安装成功。</p></div>
-        <div class="card fade-in"><h3><span class="mcp-vn">2</span>是否已连接</h3><p class="mcp-p">在智能体的 MCP 列表中看到 p2e 已连接、共 <span class="mcp-ntools">${MCP_TOOLS.length}</span> 个工具，查看位置见各页签末行。</p></div>
-        <div class="card fade-in"><h3><span class="mcp-vn">3</span>试问一句</h3><p class="mcp-p">“调用 p2e 的 list_ies134_scenarios，列出工程模型库（IES134）的工况。”返回工况列表即接入完成。</p></div>
-      </div>
+      <ol class="mcp-verify fade-in">
+        <li><b>能否启动</b><p class="mcp-p">在终端运行上方第 3 步的命令，显示版本号即安装成功。</p></li>
+        <li><b>是否已连接</b><p class="mcp-p">在智能体的 MCP 列表中看到 p2e 已连接、共 <span class="mcp-ntools">${MCP_TOOLS.length}</span> 个工具，查看位置见各页签末行。</p></li>
+        <li><b>试问一句</b><p class="mcp-p">“调用 p2e 的 list_ies134_scenarios，列出工程模型库（IES134）的工况。”返回工况列表即接入完成。</p></li>
+      </ol>
       <h3 class="mcp-sub">工具一览</h3>
       <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-tools stk"><thead><tr><th style="width:30%">工具</th><th class="c-kind" style="width:12%">类别</th><th>作用</th></tr></thead>
         <tbody>${MCP_TOOLS.map(([n, k, d]) => `<tr><td><code class="mcp-tn">${esc(n)}</code></td><td class="c-kind faint">${esc(k)}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></div>
@@ -3532,11 +3530,10 @@
     const p = PATHS[c.path] || ["", "", "spark"], k = c.counts || {};
     const net = (CASE_NET.find(([kk]) => kk === caseNet(c)) || ["", ""])[1];
     return `<a class="case-card card fade-in" href="#/case/${encodeURIComponent(c.id)}">
-      <div class="cc-top"><span class="chip outline">${esc(net)}</span><span class="path-tag p${esc(c.path)}" data-tip="工程检索路径：${esc(p[1])}">${icon(p[2], "sm")}${esc(p[0])}</span>${c.sim && c.sim.status === "pass" ? `<span class="chip ok-soft sim-tag" data-tip="本案例的方法已用独立编写的仿真代码验证">${icon("check", "sm")}已仿真验证</span>` : ""}</div>
+      <div class="cc-top"><span class="cc-meta"><span>${esc(net)}</span>${net && p[0] ? " · " : ""}<span data-tip="工程检索路径：${esc(p[1])}">${esc(p[0])}</span></span>${c.sim && c.sim.status === "pass" ? `<span class="badge v-ok sim-tag" data-tip="本案例的方法已用独立编写的仿真代码验证">已仿真验证</span>` : ""}</div>
       <h3>${esc(c.title)}</h3><p class="cc-q">${esc(c.tagline || c.problem || "")}</p>
       ${arr(c.highlights).length ? `<ul class="cc-hl">${c.highlights.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-      <div class="cc-stats"><span data-tip="联网检索式条数">${icon("search", "sm")}${k.queries || 0}</span><span data-tip="阅读的论文全文">${icon("book", "sm")}${k.papers_read || 0}</span><span data-tip="运行代码 / 仿真次数">${icon("play", "sm")}${k.run || 0}</span><span data-tip="用户追问轮数">${icon("msg", "sm")}${c.turns || 0}</span><span class="spacer"></span><span class="faint" data-tip="智能体实际用时；回放时压缩了思考与检索等待">实际 ${fmtMin(c.real_s)}</span></div>
-      <div class="cc-go">${icon("play", "sm")}查看求解过程</div></a>`;
+      <div class="cc-foot"><span class="cc-go">${icon("play", "sm")}查看求解过程</span><span class="spacer"></span><span class="faint" data-tip="智能体实际用时；回放时压缩了思考与检索等待">实际 ${fmtMin(c.real_s)}</span></div></a>`;
   }
   async function loadSolveCases(g) {
     const el = $("#solve-cases"); if (!el) return;
@@ -3641,14 +3638,17 @@
     view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解案例</span></div>
       <div class="case-head card fade-in"><div class="cc-top"><span class="path-tag p${esc(c.path)}">${icon(p[2], "sm")}${esc(p[0])}</span><span class="spacer"></span><span class="chip" data-tip="本案例调用的模型">${icon("cpu", "sm")}${esc(engineLabel(c.engine))}</span>${pkgBtn(c.package, "下载案例资料", PKG_TIP_CASE)}</div>
         <h1>${esc(c.title)}</h1>
-        <div class="cc-stats"><span>${icon("search", "sm")}联网检索式 ${k.queries || 0} 条</span><span>${icon("db", "sm")}方法库检索 ${k.search_lib || 0} 次</span><span>${icon("book", "sm")}阅读全文 ${k.papers_read || 0} 篇</span><span>${icon("play", "sm")}运行代码 ${k.run || 0} 次</span><span>${icon("msg", "sm")}追问 ${c.turns || 0} 轮</span><span class="spacer"></span><span class="faint">智能体实际用时 ${fmtMin(c.real_s)} · 默认速度回放约 ${fmtMin(total / 1000 / (evs.length > 250 ? 4 : 2))}（压缩了思考与检索等待，流程完整保留）</span></div>
-        ${c.note ? `<p class="faint" style="font-size:12.5px;margin:8px 0 0">${icon("info", "sm")} ${esc(c.note)}</p>` : ""}</div>
+        <div class="cc-stats"><span>${icon("search", "sm")}联网检索式 ${k.queries || 0} 条</span><span>${icon("db", "sm")}方法库检索 ${k.search_lib || 0} 次</span><span>${icon("book", "sm")}阅读全文 ${k.papers_read || 0} 篇</span><span>${icon("play", "sm")}运行代码 ${k.run || 0} 次</span><span>${icon("msg", "sm")}追问 ${c.turns || 0} 轮</span><span class="spacer"></span><span class="faint" data-tip="默认速度回放，压缩了思考与检索等待，流程完整保留">实际用时 ${fmtMin(c.real_s)} · 回放约 ${fmtMin(total / 1000 / (evs.length > 250 ? 4 : 2))}</span></div>
+        ${c.note ? `<p class="faint" style="font-size:12px;margin:8px 0 0">${icon("info", "sm")} ${esc(c.note)}</p>` : ""}</div>
       <div class="case-wrap"><div class="case-conv" id="case-conv"></div>
         <aside class="case-ws card"><div class="ws-tabs"><span class="on">当前操作</span><span class="faint" id="ws-agent"></span><span class="spacer"></span><button type="button" class="btn sm ghost" id="ws-zoom" data-tip="放大查看当前操作">${icon("search", "sm")}放大</button></div><div id="ws-body" class="ws-body"><p class="faint">点击左侧任一步骤查看详情</p></div></aside></div>
       ${caseSimSection(c)}
       <div class="case-bar card"><button class="btn sm primary" id="cb-play">${icon("pause", "sm")}</button><input type="range" id="cb-pos" min="0" max="${evs.length}" value="0"><span class="num faint" id="cb-n">0 / ${evs.length}</span>
         <button class="btn sm" id="cb-follow" hidden>${icon("chevD", "sm")}回到最新</button><select id="cb-speed" class="cbtn">${[1, 2, 4, 8].map((v) => `<option value="${v}" ${v === (evs.length > 250 ? 4 : 2) ? "selected" : ""}>${v}×</option>`).join("")}</select><button class="btn sm" id="cb-end">跳到结果</button></div>`;
     const conv = $("#case-conv"), ws = $("#ws-body");
+    // phones: the 当前操作 panel is a bottom sheet; its header row opens and closes it
+    const wsTabs = $(".case-ws .ws-tabs");
+    if (wsTabs) wsTabs.addEventListener("click", (e) => { if (e.target.closest("button") || !window.matchMedia("(max-width: 640px)").matches) return; wsTabs.parentElement.classList.toggle("open"); });
     if ($("#case-sim")) wireGallery($("#case-sim"));  // 仿真验证 figures open in the lightbox
     let pos = 0, playing = true, timer = null, sel = null, thinkFor = -1;
     // follow the newest step only while the reader is at the bottom; scrolling up to read stops the auto-scroll
@@ -3788,10 +3788,10 @@
   // =========================================================================================
   // 算法库: the open-source solvers and libraries the reproductions call, plus a few recommended for the gas / heat /
   // dynamic cases. used = papers of the 200-paper statistical set whose agent-written code calls the library directly
-  // (the 173 with a public package; studio/web/tools/count_algo_usage.py, 2026-12-03). inst = in the install-all line.
+  // (the 173 with a public package; studio/web/tools/count_algo_usage.py, rechecked 2026-12-07). inst = in the install-all line.
   // =========================================================================================
   const ALGO_CATS = [["all", "全部"], ["pf", "潮流与电网分析"], ["num", "数值计算与加速"], ["opt", "优化建模与求解器"], ["mes", "气网 / 热网 / 多能流"]];
-  const ALGO_BASE = 173;  // reproduced 161 + partial 12 of the 200-paper statistical set
+  const ALGO_BASE = 173;  // reproduced 162 + partial 11 of the 200-paper statistical set (2026-12-07)
   const ALGOS = [
     { id: "pandapower", name: "pandapower", cat: "pf", used: 20, inst: true, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
       desc: "电力系统建模与分析库：牛顿–拉夫逊、快速解耦、直流潮流，最优潮流、状态估计、短路计算与拓扑搜索。平台用它搭建与核对配电网、输电网算例。",
@@ -3875,9 +3875,9 @@
     ];
     return `<div class="dep-modes usage-modes">${MODES.map(([id, href, ic, t, d, pts, go]) => {
       const on = id === current;
-      const body = `<h3>${icon(ic)}${esc(t)}${on ? `<span class="chip um-cur">当前页</span>` : ""}</h3><p class="mcp-p">${esc(d)}</p>
+      const body = `<h3>${icon(ic)}${esc(t)}</h3><p class="mcp-p">${esc(d)}</p>
         <ul>${pts.map((x) => `<li>${icon("check", "sm")}${esc(x)}</li>`).join("")}</ul>
-        <div class="um-go">${on ? `<span class="faint">正在浏览</span>` : `<span>${esc(go)}</span>${icon("chevR", "sm")}`}</div>`;
+        ${on ? "" : `<div class="um-go"><span>→ ${esc(go)}</span></div>`}`;
       return on ? `<div class="card dep-mode um is-cur fade-in" aria-current="page">${body}</div>`
         : `<a class="card hover dep-mode um fade-in" href="${href}">${body}</a>`;
     }).join("")}</div>`;
@@ -3914,7 +3914,7 @@
       </ul></div>
 
       <div class="sec-head left" style="margin-top:32px"><h2>常见问题</h2></div>
-      <div class="dep-faq">${DEPLOY_FAQ.map(([q, a]) => `<details class="card fade-in"><summary>${esc(q)}</summary><p class="mcp-p">${esc(a)}</p></details>`).join("")}</div>
+      <div class="dep-faq card fade-in">${DEPLOY_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p class="mcp-p">${esc(a)}</p></details>`).join("")}</div>
 
       <div class="sec-head left" style="margin-top:32px"><h2>源码与引用</h2></div>
       ${ghCards()}
@@ -3932,7 +3932,7 @@
     const all = "pip install " + instL.map((a) => a.pip.replace("pip install ", "")).join(" ");
     view.innerHTML = `${pageHead("算法库", `平台各智能体在复现与迁移中调用的开源算法库与求解器。数字为纳入统计的 200 篇论文中，${ALGO_BASE} 篇复现成功或部分复现论文的代码直接调用该库的篇数。`)}
       <div class="algo-bar card">
-        <div class="seg" id="algo-cat">${ALGO_CATS.map(([id, lab]) => `<button type="button" data-c="${id}" class="${id === cat ? "on" : ""}">${esc(lab)}</button>`).join("")}</div>
+        <div class="tabs algo-tabs" id="algo-cat">${ALGO_CATS.map(([id, lab]) => `<button type="button" data-c="${id}" class="${id === cat ? "on" : ""}">${esc(lab)}</button>`).join("")}</div>
         <span class="spacer"></span>
         <label class="algo-q">${icon("search", "sm")}<input id="algo-q" type="search" placeholder="搜索名称或用途" autocomplete="off"></label>
       </div>
@@ -3949,10 +3949,11 @@
         const cmds = [a.pip && ["pip", a.pip], a.conda && ["conda", a.conda], a.cmd && ["安装", a.cmd], a.check && ["验证", a.check]].filter(Boolean);
         const links = [a.home && ["官网", a.home], a.repo && ["源码", a.repo], a.pypi && ["PyPI 下载", a.pypi]].filter(Boolean);
         return `<article class="algo card fade-in">
-          <header><div class="algo-ic">${esc(a.name.slice(0, 2))}</div><div class="algo-t"><h3>${esc(a.name)}</h3><small>${esc(a.by)} · ${esc(a.lang)} · ${esc(a.lic)}</small></div>
-            ${a.used ? `<span class="algo-used" data-tip="${esc(`200 篇统计论文中，${ALGO_BASE} 篇复现成功或部分复现论文的代码直接调用该库的篇数`)}"><b>${a.used}</b>篇论文调用</span>` : `<span class="algo-used rec">推荐</span>`}</header>
+          <header><div class="algo-t"><h3>${esc(a.name)}</h3><small>${esc(a.by)} · ${esc(a.lang)} · ${esc(a.lic)}</small></div>
+            ${a.used ? `<span class="algo-used num" data-tip="${esc(`${a.used} 篇论文调用\n200 篇统计论文中，${ALGO_BASE} 篇复现成功或部分复现论文的代码直接调用该库的篇数`)}"><b>${a.used}</b></span>` : `<span class="chip algo-rec">推荐</span>`}</header>
           <p>${esc(a.desc)}</p>
-          <div class="algo-cmds">${cmds.map(([t, c]) => `<div class="cmd"><span class="ct">${esc(t)}</span><code>${esc(c)}</code><button type="button" class="icon-btn sm" data-copy="${esc(c)}" aria-label="复制">${icon("copy", "sm")}</button></div>`).join("")}</div>
+          ${(() => { const cmdRow = ([t, c]) => `<div class="cmd">${c.startsWith(t + " ") ? "" : `<span class="ct">${esc(t)}</span>`}<code>${esc(c)}</code><button type="button" class="icon-btn sm" data-copy="${esc(c)}" aria-label="复制">${icon("copy", "sm")}</button></div>`;
+            return `<div class="algo-cmds">${cmds.slice(0, 1).map(cmdRow).join("")}${cmds.length > 1 ? `<details class="algo-more"><summary>更多命令</summary><div class="algo-cmds">${cmds.slice(1).map(cmdRow).join("")}</div></details>` : ""}</div>`; })()}
           <footer>${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${icon(t.startsWith("PyPI") ? "download" : "ext", "sm")}${esc(t)}</a>`).join("")}</footer>
         </article>`;
       }).join("") || empty("search", "没有匹配的算法库");
@@ -3981,8 +3982,10 @@
     if (nb) nb.hidden = HIST.readonly;
     if (box.hidden) return;
     const cur = cleanHash();
+    const HIST_CAP = 8, many = HIST.items.length > HIST_CAP;
+    const shown = many && !HIST.all ? HIST.items.slice(0, HIST_CAP) : HIST.items;
     const groups = [[], [], [], []];
-    HIST.items.forEach((x) => groups[histGroup(x.t)].push(x));
+    shown.forEach((x) => groups[histGroup(x.t)].push(x));
     const row = (x) => {
       const st = HIST_ST[x.state] || HIST_ST.done, href = histHref(x), on = cur === href;
       return `<a class="hist-item${on ? " on" : ""}${x.state === "running" ? " run" : ""}" href="${href}" title="${esc(x.title)}${st[0] ? " · " + st[0] : ""}" data-k="${esc(x.kind)}" data-id="${esc(x.id)}">
@@ -3991,8 +3994,10 @@
         <span class="hi-x" role="button" tabindex="0" aria-label="从历史中删除" data-tip="从历史中删除">${icon("x", "sm")}</span></a>`;
     };
     const names = ["今天", "昨天", "近 7 天", "更早"];
-    box.innerHTML = `<div class="side-g hist-h"><span>历史对话</span></div>${HIST.items.length ? groups.map((gr, i) => (gr.length ? `<div class="hist-g">${names[i]}</div>${gr.map(row).join("")}` : "")).join("")
+    box.innerHTML = `<div class="side-g hist-h"><span>历史对话</span></div>${HIST.items.length ? (many ? groups.map((gr, i) => (gr.length ? `<div class="hist-g">${names[i]}</div>${gr.map(row).join("")}` : "")).join("") : shown.map(row).join(""))
+        + (many ? `<button type="button" class="linkish hist-all" id="hist-all">${HIST.all ? "收起" : `全部历史（${HIST.items.length}）`}</button>` : "")
       : `<p class="hist-empty">提交的问题与复现任务会保存在这里，可随时回来查看进度与结果。</p>`}`;
+    const ha = $("#hist-all", box); if (ha) ha.addEventListener("click", () => { HIST.all = !HIST.all; renderHistory(); });
   }
   async function loadHistory(force) {
     if (HIST.busy && !force) return;
