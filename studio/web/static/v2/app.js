@@ -35,7 +35,7 @@
 
     // home
     heroTitle: "Paper-to-Engineering",
-    heroSub: "面向电力工程问题的算法优选多智能体框架",
+    heroSub: "大语言模型驱动的多智能体电力系统自主分析框架",
     heroLead: "描述一个电力工程问题，平台依据目标与约束从文献库中检索候选算法，展示各算法在原论文算例上的复现依据和迁移到工程模型库（IES134）后的同工况比较，给出推荐方案、选用依据与适用条件；也可上传一篇潮流计算论文，复现其主要结论。",
     composerPh: "请上传论文 PDF（可附算例数据、代码等），说明要复现的内容和扩展应用需求。",
     composerHint: "支持论文 PDF、Markdown / TeX / Word 与算例数据、代码或压缩包",
@@ -126,9 +126,9 @@
     enTip: (q) => "论文原文中的物理量：" + q,
     // IES134 on the paper page
     iesHead: "迁移到 IES134：与牛顿–拉夫逊法同工况比较",
-    iesFailedRepro: "该论文未复现成功，迁移结果基于未经验证的实现，不予展示，也不计入统计。",
+    iesFailedRepro: "仅对复现成功或部分复现的论文开展工程迁移。",
     iesNodes: "111 个电节点 · 100 个气节点 · 104 个热节点 · 9 个冷节点",
-    iesNotRun: "未开展工程迁移", iesNotRunHint: "仅复现成功或部分复现的方法迁移到 IES134，避免比较未经验证的实现。",
+    iesNotRun: "未开展工程迁移", iesNotRunHint: "仅对复现成功或部分复现的论文开展工程迁移。",
     iesRunning: "工程迁移进行中", iesRunningHint: "正在将复现方法迁移到 IES134，并与该类问题的基准方法在相同工况下比较。",
     iesFailed: "工程迁移没有产出结果", iesFailedHint: "两次运行均未得到计算结果。",
     iesWaiting: "等待复现完成", iesWaitingHint: "复现成功或部分复现后自动迁移到 IES134。",
@@ -690,7 +690,7 @@
   const migOf = (c) => {
     const a = c && c.ies134 && c.ies134.applicable;
     if (iesOk(c)) return a === "yes" ? ["ok", "直接迁移完成"] : a === "adapted" ? ["info", "修改后迁移完成"] : ["warn", "假设不符，未迁移"];
-    return a === "no" ? ["warn", "假设不符，未迁移"] : null;
+    return a === "no" && c.final !== "failed" ? ["warn", "假设不符，未迁移"] : null;
   };
   const migBadge = (c) => { const m = migOf(c); return m ? badge(m[0], m[1]) : '<span class="faint" style="font-size:12px">未开展迁移</span>'; };
   const applBadge = (a) => (a ? badge(a === "yes" ? "yes" : a === "adapted" ? "adapted" : "no", APPL[a] || a) : "");
@@ -1404,7 +1404,7 @@
     const tiers = { A: 0, B: 0, C: 0 };
     disp.forEach((x) => { if (x.final === "reproduced" && x.best && tiers[x.best.tier] != null) tiers[x.best.tier]++; });
     const cl = { supported: 0, not_supported: 0, tie: 0, not_measured: 0 };
-    disp.forEach((x) => { const q = x.claims || {}; Object.keys(cl).forEach((kk) => { cl[kk] += q[kk] || 0; }); });
+    disp.forEach((x) => { const q = x.final === "failed" ? {} : x.claims || {}; Object.keys(cl).forEach((kk) => { cl[kk] += q[kk] || 0; }); });
     const measured = cl.supported + cl.not_supported + cl.tie;
     const iesC = {}; IESKEYS.forEach((kk) => { iesC[kk] = 0; });
     disp.filter(iesOk).forEach((x) => { const v = x.ies134.verdict; if (iesC[v] != null) iesC[v]++; });
@@ -1622,7 +1622,7 @@
     const showIes = ies && iesOk(d);
     // order agreed on 2026-11-27: what the paper gives -> what was added or changed -> the code -> check on the
     // original case -> engineering migration; process and check records last
-    const sections = [["paper", "原论文信息"], ["cond", "补充条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ["more", "过程记录"]];
+    const sections = [["paper", "摘要"], ["cond", "补充条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ["more", "过程记录"]];
     view.innerHTML = `
       <div class="crumbs"><a href="#/papers">${UI.crumbsLib}</a>${icon("chevR")}<span>${esc(m.label || d.key)}</span></div>
       <div class="phead fade-in">
@@ -1636,11 +1636,11 @@
       <div class="pd-layout">
         <div class="pd-main">
           <nav class="subnav" id="subnav">${sections.map(([id, l], i) => `<a href="#s-${id}" data-s="${id}"><i>${i + 1}</i>${esc(l)}</a>`).join("")}</nav>
-          <section id="s-paper" class="section">${secTitle(1, "原论文信息", "原文给出的方法、算例与待检验的结论")}${methodCard(d) || `<p class="faint">${esc(UI.authorsTbd)}</p>`}</section>
+          <section id="s-paper" class="section">${secTitle(1, "摘要")}${abstractCard(d)}</section>
           <section id="s-cond" class="section">${secTitle(2, "补充条件", "复现时逐级开放或补充的信息")}${condSection(d)}</section>
           <section id="s-code" class="section">${secTitle(3, "生成的代码", "智能体实际编写并运行的代码（非原作者代码）")}${codeSection(d)}</section>
-          <section id="s-check" class="section">${secTitle(4, "原算例核验", "隐去原文结果独立复现后，与原文结果逐项核对")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div><div class="sub-block">${claimsSection(d)}</div></section>
-          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "迁移到工程模型库（IES134）后的同工况结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
+          <section id="s-check" class="section">${secTitle(4, "原算例核验", "隐去原文结果独立复现后，与原文结果逐项核对")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div>${d.final === "failed" ? "" : `<div class="sub-block">${claimsSection(d)}</div>`}</section>
+          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "能否迁移、为适配工程模型库（IES134）改动的条件与运行结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
           <section id="s-more" class="section">${secTitle(6, "过程记录", "各轮运行记录、复现报告与校核项")}${moreBlocks(d)}</section>
         </div>
         <aside class="pd-rail">${paperRail(d, sections)}</aside>
@@ -1673,7 +1673,7 @@
   function paperRail(d, sections) {
     const best = d.best || {}, ies = d.ies134, final = d.final;
     const lvl = final === "reproduced" && best.tier && TIER[best.tier] ? TIER[best.tier].name : final === "partial" || final === "failed" ? "全部层级后仍未通过" : "—";
-    const mig = iesOk(d) ? (ies.applicable === "yes" ? "直接迁移完成" : ies.applicable === "adapted" ? "修改后迁移完成" : "假设不符，未迁移") : (ies && ies.applicable === "no" ? "假设不符，未迁移" : "未开展");
+    const mig = iesOk(d) ? (ies.applicable === "yes" ? "直接迁移完成" : ies.applicable === "adapted" ? "修改后迁移完成" : "假设不符，未迁移") : (ies && ies.applicable === "no" && final !== "failed" ? "假设不符，未迁移" : "未开展");
     const row = (l, v, cls) => `<div class="rr"><span>${esc(l)}</span><b class="${cls || ""}">${v}</b></div>`;
     return `<div class="rail card">
       <div class="rail-v">${verdictBadge(final)}${best.n ? `<span class="rail-n"><b class="num">${best.n_ok}/${best.n}</b> 目标在容差内</span>` : ""}</div>
@@ -1777,6 +1777,13 @@
     </div>`;
   }
 
+  // section 1 of a paper page: the paper's own abstract, verbatim (English stays English, Chinese stays Chinese)
+  function abstractCard(d) {
+    const a = d.v2 && d.v2.abstract;
+    if (!a || !a.text) return `<div class="card abstract-card fade-in"><p class="faint" style="margin:0">摘要待补充。</p></div>`;
+    const zh = /[\u4e00-\u9fff]/.test(a.text.slice(0, 120));
+    return `<div class="card abstract-card fade-in"><div class="abs-text" lang="${zh ? "zh" : "en"}">${a.text.split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div></div>`;
+  }
   function methodCard(d) {
     const p = d.paper || {}, mo = (d.v2 && d.v2.model) || d.model;
     if (!p.summary_zh && !p.method_zh) return "";
@@ -1801,6 +1808,7 @@
     const noteOf = (src, fallback) => notes[src] || notes[String(src).split("/").pop()] || fallback || "";
     main.forEach((p) => { p.noteText = p.hasPublicNote ? (p.note_zh || "") : noteOf(p.src, p.note_zh); });
     extra.forEach((x) => { x.noteText = x.pubNote ? (x.note || "") : noteOf(x.src, x.note); });
+    if (d.final === "failed") [...main, ...extra, ...inputs].forEach((x) => { x.noteText = ""; });  // failed: captions only, no remarks
     return { main, extra, inputs };
   }
   const figName = (s) => String(s).split("/").pop().replace(/\.(png|jpe?g|svg)$/i, "").replace(/[_-]+/g, " ");
@@ -1904,7 +1912,7 @@
   }
   // copy each column header into data-label so narrow screens can show tables as stacked cards
   function labelCells(root) {
-    $$("table.targets, table.rob, table.conv", root).forEach((t) => {
+    $$("table.targets, table.rob, table.conv, table.stk", root).forEach((t) => {
       const head = t.querySelector("thead tr") || t.querySelector("tr");
       const labs = head ? Array.from(head.children).map((c) => c.textContent.replace(/[ⓘ↕↑↓]/g, "").trim()) : [];
       $$("tbody tr, tr", t).forEach((tr) => { if (tr === head) return; Array.from(tr.children).forEach((td, i) => { if (labs[i]) td.setAttribute("data-label", labs[i]); }); });
@@ -2187,39 +2195,37 @@
       };
       const row = (m) => { const x = r[m] || {}; if (x.skipped) return `<tr><td>${SM_ZH[m]}</td><td colspan="${3 + ek.length}" class="faint">${esc(x.skipped)}</td></tr>`;
         return `<tr><td><b>${SM_ZH[m]}</b>${m === "reference" && x.name_zh ? `<div class="faint" style="font-size:12px">${esc(x.name_zh)}</div>` : ""}</td><td>${x.completed === false || x.converged === false ? badge("failed", "未完成") : m === "reference" ? "—" : badge("ok", "完成")}</td><td class="r num">${stepsCell(x)}</td><td class="r num">${cell(x.time_s)}</td>${ek.map((e) => `<td class="r num">${cell((x.err || {})[e])}</td>`).join("")}</tr>`; };
-      return `<div class="card pad-0 fade-in" style="margin-top:12px"><div class="card-head"><h3>${esc(SCN_ZH[k] || SUITE_SHORT(k) || k)}</h3><span class="faint mono" style="font-size:12px">${esc(k)}</span></div>
-        <div class="tbl-wrap"><table class="t"><thead><tr><th>方法</th><th>状态</th><th class="r">步数/迭代</th><th class="r">计算时间 (s)</th>${ek.map((e) => `<th class="r" data-tip="与精度参照相比 · ${esc(e)}">${esc(errKeyZh(e))}</th>`).join("")}</tr></thead><tbody>${ms.map(row).join("")}</tbody></table></div>
-        ${r.note_zh ? `<div class="card-foot">${esc(zhTerms(r.note_zh))}</div>` : ""}</div>`;
+      return `<div class="card pad-0 fade-in" style="margin-top:12px"><div class="card-head"><h3>${esc(SCN_ZH[k] || SUITE_SHORT(k) || k)}</h3></div>
+        <div class="tbl-wrap"><table class="t stk"><thead><tr><th>方法</th><th>状态</th><th class="r">步数/迭代</th><th class="r">计算时间 (s)</th>${ek.map((e) => `<th class="r" data-tip="与精度参照相比 · ${esc(e)}">${esc(errKeyZh(e))}</th>`).join("")}</tr></thead><tbody>${ms.map(row).join("")}</tbody></table></div>
+        </div>`;
     }).join("");
     return `<div class="sub-sec"><h3 class="sub-title">与类别基准的对比</h3>${tables}</div>`;
   }
+  // 工程迁移 (agreed 2026-12-04): whether the method migrates, which conditions were changed to run it on IES134,
+  // and the results. No evaluation of the method (no summary verdict, strengths or weaknesses).
+  function migCard(d) {
+    const ies = d.ies134 || {}, ch = (d.v2 && d.v2.ies_changes) || {};
+    const can = ies.applicable === "yes" ? "直接迁移" : ies.applicable === "adapted" ? "修改条件后迁移" : "未迁移";
+    const changes = (ch.changes || []).map(zhTerms).filter(Boolean);
+    const rows = [`<dt>能否迁移</dt><dd>${badge(ies.applicable === "yes" ? "yes" : ies.applicable === "adapted" ? "adapted" : "no", can)}</dd>`];
+    if (ies.applicable === "no" && ch.na_reason) rows.push(`<dt>说明</dt><dd>${esc(zhTerms(ch.na_reason))}</dd>`);
+    if (ch.scope) rows.push(`<dt>计算范围</dt><dd>${esc(zhTerms(ch.scope))}</dd>`);
+    if (changes.length && ies.applicable !== "no") rows.push(`<dt>改动的条件</dt><dd><ul class="mig-list">${changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></dd>`);
+    return `<div class="card mig-card fade-in"><dl class="kv mig-kv">${rows.join("")}</dl></div>`;
+  }
   function iesSection(d) {
     const ies = d.ies134, v2 = d.v2 || {}, cases = ies.cases || {};
-    const adapted = isAdapted(d), tx = iesText(d);
-    // adapted methods: one line on what the result applies to; the change list stays in the 迁移修改说明 report
-    const callout = adapted ? `<p class="faint ies-adapt-note">${icon("info", "sm")} ${esc(caseModified(d) ? UI.iesAdaptedNote : UI.iesMethodAdaptedNote)}</p>` :
-      ies.applicable === "no" ? `<div class="callout v-skipped" style="margin-bottom:16px"><div class="ic">${icon("info")}</div><div><h4>${UI.iesNA}</h4><p>${esc(tx.summary)}</p></div></div>` : "";
-    const sw = tx.strengths.length || tx.weaknesses.length ? `<div class="sw" style="margin-top:14px"><div class="col s"><h4>${icon("check")}${UI.strengths}</h4><ul>${tx.strengths.map((s) => `<li>${icon("check", "sm")}<span>${esc(s)}</span></li>`).join("") || '<li class="faint">—</li>'}</ul></div>
-        <div class="col w"><h4>${icon("alert")}${UI.weaknesses}</h4><ul>${tx.weaknesses.map((s) => `<li>${icon("minus", "sm")}<span>${esc(s)}</span></li>`).join("") || '<li class="faint">—</li>'}</ul></div></div>` : "";
     const topo = v2.topology;
+    const figs = (d.ies134_figures || []).length ? `<details class="more" data-k="iesfigs" style="margin-top:16px"><summary><span>${UI.iesFigs}</span><span class="count">${d.ies134_figures.length} 张</span><span class="spacer"></span>${icon("chevD", "sm caret")}</summary><div class="more-body">${gallery(d.key, d.ies134_figures, "ies")}</div></details>` : "";
+    const head = `<div class="section-title"><h2>迁移到 IES134</h2><span class="count">${UI.iesNodes}</span></div>`;
+    if (ies.applicable === "no") return head + migCard(d) + (topo ? `<div style="margin-top:16px">${topoCard(d, topo)}</div>` : "");
+    const flow = `<div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3><div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>`;
     const cb = ies.class_baseline;
     if (cb) {
-      return `<div class="section-title"><h2>迁移到 IES134：与${esc(cb.name_zh || "类别基准")}同工况比较</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}</div></div>
-      <p class="faint" style="margin:-6px 0 14px;font-size:12.5px">${icon("info", "sm")} 该类问题不以稳态牛顿–拉夫逊法为基准，此处采用该类问题公认的基准方法；基准的选取依据见“评测规则”。</p>
-      ${callout}
-      ${tx.summary && ies.applicable !== "no" ? `<div class="card fade-in"><h3>${icon("msg")}${UI.iesSummary}</h3><div class="prose"><p>${esc(tx.summary)}</p></div>${sw}</div>` : sw}
-      ${scenarioBlock(ies)}
-      <div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3><div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>
-      ${(d.ies134_figures || []).length ? `<details class="more" data-k="iesfigs" style="margin-top:16px"><summary><span>${UI.iesFigs}</span><span class="count">${d.ies134_figures.length} 张</span><span class="spacer"></span>${icon("chevD", "sm caret")}</summary><div class="more-body">${gallery(d.key, d.ies134_figures, "ies")}</div></details>` : ""}`;
+      return head + migCard(d) + `<p class="faint" style="margin:12px 0 0;font-size:12.5px">${icon("info", "sm")} 该类问题的运行结果与${esc(cb.name_zh || "类别基准")}在同一工况下列出；基准的选取依据见“评测规则”。</p>`
+        + scenarioBlock(ies) + flow + figs;
     }
-    return `<div class="section-title"><h2>${UI.iesHead}</h2><span class="count">${UI.iesNodes}</span><span class="spacer"></span><div class="row">${applBadge(ies.applicable)}</div></div>
-      ${callout}
-      ${tx.summary && ies.applicable !== "no" ? `<div class="card fade-in"><h3>${icon("msg")}${UI.iesSummary}</h3><div class="prose"><p>${esc(tx.summary)}</p></div>${sw}</div>` : sw}
-      <div class="sub-sec"><h3 class="sub-title">${UI.flowTitle}</h3>
-        <div class="card pad-0" id="flow-viewer"><div style="padding:24px" class="faint">${UI.flowLoading}</div></div>${topo ? `<div class="topo-row">${topoCard(d, topo)}</div>` : ""}</div>
-      ${convBlock(d, cases)}
-      ${robBlock(d, cases)}
-      ${(d.ies134_figures || []).length ? `<details class="more" data-k="iesfigs" style="margin-top:16px"><summary><span>${UI.iesFigs}</span><span class="count">${d.ies134_figures.length} 张</span><span class="spacer"></span>${icon("chevD", "sm caret")}</summary><div class="more-body">${gallery(d.key, d.ies134_figures, "ies")}</div></details>` : ""}`;
+    return head + migCard(d) + flow + convBlock(d, cases) + robBlock(d, cases) + figs;
   }
 
   // deviations from the Newton reference: Chinese name + unit; the paper's own carriers first
@@ -2356,7 +2362,7 @@
     const hasInit = ks.some((k) => /initial_/.test(k));
     const suiteTag = d.ies134 && d.ies134.suite ? ` <span class="tag">${esc(UI.robSuite)}</span>` : "";
     const robZh = zhTerms(((d.v2 && d.v2.ies_text) || {}).robustness_zh || (d.ies134 && d.ies134.robustness_zh) || "");
-    return `<div class="sub-sec"><h3 class="sub-title">${UI.robTitle}${suiteTag}</h3><p class="sec-lead">${esc(UI.robLead1)}${hasInit ? "<br>" + esc(UI.robLead2) : ""}<br>${esc(UI.robLead3)}</p>${robZh ? `<p class="rob-concl"><b>${UI.robConcl}</b>${esc(robZh)}</p>` : ""}
+    return `<div class="sub-sec"><h3 class="sub-title">${UI.robTitle}${suiteTag}</h3><p class="sec-lead">${esc(UI.robLead1)}${hasInit ? "<br>" + esc(UI.robLead2) : ""}<br>${esc(UI.robLead3)}</p>
       <div class="card pad-0"><div class="table-wrap"><table class="t rob"><thead><tr><th>${UI.robCols.cas}</th><th>${UI.robCols.desc}</th>${M.map((m) => `<th>${esc(UI.convMethods[m] || methodName(m))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
   }
 
@@ -2517,7 +2523,7 @@
       const sp = ok ? speedOf(b.proposed, b.iescore_newton) : null;
       const noConv = ok && ((isObj(b.proposed) && b.proposed.converged === false) || (isObj(b.iescore_newton) && b.iescore_newton.converged === false));
       const ov = byKey[r.key].claims_override || ((byKey[r.key].v2 || {}).claims_override) || {};
-      const claims = (r.claims || []).map((c) => (ov[c.id] && ov[c.id].verdict ? Object.assign({}, c, { verdict: ov[c.id].verdict }) : c));
+      const claims = (r.final === "failed" ? [] : r.claims || []).map((c) => (ov[c.id] && ov[c.id].verdict ? Object.assign({}, c, { verdict: ov[c.id].verdict }) : c));
       return Object.assign({}, r, { claims, label: byKey[r.key].meta.label || r.label, title: stripTags(r.title), card: byKey[r.key], ies134: Object.assign({}, r.ies134, ok ? { verdict: cv } : { verdict: null, applicable: null }, { speed: sp, noConv, tp: isObj(b.proposed) ? b.proposed.time_s : null, tn: isObj(b.iescore_newton) ? b.iescore_newton.time_s : null }) });
     });
     const speedTxt = (r) => (r.ies134.speed == null ? null : r.ies134.speed >= 1 ? UI.speedFaster(fmtRatio(r.ies134.speed)) : UI.speedSlower(fmtRatio(1 / r.ies134.speed)));
@@ -3068,7 +3074,7 @@
       const bl = meta.baselines || [];
       const mb = $("#m-base");
       const NEWTON = { yes: ["ok", "适用"], partly: ["partial", "仅作精度参考"], no: ["failed", "不适用"] };
-      if (mb) mb.innerHTML = bl.length ? `<div class="tbl-wrap"><table class="t base-t"><thead><tr><th style="width:19%">问题类别</th><th style="width:27%">对比基准</th><th style="width:11%">牛顿法</th><th class="hide-sm">选取依据</th></tr></thead><tbody>${bl.map((b) => `<tr><td>${esc(b.class_zh)}</td><td><b>${esc(b.baseline_zh)}</b>${b.ref ? `<div class="faint" style="font-size:12px">${esc(b.ref)}</div>` : ""}${b.accuracy_zh ? `<div class="faint" style="font-size:12px">精度参照：${esc(b.accuracy_zh)}</div>` : ""}</td><td>${NEWTON[b.newton] ? badge(NEWTON[b.newton][0], NEWTON[b.newton][1]) : ""}</td><td class="hide-sm faint" style="font-size:12.5px;line-height:1.6">${esc(b.why_zh || "")}</td></tr>`).join("")}</tbody></table></div>` : "";
+      if (mb) mb.innerHTML = bl.length ? `<div class="tbl-wrap"><table class="t base-t stk"><thead><tr><th style="width:19%">问题类别</th><th style="width:27%">对比基准</th><th style="width:136px">牛顿法</th><th class="hide-sm">选取依据</th></tr></thead><tbody>${bl.map((b) => `<tr><td>${esc(b.class_zh)}</td><td><b>${esc(b.baseline_zh)}</b>${b.ref ? `<div class="faint" style="font-size:12px">${esc(b.ref)}</div>` : ""}${b.accuracy_zh ? `<div class="faint" style="font-size:12px">精度参照：${esc(b.accuracy_zh)}</div>` : ""}</td><td>${NEWTON[b.newton] ? badge(NEWTON[b.newton][0], NEWTON[b.newton][1]) : ""}</td><td class="hide-sm faint" style="font-size:12.5px;line-height:1.6">${esc(b.why_zh || "")}</td></tr>`).join("")}</tbody></table></div>` : "";
       $("#m-wos").textContent = meta.wos_date ? `引用数据截至 ${meta.wos_date}。` : "";
       $("#m-tax").innerHTML = meta.tree.map((t) => `<div class="tax-l1"><div class="tax-h">${esc(t.zh)}<span class="faint">${disp.filter((c) => t.leaves.includes(leafOf(c))).length} 篇</span></div>
         ${t.leaves.map((leaf) => `<div class="tax-leaf"><b>${esc(leafZh(leaf))}</b><span class="num faint">${disp.filter((c) => leafOf(c) === leaf).length} 篇</span><p>${esc(UI.taxDef[leaf] || "")}</p></div>`).join("")}</div>`).join("") +
@@ -3302,7 +3308,7 @@
         <div class="card fade-in"><h3><span class="mcp-vn">3</span>试问一句</h3><p class="mcp-p">“调用 p2e 的 list_ies134_scenarios，列出工程模型库（IES134）的工况。”返回工况列表即接入完成。</p></div>
       </div>
       <h3 class="mcp-sub">工具一览</h3>
-      <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-tools"><thead><tr><th style="width:30%">工具</th><th class="c-kind" style="width:12%">类别</th><th>作用</th></tr></thead>
+      <div class="card pad-0 fade-in"><div class="tbl-wrap"><table class="t mcp-tools stk"><thead><tr><th style="width:30%">工具</th><th class="c-kind" style="width:12%">类别</th><th>作用</th></tr></thead>
         <tbody>${MCP_TOOLS.map(([n, k, d]) => `<tr><td><code class="mcp-tn">${esc(n)}</code></td><td class="c-kind faint">${esc(k)}</td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></div>
       <p class="faint mcp-note">另有资源 p2e://contract（返回格式与核验规则全文）、p2e://methods/{key}（复现档案）与提示词 solve_flow_problem（按“检索 → 档案 → 计算 → 核验 → 作答”的顺序回答工程问题）。</p>
       <h3 class="mcp-sub">示例</h3>
@@ -3515,7 +3521,7 @@
       <dl class="kv sim-kv">${row("系统", s.system)}${row("方法", s.method)}${row("对照", s.baseline)}</dl>
       ${arr(s.assumptions).length ? `<details class="sim-assume"><summary>主要假设（${s.assumptions.length} 条）</summary><ul class="tight">${s.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
       <div class="sim-grid">
-        ${arr(s.metrics).length ? `<div class="sim-block"><div class="sub-h">${icon("chart", "sm")}关键指标</div><div class="table-wrap"><table class="sim-metrics"><thead><tr><th>指标</th><th class="num">数值</th><th>说明</th></tr></thead><tbody>${s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.note ? `<div class="faint sim-note">${esc(m.note)}</div>` : ""}</td><td class="num">${esc(simVal(m.value))}${m.unit ? ` <span class="faint">${esc(m.unit)}</span>` : ""}</td><td class="faint">${esc(m.note || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+        ${arr(s.metrics).length ? `<div class="sim-block"><div class="sub-h">${icon("chart", "sm")}关键指标</div><div class="table-wrap"><table class="sim-metrics stk"><thead><tr><th>指标</th><th class="num">数值</th><th>说明</th></tr></thead><tbody>${s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.note ? `<div class="faint sim-note">${esc(m.note)}</div>` : ""}</td><td class="num">${esc(simVal(m.value))}${m.unit ? ` <span class="faint">${esc(m.unit)}</span>` : ""}</td><td class="faint">${esc(m.note || "")}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
         ${arr(s.checks).length ? `<div class="sim-block"><div class="sub-h">${icon("check", "sm")}检验项 <span class="faint">${s.checks.filter((x) => x.ok).length} / ${s.checks.length} 项满足</span></div><ul class="sim-checks">${s.checks.map((x) => `<li class="${x.ok ? "ok" : "no"}"><span class="st">${icon(x.ok ? "check" : "x", "sm")}</span><div><b>${esc(x.name)}</b>${x.detail ? `<div class="faint">${esc(x.detail)}</div>` : ""}</div></li>`).join("")}</ul></div>` : ""}
       </div>
       ${figs.length ? `<div class="gallery sim-gallery">${figs.map((f, i) => { const cap = f.caption || `仿真结果图 ${i + 1}`; return `<figure class="fig" style="margin:0" data-i="${i}" data-src="${esc(f.url)}" data-cap="${esc(cap)}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(cap)}"><figcaption class="cap"><span>${esc(cap)}</span></figcaption></figure>`; }).join("")}</div>` : ""}
@@ -3982,7 +3988,7 @@
       return `<a class="hist-item${on ? " on" : ""}${x.state === "running" ? " run" : ""}" href="${href}" title="${esc(x.title)}${st[0] ? " · " + st[0] : ""}" data-k="${esc(x.kind)}" data-id="${esc(x.id)}">
         <span class="hi-ic" aria-hidden="true">${icon(x.kind === "solve" ? "msg" : "book", "sm")}</span><span class="hi-t">${esc(x.title)}</span>
         ${x.state === "running" ? `<span class="hi-st run" aria-label="进行中">${icon("loader", "sm spin")}</span>` : st[1] ? `<span class="hi-st ${st[1]}" aria-label="${esc(st[0])}"></span>` : ""}
-        <span class="hi-x" role="button" tabindex="0" aria-label="从历史中移除" data-tip="从历史中移除">${icon("x", "sm")}</span></a>`;
+        <span class="hi-x" role="button" tabindex="0" aria-label="从历史中删除" data-tip="从历史中删除">${icon("x", "sm")}</span></a>`;
     };
     const names = ["今天", "昨天", "近 7 天", "更早"];
     box.innerHTML = `<div class="side-g hist-h"><span>历史对话</span></div>${HIST.items.length ? groups.map((gr, i) => (gr.length ? `<div class="hist-g">${names[i]}</div>${gr.map(row).join("")}` : "")).join("")
@@ -3992,7 +3998,9 @@
     if (HIST.busy && !force) return;
     HIST.busy = true;
     try {
+      const gen = HIST.gen || 0;
       const r = await api("/api/history");
+      if ((HIST.gen || 0) !== gen) return;  // a delete happened meanwhile: this answer may still list it
       HIST.readonly = !!(r && r.readonly);
       HIST.items = (r && r.items) || [];
       HIST.loaded = true;
@@ -4008,15 +4016,54 @@
     const cur = cleanHash();
     $$("#side-hist .hist-item").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === cur));
   }
+  // a small confirmation dialog (Esc / backdrop = cancel; Enter activates the focused button; Tab stays inside); resolves true or false
+  function confirmBox(title, text, okText) {
+    return new Promise((resolve) => {
+      const prev = document.activeElement;
+      const w = document.createElement("div");
+      w.className = "cfm-wrap";
+      w.innerHTML = `<div class="cfm card" role="alertdialog" aria-modal="true" aria-labelledby="cfm-t" aria-describedby="cfm-d">
+        <h3 id="cfm-t">${esc(title)}</h3><p id="cfm-d">${esc(text)}</p>
+        <div class="cfm-btns"><button type="button" class="btn ghost" data-v="0">取消</button><button type="button" class="btn danger" data-v="1">${esc(okText || "确定")}</button></div></div>`;
+      const done = (v) => { document.removeEventListener("keydown", key, true); w.remove(); if (prev && prev.focus) prev.focus(); resolve(v); };
+      const key = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); done(false); return; }
+        if (e.key === "Enter") {
+          const f = document.activeElement;
+          if (e.repeat || !(f && w.contains(f) && f.matches("button[data-v]"))) e.preventDefault();  // held key or focus outside: ignore
+          return;  // otherwise the focused button's own click decides
+        }
+        if (e.key === "Tab") {
+          const bs = Array.from(w.querySelectorAll("button[data-v]")), i = bs.indexOf(document.activeElement);
+          e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        }
+      };
+      w.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) done(b.dataset.v === "1"); else if (e.target === w) done(false); });
+      document.addEventListener("keydown", key, true);
+      document.body.appendChild(w);
+      $("button[data-v='1']", w).focus();
+    });
+  }
+  // remove a conversation from the history (the task itself is kept): confirm first; when it is the conversation open
+  // on the right, leave it for a new conversation on the workbench so nothing of it stays on screen
   document.addEventListener("click", async (e) => {
     const x = e.target.closest && e.target.closest("#side-hist .hi-x");
     if (!x) return;
     e.preventDefault(); e.stopPropagation();
     const a = x.closest(".hist-item");
+    if (!a) return;
+    const kind = a.dataset.k, id = a.dataset.id, href = a.getAttribute("href"), title = (a.querySelector(".hi-t") || {}).textContent || "";
+    const ok = await confirmBox("从历史中删除这条对话？", `“${title.length > 40 ? title.slice(0, 40) + "…" : title}”将不再出现在历史列表中。`, "删除");
+    if (!ok) return;
     try {
-      await api("/api/history/hide", { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ kind: a.dataset.k, id: a.dataset.id }) });
-      HIST.items = HIST.items.filter((it) => !(it.kind === a.dataset.k && it.id === a.dataset.id)); HIST.last = ""; renderHistory();
-      toast("已从历史中移除");
+      await api("/api/history/hide", { method: "POST", headers: { Accept: "application/json", "X-AI4R": "1", "Content-Type": "application/json" }, body: JSON.stringify({ kind, id }) });
+      HIST.gen = (HIST.gen || 0) + 1;
+      HIST.items = HIST.items.filter((it) => !(it.kind === kind && it.id === id)); HIST.last = ""; renderHistory();
+      if (cleanHash() === href) {
+        try { history.replaceState(null, "", location.pathname + location.search + "#/"); } catch (err) { /* sandboxed frame */ }
+        route();  // the deleted conversation's page is replaced by the workbench (replaceState: Back does not reopen it)
+      }
+      toast("已从历史中删除");
     } catch (err) { toast(err.message, "err"); }
   }, true);
   document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("hi-x")) { e.preventDefault(); e.target.click(); } });
@@ -4104,6 +4151,9 @@
     t.parentElement.classList.add("fig-missing"); t.style.display = "none";
     const f = t.closest("figure"); if (f) f.classList.add("missing");
   }, true);
+  // every page: copy column headers into data-label so table.stk can collapse into stacked cards on phones
+  let lblPending = false;
+  new MutationObserver(() => { if (lblPending) return; lblPending = true; requestAnimationFrame(() => { lblPending = false; labelCells(view); }); }).observe(view, { childList: true, subtree: true });
   wireTips();
   loadMeta();
   refreshStatus();

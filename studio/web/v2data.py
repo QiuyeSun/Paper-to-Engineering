@@ -1,10 +1,14 @@
 """Data for the v2 website (/v2/): curated display fields layered on top of the v1 cards and paper details.
 
-Inputs (all under the batch root, none of them copyrighted text):
+Inputs (all under the batch root; apart from the original abstracts, none of them copyrighted text):
   curation_v2/classes_v2.json      {key: {primary, mode, carriers, reason_zh}}  non-overlapping flow taxonomy
   curation_v2/papers/<key>.json     per-paper display data (Chinese target labels and units, figure pairs,
                                     topology figure, IES134 scenario wording, model type)
   curation_v2/wos_cites.json        {"date": "YYYY-MM-DD", "source": "...", "cites": {key: {"cites": n, "ut": "WOS:..."}}}
+  curation_v2/abstracts.json        {"abstracts": {key: {"abstract", "source", "zotero_key"}}} the paper's own abstract,
+                                    copied verbatim from the reference library (shown as section 1 of the detail page)
+  curation_v2/ies_changes.json      {"items": {key: {"changes": [..], "scope", "na_reason"}}} the conditions changed to
+                                    run the method on IES134 (short, checked against the migration record)
   papers/<key>/orig/<name>          copies of the paper's original figures that the curation paired with a
                                     reproduced figure (served by /files/<key>/orig/<name>)
 
@@ -69,6 +73,13 @@ class V2Index:
     def excluded(self):
         """{key: reason_zh}: papers kept out of the display set although attempted (e.g. no scoreable target)."""
         return self._load(self.cur / "excluded.json") or {}
+
+    def abstract(self, key):
+        a = ((self._load(self.cur / "abstracts.json") or {}).get("abstracts") or {}).get(key) or {}
+        return {"text": a["abstract"], "source": a.get("source")} if a.get("abstract") else None
+
+    def ies_changes(self, key):
+        return ((self._load(self.cur / "ies_changes.json") or {}).get("items") or {}).get(key)
 
     def text(self, key):
         return self._load(self.cur / "text" / f"{key}.json") or {}
@@ -149,7 +160,7 @@ class V2Index:
         return None
 
     # ---- per detail ------------------------------------------------------------------------
-    def detail_fields(self, key, current=None):
+    def detail_fields(self, key, current=None, base=None):
         cur = self.paper(key) or {}
         figs = []
         for f in cur.get("figures") or []:
@@ -168,6 +179,8 @@ class V2Index:
             topo = {"img": o, "label": topo.get("label"), "caption_zh": topo.get("caption_zh")} if o else None
         tz = {t.get("id"): {k: t.get(k) for k in ("name_zh", "cond_zh", "unit", "meaning_zh")} for t in (cur.get("targets") or []) if t.get("id")}
         return {
+            "abstract": self.abstract(key) or (self.abstract(base) if base else None),  # a model variant: same paper
+            "ies_changes": self.ies_changes(key),
             "targets_zh": tz,
             "figure_pairs": figs,
             "topology": topo,

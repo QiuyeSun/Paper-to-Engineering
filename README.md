@@ -1,7 +1,7 @@
 # Paper-to-Engineering (p2e)
 
-**面向电力工程问题的算法优选多智能体框架：以潮流计算为例**
-*Paper-to-Engineering: a multi-agent framework for selecting power-flow algorithms from the literature*
+**从论文到应用：大语言模型驱动的多智能体电力系统自主分析框架**
+*Paper-to-Engineering: An LLM-Based Agentic AI Framework for Autonomous Power System Analysis*
 
 Which published algorithm fits a particular power system? Paper-to-Engineering approaches that question in three steps. It reproduces the method on the paper's own case, checks its assumptions against the target network, and compares applicable methods under the same operating conditions. The aim is to explain when an algorithm works and what evidence supports choosing it.
 
@@ -96,5 +96,3 @@ IES134 算例与数据集出自孙秋野等，综合能源仿真系统及其多�
 ## 许可
 
 平台代码采用 Apache License 2.0（[`LICENSE`](LICENSE)）。第三方数据与代码按各自条款随附，见 [`NOTICE`](NOTICE) 与 [`RELEASE_LICENSING.yaml`](RELEASE_LICENSING.yaml)。
-
-孙秋野课题组

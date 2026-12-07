@@ -1054,7 +1054,7 @@ class Handler(BaseHTTPRequestHandler):
             d = s.detail(parts[2])
             cur_figs = s.current_figures(parts[2])
             d.update(s.v2.card_fields(parts[2], d.get("final"), current=cur_figs, meta=d.get("meta")))
-            d["v2"] = s.v2.detail_fields(parts[2], current=cur_figs)
+            d["v2"] = s.v2.detail_fields(parts[2], current=cur_figs, base=(d.get("meta") or {}).get("variant_of"))
             # public site: internal working notes are never published (a new dict: the cached summary stays intact)
             d["notes"], d["notes_figures"] = [], []
             d["reports"] = {k: v for k, v in (d.get("reports") or {}).items() if k != "brief.md"}

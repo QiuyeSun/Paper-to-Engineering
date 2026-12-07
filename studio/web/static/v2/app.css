@@ -2162,3 +2162,49 @@ a.dep-mode.um:hover .um-go span { text-decoration: underline; }
 .case-conv .ev-box > .md > :first-child { margin-top: 0; }
 @media (min-width: 1001px) and (max-width: 1280px) { .case-wrap { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 .case-conv .ev-box > .md > :last-child { margin-bottom: 0; }
+
+/* =====================================================================================
+   2026-12-07: badges never spill out of a narrow cell, and plain data tables (table.stk)
+   collapse into labelled stacked cards on phones (labels come from the header via labelCells)
+   ===================================================================================== */
+table td .badge, table td .chip { max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; height: auto; min-height: 24px; line-height: 1.3; padding-top: 3px; padding-bottom: 3px; text-align: left; }
+@media (max-width: 640px) {
+  table.stk, table.stk tbody { display: block; width: 100%; }
+  table.stk thead { display: none; }
+  table.stk tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  table.stk tr:last-child { border-bottom: 0; }
+  table.stk td { display: block; padding: 4px 0; border: 0; width: auto !important; text-align: left; }
+  table.stk td.r, table.stk td.num { text-align: left; }
+  table.stk td::before { content: attr(data-label); display: block; color: var(--text-3); font-size: 12px; line-height: 1.5; margin-bottom: 1px; }
+  table.stk td:not([data-label])::before, table.stk td[data-label=""]::before, table.stk td:first-child::before { content: none; }
+  table.stk td:first-child { font-weight: 600; color: var(--text); padding-bottom: 6px; }
+  table.stk .hide-sm { display: block !important; }
+  table.stk tbody tr:hover { background: transparent; }
+  .tbl-wrap:has(> table.stk), .table-wrap:has(> table.stk) { overflow-x: visible; }
+}
+
+/* paper page section 1: the original abstract */
+.abstract-card .abs-text p { margin: 0 0 10px; font-size: 14px; line-height: 1.75; color: var(--text); text-align: justify; hyphens: auto; overflow-wrap: anywhere; }
+.abstract-card .abs-text p:last-child { margin-bottom: 0; }
+.abstract-card .abs-text[lang="zh"] p { text-align: left; }
+@media (max-width: 640px) { .abstract-card .abs-text p { text-align: left; font-size: 13.5px; } }
+
+/* paper page section 5: migration facts */
+.mig-kv { grid-template-columns: 88px minmax(0, 1fr); row-gap: 10px; margin: 0; }
+.mig-kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mig-can { font-weight: 600; }
+.mig-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; width: 100%; }
+.mig-list li { line-height: 1.6; }
+@media (max-width: 640px) { .mig-kv { grid-template-columns: minmax(0, 1fr); row-gap: 2px; } .mig-kv dt { margin-top: 8px; } }
+
+/* confirmation dialog (history delete) */
+.cfm-wrap { position: fixed; inset: 0; z-index: 400; background: rgba(15, 23, 42, .38); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn .12s ease; }
+.cfm { width: min(400px, 100%); padding: 20px 22px 16px; box-shadow: 0 18px 48px rgba(15, 23, 42, .25); }
+.cfm h3 { margin: 0 0 8px; font-size: 16px; }
+.cfm p { margin: 0 0 18px; color: var(--text-2); font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.cfm-btns { display: flex; justify-content: flex-end; gap: 10px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.danger:hover { filter: brightness(1.06); }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+html[data-theme="dark"] .btn.danger { color: var(--on-accent); }

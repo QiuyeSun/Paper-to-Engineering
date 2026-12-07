@@ -331,7 +331,7 @@ def run_gradio_front(snap, host, port, quiet=False):
         if route.startswith("/assets/"):
             app.add_api_route(route, passthrough, methods=["GET", "HEAD"], include_in_schema=False)
 
-    with gr.Blocks(title="Paper-to-Engineering · 论文复现与 IES134 验证平台", analytics_enabled=False) as demo:
+    with gr.Blocks(title="Paper-to-Engineering · 大语言模型驱动的多智能体电力系统自主分析框架", analytics_enabled=False) as demo:
         gr.HTML('<div style="padding:40px 16px;font-size:16px">正在打开 Paper-to-Engineering…'
                 ' 如未自动跳转，请点击 <a href="/v2/" target="_self">这里</a>。</div>')
     app = gr.mount_gradio_app(app, demo, path="", js=REDIRECT_JS, ssr_mode=False, show_error=False)

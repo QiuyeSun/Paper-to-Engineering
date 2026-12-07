@@ -45,7 +45,7 @@ f_tag = ImageFont.truetype(EN, 22 * S, index=0)
 x0 = 84 * S
 d.rounded_rectangle([x0, 168 * S, x0 + 64 * S, 174 * S], radius=3 * S, fill=(120, 170, 255))
 d.text((x0, 196 * S), "Paper-to-Engineering", font=f_title, fill=(255, 255, 255))
-d.text((x0, 318 * S), "面向电力工程问题的算法优选多智能体框架", font=f_sub, fill=(222, 233, 255))
+d.text((x0, 318 * S), "大语言模型驱动的多智能体电力系统自主分析框架", font=f_sub, fill=(222, 233, 255))
 # pipeline chips
 steps = ["文献检索", "原算例复现", "跨算例迁移", "方案推荐"]
 cx, cy = x0, 410 * S
@@ -63,6 +63,6 @@ for i, s in enumerate(steps):
         d.line([(ax, cy + 23 * S), (ax + 18 * S, cy + 23 * S)], fill=(170, 200, 255), width=3 * S)
         d.polygon([(ax + 18 * S, cy + 16 * S), (ax + 27 * S, cy + 23 * S), (ax + 18 * S, cy + 30 * S)], fill=(170, 200, 255))
         cx = ax + 37 * S
-d.text((x0, 560 * S), "Power-flow algorithms · reproduced, transferred, compared", font=f_tag, fill=(170, 195, 240))
+d.text((x0, 560 * S), "An LLM-Based Agentic AI Framework for Autonomous Power System Analysis", font=f_tag, fill=(170, 195, 240))
 img.convert("RGB").resize((W, H), Image.LANCZOS).save(OUT, optimize=True)
 print(OUT)

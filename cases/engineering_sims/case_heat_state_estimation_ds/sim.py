@@ -148,9 +148,12 @@ def h_all(x, cat):
     return out if x.ndim == 2 else out[:, 0]
 
 
-def sigma(kind, val, phinom=None):
+PSEUDO_FRAC = 0.10                                           # relative std of day-ahead heat-load forecasts
+
+
+def sigma(kind, val, phinom=None, pseudo_frac=PSEUDO_FRAC):
     return {"V": 0.004, "P": 0.01, "Q": 0.01, "Pf": 0.008, "Qf": 0.008, "Tr": 0.2, "Ts": 0.2}.get(
-        kind, None) or (0.01 * abs(val) + 0.01 if kind in ("msrc", "mload") else 0.10 * phinom)
+        kind, None) or (0.01 * abs(val) + 0.01 if kind in ("msrc", "mload") else pseudo_frac * phinom)
 
 
 def fd(fun, x, cols):
@@ -304,10 +307,11 @@ def main():
     x0[sl["phi"]] = PHI_NOM; x0[sl["th"]] = 0.0; x0[sl["vm"]] = 1.04
 
     def errs(x):
-        _, _, Ts, _, mload, msrc, _ = parts(x)
-        _, _, Tst, _, mlt, mst, _ = parts(xt)
+        _, _, Ts, Tr, mload, msrc, _ = parts(x)
+        _, _, Tst, Trt, mlt, mst, _ = parts(xt)
         ph = x[sl["phi"]] - xt[sl["phi"]]
-        src = (CP * msrc * (TS_SRC - x[sl["Tr"]]) - CP * mst * (TS_SRC - xt[sl["Tr"]]))[[0, SRC1, SRC3], 0] / 1e6
+        # source heat output of each CHP uses its own return temperature (all arrays are (N, 1))
+        src = (CP * msrc * (TS_SRC - Tr) - CP * mst * (TS_SRC - Trt))[[SRC_SLACK, SRC1, SRC3], 0] / 1e6
         return dict(Ts=np.sqrt(np.mean((Ts[LOADS, 0] - Tst[LOADS, 0]) ** 2)),
                     m=np.sqrt(np.mean((x[sl["m"]] - xt[sl["m"]]) ** 2)), phi=np.sqrt(np.mean(ph ** 2)),
                     src=np.sqrt(np.mean(src ** 2)), tot=abs(ph.sum()))
@@ -329,6 +333,20 @@ def main():
     _, om_full = normalized_residuals(estimate(h_true, cat_joint, sig, xt)[1], sig)
     crit = [f"{k}@{i + 1 if k not in ('V', 'P', 'Q', 'Pf', 'Qf') else (BUSES[i] if k in ('V', 'P', 'Q') else i + 1)}"
             for (k, i), o in zip(cat_joint, om_full) if o < 1e-6]
+    # redundancy diagnostic for the substation flow meter: what would make a +25 % error detectable?
+    bias_sig = 0.25 * h_true[i_mload] / sig[i_mload]
+
+    def om_flow(cat, pf=PSEUDO_FRAC):
+        hv = h_all(xt, cat)
+        sg = np.array([sigma(k, v, PHI_NOM[i] if k == "phi" else None, pf) for (k, i), v in zip(cat, hv)])
+        _, o = normalized_residuals(estimate(hv, cat, sg, xt)[1], sg)
+        w = float(o[cat.index(("mload", 13))])
+        return dict(omega=w, rn_expected=float(bias_sig * np.sqrt(w)))
+    redund = {"base": om_flow(cat_joint),
+              "greedy_meters": om_flow(cat_joint + [("mload", n - 1) for n in extra]),
+              "all_loads_metered": om_flow(cat_joint + CAND),
+              "pseudo_5pct": om_flow(cat_joint, 0.05),
+              "pseudo_3pct": om_flow(cat_joint, 0.03)}
     bad_cases = {"heat_flow": (i_mload, 0.25 * h_true[i_mload]), "elec_P": (i_p8, 0.15)}
     NB_MC = 20
     det = {}
@@ -401,6 +419,11 @@ def main():
             {"name_zh": "关键量测（残差灵敏度为零，坏数据不可检出）", "value": len(crit), "unit": "个", "note_zh": "、".join(crit[:12]) or "无"},
             {"name_zh": "换热站流量表 / 机组有功表的残差灵敏度", "value": f"{om_full[i_mload]:.3f} / {om_full[i_p8]:.3f}", "unit": "",
              "note_zh": "Ω_ii/σ_i²，越接近 0 越难检出；换热站流量误差大部分被负荷伪量测吸收"},
+            {"name_zh": "换热站流量表残差灵敏度：现状 / 贪心补测 / 全部用户装流量表 / 伪量测 5% / 伪量测 3%",
+             "value": [round(redund[k]["omega"], 3) for k in ("base", "greedy_meters", "all_loads_metered", "pseudo_5pct", "pseudo_3pct")],
+             "unit": "", "note_zh": "+25% 误差对应的期望归一化残差 " + " / ".join(
+                 f"{redund[k]['rn_expected']:.1f}" for k in ("base", "greedy_meters", "all_loads_metered", "pseudo_5pct", "pseudo_3pct"))
+                + "（检测门槛 3）；该表唯一的有效冗余是本节点的负荷预测，热源总流量表 1% 误差大于单个用户的偏差"},
             {"name_zh": "约束残差（联合估计收敛后）", "value": r6(infoj["cmax"]), "unit": "尺度化", "note_zh": "等式约束满足程度"},
         ],
         "checks": [],
@@ -409,7 +432,7 @@ def main():
         "runtime_s": None,
         "python": platform.python_version(),
         "packages": {"numpy": np.__version__, "scipy": scipy.__version__, "matplotlib": __import__("matplotlib").__version__},
-        "details": {"mc_mean": mean, "bad_data": det, "critical": crit, "obs": dict(
+        "details": {"mc_mean": mean, "bad_data": det, "flow_meter_redundancy": redund, "critical": crit, "obs": dict(
             heat_meters=d_heat_meters, heat_coupled=d_heat_coupled, heat_pseudo=d_heat_pseudo, joint=d_joint,
             recovery_nodes=extra, recovered=d_rec)},
     }
@@ -422,10 +445,17 @@ def main():
         ("电网侧坏数据可检出（分层处理）", det["elec_P"]["robust"] >= 0.9,
          f"分层处理检出率 {det['elec_P']['robust']:.2f}；全量测归一化残差 {det['elec_P']['lnr']:.2f}"),
         ("热网低冗余坏数据可检出", max(det["heat_flow"]["lnr"], det["heat_flow"]["robust"]) >= 0.9,
-         f"归一化残差 {det['heat_flow']['lnr']:.2f}、Huber {det['heat_flow']['robust']:.2f}"),
+         f"检出率：归一化残差 {det['heat_flow']['lnr']:.2f}、Huber {det['heat_flow']['robust']:.2f}（门槛 0.9）。"
+         f"原因是量测冗余不足而非程序错误：该表残差灵敏度 Ω/σ²={redund['base']['omega']:.3f}，+25% 误差（{bias_sig:.1f}σ）"
+         f"的期望归一化残差仅 {redund['base']['rn_expected']:.1f}（门槛 3），误差被本节点 10% 负荷伪量测吸收；"
+         f"全部用户加装流量表后仍只有 {redund['all_loads_metered']['rn_expected']:.1f}，"
+         f"负荷预测精度提高到 3% 时为 {redund['pseudo_3pct']['rn_expected']:.1f}"),
     ]
     res["checks"] = [{"name_zh": a, "ok": bool(b), "detail_zh": c} for a, b, c in checks]
-    res["status"] = "partial"
+    # The dynamic variable-mass-flow model of the recommended answer is not implemented (steady state only),
+    # so the case can be at most "partial" even if every steady-state check passes.
+    dynamic_model_implemented = False
+    res["status"] = "pass" if (all(ok for _, ok, _ in checks) and dynamic_model_implemented) else "partial"
     res["conclusion_zh"] = (
         f"热网只在 3 个热源和 3 个换热站装表时，仅靠热网表计缺 {d_heat_meters} 维信息，必须依靠负荷伪量测或补测"
         f"（贪心法需再装 {len(extra)} 块用户流量表）。电网量测与 CHP 热电关系不减少不可观测维数，但增加了热源侧冗余："
@@ -436,7 +466,9 @@ def main():
         f"检出率 {det['elec_P']['lnr']:.2f}；按答案的分层处理（电网与耦合边界用归一化残差、热网用 Huber）检出率为 "
         f"{det['elec_P']['robust']:.2f}。"
         f"换热站流量坏数据的检出率仅为 {det['heat_flow']['lnr']:.2f}（归一化残差）和 {det['heat_flow']['robust']:.2f}（Huber），"
-        f"其残差灵敏度为 {om_full[i_mload]:.3f}，误差大部分被负荷伪量测吸收。要辨识换热站坏数据，需按可观测性分析补装流量表。"
+        f"其残差灵敏度为 {om_full[i_mload]:.3f}，误差大部分被本节点负荷伪量测吸收；这是冗余不足，补装其他用户流量表无济于事"
+        f"（全部用户装表后期望归一化残差 {redund['all_loads_metered']['rn_expected']:.1f}），需在换热站加第二只独立表计（如热量表）"
+        f"或把负荷预测精度提高到约 3%（期望归一化残差 {redund['pseudo_3pct']['rn_expected']:.1f}）。"
         "本验证为稳态简化，答案主干的变质量流量动态模型与多速率估计未实现，因此记为部分验证。")
     res["runtime_s"] = round(time.perf_counter() - T0, 1)
     (HERE / "results.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))

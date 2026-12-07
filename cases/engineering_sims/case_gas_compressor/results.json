@@ -1,0 +1,1010 @@
+{
+ "case": "case_gas_compressor",
+ "status": "pass",
+ "title_zh": "含压缩机与调压站的燃气管网多控制模式切换稳态潮流仿真验证",
+ "system_zh": "自建区域燃气管网：20 个节点、18 根管段（总长 351 km）；平衡气源 42 bar 经 60 km 干线进 CS1；CS1（出口定压 58 bar）供高压环网，节点 6 固定注入 8 Nm³/s；CS2（恒流 18 Nm³/s）向含回连管的子区增压；PRS1/PRS2 定压 16 bar 供两片相连的中压区，PRS3 定压 46 bar 供次高压区；9 个负荷共 44 Nm³/s（λ=1），负荷倍数 0.40–1.70 双向扫描",
+ "method_zh": "Pambour 等（2016）统一设备模型 + Li 等（2020）三模式压缩机方程：增广牛顿同时求节点压力平方、管流、设备流量与平衡注入，每台设备只占一条控制行（设定值/压比上下限/功率上限/进出口压力限/调压器全开）；外层活动限值管理按保护优先级每次只换一行，禁止重复已试状态，设定值可达时回切，沿负荷路径热启动；求解前用雅可比 SVD 秩诊断识别病态控制配置。交叉校核：全部 240 种模式组合冷启动独立枚举 + 消去管流的节点法（MINPACK）+ 守恒闭合",
+ "baseline_zh": "①现行定压比模型：压缩机压比固定为基态值、调压器始终定压，不处理限值；②朴素同时切换：每轮把所有越限设备同时切换、无优先级与禁忌表；③不做切换：设备全部按设定值求解",
+ "assumptions_zh": [
+  "题目未给管网数据，拓扑、管长、管径、负荷、气源压力与固定注入量均为假设值（见 sim.py PIPES_BASE/LOADS/INJ）",
+  "等温 15 °C、水平管道；Z=0.90、M=16.8 g/mol、标况密度 0.73 kg/Nm³；摩阻按完全粗糙区 Nikuradse 公式（粗糙度 0.05 mm）取常数",
+  "压缩机电驱、不计燃料耗气；功率 = ρn·q·ZRT/M·κ/(κ−1)·(r^((κ−1)/κ)−1)/η，κ=1.30，η=0.78",
+  "CS1 限值：压比 ≤1.60、功率 ≤3.0 MW、进口 ≥30 bar、出口 ≤60 bar；CS2 限值：压比 ≤1.25、功率 ≤0.50 MW、进口 ≥40 bar、出口 ≤62 bar；两台均要求压比 ≥1（否则旁通）",
+  "调压器为单向（不允许倒流），全开时等效 1 km、DN300 管段阻力；激活时要求进口压力不低于出口",
+  "限值行合法性的方向规则：压比/功率/压力上限与进口下限起作用时设定值必须欠达，压比下限（旁通）起作用时设定值必须超达，调压器全开时出口低于设定值",
+  "负荷按同一倍数缩放，固定注入不随负荷变化；中压交付下限 6 bar 仅作运行检查",
+  "枚举对每种组合用两种冷启动（平启动、分区压力水平启动），不能证明每种组合的全部根都已找到"
+ ],
+ "metrics": [
+  {
+   "name_zh": "网络规模",
+   "value": [
+    20,
+    18,
+    2,
+    3
+   ],
+   "unit": "节点, 管段, 压缩机, 调压站",
+   "note_zh": "管道总长 351 km；高压环 46–62 bar，次高压 46 bar，中压 16 bar"
+  },
+  {
+   "name_zh": "基准负荷 / 固定注入（λ=1）",
+   "value": [
+    44.0,
+    8.0
+   ],
+   "unit": "Nm³/s",
+   "note_zh": "平衡气源 42.0 bar"
+  },
+  {
+   "name_zh": "基态 CS1 压比 / 功率",
+   "value": [
+    1.537,
+    1.953
+   ],
+   "unit": "-, MW",
+   "note_zh": "出口定压 58.0 bar"
+  },
+  {
+   "name_zh": "基态 CS2 压比 / 功率",
+   "value": [
+    1.234,
+    0.465
+   ],
+   "unit": "-, MW",
+   "note_zh": "恒流 18.0 Nm³/s"
+  },
+  {
+   "name_zh": "扫描负荷范围 / 点次",
+   "value": [
+    0.4,
+    1.7,
+    53
+   ],
+   "unit": "倍, 倍, 点次",
+   "note_zh": "上扫后下扫，步长 0.05"
+  },
+  {
+   "name_zh": "可行负荷区间",
+   "value": [
+    0.4,
+    1.4
+   ],
+   "unit": "倍",
+   "note_zh": "管理器与枚举一致"
+  },
+  {
+   "name_zh": "枚举合法状态数：唯一 / 无 / 多个",
+   "value": [
+    21,
+    6,
+    0
+   ],
+   "unit": "个负荷",
+   "note_zh": "共 27 个负荷"
+  },
+  {
+   "name_zh": "可行点平均 / 最多试探状态数",
+   "value": [
+    1.4,
+    4
+   ],
+   "unit": "个",
+   "note_zh": "全枚举每点 240 个"
+  },
+  {
+   "name_zh": "管理器 / 枚举耗时",
+   "value": [
+    1.78,
+    6.05
+   ],
+   "unit": "s",
+   "note_zh": "管理器为整条双向路径，枚举为 27 个负荷"
+  },
+  {
+   "name_zh": "与节点法最大压力差",
+   "value": 6.9e-08,
+   "unit": "bar",
+   "note_zh": "第二种表述"
+  },
+  {
+   "name_zh": "定压比基线：违限负荷数 / 不收敛数",
+   "value": [
+    19,
+    0
+   ],
+   "unit": "个",
+   "note_zh": "共 27 个负荷；压比固定为基态 1.537/1.234；CS1 出口超压 10 次，CS2 出口超压 12 次，调压器出口高于进口（非物理增压） 7 次，CS1 超功率 6 次，CS1 进口低于下限 5 次"
+  },
+  {
+   "name_zh": "定压比基线最大 CS1 功率比 / 出口压力",
+   "value": [
+    1.208,
+    64.1
+   ],
+   "unit": "P/Pmax, bar",
+   "note_zh": "限值 1.0 / 60.0 bar"
+  },
+  {
+   "name_zh": "不做切换（全部设定值模式）合法负荷数",
+   "value": 5,
+   "unit": "个",
+   "note_zh": "共 27 个负荷"
+  },
+  {
+   "name_zh": "朴素同时切换：可行点失败 / 循环 / 牛顿失败",
+   "value": [
+    0,
+    2,
+    9
+   ],
+   "unit": "点次",
+   "note_zh": "可行点均得到同一解；11 个不可行点次无法给出判定"
+  },
+  {
+   "name_zh": "中压最低压力（可行点）",
+   "value": 14.44,
+   "unit": "bar",
+   "note_zh": "交付下限 6.0 bar（运行检查）"
+  }
+ ],
+ "checks": [
+  {
+   "name_zh": "定模式增广牛顿收敛（基态，平启动）",
+   "ok": true,
+   "detail_zh": "5 次迭代，最大缩放残差 3.1e-15；雅可比秩 43/43，条件数 8.7e+02"
+  },
+  {
+   "name_zh": "管理器所选状态与独立枚举一致（双向扫描）",
+   "ok": true,
+   "detail_zh": "可行访问 42 点次全部落在枚举合法集内（42/42，压力差 ≤1.3e-10 bar）；每负荷冷启动枚举 240 种模式组合"
+  },
+  {
+   "name_zh": "可行性判断与枚举一致",
+   "ok": true,
+   "detail_zh": "53/53 点次一致；λ≥1.45 时枚举无合法状态，管理器穷尽 240 个状态后判不可行"
+  },
+  {
+   "name_zh": "第二种表述交叉校核（节点法 + MINPACK）",
+   "ok": true,
+   "detail_zh": "消去管流的节点法在扰动初值下独立求解，所有可行点节点压力最大差 6.9e-08 bar"
+  },
+  {
+   "name_zh": "质量守恒闭合",
+   "ok": true,
+   "detail_zh": "节点平衡最大残差 3.6e-15 Nm³/s；平衡气源注入与（负荷−固定注入）之差 ≤3.6e-15 Nm³/s"
+  },
+  {
+   "name_zh": "切换过程无重复状态、全部终止",
+   "ok": true,
+   "detail_zh": "可行点最多试探 4 个状态；不可行点穷尽 240 个后终止，无循环"
+  },
+  {
+   "name_zh": "可行解满足全部限值与控制方向（独立复核）",
+   "ok": true,
+   "detail_zh": "由原始变量重算压比、功率、进出口压力、调压器不增压、设定值/限值行；违例 0 处，管道方程最大误差 2.6e-06 bar²"
+  },
+  {
+   "name_zh": "秩诊断识别 3 类病态控制配置",
+   "ok": true,
+   "detail_zh": "末端辐射区恒流 秩 41/42；两台调压器同点定压 秩 43/44；定压设备与气源同点 秩 42/43；正常配置满秩；病态配置直接牛顿收敛 0/3"
+  }
+ ],
+ "conclusion_zh": "推荐方法在 λ=0.40–1.40 的 42 个可行点次全部给出满足限值与控制方向的解，且与 240 种组合的独立枚举逐点一致（本网每个可行负荷合法状态唯一），与节点法压力差 7e-08 bar；λ≥1.45 时 CS1 功率上限（3.0 MW）与 CS2 进口压力下限（40 bar）同时约束、压缩能力不足，枚举无合法状态，管理器穷尽全部状态后判不可行。切换序列：λ=0.40: CS2 出口压力上限；λ=0.90: 全部设定值；λ=1.15: CS1 压比上限；λ=1.20: CS1 压比上限，CS2 压比上限；λ=1.35: CS1 功率上限，CS2 压比上限；λ=1.40: CS1 功率上限，CS2 进口压力下限，PRS3 全开。定压比模型在 19/27 个负荷违限（CS1 出口最高 64.1 bar、功率最高 1.21 倍），不做切换时仅 5 个负荷合法；三类病态配置雅可比均降秩 1，直接牛顿全部失败，秩诊断可在求解前定位。朴素同时切换在本网可行点也能收敛，但在不可行点出现模式循环或牛顿失败、无法给出不可行判定。结果基于假设管网参数。",
+ "figures": [
+  "figures/load_scan_modes.png",
+  "figures/baseline_compare.png",
+  "figures/convergence_enumeration.png"
+ ],
+ "runtime_s": 8.7,
+ "python": "3.12.13",
+ "packages": {
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "matplotlib": "3.11.2"
+ },
+ "details": {
+  "scan": [
+   {
+    "lam": 0.4,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 0.45,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.5,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.55,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.6,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.65,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.7,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.75,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.8,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.85,
+    "dir": "up",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.9,
+    "dir": "up",
+    "modes": "set/set/set/set/set",
+    "states_tried": 3
+   },
+   {
+    "lam": 0.95,
+    "dir": "up",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.0,
+    "dir": "up",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.05,
+    "dir": "up",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.1,
+    "dir": "up",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.15,
+    "dir": "up",
+    "modes": "rmax/set/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 1.2,
+    "dir": "up",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 3
+   },
+   {
+    "lam": 1.25,
+    "dir": "up",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.3,
+    "dir": "up",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.35,
+    "dir": "up",
+    "modes": "pmax/rmax/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 1.4,
+    "dir": "up",
+    "modes": "pmax/pimin/set/set/open",
+    "states_tried": 3
+   },
+   {
+    "lam": 1.45,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.5,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.55,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.6,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.65,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.7,
+    "dir": "up",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.65,
+    "dir": "down",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.6,
+    "dir": "down",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.55,
+    "dir": "down",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.5,
+    "dir": "down",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.45,
+    "dir": "down",
+    "modes": null,
+    "states_tried": 240
+   },
+   {
+    "lam": 1.4,
+    "dir": "down",
+    "modes": "pmax/pimin/set/set/open",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.35,
+    "dir": "down",
+    "modes": "pmax/rmax/set/set/set",
+    "states_tried": 4
+   },
+   {
+    "lam": 1.3,
+    "dir": "down",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 1.25,
+    "dir": "down",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.2,
+    "dir": "down",
+    "modes": "rmax/rmax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.15,
+    "dir": "down",
+    "modes": "rmax/set/set/set/set",
+    "states_tried": 3
+   },
+   {
+    "lam": 1.1,
+    "dir": "down",
+    "modes": "set/set/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 1.05,
+    "dir": "down",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 1.0,
+    "dir": "down",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.95,
+    "dir": "down",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.9,
+    "dir": "down",
+    "modes": "set/set/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.85,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 2
+   },
+   {
+    "lam": 0.8,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.75,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.7,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.65,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.6,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.55,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.5,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.45,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   },
+   {
+    "lam": 0.4,
+    "dir": "down",
+    "modes": "set/pomax/set/set/set",
+    "states_tried": 1
+   }
+  ],
+  "legal_per_load": {
+   "0.40": 1,
+   "0.45": 1,
+   "0.50": 1,
+   "0.55": 1,
+   "0.60": 1,
+   "0.65": 1,
+   "0.70": 1,
+   "0.75": 1,
+   "0.80": 1,
+   "0.85": 1,
+   "0.90": 1,
+   "0.95": 1,
+   "1.00": 1,
+   "1.05": 1,
+   "1.10": 1,
+   "1.15": 1,
+   "1.20": 1,
+   "1.25": 1,
+   "1.30": 1,
+   "1.35": 1,
+   "1.40": 1,
+   "1.45": 0,
+   "1.50": 0,
+   "1.55": 0,
+   "1.60": 0,
+   "1.65": 0,
+   "1.70": 0
+  },
+  "fixed_ratio_baseline": [
+   {
+    "lam": 0.4,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.45,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.5,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.55,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.6,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.65,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.7,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.75,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.8,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.85,
+    "violations": [
+     "CS1 pout",
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.9,
+    "violations": [
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 0.95,
+    "violations": [
+     "CS2 pout"
+    ]
+   },
+   {
+    "lam": 1.0,
+    "violations": []
+   },
+   {
+    "lam": 1.05,
+    "violations": []
+   },
+   {
+    "lam": 1.1,
+    "violations": []
+   },
+   {
+    "lam": 1.15,
+    "violations": []
+   },
+   {
+    "lam": 1.2,
+    "violations": []
+   },
+   {
+    "lam": 1.25,
+    "violations": []
+   },
+   {
+    "lam": 1.3,
+    "violations": []
+   },
+   {
+    "lam": 1.35,
+    "violations": []
+   },
+   {
+    "lam": 1.4,
+    "violations": [
+     "PRS boost"
+    ]
+   },
+   {
+    "lam": 1.45,
+    "violations": [
+     "CS1 power",
+     "PRS boost"
+    ]
+   },
+   {
+    "lam": 1.5,
+    "violations": [
+     "CS1 power",
+     "PRS boost",
+     "CS1 pin"
+    ]
+   },
+   {
+    "lam": 1.55,
+    "violations": [
+     "CS1 power",
+     "PRS boost",
+     "CS1 pin"
+    ]
+   },
+   {
+    "lam": 1.6,
+    "violations": [
+     "CS1 power",
+     "PRS boost",
+     "CS1 pin"
+    ]
+   },
+   {
+    "lam": 1.65,
+    "violations": [
+     "CS1 power",
+     "PRS boost",
+     "CS1 pin"
+    ]
+   },
+   {
+    "lam": 1.7,
+    "violations": [
+     "CS1 power",
+     "PRS boost",
+     "CS1 pin"
+    ]
+   }
+  ],
+  "naive_baseline": [
+   {
+    "lam": 0.4,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.45,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.5,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.55,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.6,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.65,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.7,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.75,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.8,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.85,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.9,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.95,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.0,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.05,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.1,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.15,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.2,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.25,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.3,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.35,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.4,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.45,
+    "ok": false,
+    "why": "cycle"
+   },
+   {
+    "lam": 1.5,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.55,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.6,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.65,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.7,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.65,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.6,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.55,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.5,
+    "ok": false,
+    "why": "newton"
+   },
+   {
+    "lam": 1.45,
+    "ok": false,
+    "why": "cycle"
+   },
+   {
+    "lam": 1.4,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.35,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.3,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.25,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.2,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.15,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.1,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.05,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 1.0,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.95,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.9,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.85,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.8,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.75,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.7,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.65,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.6,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.55,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.5,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.45,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "lam": 0.4,
+    "ok": true,
+    "why": ""
+   }
+  ],
+  "rank_cases": [
+   {
+    "case": "CS2 flow control, downstream area radial (tie 9-5 removed)",
+    "rank": 41,
+    "size": 42
+   },
+   {
+    "case": "Two pressure-set regulators on node 10",
+    "rank": 43,
+    "size": 44
+   },
+   {
+    "case": "CS1 outlet control with fixed-pressure source at node 2",
+    "rank": 42,
+    "size": 43
+   }
+  ]
+ }
+}

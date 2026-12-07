@@ -11,6 +11,7 @@ import scipy
 import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
+import scipy.signal as ssig
 import matplotlib
 
 matplotlib.use("Agg")
@@ -403,8 +404,20 @@ def main():
     x0f = fd_fine.steady(D_BASE, m0)
     _, P_ff, _ = fd_fine.simulate(x0f, 0.25, dem_ramp, T_END)
     mesh_diff = float(np.max(np.abs(P_ff[::2] - P_fd)))
-    fd_step = FDNet(10.0, lam)  # ideal step excites acoustic waves: fine reference grid
-    t_s, P_fs, _ = fd_step.simulate(fd_step.steady(D_BASE, m0), 0.05, dem_step, 120.0)
+    # ideal step excites acoustic waves: fine reference grid (5 m / 0.01 s, CFL ~0.7), sampled every 0.05 s;
+    # the coarser 10 m / 0.05 s grid is kept only as a convergence check of the reference itself
+    fd_step = FDNet(5.0, lam)
+    t_s, P_fs, _ = fd_step.simulate(fd_step.steady(D_BASE, m0), 0.01, dem_step, 120.0)
+    t_s, P_fs = t_s[::5], P_fs[::5]
+    fd_step_c = FDNet(10.0, lam)
+    _, P_fsc, _ = fd_step_c.simulate(fd_step_c.steady(D_BASE, m0), 0.05, dem_step, 120.0)
+    step_dev = float(np.max(np.abs(P_fs[:, 1:] - P_fs[0, 1:])))
+    step_ref_conv = float(np.max(np.abs(P_fsc - P_fs)) / step_dev * 100)
+    # independent physics check of the reference: instantaneous water-hammer jump at GT1 (single DN200 lateral)
+    j_gt1 = int(np.where(TO == 7)[0][0])
+    k_step = int(np.argmax(t_s > T_RAMP0))
+    jump_theory = C / AREA[j_gt1] * 0.1 * GT_INIT
+    jump_fd = float(P_fs[k_step - 1, 7] - P_fs[k_step, 7])
     t_sn, P_fsn, _ = fd.simulate(x0, 0.5, dem_sine, 300.0)
 
     def err_stats(Pref, Ptf, sel=slice(None)):
@@ -412,6 +425,13 @@ def main():
         e = (Ptf - Pref[:, 1:])[sel]
         return dict(max=float(np.max(np.abs(e))), rel=float(np.max(np.abs(e)) / np.max(np.abs(dev)) * 100),
                     rms=float(np.sqrt(np.mean(e ** 2))))
+
+    def lp_err(Pref, Ptf, fc=0.1, fs=20.0):
+        """Max error after a zero-phase low-pass at fc (Hz), i.e. within the band the TF model is built for."""
+        b, a = ssig.butter(2, fc / (fs / 2))
+        filt = lambda P: ssig.filtfilt(b, a, P - P[0], axis=0, padtype="constant")
+        r, q = filt(Pref[:, 1:]), filt(Ptf - Pref[0, 1:])
+        return float(np.max(np.abs(q - r)) / np.max(np.abs(r)) * 100)
 
     def fit(t, y):
         w = 2 * np.pi * F_SINE
@@ -428,8 +448,24 @@ def main():
             _, Ps, _ = run_tf(mdl, dem_step, 120.0, 0.05)
             _, Psn, _ = run_tf(mdl, dem_sine, 300.0)
             mdl.update(e_step=err_stats(P_fs, Ps), e_step5=err_stats(P_fs, Ps, t_s >= T_RAMP0 + T_WAVE),
-                       e_sine=err_stats(P_fsn, Psn))
+                       e_sine=err_stats(P_fsn, Psn), e_step_lp=lp_err(P_fs, Ps))
             mdl["amp"], mdl["ph"] = fit(t_sn, Psn[:, 6])
+
+    # section refinement for the ideal step (25 m sections) and its frequency-domain error at 0.5 Hz
+    net25 = make_net(fd, x0, lam, 25.0)
+    A25, B25, Cp25, Dp25 = build_state_space(net25)
+    m25 = dict(net=net25, d_lin=D_BASE, p_lin=p_node0, A=A25, B=B25, Cp=Cp25[:NN - 1], Dp=Dp25[:NN - 1])
+    _, Ps25, _ = run_tf(m25, dem_step, 120.0, 0.05)
+    e_step25 = err_stats(P_fs, Ps25)
+    nst25 = int(A25.shape[0])
+    s05 = 2j * np.pi * 0.5
+    g05_ex = network_freq(net25, [exact_hybrid(s05, net25["a1"][j], net25["a2"][j], net25["b1"][j], net25["g1"][j]) for j in range(net25["nb"])], 7, 7)
+    g05 = {k: network_freq(models[k]["net"], [rational_hybrid(s05, c) for c in models[k]["net"]["coeffs"]], 7, 7) for k in ("pipe", "seg")}
+    g05["seg25"] = network_freq(net25, [rational_hybrid(s05, c) for c in net25["coeffs"]], 7, 7)
+    e05 = {k: float(abs(v - g05_ex) / abs(g05_ex) * 100) for k, v in g05.items()}
+    # consistency of the state-space realization with the assembled rational network (implementation check)
+    g_ss = models["seg"]["Cp"][6] @ np.linalg.solve(s05 * np.eye(models["seg"]["A"].shape[0]) - models["seg"]["A"], models["seg"]["B"][:, 6]) + models["seg"]["Dp"][6, 6]
+    ss_consist = float(abs(g_ss - g05["seg"]) / abs(g05["seg"]))
 
     # engineering outputs
     eng = {}
@@ -520,8 +556,12 @@ def main():
         dict(name_zh="低频增益与精确线性模型一致", ok=bool(fr_err["pipe"][0][0] < 1 and fr_err["seg"][0][0] < 1),
              detail_zh=f"0.001 Hz 增益误差：逐管 {fr_err['pipe'][0][0]:.2f}%，分段 {fr_err['seg'][0][0]:.2f}%"),
         dict(name_zh="理想阶跃扰动（GT1 +10%）最大误差 ≤10%", ok=bool(ms_["e_step"]["rel"] <= 10),
-             detail_zh=f"对照 Δx=10 m/Δt=0.05 s 细网格差分：全时段最大误差 逐管 {mp_['e_step']['rel']:.1f}%、分段 {ms_['e_step']['rel']:.1f}%（RMS {ms_['e_step']['rms']:.1f} Pa），"
-                       f"出现在阶跃后声波往返反射阶段；阶跃 {T_WAVE:.0f} s 后最大误差 逐管 {mp_['e_step5']['rel']:.1f}%、分段 {ms_['e_step5']['rel']:.1f}%"),
+             detail_zh=f"对照 Δx=5 m/Δt=0.01 s 细网格差分（与 10 m/0.05 s 网格相差 {step_ref_conv:.1f}%；阶跃瞬间水击跳变 {jump_fd:.0f} Pa，理论值 c/A·Δm={jump_theory:.0f} Pa）："
+                       f"全时段最大误差 逐管 {mp_['e_step']['rel']:.1f}%、分段 {ms_['e_step']['rel']:.1f}%（RMS {ms_['e_step']['rms']:.1f} Pa），出现在阶跃后的水击波前与声波往返反射阶段；"
+                       f"阶跃 {T_WAVE:.0f} s 后 逐管 {mp_['e_step5']['rel']:.1f}%、分段 {ms_['e_step5']['rel']:.1f}%。属方法频带限制而非程序错误：状态空间实现与组网传递函数一致（相对差 {ss_consist:.0e}），"
+                       f"但每段二阶截断的频带有限（≤250 m 分段约 0.1 Hz 内准确，0.5 Hz 处误差 逐管 {e05['pipe']:.0f}%、分段 {e05['seg']:.0f}%），理想阶跃的水击波前含任意高频；"
+                       f"分段加密到 25 m（{nst25} 个状态）后 0.5 Hz 误差降到 {e05['seg25']:.0f}%，但各段近乎无阻尼的二阶环节在截止频率附近振荡，最大误差仍为 {e_step25['rel']:.0f}%，不随加密收敛；"
+                       f"经 0.1 Hz 低通后误差 逐管 {mp_['e_step_lp']:.1f}%、分段 {ms_['e_step_lp']:.1f}%（诊断量，不作为通过依据）"),
         dict(name_zh="正弦扰动（0.02 Hz，GT1 ±5%）最大误差 ≤10%", ok=bool(ms_["e_sine"]["rel"] <= 10),
              detail_zh=f"GT1 压力幅值：差分 {amp_fd:.1f} Pa，逐管 {mp_['amp']:.1f} Pa（相位差 {abs(mp_['ph'] - ph_fd):.1f}°），分段 {ms_['amp']:.1f} Pa（相位差 {abs(ms_['ph'] - ph_fd):.1f}°）；"
                        f"全节点最大误差 逐管 {mp_['e_sine']['rel']:.1f}%、分段 {ms_['e_sine']['rel']:.1f}%"),
@@ -547,9 +587,17 @@ def main():
         dict(name_zh="频响最大增益误差（0.001–0.1 Hz）", value=[round(float(fr_err["pipe"][0].max()), 2), round(float(fr_err["seg"][0].max()), 2)], unit="%",
              note_zh="[逐管, 分段]；GT1 压力对 GT1 取气，对照精确双曲函数线性模型"),
         dict(name_zh="频响最大相位误差（0.001–0.1 Hz）", value=[round(float(fr_err["pipe"][1].max()), 2), round(float(fr_err["seg"][1].max()), 2)], unit="°", note_zh="[逐管, 分段]"),
+        dict(name_zh="理想阶跃最大误差随分段加密的变化", value=[round(mp_["e_step"]["rel"], 1), round(ms_["e_step"]["rel"], 1), round(e_step25["rel"], 1)], unit="%",
+             note_zh=f"[逐管 {nstate['pipe']} 状态, ≤250 m {nstate['seg']} 状态, 25 m {nst25} 状态]；加密使频带变宽，但对含任意高频的水击波前，最大误差不随加密收敛"),
+        dict(name_zh="理想阶跃经 0.1 Hz 低通后的最大误差", value=[round(mp_["e_step_lp"], 1), round(ms_["e_step_lp"], 1)], unit="%",
+             note_zh="[逐管, 分段]；二阶零相位巴特沃斯滤波，只比较模型设计频带内的响应（诊断量，不作为通过依据）"),
+        dict(name_zh="0.5 Hz 处组网频响误差", value=[round(e05["pipe"], 1), round(e05["seg"], 1), round(e05["seg25"], 1)], unit="%",
+             note_zh="[逐管, ≤250 m, 25 m]；对照精确双曲函数线性模型"),
+        dict(name_zh="阶跃基准水击跳变：差分 / 理论 c/A·Δm", value=[round(jump_fd, 1), round(float(jump_theory), 1)], unit="Pa",
+             note_zh="GT1 单根 DN200 支管；独立检验细网格差分基准"),
         dict(name_zh="单管误差 <5% 的管长（0.05 Hz 内，1–10 m/s）", value=ok_len, unit="", note_zh="DN250、0.3 MPa；误差随管长增大"),
     ]
-    status = "pass" if all(c["ok"] for c in checks[:7]) else "partial"
+    status = "pass" if all(c["ok"] for c in checks) else "partial"
     res = dict(
         case="case_gas_net_dynamic_kimi", status=status,
         title_zh="中压配气管网燃机骤升负荷的低阶传递函数动态模型仿真验证",
