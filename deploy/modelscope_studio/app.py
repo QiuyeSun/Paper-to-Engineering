@@ -11,14 +11,16 @@ Serves the snapshot written by studio/web/tools/export_snapshot.py:
 
 Standard library only (Python 3.8+).  Listens on 0.0.0.0:7860 by default, which is what the ModelScope Gradio SDK
 (the platform runs `python app.py`) and the Docker route expect.  The snapshot is read from ./snapshot/ when that
-directory exists, otherwise directly from ./snapshot.zip (no unpacking).
+directory exists, otherwise directly from ./snapshot.zip or its parts ./snapshot.part00.zip, ... (no unpacking).
 
     python app.py [--host 0.0.0.0] [--port 7860] [--snapshot PATH] [--quiet]
 """
 from __future__ import annotations
 
 import argparse
+import bisect
 import hashlib
+import io
 import json
 import os
 import re
@@ -26,6 +28,7 @@ import sys
 import threading
 import urllib.parse
 import zipfile
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -58,15 +61,51 @@ def download_name(route: str, r: dict) -> str:
     return name
 
 
+class Parts(io.RawIOBase):
+    """snapshot.part00.zip, snapshot.part01.zip, ... read as the one file they were cut from (the platform's build
+    machine fetches several files at a time, so one slow connection does not hold up the whole deployment)."""
+
+    def __init__(self, files):
+        super().__init__()
+        self.fh, self.start, self.at = [open(f, "rb") for f in files], [0], 0
+        for f in files:
+            self.start.append(self.start[-1] + f.stat().st_size)
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.at
+
+    def seek(self, pos, whence=0):
+        self.at = pos + (0, self.at, self.start[-1])[whence]
+        return self.at
+
+    def readinto(self, buf):
+        if self.at >= self.start[-1]:
+            return 0
+        k = bisect.bisect_right(self.start, self.at) - 1
+        self.fh[k].seek(self.at - self.start[k])
+        n = self.fh[k].readinto(memoryview(buf)[:self.start[k + 1] - self.at])
+        self.at += n
+        return n
+
+
 class Snapshot:
     def __init__(self, path: Path):
         self.lock = threading.Lock()
         if path.is_dir():
-            self.dir, self.zip = path, None
+            self.dir, self.zip, parts = path, None, {}
             manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
         else:
-            self.dir, self.zip = None, zipfile.ZipFile(path)
+            parts = sorted(path.parent.glob("snapshot.part*.zip")) if path.name.startswith("snapshot.part") else []
+            self.dir, self.zip = None, zipfile.ZipFile(io.BufferedReader(Parts(parts), 1 << 20) if parts else path)
             manifest = json.loads(self.zip.read("manifest.json").decode("utf-8"))
+            parts = json.loads(self.zip.read("parts.json")) if "parts.json" in self.zip.NameToInfo else {}
+        self.packages, self.inflate = parts.get("packages") or {}, parts.get("inflate") or {}
         self.routes = manifest["routes"]
         self.exported = str(manifest.get("exported_at") or "")[:10]
         self.msg = manifest.get("readonly_message") or READONLY["error"]
@@ -76,8 +115,21 @@ class Snapshot:
     def read(self, rel: str) -> bytes:
         if self.dir is not None:
             return (self.dir / "site" / rel).read_bytes()
+        rel = "site/" + rel
+        if rel in self.packages:  # joined from blobs shared by many packages (export_snapshot.write_zip)
+            head, seg = self.packages[rel]
+            lit, at, out = self._raw("blobs/" + head), 0, []
+            for n, h in seg:
+                out += [lit[at:at + n], self._raw("blobs/" + h)]
+                at += n
+            return b"".join([*out, lit[at:]])
+        if rel in self.inflate:  # the same file is a deflated member of a package
+            return zlib.decompress(self._raw("blobs/" + self.inflate[rel]), -15)
+        return self._raw(rel)
+
+    def _raw(self, name: str) -> bytes:
         with self.lock:
-            return self.zip.read("site/" + rel)
+            return self.zip.read(name)
 
     def verify(self) -> int:
         bad = 0
@@ -96,6 +148,9 @@ def find_snapshot(arg):
             return p
         if p.is_file() and zipfile.is_zipfile(p):
             return p
+    part = HERE / "snapshot.part00.zip"
+    if part.is_file():
+        return part
     sys.exit("no snapshot found: put snapshot.zip (or the snapshot/ folder) next to app.py")
 
 

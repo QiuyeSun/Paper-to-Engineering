@@ -57,9 +57,19 @@ fi
 cd "$SPACE"
 git lfs install --local >/dev/null
 git pull -q --ff-only origin master
-for f in app.py notice.html requirements.txt ms_deploy.json README.md snapshot.zip; do
+for f in app.py notice.html requirements.txt ms_deploy.json README.md; do
   cp "$UP/$f" "$SPACE/$f"
 done
+# the snapshot goes up in 64 MB parts: the platform's build clones them in parallel
+rm -f "${SPACE:?}/snapshot.zip" "${SPACE:?}"/snapshot.part[0-9][0-9].zip
+python3 - "$UP/snapshot.zip" "$SPACE" <<'EOF'
+import pathlib, sys
+src, out, n = open(sys.argv[1], "rb"), pathlib.Path(sys.argv[2]), 0
+while b := src.read(64 << 20):
+    (out / f"snapshot.part{n:02d}.zip").write_bytes(b)
+    n += 1
+print(f"[redeploy] snapshot in {n} parts")
+EOF
 grep -q '^\*\.zip filter=lfs' .gitattributes || { echo "*.zip is not tracked by LFS in $SPACE/.gitattributes" >&2; exit 1; }
 
 PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
@@ -73,7 +83,7 @@ for p in / /v2/ /v2/app.js /api/overview /api/compare; do
   c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT$p"); [ "$c" = 200 ] || { echo "[smoke] $p -> $c" >&2; fail=1; }
 done
 c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$PORT/api/solve"); [ "$c" = 403 ] || { echo "[smoke] POST -> $c (want 403)" >&2; fail=1; }
-python3 -c "import zipfile,sys; z=zipfile.ZipFile('snapshot.zip'); sys.exit(0 if b'cleanHash' in z.read('site/v2/app.js') else 1)" \
+PYTHONDONTWRITEBYTECODE=1 python3 -c "import app,sys; s=app.Snapshot(app.find_snapshot(None)); sys.exit(0 if b'cleanHash' in s.read('v2/app.js') else 1)" \
   || { echo "[smoke] app.js in snapshot lacks the deep-link fix (cleanHash)" >&2; fail=1; }
 kill -0 "$PID" 2>/dev/null || { echo "[smoke] server exited (hash check failed?):" >&2; cat "$LOG" >&2; fail=1; }
 kill "$PID" 2>/dev/null || true; trap - EXIT

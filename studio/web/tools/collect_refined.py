@@ -334,7 +334,6 @@ def main():
     ap.add_argument("--packages", action="store_true")
     a = ap.parse_args()
     root, keys = Path(a.batch_root), a.keys.split(",") if a.keys else None
-    n = figs = ev = 0
     out = jload(root / "curation_v2/excluded.json") or {}  # e.g. a paper withdrawn by its publisher
     for h in a.hosts.split(","):
         raw = Path(a.raw) / h
@@ -350,10 +349,12 @@ def main():
                     r = package(root / "packages/papers", dst, src.name)
                     if r != "ok":
                         print(f"{src.name}: package {r}")
-            if not k:
-                continue
-            n, figs, ev = n + 1, figs + k, ev + bool((jload(dst / "refined/refined.json") or {}).get("evaluated"))
-    print(f"{n} papers, {figs} figure pairs, {ev} with the evaluation record")
+    # counted from disk: a paper that is being improved keeps its earlier charts
+    kept = [d for d in (jload(f) for f in sorted((root / "papers").glob("*/refined/refined.json"))) if isinstance(d, dict)]
+    shown = [(d, [p for p in d.get("pairs") or [] if p.get("audit") in ("simulation", "calibrated")]) for d in kept]
+    shown = [x for x in shown if x[1]]
+    n, figs, ev = len(shown), sum(len(x[1]) for x in shown), sum(bool(x[0].get("evaluated")) for x in shown)
+    print(f"{n} papers, {figs} figure pairs shown, {ev} with the evaluation record")
 
 
 if __name__ == "__main__":

@@ -327,5 +327,36 @@ class SnapshotPackageTest(unittest.TestCase):
         self.assertEqual(ms_app.download_name("/files/K/package.zip", {"download": 'a"b.zip'}), "P2E_K_repro.zip")
 
 
+class SharedMembersTest(unittest.TestCase):
+    def test_repeated_members_are_stored_once_and_every_file_comes_back_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, kit, fig = Path(d), os.urandom(60_000), b"a,b\n1,2\n" * 3000
+            want = {}
+            for k in ("AAAA1111", "BBBB2222"):
+                b = io.BytesIO()
+                with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+                    z.writestr(f"{k}_repro/kit/data.bin", kit)
+                    z.writestr(f"{k}_repro/empty.txt", b"")
+                    z.writestr(f"{k}_repro/figures/f.csv", fig)
+                want[f"files/{k}/package.zip"] = b.getvalue()
+            want["files/AAAA1111/f.csv"], want["files/AAAA1111/other.csv"], want["v2/app.js"] = fig, b"x\n", b"js"
+            for rel, b in want.items():
+                (root / "snapshot/site" / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / "snapshot/site" / rel).write_bytes(b)
+            (root / "snapshot/manifest.json").write_text(json.dumps({"routes": {}}))
+            ex.write_zip(root / "snapshot", root / "snapshot.zip")
+            self.assertLess((root / "snapshot.zip").stat().st_size, 75_000)  # the 60 kB member is there once
+            snap = ms_app.Snapshot(root / "snapshot.zip")
+            for rel, b in want.items():
+                self.assertEqual(snap.read(rel), b, rel)
+            self.assertIn("site/files/AAAA1111/f.csv", snap.inflate)
+            whole = (root / "snapshot.zip").read_bytes()  # cut into parts as redeploy.sh does
+            for n in range(0, len(whole), 7001):
+                (root / f"snapshot.part{n // 7001:02d}.zip").write_bytes(whole[n:n + 7001])
+            snap = ms_app.Snapshot(root / "snapshot.part00.zip")
+            for rel, b in want.items():
+                self.assertEqual(snap.read(rel), b, rel)
+
+
 if __name__ == "__main__":
     unittest.main()

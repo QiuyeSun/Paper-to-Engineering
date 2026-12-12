@@ -49,6 +49,7 @@ import concurrent.futures as cf
 import hashlib
 import io
 import json
+import zlib
 import os
 import re
 import shutil
@@ -839,14 +840,60 @@ def build_static_site(snap: Snapshot, dst: Path, exported: str):
         "base_image": "ubuntu22.04-py311-torch2.9.1-modelscope1.35.0"}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def split_zip(data: bytes):
+    """[(start, end)] of every member's stored bytes in a zip file, in file order."""
+    out = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for i in sorted(z.infolist(), key=lambda i: i.header_offset):
+            o = i.header_offset
+            at = o + 30 + int.from_bytes(data[o + 26:o + 28], "little") + int.from_bytes(data[o + 28:o + 30], "little")
+            if i.compress_size:
+                out.append((at, at + i.compress_size, i))
+    return out
+
+
 def write_zip(src_dir: Path, zpath: Path):
+    """snapshot.zip.  The download packages repeat many files (the IES134 kit is in every paper's package), so equal
+    compressed members are kept once under blobs/, and parts.json says how to join them: app.py returns every package
+    byte for byte, and a site file that is also a package member is inflated from the same blob."""
     tmp = zpath.with_suffix(".zip.tmp")
+    files = [p for p in sorted(src_dir.rglob("*")) if p.is_file()]
+    parts = {"packages": {}, "inflate": {}}
+    seen, member = set(), {}
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for p in sorted(src_dir.rglob("*")):
-            if p.is_file():
-                rel = p.relative_to(src_dir).as_posix()
-                stored = p.suffix.lower() in (".png", ".jpg", ".jpeg", ".zip", ".gz", ".woff2")
-                z.write(p, rel, compress_type=zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED)
+        def blob(b):
+            h = hashlib.sha256(b).hexdigest()[:32]
+            if h not in seen:
+                seen.add(h)
+                z.writestr("blobs/" + h, b, compress_type=zipfile.ZIP_STORED)
+            return h
+
+        rest = []
+        for p in files:
+            rel = p.relative_to(src_dir).as_posix()
+            if not rel.endswith("/package.zip"):
+                rest.append((p, rel))
+                continue
+            data, at, head, seg = p.read_bytes(), 0, [], []
+            for lo, hi, i in split_zip(data):
+                h = blob(data[lo:hi])
+                head.append(data[at:lo])
+                seg.append([lo - at, h])
+                at = hi
+                if i.compress_type == zipfile.ZIP_DEFLATED:
+                    member.setdefault((i.CRC, i.file_size), h)
+            head.append(data[at:])
+            parts["packages"][rel] = [blob(b"".join(head)), seg]
+        for p, rel in rest:
+            if rel.startswith("site/files/") and not rel.endswith(".zip"):
+                b = p.read_bytes()
+                h = member.get((zlib.crc32(b), len(b)))
+                if h:
+                    parts["inflate"][rel] = h
+                    continue
+            stored = p.suffix.lower() in (".png", ".jpg", ".jpeg", ".zip", ".gz", ".woff2")
+            z.write(p, rel, compress_type=zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED)
+        z.writestr("parts.json", json.dumps(parts))
     tmp.replace(zpath)
 
 
