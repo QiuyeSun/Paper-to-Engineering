@@ -145,6 +145,13 @@ class AuditGateTest(unittest.TestCase):
             self.assertEqual(collect_refined.collect(src, dst), 0)
             self.assertIsNone(self.ids(dst))
 
+    def test_chart_can_be_left_out_by_hand(self):
+        root, src, dst = self.paper()
+        (root / "curation_v2/crops.json").write_text(json.dumps({"K1": {"oa.png": False, "ob.png": [0, 0, 20, 30]}}))
+        self.assertEqual(collect_refined.collect(src, dst), 1)
+        self.assertEqual(self.ids(dst), ["b"])
+        self.assertEqual(json.loads((dst / "refined/refined.json").read_text())["pairs"][0]["orig_size"], [20, 30])
+
     def test_lost_verdict_file_changes_nothing(self):
         root, src, dst = self.paper()
         collect_refined.collect(src, dst)

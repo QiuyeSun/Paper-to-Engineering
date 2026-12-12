@@ -191,6 +191,9 @@ def collect(src: Path, dst: Path):
         o = src / "paper/images" / Path(orig).name
         if not png.is_file() or not o.is_file():
             continue
+        rule = (crops.get(dst.name) or {}).get(o.name)
+        if rule is False:  # the original is a torn-off piece of a larger drawing: nothing to compare with
+            continue
         shutil.copy2(png, out / "figures" / png.name)
         csv = src / "best/figures" / Path(str(m.get("data"))).name
         if not same_data(src / "figures" / csv.name, csv):  # accepted in an earlier round, and the final code no longer gives it
@@ -199,7 +202,6 @@ def collect(src: Path, dst: Path):
             continue
         if csv.is_file():
             shutil.copy2(csv, out / "figures" / csv.name)
-        rule = (crops.get(dst.name) or {}).get(o.name)
         tmp = out / f"orig_{len(origs)}{o.suffix}"
         copy_crop(o, tmp, rule if isinstance(rule, list) else None)
         if isinstance(rule, dict) and rule.get("rotate"):
