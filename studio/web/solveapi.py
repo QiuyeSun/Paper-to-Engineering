@@ -671,7 +671,11 @@ def case(store, cid):
     c["pdfs"] = pdf_index(Path(store.root) / "solve" / str(c["job"]), True) if SID_RE.fullmatch(str(c["job"])) else []
     c["package"] = case_package(store, cid)
     c["sim"] = sim_summary(cid)
-    texts = [e.get("text") for e in c.get("events") or [] if e.get("kind") in ("say", "think")]
+    for e in c.get("events") or []:
+        if e.get("kind") in ("think", "list"):  # the replay shows neither private drafts nor folder listings: not served
+            e.pop("text", None)
+            e.pop("out", None)
+    texts = [e.get("text") for e in c.get("events") or [] if e.get("kind") == "say"]
     if SID_RE.fullmatch(str(c["job"])):
         d = Path(store.root) / "solve" / str(c["job"])
         texts += [output_text(d, str(e["md"])) for e in c.get("events") or [] if e.get("md")]

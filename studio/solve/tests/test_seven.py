@@ -440,6 +440,9 @@ def test_replay_names_no_account():
     t = common.public_paths({"c": ["mkdir -p /home/user/ai4r-solve/jobs/s12ab/out && cd /home/user/ai4r-solve/jobs/s12ab && /home/user/env/bin/python x.py",
                                    "https://a.org/home/page", 3]})
     assert t == {"c": ["mkdir -p out && cd . && ~/env/bin/python x.py", "https://a.org/home/page", 3]}
+    w = "<persisted-output>\nOutput too large (40KB). Full output saved to: /home/user/.claude/projects/-home-user-x/a.txt\n\nPreview (first 2KB):\nrow 1\nrow 2\n...\n</persisted-output>"
+    assert common.public_paths(w) == "row 1\nrow 2"
+    assert common.public_paths("sed -n 1p /home/user/.claude/projects/-home-user-x/ab-1/tool-results/a.txt") == "sed -n 1p tool-results/a.txt"
 
 
 def test_formulas_of_a_report_become_mathml():

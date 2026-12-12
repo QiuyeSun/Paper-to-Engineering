@@ -91,9 +91,19 @@ JOB_DIR = re.compile(r"(?<![\w.:/%-])/(?:Users|home)/[\w.-]+/ai4r-solve/jobs/\w+
 HOME_DIR = re.compile(r"(?<![\w.:/%-])/(?:Users|home)/[\w.-]+")
 
 
+# how the command-line agent wraps a long output: a note with the path of its own copy, then the first lines
+CLI_WRAP = re.compile(r"<persisted-output>\s*(?:Output too large[^\n]*\n+)?(?:Preview \(first [^)\n]*\):\n)?|(?:\n\.\.\.)?\n?</persisted-output>")
+
+CLI_COPY = re.compile(r"(?:/home/[\w.-]+|/Users/[\w.-]+|~)/\.claude/projects/[\w./-]*?(?=tool-results/)")
+
+
 def public_paths(obj):
     """obj for a public replay: the job folder is the current folder and a home folder is ~ (no account names)."""
     if isinstance(obj, str):
+        if "persisted-output>" in obj:
+            obj = CLI_WRAP.sub("", obj)
+        if "/.claude/" in obj:
+            obj = CLI_COPY.sub("", obj)
         return HOME_DIR.sub("~", JOB_DIR.sub(lambda m: "" if m[1] else ".", obj)) if "/home/" in obj or "/Users/" in obj else obj
     if isinstance(obj, dict):
         return {k: public_paths(v) for k, v in obj.items()}

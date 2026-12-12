@@ -95,7 +95,7 @@ CASE_PDF = re.compile(r"/api/solve/[A-Za-z0-9_]+/upload/(?:(?:supplied|raw|fullt
 # absolute paths of a local machine or a server account (not URL paths: the char before must not be URL-ish)
 ABS_PATH = re.compile(r"(?<![\w.:/%-])/(?:Users|home)/[A-Za-z0-9._-]+(?=/|\b)")
 ABS_PATH_ANY = re.compile(r"(?<![\w.:/%-])/(?:Users|private/var|private/tmp)/")
-HOST_WORDS = re.compile(r"k4080(?:-ts)?", re.I)
+HOST_WORDS = re.compile(r"k4080(?:-ts)?|\bef-ts\b", re.I)
 PRIVATE_IP = re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b")
 SECRETISH = re.compile(r"(sk-[A-Za-z0-9_-]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})")
 DROP_KEYS = {"host", "compute_host", "mineru_host"}
