@@ -769,7 +769,21 @@
     const tip = card ? (card.title_zh || (card.meta && card.meta.title) || "") : "查看论文记录";
     return `<a class="pkey" href="#/paper/${encodeURIComponent(key)}" title="${esc(tip)}"><code>${esc(key)}</code></a>`;
   }
+  // Formulas: the server sends {LaTeX: MathML} with a job or a case (solve/mathml.py, same pattern); a formula that is not
+  // in the table stays as written.
+  const MATH = new Map();
+  const MATH_RE = /```[\s\S]*?```|`[^`\n]+`|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$\$([\s\S]+?)\$\$|(?<![\\$\w])\$(?!\s)([^$\n]{1,300}?)(?<!\s)\$(?![\w$])/g;
+  const learnMath = (o) => { for (const [k, v] of Object.entries((o && o.math) || {})) if (/^<math[\s>]/.test(v)) MATH.set(k, v); };
+  function pullMath(s, put) {  // replace each known formula by put(html)
+    return MATH.size ? s.replace(MATH_RE, (m0, d1, i1, d2, i2) => {
+      const ml = MATH.get(String(d1 || i1 || d2 || i2 || "").split(/\s+/).filter(Boolean).join(" "));
+      if (!ml) return m0;
+      return put(d1 || d2 ? `<span class="math-d">${ml.replace('display="inline"', 'display="block"')}</span>` : ml);
+    }) : s;
+  }
   function inlineMd(s) {
+    const maths = [];
+    s = pullMath(String(s == null ? "" : s), (h) => { maths.push(h); return `\u0002${maths.length - 1}\u0002`; });
     s = esc(s);
     const codes = [];
     s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(paperKeyLink(c) || `<code>${c}</code>`); return `\u0000${codes.length - 1}\u0000`; });
@@ -777,10 +791,15 @@
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/\[([^\]]+)\]\((#[^)\s]*)\)/g, '<a href="$2">$1</a>');
-    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[+i]);
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[+i]).replace(/\u0002(\d+)\u0002/g, (_, i) => maths[+i] || "");
   }
   function md(src) {
     if (!src) return "";
+    const maths = [];  // taken out before the text is split into lines and table cells: a formula may hold "|" or line breaks
+    src = pullMath(String(src), (h) => { maths.push(h); return `\u0001${maths.length - 1}\u0001`; });
+    return mdBlocks(src).replace(/\u0001(\d+)\u0001/g, (_, i) => maths[+i] || "");
+  }
+  function mdBlocks(src) {
     const L = String(src).replace(/\r\n?/g, "\n").split("\n");
     const out = [];
     let i = 0;
@@ -2969,7 +2988,7 @@
     let last = "";
     const load = async () => {
       let j;
-      try { j = await api(`/api/solve/${encodeURIComponent(id)}`); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该对话", '<a href="#/">返回工作台</a>') : errorBox(e); return !!last; }
+      try { j = await api(`/api/solve/${encodeURIComponent(id)}`); learnMath(j); } catch (e) { if (!live(g)) return false; if (!last) view.innerHTML = e.status === 404 ? empty("search", "未找到该对话", '<a href="#/">返回工作台</a>') : errorBox(e); return !!last; }
       if (!live(g)) return false;
       const sig = JSON.stringify([j.state, j.alive, j.steps, (j.log || []).length, j.fulltext, (j.turns || []).map((t) => [t.state, t.n]), !!j.solution]);
       if (sig !== last) {
@@ -3688,7 +3707,7 @@
       case "user": return chatUser(e.turn ? `第 ${e.turn} 轮追问 · 用户` : "工程问题", e.turn ? (TURN_MODE[e.mode] || TURN_MODE.ask)[1] : "msg", e.points ? pointsHtml(e.points, e.text) : askHtml(e.text),
         arr(e.files).length ? `<div class="rk-tags" style="margin-top:6px">${e.files.map((f) => pdfChip(f, (e.pdf || {})[f])).join("")}</div>` : "", ` data-i="${e.i}"`);
       case "phase": return `<div class="ev ev-phase" data-i="${e.i}">${stageOf(e.agent) ? `<span class="ev-st">${stageOf(e.agent)}</span>` : ""}${ag}<b>${esc(e.text)}</b>${e.real_s >= 1 ? `<span class="faint">耗时 ${fmtMin(e.real_s)}</span>` : ""}</div>`;
-      case "say": return `<div class="ev ev-say" data-i="${e.i}">${esc(e.text).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>")}</div>`;
+      case "say": { const ms = []; const t = esc(pullMath(String(e.text || ""), (h) => { ms.push(h); return `\u0001${ms.length - 1}\u0001`; })); return `<div class="ev ev-say" data-i="${e.i}">${t.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\u0001(\d+)\u0001/g, (_, i) => ms[+i] || "")}</div>`; }
       case "think": return "";
       case "web_search": return `<div class="ev ev-act clickable" data-i="${e.i}">${icon("search", "sm")}<span class="ev-k">联网搜索</span><span class="ev-q">${arr(e.queries).slice(0, 2).map(esc).join(" · ")}${arr(e.queries).length > 2 ? ` 等 ${e.queries.length} 条` : ""}</span><span class="faint">${arr(e.results).length ? `${e.results.length} 条结果` : ""}</span></div>`;
       case "card": return `<div class="ev ev-box" data-i="${e.i}"><div class="sub-h">${icon("target", "sm")}问题卡</div><b>${esc((e.data || {}).title_zh || "")}</b>${arr((e.data || {}).difficulties_zh).length ? `<ul class="tight">${e.data.difficulties_zh.slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -3746,7 +3765,7 @@
   async function pageCase(id, g) {
     view.innerHTML = `<div class="card"><div class="skel" style="height:120px"></div></div>`;
     let c;
-    try { c = await api(`/api/cases/${encodeURIComponent(id)}`); } catch (e) { if (live(g)) view.innerHTML = e.status === 404 ? empty("search", "未找到该案例", `<a href="#/">${UI.backHome}</a>`) : errorBox(e); return; }
+    try { c = await api(`/api/cases/${encodeURIComponent(id)}`); learnMath(c); } catch (e) { if (live(g)) view.innerHTML = e.status === 404 ? empty("search", "未找到该案例", `<a href="#/">${UI.backHome}</a>`) : errorBox(e); return; }
     if (!live(g)) return;
     const evs = (c.events || []).filter((e) => e.kind !== "think" && e.kind !== "list");  // directory listings are noise in a replay
     const pdfs = new Set(c.pdfs || []), pdfUrl = (rel) => (pdfs.has(rel) ? `/api/solve/${encodeURIComponent(c.job)}/upload/${rel.split("/").map(encodeURIComponent).join("/")}` : null);
@@ -4013,7 +4032,7 @@
   }
   const DEPLOY_STEPS = [
     ["获取代码", "从 GitHub 克隆本项目（也可在仓库页面 Code → Download ZIP 下载后解压）。需要 Git、Python 3.10 及以上与 Node.js（安装智能体命令行用）。", "git clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering", "# 先安装 Git for Windows（自带 Git Bash，智能体命令行经它运行）、Python 与 Node.js\n# 已安装的可跳过；装好后关闭并重新打开 PowerShell\nwinget install Git.Git Python.Python.3.11 OpenJS.NodeJS.LTS\n\ngit clone https://github.com/QiuyeSun/Paper-to-Engineering.git\ncd Paper-to-Engineering"],
-    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境，以下各步都在激活了该环境的同一个终端窗口中执行。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml", "py -m venv .venv\n# 允许当前窗口运行本机脚本（虚拟环境激活脚本与 npm），关闭窗口即恢复\nSet-ExecutionPolicy -Scope Process RemoteSigned -Force\n.venv\\Scripts\\Activate.ps1\n# 本窗口内的 Python 统一按 UTF-8 读写文件（网页服务启动时会自动设置）\n$env:PYTHONUTF8 = \"1\"\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml"],
+    ["准备 Python 环境", "网页服务只用 Python 标准库（3.10 及以上）；复现与迁移代码需要科学计算库。建议建立独立环境，以下各步都在激活了该环境的同一个终端窗口中执行。", "python3 -m venv .venv && source .venv/bin/activate\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml latex2mathml", "py -m venv .venv\n# 允许当前窗口运行本机脚本（虚拟环境激活脚本与 npm），关闭窗口即恢复\nSet-ExecutionPolicy -Scope Process RemoteSigned -Force\n.venv\\Scripts\\Activate.ps1\n# 本窗口内的 Python 统一按 UTF-8 读写文件（网页服务启动时会自动设置）\n$env:PYTHONUTF8 = \"1\"\npip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml latex2mathml"],
     ["安装智能体命令行工具（任选其一或都装）", "Codex CLI 用本机已登录的 OpenAI 账号；Claude Code 通过各厂商的 Anthropic 兼容接口调用 Kimi、DeepSeek、通义千问、智谱 GLM 与 Claude（填写自己的 API Key）。", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code", "# Codex CLI（本地部署后可在工作台选择「Codex CLI（本地部署）」）\nnpm install -g @openai/codex\ncodex login\n\n# Claude Code（用于各厂商 API）\nnpm install -g @anthropic-ai/claude-code"],
     ["放入 IES134 算例包与方法库", "迁移到 IES134 需要算例包（算例、工况、参考解与 iescore 引擎），工程问题求解需要已复现的方法库，两者都随 MCP 服务包发布：下载 p2e-mcp.zip（也可在「MCP 接入」页下载），解压后复制到数据目录。", "curl -LO https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip\nunzip p2e-mcp.zip -d ./_p2e_mcp\nmkdir -p p2e_data/kit p2e_data/solver\ncp -R ./_p2e_mcp/p2e-mcp/data/kit/ies134 p2e_data/kit/\ncp -R ./_p2e_mcp/p2e-mcp/data/solver/library p2e_data/solver/", "Invoke-WebRequest https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip -OutFile p2e-mcp.zip\nExpand-Archive p2e-mcp.zip -DestinationPath .\\_p2e_mcp\nNew-Item -ItemType Directory -Force p2e_data\\kit, p2e_data\\solver | Out-Null\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\kit\\ies134 p2e_data\\kit\\\nCopy-Item -Recurse .\\_p2e_mcp\\p2e-mcp\\data\\solver\\library p2e_data\\solver\\"],
     ["填写配置", "复制示例配置，示例已按本机部署设置：compute.mode 与 solve.mode 为 local（任务在本机运行），mineru.mode 为 api（自己的 MinerU Key）；装有本机 MinerU 时可改为 local（见 env/mineru）。配置文件里不要写任何密钥：密钥在网页上填写，只保存在服务器内存中。", "cp studio/web/config.example.json studio/web/config.json\n# 需要时编辑 studio/web/config.json：\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }", "Copy-Item studio\\web\\config.example.json studio\\web\\config.json\n# 需要时编辑：notepad studio\\web\\config.json\n#   \"compute\": { \"mode\": \"local\", ... }\n#   \"mineru\":  { \"mode\": \"api\", ... }"],

@@ -229,6 +229,7 @@ def view(store, sid, alive=None):
     out["turns"] = tl
     out["solution_md"] = output_text(d, "solution.md")
     out["bib"] = output_text(d, "online.bib")
+    out["math"] = mathml.table(out["report_md"], out["solution_md"], *(x["answer_md"] for x in tl))
     return out
 
 
@@ -670,6 +671,11 @@ def case(store, cid):
     c["pdfs"] = pdf_index(Path(store.root) / "solve" / str(c["job"]), True) if SID_RE.fullmatch(str(c["job"])) else []
     c["package"] = case_package(store, cid)
     c["sim"] = sim_summary(cid)
+    texts = [e.get("text") for e in c.get("events") or [] if e.get("kind") in ("say", "think")]
+    if SID_RE.fullmatch(str(c["job"])):
+        d = Path(store.root) / "solve" / str(c["job"])
+        texts += [output_text(d, str(e["md"])) for e in c.get("events") or [] if e.get("md")]
+    c["math"] = mathml.table(*texts)
     return c
 
 

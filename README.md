@@ -39,7 +39,7 @@ cd Paper-to-Engineering
 
 # 复现与迁移代码所需的科学计算库（建议独立环境）
 python3 -m venv .venv && source .venv/bin/activate
-pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml
+pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml latex2mathml
 
 # 智能体命令行工具（任选）：Codex CLI 用本机已登录的账号；Claude Code 通过各厂商的 Anthropic 兼容接口
 npm install -g @openai/codex && codex login
@@ -70,7 +70,7 @@ py -m venv .venv
 Set-ExecutionPolicy -Scope Process RemoteSigned -Force      # 允许本窗口运行激活脚本与 npm
 .venv\Scripts\Activate.ps1
 $env:PYTHONUTF8 = "1"
-pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml
+pip install numpy scipy pandas matplotlib networkx numba pandapower cvxpy highspy sympy pyyaml latex2mathml
 npm install -g @openai/codex @anthropic-ai/claude-code    # 任选；Codex CLI 再运行 codex login
 Invoke-WebRequest https://github.com/QiuyeSun/Paper-to-Engineering-MCP/releases/latest/download/p2e-mcp.zip -OutFile p2e-mcp.zip
 Expand-Archive p2e-mcp.zip -DestinationPath .\_p2e_mcp

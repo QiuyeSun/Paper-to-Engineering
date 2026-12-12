@@ -440,3 +440,13 @@ def test_replay_names_no_account():
     t = common.public_paths({"c": ["mkdir -p /home/user/ai4r-solve/jobs/s12ab/out && cd /home/user/ai4r-solve/jobs/s12ab && /home/user/env/bin/python x.py",
                                    "https://a.org/home/page", 3]})
     assert t == {"c": ["mkdir -p out && cd . && ~/env/bin/python x.py", "https://a.org/home/page", 3]}
+
+
+def test_formulas_of_a_report_become_mathml():
+    pytest.importorskip("latex2mathml")
+    from studio.solve import mathml
+    t = mathml.table("\\[\nP = \\frac{a}{b}\n\\] and \\(x_1\\), `\\(code\\)`, costs $5 and $6, $$y^2$$", None)
+    assert set(t) == {"P = \\frac{a}{b}", "x_1", "y^2"}
+    assert all(v.startswith("<math") and "<script" not in v for v in t.values())
+    assert not mathml.table("\\(\\href{javascript:alert(1)}{x}\\)")
+    assert mathml.BAD.search("<marquee>") and mathml.BAD.search("<meta>")

@@ -5,13 +5,16 @@
 #
 # http://127.0.0.1:8780/  the site (/ opens /v2/). The pre-2026-11-17 view was removed on 2026-11-21.
 #
-# Overrides: PY (python), STUDIO_ROOT (batch root), NEW_PORT, STUDIO_HOST.
+# Overrides: PY (python), STUDIO_ROOT (batch root), NEW_PORT, STUDIO_HOST, STUDIO_PYLIB.
 set -u
 WEB="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$WEB/../.." && pwd)"
 PY="${PY:-python3}"
 ROOT="${STUDIO_ROOT:-$REPO/../batch_runs}"
 HOST="${STUDIO_HOST:-127.0.0.1}"
+# extra pure-Python packages of the service (latex2mathml: formulas in reports), when they live outside the environment
+PYLIB="${STUDIO_PYLIB:-}"
+[ -d "$PYLIB" ] && export PYTHONPATH="$PYLIB${PYTHONPATH:+:$PYTHONPATH}"
 RUN="$WEB/run"
 mkdir -p "$RUN"
 
