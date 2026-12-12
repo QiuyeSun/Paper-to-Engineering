@@ -42,18 +42,15 @@
     sendKey: "发送",
     suggestTitle: "快捷提问", suggestNote: "点击填入输入框，可修改后发送",
     modeTabs: [["solve", "工程问题求解", "从工程问题出发检索、比较并推荐算法"], ["repro", "学术论文复现", "上传论文，复现其主要结论并迁移到工程模型库（IES134）"]],
+    // [research object, problem line, folder under data/examples, its files, question]
     suggest: [
-      ["复现潮流结果", "复现所提潮流计算方法，与原文对比方法比较计算性能，并在其他测试系统上验证可扩展性。", "复现原文算例并比较计算性能"],
-      ["提取算例数据", "提取论文算例的网络拓扑、线路与管道参数、负荷和运行数据，整理为结构化文件（csv / json），便于其他实验直接使用。", "整理为可复用的结构化数据"],
-      ["补全缺失参数", "逐项列出复现所需但论文未给出的参数、初值或方程，给出补充取值及依据，并说明各项对结果的影响。", "列出原文未给出的参数及依据"],
-      ["方法可扩展性", "分析该方法对网络类型、设备、耦合关系与边界条件的假设，判断能否扩展到其他测试系统（如电–气–热综合能源系统）；如需修改算例，请说明修改内容与原因。", "判断能否用于其他测试系统"],
-      ["孤岛微网潮流", "研究对象：孤岛运行的低压交流微网（约 30 个节点，辐射状），逆变器电源采用 P–f / Q–V 下垂控制，没有平衡节点。\n场景需求：常规牛顿法须人为指定平衡节点，算出的频率和出力分配与下垂特性不符。\n研究目标：推荐把下垂特性和系统频率直接作为变量、收敛稳定的潮流计算方法。", "无平衡节点的下垂控制潮流", "solve"],
-      ["气网动态校核", "研究对象：中压配气管网（约 40 个节点，含 1 座调压站）。\n场景需求：燃气轮机启动时下游负荷在数分钟内骤升，需要评估管存变化和末端压力是否越限。\n研究目标：推荐一种气网动态计算方法，说明时间步长、收敛条件与适用范围。", "负荷骤升下的管存与压力", "solve"],
-      ["综合能源潮流", "研究对象：园区综合能源系统（33 节点配电网、20 节点配气网、30 节点供热网，经 CHP、燃气锅炉、电锅炉与 P2G 耦合）。\n场景需求：冬季高峰电、气、热负荷同时上升，需要计算多能流稳态分布，并校核节点电压、气压与供水温度。\n研究目标：推荐收敛稳健、能处理耦合元件约束的多能流计算方法，并说明统一求解与分解求解的取舍。", "电–气–热多能流稳态计算", "solve"],
-      ["热网水力热力", "研究对象：低温区域供热管网（环状，约 60 个节点，含多个分布式热源）。\n场景需求：热源出力变化后部分管段出现反向流，常规稳态水力计算难以收敛。\n研究目标：推荐能处理流向变化的水力–热力联合计算方法，并说明温度时延的处理方式。", "含反向流的水力–热力计算", "solve"],
+      ["孤岛微电网", "计及下垂控制特性的无平衡节点潮流计算", "microgrid", ["bus.csv", "line.csv", "dg_droop.csv", "limits.csv"], "研究对象：孤岛运行的 12.66 kV 交流微电网，38 个节点，5 台逆变型电源分别接在节点 34～38，按 P–f、Q–V 下垂特性分担功率，没有平衡节点。\n运行条件：有功、无功负荷分别按电压标幺值的 1.2 次方和 2 次方修正，有功负荷的频率系数取 1.0（标幺）；线路电抗随频率变化；额定频率 50 Hz。\n计算要求：以系统频率、节点电压和各电源出力为未知量，计算稳态潮流；另计算负荷为 0.8 倍和 1.2 倍的工况。\n输出结果：系统频率、节点电压、各电源有功与无功、网损，并校核功率平衡、频率与电压限值。"],
+      ["综合能源系统", "电-气-热耦合的稳态多能流计算", "ies", ["bus.csv", "line.csv", "gas_node.csv", "gas_pipe.csv", "heat_node.csv", "heat_pipe.csv", "coupling.csv", "limits.csv"], "研究对象：园区电–气–热综合能源系统，包括 33 节点 12.66 kV 配电网、11 节点中压天然气网和 32 节点环状热网，经热电联产机组、燃气锅炉和电锅炉耦合。\n运行条件：配电网节点 1 为平衡节点，电压 1.0 p.u.；门站压力 0.40 MPa（表压），天然气低位热值 35.8 MJ/m³，温度 15 ℃；热源供水 70 ℃，热负荷出口 30 ℃，环境 10 ℃；热电联产机组平衡热网负荷与散热。\n计算要求：建立交流潮流、气网压降和热网水力–热力方程，联立求解稳态多能流，并比较统一求解与分解求解。\n输出结果：节点电压、节点气压、管道流量、供回水温度、耦合设备出力与耗气量，并校核各网络平衡残差和运行限值。"],
+      ["天然气网络", "负荷波动下的管存与压力动态能流计算", "gas", ["node.csv", "pipe.csv", "supply.csv", "demand_profile_node16.csv"], "研究对象：20 节点高压输气网，24 根管段，节点 8 为定压气源，其余气源定流量；节点 16 接燃气电厂。\n运行条件：节点 16 用气量在第 2～3 h 升高 30%，保持 6 h 后恢复；气体视为等温，温度 288 K，压缩因子 0.9；初始状态为稳态。\n计算要求：计及管存，用瞬态方程计算 24 h 内的压力与流量变化，与逐时刻稳态计算比较，并检验时间步长和网格的影响。\n输出结果：节点 16 与末端压力、全网管存、气源流量随时间的变化，并校核质量守恒与最低压力限值（节点 16 不低于 50 bar）。"],
+      ["热力网络", "流向变化的水力-热力能流计算", "heat", ["heat_node.csv", "heat_pipe.csv", "source_cases.csv"], "研究对象：32 节点环状热网，32 根管段，热源位于节点 1、31、32。\n运行条件：供水 70 ℃，热负荷出口 30 ℃，环境 10 ℃；工况 A 以节点 1 供热为主，工况 B 将出力转移至节点 31、32，节点 1 平衡其余负荷与散热。\n计算要求：联立求解水力与热力方程，管段流向由计算确定，比较两种工况下流向反转的管段。\n输出结果：管段流量与流向、节点供回水温度、沿程压降和散热损失，并校核节点质量平衡、环路压降和热量平衡。"],
     ],
     solveTitle: "方法检索与求解",
-    solvePh: "请提出您的问题，包括研究对象、运行场景、求解需求等，可附算例数据或论文。",
+    solvePh: "请描述研究对象、运行条件和计算要求，可附算例数据或论文。",
     solveHint: "可附算例数据（csv / xlsx / mat / json）或相关论文",
     solveScope: [["auto", "自动", "本地方法库优先，找不到对口方法时联网检索"], ["local", "仅本地方法库", "只在已复现论文与本地文献库中检索"], ["online", "本地 + 联网", "无论本地结果如何都联网检索补充"], ["novel", "寻找新思路", "除已有方法外，组合或改进多篇论文的方法"]],
     kpiDisplay: "纳入统计", kpiRepro: "复现成功", kpiPartial: "部分复现", kpiFailed: "未复现", kpiIes: "完成工程迁移",
@@ -68,7 +65,7 @@
 
     // dashboard
     dashTitle: "复现总览", dashLead: "已开展复现论文的结果汇总。",
-    dKpiRate: "复现成功率", dKpiBlind: "隐去原文结果即通过", dKpiClaims: "原文结论得到验证（条）", dKpiIes: "开展方法迁移", dKpiTime: "AI 用时",
+    dKpiRate: "复现成功率", dKpiBlind: "隐去原文结果即通过", dKpiClaims: "原文结论得到验证（条）", dKpiIes: "开展方法迁移", dKpiTime: "AI 耗时",
     dRateSub: (p, n) => `含部分复现为 ${p}，共 ${n} 篇`,
     dBlindSub: (n) => (n ? `占复现成功的比例` : "尚无复现成功的论文"),
     dClaimsSub: (a, b, c) => `未得到验证 ${a} 条 · 与对比方法持平 ${b} 条；另有 ${c} 条未测量`,
@@ -98,16 +95,18 @@
     // paper page
     crumbsLib: "论文库",
     verdictLabel: "复现结论",
-    facts: { tier: "复现层级", ok: "达标目标", rounds: "复现轮数", time: "AI 用时" },
+    facts: { tier: "复现层级", ok: "达标目标", rounds: "复现轮数", time: "AI 耗时" },
     methodTitle: "方法概述", methodProposed: "论文方法", methodCase: "原始算例", methodModel: "模型类型",
     methodEmpty: "方法摘要尚未生成",
     secFigs: "结果图对照", secTargets: "数值目标对比", secIes: "迁移结果", secClaims: "论文结论核验", secMore: "更多信息",
     subnav: { figs: "结果图", targets: "数值目标", ies: "IES134", claims: "结论核验", more: "过程与报告" },
     figSide: "左右对照", figStack: "上下对照",
+    figFine: "每张原图对应一张复现图。子图划分、坐标与图例参照原图，曲线和柱形的数值均由所附代码求解得到，不采用原图的结果数据点。论文未给出的参数经标定，见仿真说明。",
     figOrig: "论文原图", figRepro: "本平台复现",
     figRelated: "相关图（与论文原图非同一幅）",
     figExtra: "复现补充图（无可直接对照的论文原图）", figNoteLab: "说明：",
     figOnlyRepro: "该论文尚未整理原图对照，以下仅列本平台复现的图。",
+    noCharts: "原文以表格给出计算结果，没有结果图；逐项数值见下表。",
     figNone: "暂无图片", figNoneHint: "每轮复现会生成 2–4 张结果图。",
     figCite: (who, year, venue) => `论文原图来源：${who}${year ? "，" + year : ""}${venue ? "，" + venue : ""}。原图版权归原作者与出版方所有，仅用于本页对照。`,
     figRowOrig: "论文原图", figRowRepro: "本平台复现",
@@ -216,7 +215,7 @@
     methodPageLead: "智能体分工、判断逻辑与校核环节，以及所有论文共用的评分规则和统计口径。工程模型库（IES134）的拓扑、工况与运行结果见“工程模型库”页。",
     frameworkPageTitle: "工程模型库",
     frameworkPageLead: "工程模型库是复现后方法迁移所用的工程系统与数据集。目前收录 IES134 电–气–热–冷综合能源系统：复现成功的方法迁移到这一系统上，与同类基准方法在相同工况下比较。",
-    mFrame: "总体框架", mPipeline: "论文复现流程", mSolveFlow: "方法检索与求解流程", mRules: "规则",
+    mFrame: "三阶段七智能体协同框架", mPipeline: "论文复现流程", mSolveFlow: "方法检索与求解流程", mRules: "规则",
     mScoring: "评分规则", mTaxonomy: "论文分类", mCounting: "统计口径", mFlow: "潮流计算的统一设置", mCite: "引用数据来源", mIes: "工程模型库（IES134）介绍", mAnti: "结果可信性保障",
     mIesLead: "IES134 是本项目采用的电–气–热–冷综合能源系统算例（134 个节点）。下图为论文中的系统结构图，悬停节点编号查看基态潮流参考解。",
     taxDef: {
@@ -968,6 +967,21 @@
   // HOME (hero + agent composer + typical cases)
   // =========================================================================================
   const SUGGEST = UI.suggest;
+  const STAGES = [["统筹", ["目标解析智能体", "任务统筹智能体"]], ["执行", ["环境诊断智能体", "算法生成智能体", "约束映射智能体"]], ["校验", ["合规校验智能体", "算法迁移智能体"]]];
+  const AGENT7 = {
+    "目标解析智能体": ["target", "把论文或工程问题转为结构化任务：计算类型、目标电网、输入数据、运行条件、物理约束与评价标准。"],
+    "任务统筹智能体": ["layers", "构建任务依赖图，安排检索、生成、映射、迁移与校验的顺序和计算资源；校验未通过时重新规划。"],
+    "环境诊断智能体": ["cpu", "运行前检查软件与依赖版本、程序接口、数据完整性、单位基准和求解器参数。"],
+    "算法生成智能体": ["spark", "检索并研读论文，提取公式、迭代步骤与收敛判据，生成代码并复现原算例。"],
+    "约束映射智能体": ["net", "建立论文算法与目标电网在变量、单位基准、拓扑、设备和假设上的对应关系。"],
+    "合规校验智能体": ["shield", "独立重算平衡残差并用其他求解器对照，完成四级评价，防止改动原始条件和评价标准。"],
+    "算法迁移智能体": ["wrench", "保留算法核心模型与迭代逻辑，适配目标电网并完成计算。"],
+  };
+  const stageOf = (a) => (STAGES.find(([, as]) => as.includes(String(a || "").split("（")[0])) || [""])[0];
+  // runs recorded before the seven-agent framework used four role names
+  const AGENT_OLD = { "总控智能体": "任务统筹智能体", "知识智能体": "算法生成智能体", "文献智能体": "算法生成智能体", "求解智能体": "算法生成智能体", "审查智能体": "合规校验智能体" };
+  const agentZh = (n, step) => { const [a, rest] = String(n || "").split("（"); const b = step === "analyze" ? "目标解析智能体" : AGENT_OLD[a] || a; return b + (rest ? "（" + rest : ""); };
+  const LEVELS = [["任务与模型一致性", "研究对象、工况、输入与输出是否与任务一致"], ["算法逻辑合理性", "方程、迭代步骤与收敛判据是否与原方法一致"], ["数值计算可靠性", "平衡残差、收敛过程与独立求解器对照"], ["电网物理可行性", "节点电压、机组出力、支路潮流及气压、温度等运行限值"]];
   async function pageHome(_, g) {
     view.innerHTML = `
       <section class="hero"><div class="hero-in fade-in">
@@ -990,8 +1004,9 @@
         </form>
         <div class="composer-hint"><span id="composer-hint-text">${esc(UI.composerHint)}</span><span class="nowrap"><kbd class="mono">⌘/Ctrl</kbd> + <kbd class="mono">Enter</kbd> ${UI.sendKey}</span></div>
         <div class="suggest-h"><b>${esc(UI.suggestTitle)}</b></div>
-        <div class="suggest">${SUGGEST.map((s, i) => `<button type="button" data-s="${i}" class="${s[3] === "solve" ? "solve-q" : ""}"><b>${esc(s[0])}</b><small>${esc(s[2])}</small></button>`).join("")}</div>
+        <div class="suggest">${SUGGEST.map((s, i) => `<button type="button" data-s="${i}"><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join("")}</div>
       </div></section>
+      <section class="home-sec"><a class="stg-home" href="#/method" aria-label="三阶段七智能体协同框架">${stageStrip()}</a></section>
       <section class="home-sec"><div class="sec-head"><h2>工程问题求解案例</h2></div><div id="solve-cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
       <section class="home-sec"><div class="sec-head"><h2>${esc(UI.casesTitle)}</h2></div><div id="cases"><div class="card"><div class="skel" style="height:160px"></div></div></div></section>
       <section class="home-sec"><div class="sec-head"><h2>使用方式</h2></div>${usageModes("web")}</section>`;
@@ -1117,8 +1132,9 @@
     });
     const autosize = () => { ta.style.height = "auto"; ta.style.height = Math.min(280, ta.scrollHeight) + "px"; };
     const hasArchive = () => atts.some((a) => kindOf(a.path) === "archive");
+    let exampleN = 0, exampleWait = false;
     let mode = "repro", scope = "auto";  // "solve" = 方法检索与求解 (the fifth quick input)
-    const update = () => { send.disabled = mode === "solve" ? ta.value.trim().length < 8 : !(main >= 0 || hasArchive()); };
+    const update = () => { send.disabled = exampleWait ? true : mode === "solve" ? ta.value.trim().length < 8 : !(main >= 0 || hasArchive()); };
     const setMode = (m) => {
       mode = m;
       const solve = m === "solve";
@@ -1126,11 +1142,11 @@
       $("#composer-hint-text").textContent = solve ? UI.solveHint : UI.composerHint; $("#scope-wrap").hidden = !solve;
       $("#clip-btn").dataset.tip = solve ? UI.solveHint : "附加论文与数据（可多选）";
       ta.placeholder = solve ? UI.solvePh : UI.composerPh;
-      $$(".suggest button").forEach((b) => { b.hidden = (SUGGEST[+b.dataset.s][3] === "solve") !== solve; b.classList.remove("on"); });
+      $$(".suggest, .suggest-h").forEach((b) => { b.hidden = !solve; });
       $$("#mode-tabs button").forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
       update();
     };
-    $$("#mode-tabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== mode) { setMode(b.dataset.mode); ta.value = ""; autosize(); ta.focus(); } }));
+    $$("#mode-tabs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== mode) { setMode(b.dataset.mode); atts = atts.filter((a) => !a.example); exampleN += 1; $$(".suggest button").forEach((x) => x.classList.remove("on")); main = -1; pickMain(); render(); ta.value = ""; autosize(); ta.focus(); } }));
     ta.addEventListener("input", () => { autosize(); update(); });
     ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (!send.disabled) form.requestSubmit(); } });
     function pickMain() {
@@ -1145,16 +1161,17 @@
       const row = $("#attach-row");
       if (!atts.length) { row.innerHTML = ""; update(); return; }
       const total = atts.reduce((s, a) => s + a.file.size, 0);
+      const solve = mode === "solve";
       const chip = (a, i) => {
-        const isMain = i === main, e = extOf(a.path), arc = kindOf(a.path) === "archive";
-        const role = isMain ? `<span class="role main">论文正文</span>` : `<span class="role">${arc ? "压缩包 · 将解压" : "补充材料"}</span>`;
-        const how = isMain ? (e === "pdf" ? "MinerU 解析" : e === "docx" ? "转为 Markdown" : "直接登记") : arc ? "解压后提供给复现 AI" : e === "pdf" ? "也将解析" : "提供给复现 AI";
-        const canMain = !isMain && PAPER_EXT.includes(e) && !a.path.includes("/");
-        return `<div class="file-chip ${isMain ? "is-main" : ""}" data-i="${i}"><span class="ft ${ftClass(a.path)}">${esc((arc ? "zip" : e || "file").slice(0, 4).toUpperCase())}</span><span style="min-width:0"><div class="nm" title="${esc(a.path)}">${esc(a.path)}</div><div class="sz">${role}${bytes(a.file.size)} · ${how}${canMain ? ` · <button type="button" class="linkish" data-main="${i}">设为论文</button>` : ""}</div></span><button type="button" class="x" data-x="${i}" aria-label="移除">${icon("x", "sm")}</button><i class="prog"></i></div>`;
+        const isMain = !solve && i === main, e = extOf(a.path), arc = kindOf(a.path) === "archive";
+        const role = isMain ? `<span class="role main">论文正文</span>` : `<span class="role">${arc ? "压缩包 · 将解压" : solve ? (PAPER_EXT.includes(e) && e !== "txt" ? "论文资料" : "算例数据") : "补充材料"}</span>`;
+        const how = isMain ? (e === "pdf" ? "MinerU 解析" : e === "docx" ? "转为 Markdown" : "直接登记") : solve ? "" : arc ? "解压后提供给复现 AI" : e === "pdf" ? "也将解析" : "提供给复现 AI";
+        const canMain = !solve && !isMain && PAPER_EXT.includes(e) && !a.path.includes("/");
+        return `<div class="file-chip ${isMain ? "is-main" : ""}" data-i="${i}"><span class="ft ${ftClass(a.path)}">${esc((arc ? "zip" : e || "file").slice(0, 4).toUpperCase())}</span><span style="min-width:0"><div class="nm" title="${esc(a.path)}">${esc(a.path)}</div><div class="sz">${role}${bytes(a.file.size)}${how ? " · " + how : ""}${canMain ? ` · <button type="button" class="linkish" data-main="${i}">设为论文</button>` : ""}</div></span><button type="button" class="x" data-x="${i}" aria-label="移除">${icon("x", "sm")}</button><i class="prog"></i></div>`;
       };
       const ordered = atts.map((a, i) => i).sort((a, b) => (b === main) - (a === main));
       row.innerHTML = ordered.map((i) => chip(atts[i], i)).join("") +
-        (atts.length > 1 ? `<div class="attach-sum">${icon("layers", "sm")}${atts.length} 个文件 · ${bytes(total)}${main < 0 ? " · 将从压缩包中寻找论文正文" : ""}<button type="button" class="linkish" id="att-clear">全部移除</button></div>` : "");
+        (atts.length > 1 ? `<div class="attach-sum">${icon("layers", "sm")}${atts.length} 个文件 · ${bytes(total)}${!solve && main < 0 ? " · 将从压缩包中寻找论文正文" : ""}<button type="button" class="linkish" id="att-clear">全部移除</button></div>` : "");
       update();
     }
     function addFiles(list) {
@@ -1165,7 +1182,7 @@
         if (/(^|\/)(\.DS_Store|Thumbs\.db)$|(^|\/)__MACOSX\//.test(path) || path.split("/").some((p) => p.startsWith("._"))) continue;
         if (kindOf(path) === "unknown") { bad.push(path); continue; }
         if (atts.some((a) => a.path === path && a.file.size === f.size)) continue;
-        atts.push({ file: f, path });
+        atts.push({ file: f, path, example: !!it.example });
       }
       if (bad.length) toast(`已忽略不支持的文件：${bad.slice(0, 3).join("，")}${bad.length > 3 ? ` 等 ${bad.length} 个` : ""}`, "err");
       if (atts.length > 60) { atts = atts.slice(0, 60); toast("单次最多上传 60 个文件，文件较多时请先压缩后上传", "err"); }
@@ -1189,7 +1206,17 @@
     if (state.pendingFiles) { const f = state.pendingFiles; state.pendingFiles = null; addFiles(f); }
     $$(".suggest button").forEach((b) => b.addEventListener("click", () => {
       const sg = SUGGEST[+b.dataset.s];
-      setMode(sg[3] === "solve" ? "solve" : "repro"); ta.value = sg[1]; autosize(); update(); ta.focus();
+      setMode("solve"); ta.value = sg[4]; autosize(); exampleWait = true; update(); ta.focus();
+      $$(".suggest button").forEach((x) => x.classList.toggle("on", x === b));
+      atts = atts.filter((a) => !a.example); main = -1; pickMain(); render();
+      exampleN += 1;
+      const want = exampleN;
+      Promise.all(sg[3].map(async (n) => {
+        const r = await fetch(`/v2/data/examples/${sg[2]}/${n}`);
+        if (!r.ok) throw new Error(String(r.status));
+        return { path: n, example: true, file: new File([await r.blob()], n, { type: "text/csv" }) };
+      })).then((fs) => { if (want !== exampleN || !form.isConnected) return; exampleWait = false; addFiles(fs); update(); })
+        .catch(() => { if (want !== exampleN || !form.isConnected) return; exampleWait = false; ta.value = ""; b.classList.remove("on"); autosize(); update(); toast("算例数据加载失败，请重新点击", "err"); });
     }));
     if (state.reproMode) { state.reproMode = false; setMode("repro"); } else setMode("solve");
     $("#scope-btn").addEventListener("click", (e) => {
@@ -1321,6 +1348,7 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (mode === "solve") {
+        if (exampleWait) { toast("算例数据加载中，请稍候"); return; }
         if (ta.value.trim().length < 8) { toast("请先描述要解决的潮流问题", "err"); return; }
         const sm = modelOf(model);
         if (needsKey(sm) && !agent.key) { toast(UI.modelKeyMissing, "err"); if (!$("#model-menu")) $("#model-btn").click(); return; }
@@ -1623,7 +1651,7 @@
     const showIes = ies && iesOk(d);
     // order agreed on 2026-11-27: what the paper gives -> what was added or changed -> the code -> check on the
     // original case -> engineering migration; process and check records last
-    const sections = [["paper", "摘要"], ["cond", "补充条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ["more", "过程记录"]];
+    const sections = [["paper", "摘要"], ["cond", "补充条件"], ["code", "生成的代码"], ["check", "原算例核验"], ["ies", "工程迁移"], ...((d.v2 || {}).process ? [["eval", "四级评价"]] : []), ["more", "过程记录"]];
     view.innerHTML = `
       <div class="crumbs"><a href="#/papers">${UI.crumbsLib}</a>${icon("chevR")}<span>${esc(m.label || d.key)}</span></div>
       <div class="phead fade-in">
@@ -1637,12 +1665,13 @@
       <div class="pd-layout">
         <div class="pd-main">
           <nav class="subnav" id="subnav">${sections.map(([id, l]) => `<a href="#s-${id}" data-s="${id}">${esc(l)}</a>`).join("")}</nav>
-          <section id="s-paper" class="section">${secTitle(1, "摘要")}${abstractCard(d)}</section>
+          <section id="s-paper" class="section">${secTitle(1, "摘要")}${refCard(d)}${abstractCard(d)}</section>
           <section id="s-cond" class="section">${secTitle(2, "补充条件")}${condSection(d)}</section>
-          <section id="s-code" class="section">${secTitle(3, "生成的代码", "非原作者代码")}${codeSection(d)}</section>
+          <section id="s-code" class="section">${secTitle(3, "生成的代码", "非原作者代码")}${knowledgeCard(d)}${codeSection(d)}</section>
           <section id="s-check" class="section">${secTitle(4, "原算例核验")}${verdictHero(d)}${variantRuns(d)}<div class="sub-block">${figSection(d)}</div><div class="sub-block" id="s-targets">${targetsSection(d)}</div>${d.final === "failed" ? "" : `<div class="sub-block">${claimsSection(d)}</div>`}</section>
-          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "能否迁移、为适配工程模型库（IES134）改动的条件与运行结果")}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
-          <section id="s-more" class="section">${secTitle(6, "过程记录", "各轮运行记录、复现报告与校核项")}${moreBlocks(d)}</section>
+          <section id="s-ies" class="section">${secTitle(5, "工程迁移", "能否迁移、为适配工程模型库（IES134）改动的条件与运行结果")}${mappingCard(d)}<div class="sub-block">${showIes ? iesSection(d) : iesMissing(d)}</div></section>
+          ${v2.process ? `<section id="s-eval" class="section">${secTitle(6, "四级评价", "由合规校验智能体对上述复现逐项核查，数值由程序重新计算")}${evalSection(d)}</section>` : ""}
+          <section id="s-more" class="section">${secTitle(v2.process ? 7 : 6, "过程记录", v2.process ? "七个智能体的分工与产出，各轮运行记录、复现报告与校核项" : "各轮运行记录、复现报告与校核项")}${agentsCard(d)}${moreBlocks(d)}</section>
         </div>
         <aside class="pd-rail">${paperRail(d, sections)}</aside>
       </div>`;
@@ -1665,6 +1694,7 @@
     wireTabs(view, d);
     wireChartTips(view);
     wireCode(view, d);
+    const rc = $("#ref-copy"); if (rc) rc.addEventListener("click", async () => { try { await navigator.clipboard.writeText(d.v2.reference); toast("参考文献已复制"); } catch (e) { toast("复制失败，请手动选择文本", "err"); } });
     const fv = $("#flow-viewer");
     if (fv) mountFlow(fv, g, flowDeviation(d), d);
   }
@@ -1719,9 +1749,9 @@
   function wireCode(root, d) {
     const box = $("#code-files", root); if (!box || !d.package) return;
     api(`/api/v2/papers/${encodeURIComponent(d.key)}/code`).then((r) => {
-      const fs = ((r && r.files) || []).slice().sort((a, b) => codeRank(a) - codeRank(b) || (a.stage === "ies134") - (b.stage === "ies134") || a.path.localeCompare(b.path));
+      const fs = ((r && r.files) || []).slice().sort((a, b) => (b.stage === "refined") - (a.stage === "refined") || codeRank(a) - codeRank(b) || (a.stage === "ies134") - (b.stage === "ies134") || a.path.localeCompare(b.path));
       if (!fs.length) { box.innerHTML = `<span class="faint">资料包中没有代码文件。</span>`; return; }
-      const lab = (f) => f.stage === "ies134" ? "迁移" : "复现";
+      const lab = (f) => f.stage === "ies134" ? "迁移" : f.stage === "refined" ? "逐图复现" : fine ? "首次复现" : "复现", fine = d.v2 && d.v2.refined;
       box.innerHTML = fs.map((f, i) => `<button type="button" class="code-f${i ? "" : " on"}" data-f="${esc(f.path)}"><span class="cf-tag">${lab(f)}</span><code>${esc(f.path.split("/").pop())}</code><small>${bytes(f.size)}</small></button>`).join("");
       const view_ = $("#code-view", root);
       const show = (f) => { view_.hidden = false; view_.textContent = "加载中…"; api(`/api/v2/papers/${encodeURIComponent(d.key)}/code/${f.split("/").map(encodeURIComponent).join("/")}`).then((x) => { view_.textContent = x.text; }).catch((e) => { view_.textContent = e.message; }); };
@@ -1779,6 +1809,87 @@
     </div>`;
   }
 
+  // the paper as a standard reference (GB/T 7714), ready to copy
+  function refCard(d) {
+    const r = d.v2 && d.v2.reference;
+    return r ? `<div class="ref-card fade-in"><div><b>参考文献格式</b><p>${esc(r)}</p></div><button type="button" class="btn sm ghost" id="ref-copy" data-tip="GB/T 7714—2015">${icon("fileText", "sm")}复制</button></div>` : "";
+  }
+  // ---- what the seven agents left behind for this paper, and the four-level evaluation ----------------
+  const P7 = (d) => (d.v2 && d.v2.process) || {};
+  const foldCard = (title, sub, body, open) => `<details class="card fold-card fade-in" ${open ? "open" : ""}><summary><b>${esc(title)}</b><span class="faint">${esc(sub)}</span><span class="spacer"></span>${icon("chevD", "sm caret")}</summary><div class="fold-b">${body}</div></details>`;
+  const mathOf = (k) => (/^<math[\s>]/.test(k.mathml || "") ? k.mathml : `<code>${esc(k.latex || "")}</code>`);  // MathML is generated and checked by tools/collect_refined.py
+  function knowledgeCard(d) {
+    const ks = arr(P7(d).knowledge);
+    if (!ks.length) return "";
+    return foldCard("机理知识与代码对应", `算法生成智能体 · ${ks.length} 组方程`, `<div class="kn-list">${ks.map((k) => `<div class="kn"><div><b>${esc(k.name_zh || "")}</b><p>${esc(k.role_zh || "")}</p>${k.code ? `<code class="kn-code">${esc(k.code)}</code>` : ""}</div><div class="kn-eq">${mathOf(k)}</div></div>`).join("")}</div>`, true);
+  }
+  function mappingCard(d) {
+    const ms = arr(P7(d).mapping);
+    if (!ms.length) return "";
+    return foldCard("原算例与目标系统的约束映射", `约束映射智能体 · ${ms.length} 项`, `<div class="table-wrap"><table class="t stk map-t"><thead><tr><th>类别</th><th>原论文</th><th>工程模型库（IES134）</th><th>处理方式</th></tr></thead><tbody>${ms.map((m) => `<tr><td><b>${esc(m.kind_zh || "")}</b></td><td>${esc(m.paper_zh || "")}</td><td>${esc(m.target_zh || "")}</td><td>${esc(m.handling_zh || "")}</td></tr>`).join("")}</tbody></table></div>`, false);
+  }
+  const limTxt = (l) => (Array.isArray(l) ? (l[1] == null ? `≥ ${num(l[0])}` : l[0] == null ? `≤ ${num(l[1])}` : `${num(l[0])} ~ ${num(l[1])}`) : isNum(l) ? num(l) : "");
+  const ckVal = (c, k) => { const v = k && isNum(k.value) ? k.value : null, u = k && k.unit && k.unit !== "1" ? " " + esc(k.unit) : ""; return v === null ? esc(c.value_zh || (isNum(c.value) ? num(c.value) : "")) : `${num(v)}${u}`; };
+  const levelCards = (levels, ck) => `<div class="ev4-grid">${LEVELS.map(([t, sub], i) => {
+    const cs = arr((arr(levels).find((x) => +x.id === i + 1) || {}).checks), ok = cs.filter((c) => c.pass).length, fd = cs.filter((c) => c.finding).length;
+    return `<div class="ev4 card"><div class="ev4-h"><span class="ev4-n">${i + 1}</span><div><b>${t}</b><small>${sub}</small></div><span class="badge ${cs.length && ok + fd === cs.length ? "ok" : "warn"}">${ok}/${cs.length} 项满足${fd ? ` · ${fd} 项越限` : ""}</span></div>
+      <ul>${cs.map((c) => `<li class="${c.pass ? "ok" : "no"}"><span class="st">${icon(c.pass ? "check" : "alert", "sm")}</span><div><div class="ev4-o"><b>${esc(c.object_zh || "")}${c.finding ? ` ${badge("warn", "运行越限")}` : ""}</b><span class="ev4-v">${ckVal(c, (ck || {})[c.check_id])}</span></div><small>${esc(c.criterion_zh || "")}</small></div></li>`).join("")}</ul></div>`;
+  }).join("")}</div>`;
+  function evalSection(d) {
+    const p = P7(d);
+    const e = p.env || {}, pk = Object.entries(e.packages || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join("，");
+    const items = arr(p.environment);
+    const env = foldCard("运行环境与数据检查", `环境诊断智能体${e.python ? ` · Python ${e.python}` : ""}`, `<dl class="kv">${pk ? `<dt>依赖版本</dt><dd>${esc(pk)}</dd>` : ""}${items.filter((x) => !/^运行环境$/.test(x.item_zh || "")).map((x) => `<dt>${esc(x.item_zh || "")}</dt><dd>${esc(x.value_zh || "")}${x.ok === false ? ` ${badge("warn", "需处理")}` : ""}</dd>`).join("")}</dl>`, false);
+    return levelCards((p.evaluation || {}).levels, p.checks)+ env;
+  }
+  function agentsCard(d) {
+    const p = P7(d), ts = arr((p.plan || {}).tasks), rp = arr((p.plan || {}).replan), o = p.objective || {};
+    if (!ts.length) return "";
+    const of = (a) => ts.filter((t) => t.agent === a);
+    const col = ([st, as], i) => `<div class="ag-stage"><div class="ag-sh"><span>${i + 1}</span>${st}</div>${as.map((a) => { const l = of(a); return `<div class="ag-c"><div class="ag-n">${icon(AGENT7[a][0], "sm")}${a}</div>${l.length ? l.map((t) => `<p><b>${esc(t.name_zh || "")}</b>${t.result_zh ? `<br>${esc(t.result_zh)}` : ""}</p>`).join("") : `<p class="faint">本篇无单独任务</p>`}</div>`; }).join("")}</div>`;
+    return `<div class="card ag-card fade-in"><h3>三阶段七智能体协同</h3>${o.object_zh ? `<p class="card-sub">${esc(o.object_zh)}。${esc(o.task_zh || "")}</p>` : ""}<div class="ag-grid">${STAGES.map(col).join("")}</div>
+      ${rp.length ? `<div class="ag-rp"><b>反馈与重新规划</b><ul>${rp.map((r) => `<li>${esc(r.trigger_zh || "")}<span>${icon("chevR", "sm")}${esc(r.action_zh || "")}</span></li>`).join("")}</ul></div>` : ""}</div>`;
+  }
+
+  const stageStrip = (cls) => `<div class="stg ${cls || ""}">${STAGES.map(([st, as], i) => `${i ? `<span class="stg-ar">${icon("chevR", "sm")}</span>` : ""}<div class="stg-g" data-st="${st}"><span class="stg-n">${st}</span>${as.map((a) => `<span class="stg-a" data-ag="${a}" data-tip="${esc(AGENT7[a][1])}">${icon(AGENT7[a][0], "sm")}${a.replace("智能体", "")}</span>`).join("")}</div>`).join("")}</div>`;
+  // ---- records of the seven agents in a replay (evBox: one step in the timeline; evFull: the side panel) ------
+  const EV7 = { objective: ["计算目标", "target"], plan: ["任务分解", "layers"], env: ["运行环境检查", "cpu"], mapping: ["约束映射", "net"], algorithm: ["算法与代码", "spark"], migration: ["目标系统计算结果", "wrench"], rerun: ["独立重跑", "refresh"], evaluation: ["四级评价", "shield"], replan: ["反馈与重新规划", "layers"], record: ["可追溯记录", "db"], report: ["分析报告", "fileText"] };
+  const resTable = (rs, n) => (arr(rs).length ? `<div class="table-wrap"><table><tbody>${arr(rs).slice(0, n).map((r) => `<tr><td>${esc(r.name_zh || r.name || r.id || "")}</td><td class="num">${esc(isNum(r.value) ? num(r.value) : r.value)} ${esc(r.unit === "1" ? "" : r.unit || "")}</td></tr>`).join("")}</tbody></table></div>` : "");
+  const lis = (xs, n) => (arr(xs).length ? `<ul class="tight">${arr(xs).slice(0, n || 99).map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+  function evBox(e) {
+    const [t, ic] = EV7[e.kind], o = e.data || {}; let b = "", extra = "", warn = false;
+    if (e.kind === "objective") b = `<b>${esc(o.object_zh || o.task_zh || "")}</b>${lis([o.object_zh && o.task_zh, arr(o.constraints_zh).length ? "约束：" + arr(o.constraints_zh).slice(0, 3).join("；") : "", arr(o.outputs_zh).length ? "输出：" + arr(o.outputs_zh).join("、") : ""].filter(Boolean).map(esc))}`;
+    if (e.kind === "plan") { const ts = arr(o.tasks); extra = ` · ${ts.length} 项${o.complexity ? ` · 复杂度${esc(o.complexity)}` : ""}`; b = `<ol class="tight">${ts.slice(0, 9).map((x) => `<li>${esc(x.name_zh || "")} <span class="faint">${esc(x.agent || "")}</span></li>`).join("")}</ol>`; }
+    if (e.kind === "env") { const it = arr(e.items); warn = it.some((x) => x.ok === false); extra = ` · ${it.filter((x) => x.ok !== false).length}/${it.length} 项满足`; b = lis(it.slice(0, 5).map((x) => `${esc(x.item_zh || "")}：${esc(x.value_zh || "")}`)); }
+    if (e.kind === "mapping") { extra = ` · ${arr(o.rows).length} 项`; b = lis(arr(o.rows).slice(0, 5).map((r) => `<b>${esc(r.kind_zh || "")}</b>：${esc(r.method_zh || "")} → ${esc(r.target_zh || "")}`)); }
+    if (e.kind === "algorithm") b = `<b>${esc(o.method_zh || "")}</b>${lis(arr(o.equations).slice(0, 5).map((q) => `${esc(q.name_zh || "")} <code>${esc(q.code || "")}</code>`))}`;
+    if (e.kind === "migration") { warn = o.converged === false; extra = o.converged === false ? " · 未收敛" : isNum(o.iterations) ? ` · ${o.iterations} 次迭代收敛` : ""; b = resTable(o.results, 6); }
+    if (e.kind === "rerun") { warn = o.ok === false; b = `<p>${o.ok ? "在空目录中重新运行代码，结果一致" : "重新运行的结果不一致"}${isNum(o.max_rel_diff) ? `，最大相对偏差 ${num(o.max_rel_diff)}` : ""}${isNum(o.wall_s) ? `，耗时 ${num(o.wall_s)} s` : ""}。</p>`; }
+    if (e.kind === "evaluation") { warn = e.pass === false; extra = `${e.n > 1 ? ` · 第 ${e.n} 次` : ""} · ${e.pass === false ? "未通过" : "通过"}`; b = `<ul class="ev4-mini">${LEVELS.map(([lt], i) => { const cs = arr((arr(e.levels).find((x) => +x.id === i + 1) || {}).checks), ok = cs.filter((c) => c.pass || c.finding).length; return `<li class="${ok === cs.length ? "ok" : "no"}"><span class="ev4-n">${i + 1}</span>${lt}<span class="spacer"></span>${cs.some((c) => c.finding) ? `<span class="ev4-f">${cs.filter((c) => c.finding).length} 项运行越限</span>` : ""}<span class="num">${cs.filter((c) => c.pass).length}/${cs.length}</span></li>`; }).join("")}</ul>`; }
+    if (e.kind === "replan") { warn = true; b = `<p>${esc(e.trigger_zh || "")}</p><p><b>调整：</b>${esc(e.action_zh || "")}</p>`; }
+    if (e.kind === "record") b = `<p>${arr(o.code).filter((x) => !/__pycache__/.test(x.path || x)).length} 个代码文件、${arr(o.inputs).length} 个输入文件已登记校验值，运行环境与关键结果一并归档。</p>`;
+    if (e.kind === "report") b = `<p>${esc(e.summary_zh || "")}</p>`;
+    return `<div class="ev ev-box clickable ${warn ? "warn" : ""} ${e.kind === "report" ? "ans" : ""}" data-i="${e.i}"><div class="sub-h">${icon(ic, "sm")}${t}${extra}</div>${b}</div>`;
+  }
+  function evFull(e, head) {
+    const [t, ic] = EV7[e.kind], o = e.data || {}, h = head(t, ic);
+    const dl = (rows) => `<dl class="kv">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+    const files = (xs) => `<ul class="ws-files">${arr(xs).map((f) => `<li><code>${esc(f.path || f.name || "")}</code><span class="faint mono">${esc(String(f.sha256 || "").slice(0, 12))}</span></li>`).join("")}</ul>`;
+    switch (e.kind) {
+      case "objective": return h + dl([["研究对象", esc(o.object_zh || "")], ["计算任务", esc(o.task_zh || "")], ["已知数据", esc(arr(o.inputs_zh).join("；"))], ["缺少数据", esc(arr(o.missing_zh).join("；"))], ["运行条件", esc(arr(o.conditions_zh).join("；"))], ["物理约束", esc(arr(o.constraints_zh).join("；"))], ["输出结果", esc(arr(o.outputs_zh).join("、"))], ["评价标准", lis(arr(o.criteria).map((c) => `${esc(c.quantity_zh || "")}${c.limit != null ? `：${limTxt(c.limit)} ${esc(c.unit === "1" ? "" : c.unit || "")}` : ""} <span class="faint">第 ${esc(c.level)} 级</span>`))]]);
+      case "plan": return h + `<div class="table-wrap"><table class="t"><thead><tr><th>任务</th><th>智能体</th><th>依赖</th></tr></thead><tbody>${arr(o.tasks).map((x) => `<tr><td>${esc(x.id || "")} ${esc(x.name_zh || "")}</td><td>${esc(x.agent || "")}</td><td>${esc(arr(x.depends).join("、") || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+      case "env": return h + dl(arr(e.items).map((x) => [x.item_zh || "", `${esc(x.value_zh || "")}${x.ok === false ? ` ${badge("warn", "需处理")}<div class="faint">${esc(x.advice_zh || "")}</div>` : ""}`]));
+      case "mapping": return h + `<div class="table-wrap"><table class="t map-t"><thead><tr><th>类别</th><th>原方法</th><th>目标系统</th><th>处理方式</th></tr></thead><tbody>${arr(o.rows).map((r) => `<tr><td><b>${esc(r.kind_zh || "")}</b></td><td>${esc(r.method_zh || "")}</td><td>${esc(r.target_zh || "")}</td><td>${esc(r.handling_zh || "")}</td></tr>`).join("")}</tbody></table></div>${arr(o.assumed).length ? `<div class="sub-h" style="margin-top:12px">补充取值与来源</div>${lis(arr(o.assumed).map((a) => `${esc(a.name_zh || "")}：${esc(isNum(a.value) ? num(a.value) : a.value || "")} ${esc(a.unit === "1" ? "" : a.unit || "")} <span class="faint">${esc(a.source_zh || "")}</span>`))}` : ""}`;
+      case "algorithm": return h + `<p><b>${esc(o.method_zh || "")}</b></p>${arr(o.equations).map((q) => `<div class="kn"><div><b>${esc(q.name_zh || "")}</b>${q.code ? `<code class="kn-code">${esc(q.code)}</code>` : ""}</div><div class="kn-eq">${mathOf(q)}</div></div>`).join("")}${arr(o.iteration_zh).length ? `<div class="sub-h" style="margin-top:12px">迭代步骤</div><ol class="tight">${arr(o.iteration_zh).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}${o.convergence_zh ? `<p class="faint">收敛判据：${esc(o.convergence_zh)}</p>` : ""}`;
+      case "migration": return h + resTable(o.results, 99) + (arr(o.changes_zh).length ? `<div class="sub-h" style="margin-top:12px">适配内容</div>${lis(arr(o.changes_zh).map(esc))}` : "") + (isNum(o.residual) ? `<p class="faint">最大残差 ${num(o.residual)}</p>` : "");
+      case "evaluation": return h + levelCards(e.levels, {});
+      case "replan": return h + dl([["未通过项", esc(e.trigger_zh || "")], ["调整措施", esc(e.action_zh || "")], ["重新执行", esc(arr(e.rerun).map((x) => ({ mapping: "约束映射", build: "代码生成", migrate: "迁移计算" }[x] || x)).join("、"))]]);
+      case "record": return h + `<div class="sub-h">代码</div>${files(o.code)}<div class="sub-h" style="margin-top:12px">输入数据</div>${files(o.inputs)}`;
+      case "report": return h + `<div class="md ws-md" data-md="${esc(e.md || "")}"><p class="faint">加载中…</p></div>`;
+      default: return h + evBox(e);
+    }
+  }
+
   // section 1 of a paper page: the paper's own abstract, verbatim (English stays English, Chinese stays Chinese)
   function abstractCard(d) {
     const a = d.v2 && d.v2.abstract;
@@ -1805,7 +1916,8 @@
     pairs.filter((p) => isInput(p) && resolve(p.repro)).forEach((p) => { const s = resolve(p.repro); if (!used.has(s)) { used.add(s); const q = pub(p); inputs.push({ src: s, title: q.title_zh, note: q.note_zh, noteText: q.note_zh || "" }); } });
     const extra = [];
     pairs.filter((p) => !isInput(p) && !p.orig && resolve(p.repro)).forEach((p) => { const s = resolve(p.repro); if (!used.has(s)) { used.add(s); const q = pub(p); extra.push({ src: s, title: q.title_zh, note: q.note_zh, pubNote: q.hasPublicNote }); } });
-    figs.forEach((f) => { if (!used.has(f)) { used.add(f); extra.push({ src: f, title: null }); } });
+    const fine = !!(d.v2 && d.v2.refined);  // one reproduced chart per original chart: the drafts of the first rounds are not listed
+    if (!fine) figs.forEach((f) => { if (!used.has(f)) { used.add(f); extra.push({ src: f, title: null }); } });
     const notes = (d.v2 && d.v2.notes) || {};
     const noteOf = (src, fallback) => notes[src] || notes[String(src).split("/").pop()] || fallback || "";
     main.forEach((p) => { p.noteText = p.hasPublicNote ? (p.note_zh || "") : noteOf(p.src, p.note_zh); });
@@ -1814,27 +1926,29 @@
     return { main, extra, inputs };
   }
   const figName = (s) => String(s).split("/").pop().replace(/\.(png|jpe?g|svg)$/i, "").replace(/[_-]+/g, " ");
-  function figEl(key, kind, src, label, caption, related, note) {
+  function figEl(key, kind, src, label, caption, related, note, size) {
+    const wh = Array.isArray(size) && size.length === 2 && size.every((x) => x > 0) ? ` style="aspect-ratio:${+size[0]}/${+size[1]};height:auto"` : "";  // space reserved before the image loads
     const url = fileUrl(key, src);
     const lab = kind === "orig" ? `${UI.figOrig}${label ? " · " + label : ""}` : kind === "input" ? UI.figInput : UI.figRepro;
     note = zhTerms(note || ""); caption = zhTerms(caption || "");
     return `<figure class="fig2 ${kind}" data-src="${esc(url)}" data-cap="${esc(lab + (caption ? "：" + caption : "") + (note ? "　" + UI.figNoteLab + note : ""))}">
       <div class="fig-lab"><span class="tag ${kind}">${esc(lab)}</span>${related ? `<span class="fig-note" data-tip="${esc(UI.figRelated)}">${esc(UI.figRelated)}</span>` : ""}</div>
-      <div class="fig-img"><img loading="lazy" src="${esc(url)}" alt="${esc(lab)}"></div>
+      <div class="fig-img"><img loading="lazy"${wh} src="${esc(url)}" alt="${esc(lab)}"></div>
       <figcaption>${esc(caption || "")}${note ? `<div class="fig-note-line">${esc(UI.figNoteLab + note)}</div>` : ""}</figcaption></figure>`;
   }
   function figBlock(d) {
     const { main, extra, inputs } = figPlan(d), key = d.key, m = d.meta || {};
     const inputHtml = inputs.length ? `<div class="fig-extra fig-inputs"><div class="sub-h">${esc(UI.figInput)}</div><p class="scope-note" style="margin:0 0 10px">${esc(UI.figInputLead)}</p><div class="fig-grid">${inputs.map((x) => figEl(key, "input", x.src, null, x.title || "", false, x.noteText)).join("")}</div></div>` : "";
     const extraHtml = extra.length ? `<div class="fig-extra"><div class="sub-h">${main.length ? esc(UI.figExtra) : ""}</div><div class="fig-grid">${extra.map((x) => figEl(key, "repro", x.src, null, x.title || "", false, x.noteText)).join("")}</div></div>` : "";
+    if ((d.v2 || {}).no_charts) return `<p class="scope-note" style="margin-top:0">${esc(UI.noCharts)}</p>` + inputHtml;
     if (!main.length) return (extra.length ? `<p class="scope-note" style="margin-top:0">${esc(UI.figOnlyRepro)}</p>` : inputs.length ? "" : `<div class="card">${empty("image", UI.figNone, UI.figNoneHint)}</div>`) + extraHtml + inputHtml;
     const rel = (p) => p.match === "related";
     const side = state.figMode !== "stack";
     const body = side
-      ? `<div class="fig-pairs">${main.map((p) => `<div class="fig-pair">${figEl(key, "orig", p.orig, p.orig_label, p.orig_caption_zh, false, "")}${figEl(key, "repro", p.src, null, p.title_zh || figName(p.src), rel(p), p.noteText)}</div>`).join("")}</div>`
+      ? `<div class="fig-pairs">${main.map((p) => `<div class="fig-pair">${figEl(key, "orig", p.orig, p.orig_label, p.orig_caption_zh, false, "", p.orig_size)}${figEl(key, "repro", p.src, null, p.title_zh || figName(p.src), rel(p), p.noteText, p.size)}</div>`).join("")}</div>`
       : `<div class="fig-stack-wrap"><div class="fig-stack" style="grid-template-columns:repeat(${main.length},minmax(240px,1fr))">
-          <div class="row-lab" style="grid-column:1/-1">${UI.figRowOrig}</div>${main.map((p) => figEl(key, "orig", p.orig, p.orig_label, p.orig_caption_zh, false, "")).join("")}
-          <div class="row-lab" style="grid-column:1/-1">${UI.figRowRepro}</div>${main.map((p) => figEl(key, "repro", p.src, null, p.title_zh || figName(p.src), rel(p), p.noteText)).join("")}</div></div>`;
+          <div class="row-lab" style="grid-column:1/-1">${UI.figRowOrig}</div>${main.map((p) => figEl(key, "orig", p.orig, p.orig_label, p.orig_caption_zh, false, "", p.orig_size)).join("")}
+          <div class="row-lab" style="grid-column:1/-1">${UI.figRowRepro}</div>${main.map((p) => figEl(key, "repro", p.src, null, p.title_zh || figName(p.src), rel(p), p.noteText, p.size)).join("")}</div></div>`;
     const au = m.authors || [];
     const who = au.length ? au.slice(0, 3).join(", ") + (au.length > 3 ? " 等" : "") : (m.label || "");
     return `${body}<p class="fig-cite">${esc(UI.figCite(who, m.year, m.venue))}</p>${extraHtml}${inputHtml}`;
@@ -1843,7 +1957,7 @@
     const { main } = figPlan(d);
     return `<div class="section-title"><h2>${UI.secFigs}</h2><span class="count">${main.length ? `${main.length} 组对照` : ""}</span><span class="spacer"></span>
       ${main.length ? `<div class="seg" id="fig-mode"><button data-m="side" class="${state.figMode !== "stack" ? "on" : ""}">${UI.figSide}</button><button data-m="stack" class="${state.figMode === "stack" ? "on" : ""}">${UI.figStack}</button></div>` : ""}</div>
-      <div id="fig-block">${figBlock(d)}</div>`;
+      ${d.v2 && d.v2.refined ? `<p class="sec-lead">${esc(UI.figFine)}</p>` : ""}<div id="fig-block">${figBlock(d)}</div>${d.v2 && d.v2.refined_notes ? `<div class="sub-block">${foldCard("仿真说明", "输入数据来源、标定与假设参数、与原图的差异", `<div class="md">${md(d.v2.refined_notes.replace(/^# .*\n/, ""))}</div>`)}</div>` : ""}`;
   }
   function wireFigs(root, d) {
     const wireLb = () => {
@@ -2040,7 +2154,7 @@
     }).join("");
     const emptyTxt = d.final === "skipped" ? ["暂未进入复现", esc((d.live || {}).skip_reason || "暂缓：待补充数据后处理。")] :
       d.final === "error" ? ["没有完成的复现轮次", "复现开始前处理中断，原因见上方结论卡片。"] : ["尚无复现轮次", "读完论文后开始盲复现。"];
-    return `<div class="grid g-2-1"><div class="card pad-0">${hist.length ? `<div class="rounds"><div class="round head"><div>轮次</div><div>结论</div><div>得分</div><div class="hide-sm">达标</div><div class="hide-sm">用时</div><div class="flags-col">标记</div></div>${rows}</div>` : empty("layers", emptyTxt[0], emptyTxt[1])}</div>
+    return `<div class="grid g-2-1"><div class="card pad-0">${hist.length ? `<div class="rounds"><div class="round head"><div>轮次</div><div>结论</div><div>得分</div><div class="hide-sm">达标</div><div class="hide-sm">耗时</div><div class="flags-col">标记</div></div>${rows}</div>` : empty("layers", emptyTxt[0], emptyTxt[1])}</div>
       <div class="card pad-0"><div class="card-head"><h3>${icon("activity")}过程记录</h3><span class="spacer"></span><span class="faint" style="font-size:12px">${timeline(d).length} 条</span></div><div class="events" id="ev-list">${eventsHtml(d, 1)}</div></div></div>`;
   }
 
@@ -2611,7 +2725,7 @@
     const fromArc = j.paper_from && j.paper_from !== "upload" ? `<p class="faint" style="margin:8px 0 0;font-size:12px">论文正文取自压缩包 ${esc(j.paper_from)}。</p>` : "";
     const top = (sup.top || []).length ? `<div class="faint" style="margin-top:10px;font-size:12px;line-height:1.7">复现 AI 可见的补充文件（前 ${Math.min(12, sup.top.length)} 个）：<br>${sup.top.map((x) => `<span class="mono">${esc(x)}</span>`).join("<br>")}${sup.n_files > sup.top.length ? `<br>… 共 ${sup.n_files} 个` : ""}</div>` : "";
     return `<div class="card fade-in" style="margin-top:16px"><h3>${icon("clip")}附件</h3><div class="att-list">${rows}</div>${fromArc}${top}
-      <p class="faint" style="margin:10px 0 0;font-size:12px">补充文件随论文一并提供给文献智能体与复现智能体；含论文结果的文件在盲复现层暂不提供。${sup.n_skipped ? `另有 ${sup.n_skipped} 个不支持或不安全的条目未解压。` : ""}</p></div>`;
+      <p class="faint" style="margin:10px 0 0;font-size:12px">补充文件随论文一并提供给目标解析智能体与算法生成智能体；含论文结果的文件在盲复现层暂不提供。${sup.n_skipped ? `另有 ${sup.n_skipped} 个不支持或不安全的条目未解压。` : ""}</p></div>`;
   }
   async function pageJobs(_, g) {
     view.innerHTML = `<div class="page-head"><div><h1>任务</h1><p>在工作台提交的方法检索与论文复现任务。</p></div><a class="btn primary" href="#/">${icon("cloud")}前往工作台</a></div>
@@ -2696,7 +2810,7 @@
     $("#job-main").innerHTML = `
       <div class="case-head card chat-head fade-in"><div class="cc-top">${stLabel}<span class="chip">${icon("cpu", "sm")}${esc(j.model_label || j.model || "")}</span>${parserText(j) ? `<span class="chip outline">${esc(parserText(j))}</span>` : ""}<span class="spacer"></span>${jobPkgBtn(j)}${j.paper_ready && j.key ? `<a class="btn sm primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}</div>
         <h1>${esc(j.title || j.filename)}</h1>
-        <div class="cc-stats"><span>${icon("layers", "sm")}流水线 ${nDone} / ${pipe.length} 步</span><span>${icon("fileText", "sm")}${esc(j.filename)} · ${bytes(j.size)}</span>${(j.supplied || {}).n_files ? `<span>${icon("clip", "sm")}附件 ${j.supplied.n_files} 个（${bytes(j.supplied.bytes)}）</span>` : ""}${agentText(j) ? `<span>${icon("key", "sm")}${esc(agentText(j))}</span>` : ""}<span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已用时" : "用时"} ${dur(t1)}` : ""}</span></div></div>
+        <div class="cc-stats"><span>${icon("layers", "sm")}流水线 ${nDone} / ${pipe.length} 步</span><span>${icon("fileText", "sm")}${esc(j.filename)} · ${bytes(j.size)}</span>${(j.supplied || {}).n_files ? `<span>${icon("clip", "sm")}附件 ${j.supplied.n_files} 个（${bytes(j.supplied.bytes)}）</span>` : ""}${agentText(j) ? `<span>${icon("key", "sm")}${esc(agentText(j))}</span>` : ""}<span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已耗时" : "耗时"} ${dur(t1)}` : ""}</span></div></div>
       <div class="case-wrap chat-wrap"><div class="case-conv chat-conv noanim">
         ${chatUser("论文复现", "fileText", `<div class="q-text">${esc(j.prompt || "按默认流程复现论文主要结果，并迁移到 IES134 比较")}</div>`, fileChips)}
         ${notes}
@@ -2709,7 +2823,7 @@
     // the bottom dock: what is happening now and the one action that fits (停止 / 继续运行 / 从此步重试)
     let dk = $("#chat-dock");
     if (!dk) { view.insertAdjacentHTML("beforeend", `<div class="case-bar card chat-dock ro" id="chat-dock"></div>`); dk = $("#chat-dock"); }
-    const curTxt = running ? `${cur ? esc(cur.label_zh) : "排队中"}${t1 != null ? ` · 已用时 ${dur(t1)}` : ""}` : failed ? "复现未完成：可从失败的步骤重试" : stopped ? "已停止：可从停止处继续运行" : "复现流程已完成";
+    const curTxt = running ? `${cur ? esc(cur.label_zh) : "排队中"}${t1 != null ? ` · 已耗时 ${dur(t1)}` : ""}` : failed ? "复现未完成：可从失败的步骤重试" : stopped ? "已停止：可从停止处继续运行" : "复现流程已完成";
     dk.innerHTML = `<span class="dock-st">${running ? icon("loader", "sm spin") : failed ? icon("alert", "sm") : stopped ? icon("pause", "sm") : icon("check", "sm")}</span><span class="dock-t">${curTxt}</span><span class="spacer"></span>${
       !j.mine ? (running ? '<span class="faint">只有提交者可以停止该任务</span>' : "") : running ? STOP_BTN() : failed || stopped ? `<button class="btn sm primary" data-job-retry>${icon(stopped ? "play" : "refresh", "sm")}${stopped ? "继续运行" : "从此步重试"}</button>` : ""}${done && j.paper_ready && j.key ? `<a class="btn sm primary" href="#/paper/${encodeURIComponent(j.key)}">查看论文页${icon("right", "sm")}</a>` : ""}`;
     const wrapEl = $(".case-wrap"); if (wrapEl) wrapEl.style.setProperty("--cb-h", dk.offsetHeight + "px");
@@ -2773,7 +2887,7 @@
     const chips = [arr(sys.carriers).map((c) => ({ electric: "电", gas: "气", heat: "热", cold: "冷" }[c] || c)).join("、"),
       { steady: "稳态", dynamic: "动态", quasi_dynamic: "准动态", unclear: "稳态/动态未说明" }[sys.steady_or_dynamic], sys.network_zh].filter(Boolean);
     const li = (a) => arr(a).filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join("");
-    return `<div class="card fade-in"><h3>${icon("target")}问题分析<span class="faint" style="font-weight:500;font-size:12px">· 总控智能体</span></h3>
+    return `<div class="card fade-in"><h3>${icon("target")}问题分析<span class="faint" style="font-weight:500;font-size:12px">· 目标解析智能体</span></h3>
       <p style="margin:0 0 10px"><b>${esc(pc.title_zh || "")}</b>　${esc(pc.restated_zh || "")}</p>
       <div class="rk-tags" style="margin-bottom:10px">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}${sys.special_zh ? `<span class="chip outline">${esc(sys.special_zh)}</span>` : ""}</div>
       <div class="grid g2" style="gap:12px">${pc.difficulties_zh && pc.difficulties_zh.length ? `<div><div class="sub-h">难点</div><ul class="tight">${li(pc.difficulties_zh)}</ul></div>` : ""}
@@ -2786,7 +2900,7 @@
     ["steps_zh", "inputs_needed_zh", "risks_zh"].forEach((k) => { pl[k] = arr(pl[k]); });
     ["components", "new_risks_zh"].forEach((k) => { cb[k] = arr(cb[k]); });
     sol.ranking = arr(sol.ranking); sol.transfer_notes_zh = arr(sol.transfer_notes_zh); sol.limitations_zh = arr(sol.limitations_zh);
-    return `<div class="card fade-in sol-head"><h3>${icon("spark")}解决方案<span class="faint" style="font-weight:500;font-size:12px">· 求解智能体</span><span class="spacer"></span>${badge("ok", ANSWER[sol.answer_type] || sol.answer_type || "")}${sol.confidence ? badge(sol.confidence === "high" ? "ok" : sol.confidence === "low" ? "failed" : "partial", "置信度：" + (CONF[sol.confidence] || sol.confidence)) : ""}</h3>
+    return `<div class="card fade-in sol-head"><h3>${icon("spark")}解决方案<span class="faint" style="font-weight:500;font-size:12px">· 算法生成智能体</span><span class="spacer"></span>${badge("ok", ANSWER[sol.answer_type] || sol.answer_type || "")}${sol.confidence ? badge(sol.confidence === "high" ? "ok" : sol.confidence === "low" ? "failed" : "partial", "置信度：" + (CONF[sol.confidence] || sol.confidence)) : ""}</h3>
         <p style="margin:0">${esc(sol.summary_zh || "")}</p></div>
       ${pl.title_zh || (pl.steps_zh || []).length ? `<div class="card fade-in" style="margin-top:16px"><h3>${icon("wrench")}推荐方案：${esc(pl.title_zh || "")}</h3>
         ${(pl.steps_zh || []).length ? `<ol class="tight">${li(pl.steps_zh)}</ol>` : ""}
@@ -2797,7 +2911,7 @@
       ${(sol.transfer_notes_zh || []).filter(Boolean).length ? `<div class="card fade-in" style="margin-top:16px"><h3>${icon("compare")}跨领域迁移</h3><ul class="tight">${li(sol.transfer_notes_zh)}</ul></div>` : ""}
       <div class="card fade-in" style="margin-top:16px"><h3>${icon("award")}方法排名（前 ${Math.min(10, (sol.ranking || []).length)} 名）</h3>${rankTable((sol.ranking || []).slice(0, 10))}</div>
       ${(sol.limitations_zh || []).filter(Boolean).length ? `<div class="card fade-in" style="margin-top:16px"><h3>${icon("info")}局限</h3><ul class="tight">${li(sol.limitations_zh)}</ul></div>` : ""}
-      ${md_ ? `<details class="card fade-in more" style="margin-top:16px"><summary><b>完整报告</b><span class="faint">（求解智能体撰写）</span></summary><div class="md">${md(md_)}</div></details>` : ""}`;
+      ${md_ ? `<details class="card fade-in more" style="margin-top:16px"><summary><b>完整报告</b><span class="faint">（算法生成智能体撰写）</span></summary><div class="md">${md(md_)}</div></details>` : ""}`;
   }
   // full record of a requested paper: authors · venue · year · DOI / link, so the user can fetch the PDF directly
   function refLine(x) {
@@ -2825,7 +2939,7 @@
   // case-wrap, case-conv, case-ws, case-bar), so a running conversation and a recorded showcase look the same ----------
   const SOLVE_RUN = ["running", "queued", "turn_running", "turn_queued"];
   const chatUser = (tag, ic, body, extra, attrs) => `<div class="bubble-row me ev"${attrs || ""}><div class="bubble"><div class="turn-tag">${icon(ic, "sm")}${tag}</div>${body}${extra || ""}</div></div>`;
-  const chatPhase = (agent, text, meta, ic) => `<div class="ev ev-phase">${agent ? `<span class="ev-ag">${icon(ic || AG_ICON[agent] || "bot", "sm")}${esc(agent)}</span>` : ""}<b>${text}</b>${meta ? `<span class="faint">${meta}</span>` : ""}</div>`;
+  const chatPhase = (agent, text, meta, ic) => `<div class="ev ev-phase">${agent ? `<span class="ev-ag">${icon(ic || (AGENT7[String(agent).split("（")[0]] || ["bot"])[0], "sm")}${esc(agent)}</span>` : ""}<b>${text}</b>${meta ? `<span class="faint">${meta}</span>` : ""}</div>`;
   const chatTyping = (text) => `<div class="ev ev-typing ev-think"><span class="typing"><i></i><i></i><i></i></span>${text ? `<span class="faint">${esc(text)}</span>` : ""}</div>`;
   const stepBul = (st, ic) => (st === "done" ? icon("check") : st === "error" || st === "failed" ? icon("x") : st === "running" ? icon("loader") : st === "stopped" ? icon("pause", "sm") : icon(ic || "minus", "sm"));
   const elapsed = (a, b) => { const x = parseT(a), y = b ? parseT(b) : new Date(); return x && y ? Math.max(0, (y - x) / 1000) : null; };
@@ -2883,7 +2997,7 @@
   }
   function solveAside(j, nDone) {
     const steps = (j.steps || []).map((p) => `<div class="step ${esc(p.state === "error" ? "failed" : p.state === "waiting" ? "running" : p.state)}"><div class="bul">${stepBul(p.state === "waiting" ? "running" : p.state, SSTEP_ICON[p.name])}</div>
-      <div><div class="nm">${esc(p.label)}${p.agent ? `<span class="faint" style="font-weight:500;font-size:12px"> · ${esc(p.agent)}</span>` : ""}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 跳过</span>' : p.state === "stopped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 已停止</span>' : ""}</div>${p.detail && p.state !== "stopped" ? `<div class="dt">${esc(p.detail)}</div>` : ""}</div></div>`).join("");
+      <div><div class="nm">${esc(p.label)}${p.agent ? `<span class="faint" style="font-weight:500;font-size:12px"> · ${esc(agentZh(p.agent, p.name))}</span>` : ""}${p.state === "skipped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 跳过</span>' : p.state === "stopped" ? ' <span class="faint" style="font-weight:500;font-size:12px">· 已停止</span>' : ""}</div>${p.detail && p.state !== "stopped" ? `<div class="dt">${esc(p.detail)}</div>` : ""}</div></div>`).join("");
     const raw = (j.pdfs || []).filter((r) => r.startsWith("raw/"));
     const others = (j.files || []).filter((f) => !raw.includes("raw/" + f.name));
     const repro = [...(j.fulltext || []).filter((x) => x.repro_job).map((x) => [x.repro_job, x.title || x.id]), ...(j.repro_jobs || []).map((x) => [x.job, x.name])];
@@ -2893,6 +3007,22 @@
           ${raw.length || others.length ? `<div class="sub-h" style="margin-top:12px">附件</div><div class="rk-tags">${raw.map((r) => pdfChip(r.slice(4), solvePdf(j, r))).join("")}${others.map((f) => `<span class="chip outline">${icon("fileText", "sm")}${esc(f.name)}</span>`).join("")}</div>` : ""}
           ${repro.length ? `<div class="sub-h" style="margin-top:12px">发起的复现任务</div><div class="list">${repro.map(([jid, t]) => `<a class="list-item" href="#/jobs/${encodeURIComponent(jid)}"><span class="ico">${icon("play", "sm")}</span><span class="grow"><div class="t">${esc(stripTags(t || jid))}</div></span>${icon("chevR", "sm")}</a>`).join("")}</div>` : ""}
           ${j.result_url ? `<a class="btn sm pkg-btn" style="margin-top:12px" href="${esc(j.result_url)}" download data-tip="推荐方案、方法排名、问题卡、候选方法与追问各轮的图和代码">${icon("download", "sm")}<span>下载本任务结果</span></a>` : ""}</div></div></aside>`;
+  }
+  // what the execution and verification stages left: report, four-level evaluation, results and figures, repairs, algorithm, mapping
+  function solveResults(j) {
+    const none = () => "", full = (kind, data, more) => evFull(Object.assign({ kind, data }, more || {}), none);
+    const ev = j.evaluation, mg = j.migration, al = j.algorithm, loops = arr(j.loops);
+    if (!al && !mg && !ev && !j.report_md) return "";
+    const file = (f) => `/api/solve/${encodeURIComponent(j.id)}/file/work/figures/${encodeURIComponent(f)}`;
+    const bm = al && al.benchmark, bc = bm ? arr(bm.checks) : [];
+    const card = (x) => `<div class="chat-ai">${x}</div>`;
+    return chatPhase(AGENT7["合规校验智能体"] ? "合规校验智能体" : "智能体", "计算结果与四级评价", ev ? (ev.pass ? "四级评价通过" : "四级评价未通过") : "计算中")
+      + (j.report_md ? card(`<div class="card fade-in"><h3>${icon("fileText")}分析报告</h3><div class="md">${md(j.report_md)}</div></div>`) : "")
+      + (ev ? card(`<div class="card fade-in"><h3>${icon("shield")}四级评价<span class="spacer"></span>${badge(ev.pass ? "ok" : "warn", ev.pass ? "通过" : "未通过")}</h3>${ev.conclusion_zh ? `<p style="margin:0 0 12px">${esc(ev.conclusion_zh)}</p>` : ""}${levelCards(ev.levels, {})}</div>`) : "")
+      + (mg ? card(foldCard("目标系统计算结果", `算法迁移智能体 · ${mg.converged === false ? "未收敛" : `${esc(mg.iterations)} 次迭代收敛`}`, full("migration", mg) + (arr(mg.figures).length ? `<div class="solve-figs">${arr(mg.figures).map((f) => `<figure><img src="${file(f.file)}" alt="${esc(f.caption_zh || "")}" loading="lazy"><figcaption>${esc(f.caption_zh || "")}</figcaption></figure>`).join("")}</div>` : ""), true)) : "")
+      + (loops.length ? card(foldCard("反馈与重新规划", `任务统筹智能体 · ${loops.length} 次`, loops.map((x) => full("replan", null, x) + `<p class="faint">重新评价：${x.pass ? "通过" : "未通过"}</p>`).join(""), false)) : "")
+      + (al ? card(foldCard("算法与基准算例", `算法生成智能体${bc.length ? ` · 基准核对 ${bc.filter((c) => c.pass).length}/${bc.length} 项满足` : ""}`, full("algorithm", al) + (bc.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(bm.name_zh || "基准算例")}</th><th class="num">基准值</th><th class="num">计算值</th></tr></thead><tbody>${bc.map((c) => `<tr><td>${esc(c.quantity_zh)}</td><td class="num">${num(c.reference)}</td><td class="num">${num(c.value)} ${esc(c.unit === "1" ? "" : c.unit)}</td></tr>`).join("")}</tbody></table></div>` : ""), false)) : "")
+      + (j.mapping ? card(foldCard("约束映射", `约束映射智能体 · ${arr(j.mapping.rows).length} 项`, full("mapping", j.mapping), false)) : "");
   }
   function renderSolve(j) {
     const [stCls, stLab] = solveStatus(j);
@@ -2908,25 +3038,25 @@
     const turnsN = (j.turns || []).length;
     const head = `<div class="case-head card chat-head fade-in"><div class="cc-top">${badge(stCls, stLab, "lg")}<span class="chip">${esc(j.scope_zh || "")}</span>${(j.files || []).length ? `<span class="chip outline">${icon("clip", "sm")}附件 ${j.files.length} 个</span>` : ""}<span class="spacer"></span>${j.model_label ? `<span class="chip" data-tip="本任务调用的模型${j.agent_key_hint ? `（API Key ${esc(j.agent_key_hint)}）` : ""}">${icon("cpu", "sm")}${esc(j.model_label)}</span>` : ""}${j.result_url ? `<a class="btn sm pkg-btn" href="${esc(j.result_url)}" download data-tip="推荐方案、方法排名、问题卡、候选方法与追问各轮的图和代码">${icon("download", "sm")}<span>下载本任务结果</span></a>` : ""}</div>
       <h1>${esc(title)}</h1>
-      <div class="cc-stats"><span>${icon("layers", "sm")}智能体流程 ${nDone} / ${steps.length} 步</span><span>${icon("db", "sm")}本地候选 ${((loc && loc.candidates) || []).length} 个</span><span>${icon("search", "sm")}联网候选 ${((onl && onl.candidates) || []).length} 篇</span><span>${icon("book", "sm")}全文 ${(j.fulltext || []).filter((x) => String(x.state || "").startsWith("delivered")).length} 篇</span><span>${icon("msg", "sm")}追问 ${turnsN} 轮</span><span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已用时" : "用时"} ${dur(t1)}` : ""}</span></div></div>`;
+      <div class="cc-stats"><span>${icon("layers", "sm")}智能体流程 ${nDone} / ${steps.length} 步</span><span>${icon("db", "sm")}本地候选 ${((loc && loc.candidates) || []).length} 个</span><span>${icon("search", "sm")}联网候选 ${((onl && onl.candidates) || []).length} 篇</span><span>${icon("book", "sm")}全文 ${(j.fulltext || []).filter((x) => String(x.state || "").startsWith("delivered")).length} 篇</span><span>${icon("msg", "sm")}追问 ${turnsN} 轮</span><span class="spacer"></span><span class="faint">提交于 ${hm(j.created)}${t1 != null ? ` · ${running ? "已耗时" : "耗时"} ${dur(t1)}` : ""}</span></div></div>`;
     // ---- the conversation, in order --------------------------------------------------------------------------------
     const rawPdfs = (j.pdfs || []).filter((r) => r.startsWith("raw/"));
     const files = (j.files || []).length ? `<div class="rk-tags" style="margin-top:6px">${(j.files || []).map((f) => pdfChip(f.name, rawPdfs.includes("raw/" + f.name) ? solvePdf(j, "raw/" + f.name) : null)).join("")}</div>` : "";
     const q = chatUser("工程问题", "msg", `<div class="q-text">${esc(j.problem || "")}</div>`, files);
-    const procHead = firstRun && cur ? `${esc(cur.agent || "智能体")} · ${esc(cur.label)}` : j.state === "waiting_fulltext" ? "等待上传论文全文" : failed ? "流程出错" : j.state === "stopped" && !(j.user_stopped || {}).turn ? "流程已停止" : "智能体流程";
+    const procHead = firstRun && cur ? `${esc(agentZh(cur.agent, cur.name) || "智能体")} · ${esc(cur.label)}` : j.state === "waiting_fulltext" ? "等待上传论文全文" : failed ? "流程出错" : j.state === "stopped" && !(j.user_stopped || {}).turn ? "流程已停止" : "智能体流程";
     const proc = procBlock(procHead, `${nDone} / ${steps.length} 步${t1 != null && !j.solution ? ` · ${dur(elapsed(j.created, firstRun ? null : j.updated))}` : ""} · 过程记录 ${(j.log || []).length} 条`, procLines(j.log), firstRun, firstRun);
-    const interim = !j.solution && loc ? `<div class="card fade-in"><h3>${icon("db")}本地方法库检索结果<span class="faint" style="font-weight:500;font-size:12px">· 知识智能体</span><span class="spacer"></span>${loc.coverage ? badge(loc.coverage === "solved" ? "ok" : loc.coverage === "partial" ? "partial" : "failed", { solved: "本地库可解决", partial: "本地库部分解决", not_found: "本地库未找到" }[loc.coverage] || loc.coverage) : ""}</h3>${loc.coverage_zh ? `<p style="margin:0 0 10px">${esc(loc.coverage_zh)}</p>` : ""}${rankTable(loc.candidates)}</div>` : "";
-    const online = onl && (onl.candidates || []).length ? `<details class="card fade-in more" ${j.solution ? "" : "open"}><summary><b>联网检索到的论文（${onl.candidates.length} 篇）</b><span class="faint">文献智能体 · OpenAlex / Crossref / arXiv / Semantic Scholar</span></summary>
+    const interim = !j.solution && loc ? `<div class="card fade-in"><h3>${icon("db")}本地方法库检索结果<span class="faint" style="font-weight:500;font-size:12px">· 算法生成智能体</span><span class="spacer"></span>${loc.coverage ? badge(loc.coverage === "solved" ? "ok" : loc.coverage === "partial" ? "partial" : "failed", { solved: "本地库可解决", partial: "本地库部分解决", not_found: "本地库未找到" }[loc.coverage] || loc.coverage) : ""}</h3>${loc.coverage_zh ? `<p style="margin:0 0 10px">${esc(loc.coverage_zh)}</p>` : ""}${rankTable(loc.candidates)}</div>` : "";
+    const online = onl && (onl.candidates || []).length ? `<details class="card fade-in more" ${j.solution ? "" : "open"}><summary><b>联网检索到的论文（${onl.candidates.length} 篇）</b><span class="faint">算法生成智能体 · OpenAlex / Crossref / arXiv / Semantic Scholar</span></summary>
       ${j.bib ? `<div style="display:flex;gap:8px;margin:10px 0"><button class="btn sm" id="bib-copy">${icon("fileText", "sm")}复制 BibTeX</button><a class="btn sm ghost" download="p2e_${esc(j.id)}.bib" href="data:text/plain;charset=utf-8,${encodeURIComponent(j.bib)}">下载 .bib</a></div>` : ""}${rankTable(onl.candidates, "online")}</details>` : "";
     const stopNote = j.state === "stopped" && !(j.user_stopped || {}).turn ? `<div class="ev ev-box stop-box fade-in"><div class="sub-h">${icon("pause", "sm")}已停止${(j.user_stopped || {}).step ? ` · 停在「${esc((steps.find((p) => p.name === j.user_stopped.step) || {}).label || "")}」` : ""}</div><p>已完成的步骤与结果均已保留，可从停止处继续。</p>${j.mine ? `<button class="btn primary sm" id="solve-retry">${icon("play", "sm")}从此步继续</button>` : ""}</div>` : "";
     const err = failed && j.error ? `<div class="card fail-card fade-in"><h3>${icon("alert")}出错：${esc(j.error.msg || "")}</h3>${j.error.hint ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${icon("info", "sm")} ${esc(j.error.hint)}</p>` : ""}${j.mine ? `<button class="btn primary" id="solve-retry">${icon("refresh", "sm")}从此步继续</button>` : ""}</div>` : "";
-    const answer = j.solution ? `${chatPhase("求解智能体", "解决方案", t1 != null ? `第一轮回答 · ${hm(j.finished || j.updated)}` : "")}<div class="chat-ai">${solutionHtml(j.solution, j.solution_md)}</div>` : "";
-    const typing = firstRun ? chatTyping(cur ? `${cur.agent || "智能体"}正在${cur.label}…` : "排队中…") : "";
+    const answer = j.solution ? `${chatPhase("算法生成智能体", "解决方案", t1 != null ? `第一轮回答 · ${hm(j.finished || j.updated)}` : "")}<div class="chat-ai">${solutionHtml(j.solution, j.solution_md)}</div>` : "";
+    const typing = firstRun ? chatTyping(cur ? `${agentZh(cur.agent, cur.name) || "智能体"}正在${cur.label}…` : "排队中…") : "";
     view.querySelector("#solve-main") || (view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解</span></div><div id="solve-main"></div>`);
     $("#solve-main").innerHTML = `${head}
       <div class="case-wrap chat-wrap"><div class="case-conv chat-conv noanim" id="chat-conv">
         ${q}${proc}${j.problem_card ? `<div class="chat-ai">${problemCardHtml(j.problem_card)}</div>` : ""}${interim ? `<div class="chat-ai">${interim}</div>` : ""}${fulltextCard(j) ? `<div class="chat-ai">${fulltextCard(j)}</div>` : ""}
-        ${err}${stopNote}${answer}${online ? `<div class="chat-ai">${online}</div>` : ""}${turnsHtml(j)}${typing}
+        ${err}${stopNote}${answer}${solveResults(j)}${online ? `<div class="chat-ai">${online}</div>` : ""}${turnsHtml(j)}${typing}
         ${/* a single insertion point stays free here for future result blocks */ ""}
       </div>${solveAside(j, nDone)}</div>`;
     const rb = $("#solve-retry");
@@ -2973,56 +3103,41 @@
     const e = pts[pts.length - 1];
     return d + ` L${e[0]} ${e[1]}`;
   }
-  // overall multi-agent framework: the reproduction lane builds the method library, the solving lane uses it
-  function frameSvg(nLib) {
-    const W = 1240, bw = 196, bh = 64, gap = 40, x0 = 30;
-    const box = (x, y, t, s, a, col, opt) => `<g><rect x="${x}" y="${y}" width="${opt && opt.w || bw}" height="${opt && opt.h || bh}" rx="7" style="fill:${opt && opt.fill || "var(--surface)"};stroke:${col}" stroke-width="1.6"/>
-      <text x="${x + (opt && opt.w || bw) / 2}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:${opt && opt.tc || "var(--text)"}">${t}</text>
-      <text x="${x + (opt && opt.w || bw) / 2}" y="${y + 39}" text-anchor="middle" style="font-size:11px;fill:${opt && opt.sc || "var(--text-3)"}">${s}</text>
-      ${a ? `<text x="${x + (opt && opt.w || bw) / 2}" y="${y + 55}" text-anchor="middle" style="font-size:10.5px;font-weight:600;fill:${col}">${a}</text>` : ""}</g>`;
-    const ar = (x1, y1, x2, y2, col, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col || "var(--text-3)"};${dash ? "stroke-dasharray:5 4;" : ""}" stroke-width="1.6" marker-end="url(#fah)"/>`;
-    const X = (i) => x0 + i * (bw + gap), y1 = 46, y3 = 262, ym = 160;
-    const A = "var(--accent)", G = "var(--ok)";
-    const r1 = [["提交论文", "PDF · 数据 · 代码", "", "var(--border-strong)"], ["研读论文、设隐藏目标", "提取方程、算例与数值目标", "文献智能体", A], ["盲复现 → 对照 → 补充", "生成并调试代码", "代码智能体", A], ["检查程序评分", "重跑、按隐藏目标评分、查硬编码", "验证智能体", A], ["IES134 验证", "与该类问题的基准方法比较", "电网智能体", A]];
-    const r3 = [["描述工程问题", "问题描述 · 算例资料", "", "var(--border-strong)"], ["问题分析", "能流种类、稳态/动态、难点", "总控智能体", G], ["方法库检索", "已复现方法 → 文献库 → WoS 检索池", "知识智能体", G], ["联网检索、索取全文", "学术数据库 · 跨行业方法", "文献智能体", G], ["精读与求解", "方法排名 · 方案 · 组合改进", "求解智能体", G]];
-    return `<svg viewBox="0 0 ${W} 350" role="img" aria-label="平台总体框架"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text-3)"/></marker></defs>
-      <text x="${x0}" y="30" style="font-size:12px;font-weight:600;fill:${A}">论文复现</text><text x="${x0}" y="${y3 - 12}" style="font-size:12px;font-weight:600;fill:${G}">方法检索与求解</text>
-      ${r1.map((b, i) => box(X(i), y1, b[0], b[1], b[2], b[3])).join("")}${r1.slice(1).map((_, i) => ar(X(i) + bw, y1 + bh / 2, X(i + 1) - 4, y1 + bh / 2)).join("")}
-      ${box(X(1), ym, "复现方法库", `源自 ${nLib || ""} 篇论文的已检验方法：代码、复现档案、IES134 结果与适用条件`, "", "var(--lib-fill)", { w: 3 * bw + 2 * gap, h: 50, fill: "var(--lib-fill)", tc: "#fff", sc: "rgba(255,255,255,.86)" })}
-      <path d="${rpath([[X(4) + bw / 2, y1 + bh], [X(4) + bw / 2, ym + 25], [X(3) + bw + 4, ym + 25]], 14)}" fill="none" style="stroke:${A}" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#fah)"/>
-      ${r3.map((b, i) => box(X(i), y3, b[0], b[1], b[2], b[3])).join("")}${r3.slice(1).map((_, i) => ar(X(i) + bw, y3 + bh / 2, X(i + 1) - 4, y3 + bh / 2)).join("")}
-      ${ar(X(2) + bw / 2, ym + 50, X(2) + bw / 2, y3 - 4, "var(--lib-fill)")}
-      <path d="${rpath([[X(4) + bw, y3 + bh / 2], [W - 10, y3 + bh / 2], [W - 10, y1 - 18], [X(0) + bw / 2, y1 - 18], [X(0) + bw / 2, y1 - 4]], 14)}" fill="none" style="stroke:var(--text-3);stroke-dasharray:5 4" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#fah)"/>
-      <text x="${W - 16}" y="${ym + 30}" text-anchor="end" style="font-size:11px;fill:var(--text-3)">库中没有的方法：</text><text x="${W - 16}" y="${ym + 46}" text-anchor="end" style="font-size:11px;fill:var(--text-3)">取得全文后进入复现</text>
+  // three stages, seven agents, one closed loop: columns 0-4, both decisions return to 任务统筹 along the right margin
+  function frameSvg() {
+    const W = 1240, bw = 196, bh = 62, x0 = 64, gap = 30, X = (i) => x0 + i * (bw + gap), A = "var(--accent)";
+    const Y = [34, 166, 298, 398], mid = (r) => Y[r] + bh / 2;
+    const box = (c, r, t, s1, a) => `<g><rect x="${X(c)}" y="${Y[r]}" width="${bw}" height="${bh}" rx="6" style="fill:var(--surface);stroke:${a ? A : "var(--border-strong)"}" stroke-width="1.3"/>
+      <text x="${X(c) + bw / 2}" y="${Y[r] + (a ? 19 : 27)}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:var(--text)">${t}</text>
+      <text x="${X(c) + bw / 2}" y="${Y[r] + (a ? 35 : 44)}" text-anchor="middle" style="font-size:11px;fill:var(--text-3)">${s1}</text>
+      ${a ? `<text x="${X(c) + bw / 2}" y="${Y[r] + 52}" text-anchor="middle" style="font-size:11px;font-weight:600;fill:${A}">${a}</text>` : ""}</g>`;
+    const dia = (c, r, t, s1) => { const cx = X(c) + bw / 2, cy = mid(r), w = 82, h = 41; return `<polygon points="${cx},${cy - h} ${cx + w},${cy} ${cx},${cy + h} ${cx - w},${cy}" style="fill:var(--surface);stroke:var(--warn)" stroke-width="1.3"/>
+      <text x="${cx}" y="${cy + (s1 ? 0 : 4)}" text-anchor="middle" style="font-size:12.5px;font-weight:600;fill:var(--text)">${t}</text>${s1 ? `<text x="${cx}" y="${cy + 15}" text-anchor="middle" style="font-size:11px;fill:var(--text-3)">${s1}</text>` : ""}`; };
+    const ln = (pts, o) => `<path d="${rpath(pts, 8)}" fill="none" style="stroke:${(o && o.c) || "var(--text-3)"};${o && o.dash ? "stroke-dasharray:5 4" : ""}" stroke-width="1.3" marker-end="url(#fah)"/>`;
+    const right = (c, r, d0, d1) => ln([[X(c) + (d0 ? bw / 2 + 82 : bw), mid(r)], [X(c + 1) + (d1 ? bw / 2 - 82 : 0) - 3, mid(r)]]);
+    const down = (r) => { const gy = Y[r] + bh + 35; return ln([[X(4) + bw / 2, Y[r] + bh], [X(4) + bw / 2, gy], [X(0) + bw / 2, gy], [X(0) + bw / 2, Y[r + 1] - 3]]); };
+    const band = (r, t) => `<rect x="10" y="${Y[r] - 18}" width="${W - 56}" height="${bh + 36}" rx="8" style="fill:var(--surface-2);stroke:none"/><text x="34" y="${mid(r) - 4}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:${A}">${t[0]}</text><text x="34" y="${mid(r) + 15}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:${A}">${t[1]}</text>`;
+    const yb = Y[2] + bh + 122, xr = W - 16;
+    const txt = (x, y, t, o) => `<text x="${x}" y="${y}" text-anchor="${(o && o.a) || "start"}" style="font-size:11.5px;fill:${(o && o.c) || "var(--text-2)"}">${t}</text>`;
+    return `<svg viewBox="0 0 ${W} 500" role="img" aria-label="三阶段七智能体协同流程"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text-3)"/></marker></defs>
+      ${band(0, "统筹")}${band(1, "执行")}${band(2, "校验")}
+      ${box(0, 0, "输入论文或工程问题", "算例数据 · 电网资料")}${box(1, 0, "解析计算目标", "潮流类型 · 求解变量 · 输出", "目标解析智能体")}${box(2, 0, "明确运行条件与约束", "负荷 · 机组出力 · 电压限值", "目标解析智能体")}${box(3, 0, "分解任务", "构建任务依赖图", "任务统筹智能体")}${box(4, 0, "制定或调整计划", "分配智能体与计算资源", "任务统筹智能体")}
+      ${[0, 1, 2, 3].map((c) => right(c, 0)).join("")}${down(0)}
+      ${box(0, 1, "核查数据与求解环境", "单位基准 · 依赖 · 求解器参数", "环境诊断智能体")}${box(1, 1, "检索算法与机理知识", "已复现方法库 · 学术文献", "算法生成智能体")}${box(2, 1, "映射节点功率平衡约束", "变量 · 拓扑 · 标幺基准", "约束映射智能体")}${box(3, 1, "生成能流求解代码", "修正方程 · 迭代 · 收敛判据", "算法生成智能体")}${box(4, 1, "复现原算例", "逐图计算", "算法生成智能体")}
+      ${[0, 1, 2, 3].map((c) => right(c, 1)).join("")}${down(1)}
+      ${box(0, 2, "核对原文算法与基准解", "数值目标 · 独立求解器", "合规校验智能体")}${dia(1, 2, "复现达标？")}${box(2, 2, "适配目标电网并计算", "接口 · 参数 · 单位", "算法迁移智能体")}${box(3, 2, "四级评价", "任务 · 算法 · 数值 · 电网物理", "合规校验智能体")}${dia(4, 2, "校验通过？")}
+      ${right(0, 2, 0, 1)}${right(1, 2, 1, 0)}${right(2, 2)}${right(3, 2, 0, 1)}
+      ${txt(X(1) + bw / 2 + 86, mid(2) - 7, "是")}
+      ${ln([[X(1) + bw / 2, mid(2) + 41], [X(1) + bw / 2, yb], [xr, yb], [xr, mid(0)], [X(4) + bw + 4, mid(0)]], { dash: 1, c: "var(--warn)" })}
+      <path d="M${X(4) + bw / 2 + 82} ${mid(2)} L${xr} ${mid(2)}" fill="none" style="stroke:var(--warn);stroke-dasharray:5 4" stroke-width="1.3"/>
+      ${txt(X(1) + bw / 2 + 8, mid(2) + 58, "否", { c: "var(--warn)" })}${txt(X(4) + bw / 2 + 88, mid(2) - 7, "否", { c: "var(--warn)" })}
+      ${txt(X(2) + bw / 2, yb - 8, "反馈未通过项，重新规划", { c: "var(--warn)" })}
+      ${ln([[X(4) + bw / 2, mid(2) + 41], [X(4) + bw / 2, Y[3] - 3]])}${txt(X(4) + bw / 2 + 8, mid(2) + 58, "是")}
+      ${box(4, 3, "生成分析报告并归档", "代码版本 · 输入数据 · 运行环境", "任务统筹智能体")}
     </svg>`;
   }
-  function solveFlowSvg() {
-    const box = (x, y, w, h, t, s, col, opt) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${opt && opt.fill || "var(--surface)"};stroke:${col};${opt && opt.dash ? "stroke-dasharray:5 4;" : ""}" stroke-width="1.6"/>
-      <text x="${x + w / 2}" y="${y + h / 2 - (s ? 5 : -4)}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:${opt && opt.tc || "var(--text)"}">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" style="font-size:11px;fill:${opt && opt.sc || "var(--text-3)"}">${s}</text>` : ""}</g>`;
-    const ar = (x1, y1, x2, y2, col, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col || "var(--border-strong)"};${dash ? "stroke-dasharray:4 4;" : ""}" stroke-width="1.6" marker-end="url(#sah)"/>`;
-    const y = 70, h = 64;
-    const dx = 618, dy = y + h / 2;
-    const sub2 = (x, yy, a, b) => `<text x="${x}" y="${yy}" text-anchor="middle" style="font-size:11px;fill:var(--text-3)">${a}</text><text x="${x}" y="${yy + 15}" text-anchor="middle" style="font-size:11px;fill:var(--text-3)">${b}</text>`;
-    const rx = 1090, rw = 140, rc = rx + rw / 2;  // 精读与求解
-    return `<svg viewBox="0 0 1240 290" role="img" aria-label="方法检索与求解流程"><defs><marker id="sah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text-3)"/></marker></defs>
-      ${box(10, y, 130, h, "问题与资料", "文字描述 · 附件", "var(--border-strong)")}
-      ${box(170, y, 140, h, "问题分析", "形成问题卡", "var(--ok)")}
-      ${box(340, y, 200, h, "本地方法库检索", "已复现 → 文献库 → WoS 池", "var(--ok)")}
-      <polygon points="${dx},${dy - 40} ${dx + 62},${dy} ${dx},${dy + 40} ${dx - 62},${dy}" style="fill:var(--surface);stroke:var(--warn)" stroke-width="1.6"/>
-      <text x="${dx}" y="${dy - 3}" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--text)">本地可解决？</text><text x="${dx}" y="${dy + 13}" text-anchor="middle" style="font-size:10.5px;fill:var(--text-3)">或要求新思路</text>
-      ${box(720, y, 180, h, "联网检索", "学术数据库 · 跨行业方法", "var(--ok)")}
-      ${box(930, y, 130, h, "索取全文", "请用户补充 PDF", "var(--ok)")}
-      <g><rect x="${rx}" y="${y}" width="${rw}" height="${h}" rx="6" style="fill:var(--accent-soft);stroke:var(--accent)" stroke-width="1.8"/>
-        <text x="${rc}" y="${y + 22}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:var(--text)">精读与求解</text>${sub2(rc, y + 39, "方法排名 · 推荐方案", "组合改进 · 对比基准")}</g>
-      ${ar(140, dy, 166, dy)}${ar(310, dy, 336, dy)}${ar(540, dy, dx - 66, dy)}
-      ${ar(dx + 62, dy, 716, dy, "var(--bad)")}<text x="${dx + 72}" y="${dy - 8}" style="font-size:11px;fill:var(--bad)">否</text>
-      ${ar(900, dy, 926, dy)}${ar(1060, dy, 1086, dy)}
-      <path d="${rpath([[dx, dy - 40], [dx, 28], [rc, 28], [rc, y - 4]], 14)}" fill="none" style="stroke:var(--ok)" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#sah)"/><text x="${dx + 10}" y="22" style="font-size:11px;fill:var(--ok)">是：直接给出方法排名与方案</text>
-      ${box(340, 196, 580, 56, "复现方法库", "复现档案（方法、复现报告、补充条件）· IES134 结果与优缺点 · 各类问题的基准方法", "var(--lib-fill)", { fill: "var(--lib-fill)", tc: "#fff", sc: "rgba(255,255,255,.86)" })}
-      ${ar(440, 196, 440, y + h + 4, "var(--lib-fill)")}
-      <path d="${rpath([[rc, y + h], [rc, 224], [924, 224]], 14)}" fill="none" style="stroke:var(--text-3);stroke-dasharray:4 4" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#sah)"/><text x="930" y="244" style="font-size:11px;fill:var(--text-3)">选中的新方法可一键复现，复现后进入方法库</text>
-    </svg>`;
-  }
+  const agentDuty = () => `<div class="duty">${STAGES.map(([st, as], i) => `<div class="duty-s"><div class="ag-sh"><span>${i + 1}</span>${st}</div>${as.map((a) => `<div class="duty-a">${icon(AGENT7[a][0], "sm")}<div><b>${a}</b><p>${AGENT7[a][1]}</p></div></div>`).join("")}</div>`).join("")}</div>`;
+  const levelTable = () => `<div class="lv4">${LEVELS.map(([t, sub], i) => `<div><span class="ev4-n">${i + 1}</span><b>${t}</b><p>${sub}</p></div>`).join("")}</div>`;
 
 
   async function pageMethod(_, g) {
@@ -3031,16 +3146,18 @@
     view.innerHTML = `
       ${pageHead(UI.methodPageTitle, UI.methodPageLead)}
       <div class="sec-head left"><h2>${UI.mFrame}</h2></div>
-      <div class="card flow fade-in" style="padding:20px 22px 10px" id="m-frame">${frameSvg("")}</div>
+      <div class="card flow fade-in" style="padding:20px 22px 10px" id="m-frame"><div class="flow-x">${frameSvg()}</div></div>
+      <div class="card fade-in" style="margin-top:16px"><h3>七个智能体的职责</h3>${agentDuty()}</div>
+      <div class="card fade-in" style="margin-top:16px"><h3>四级评价</h3><p class="card-sub">每级逐项记录核查对象、判据、数值与结论，同时留存代码版本、输入数据和运行环境，结果可追溯。</p>${levelTable()}</div>
       <div class="card fade-in" style="margin-top:16px"><h3>${icon("grid")}${UI.mTaxonomy}</h3><p class="card-sub">两级分类，互不重叠：每篇论文只归入一个小类。冷网与热网并为一类。</p><div id="m-tax" class="tax"></div></div>
       <div class="sec-head left" style="margin-top:28px"><h2>${UI.mRules}</h2></div>
       <div class="grid g2">
-        ${rule("target", "复现评分与分层", `<p>文献智能体从论文中摘取 5–15 个数值结果作为隐藏目标（优先取表格数值；从图中读取的数值容差放宽到 10%），封存后由检查程序评分。</p>
+        ${rule("target", "复现评分与分层", `<p>目标解析智能体从论文中摘取 5–15 个数值结果作为隐藏目标（优先取表格数值；从图中读取的数值容差放宽到 10%），封存后由合规校验智能体调用检查程序评分。</p>
           <div class="gauge"><div class="track"><i style="width:30%;background:var(--bad-soft)"></i><i style="width:30%;background:var(--warn-soft)"></i><i style="width:40%;background:var(--ok-soft)"></i></div>
           <div class="lbls"><span style="left:15%">未复现</span><span style="left:45%">部分复现</span><span style="left:80%">复现成功</span></div><div class="lbls" style="margin-top:0"><span style="left:30%;font-weight:600;color:var(--warn)">30%</span><span style="left:60%;font-weight:600;color:var(--ok)">60%</span></div></div>
           <p>得分 = 落在容差内的目标所占比例，取最好的一轮。容差：物理量 2%–5%，迭代次数 ±1 次或 ±20%，计算时间之比 ±25%。三层依次进行，任一层达到 60% 即停止。${esc(UI.capRule)}</p>
           <ul><li><b>盲复现（≤ 2 轮）</b>：论文结果已从副本中删去，只依据方程、算法和输入数据复现。</li><li><b>开放原文结果（≤ 2 轮）</b>：可看到逐项误差，只能用来查找建模错误，不得为贴合数值而调参。</li><li><b>补充算例条件（1 轮，视效果追加 1 轮）</b>：可补充论文缺失的参数，最多标定两个确实未知的参数，并逐项记录。</li></ul>`)}
-        ${rule("shield", UI.mAnti, `<ul><li><b>盲复现文本</b>：删除论文结果后再自动检查是否残留目标数值。</li><li><b>封存目标</b>：目标数值存放在复现智能体无法访问的位置，读完论文后正文与作者代码也一并封存。</li><li><b>独立重跑</b>：复现结束后由检查程序重新运行代码，结果必须可以再现。</li><li><b>硬编码扫描</b>：代码中与目标值相同的数字逐条列出并复核。</li><li><b>独立核查</b>：对评分有疑问的目标，由一名核查员提出修改，再由两名独立复核员分别复算，结果一致后方可生效。</li></ul>`)}
+        ${rule("shield", UI.mAnti, `<ul><li><b>盲复现文本</b>：删除论文结果后再自动检查是否残留目标数值。</li><li><b>封存目标</b>：目标数值存放在算法生成智能体无法访问的位置，读完论文后正文与作者代码也一并封存。</li><li><b>独立重跑</b>：复现结束后由检查程序重新运行代码，结果必须可以再现。</li><li><b>硬编码扫描</b>：代码中与目标值相同的数字逐条列出并复核。</li><li><b>独立核查</b>：对评分有疑问的目标，由一名核查员提出修改，再由两名独立复核员分别复算，结果一致后方可生效。</li><li><b>逐图复现</b>：数值核验通过后参照原图统一子图、坐标与图例，曲线仍由代码计算；另一智能体在空目录中重跑代码并核对数据来源，禁止描点。</li></ul>`)}
         ${rule("net", "工程模型库（IES134）验证与对比基准", `<ul>
           <li><b>按类别选基准</b>：不同潮流问题采用该领域公认的基准方法（见下表）。稳态潮流以牛顿–拉夫逊法为基准；暂态/动态能流、概率能流、孤岛微网等问题不以稳态牛顿法为基准。</li>
           <li><b>统一设置</b>：同一工况下，论文方法、论文中的对比方法与基准方法采用相同的收敛容差、相同的初值（默认平启动，较差初值与病态工况另行设定）和同一参考解。</li>
@@ -3069,7 +3186,6 @@
       const [cards] = await Promise.all([loadCards(), loadMeta()]);
       if (!live(g)) return;
       const meta = META(), disp = cards.filter(inDisplay), sc = scopeCounts(cards);
-      const fr = $("#m-frame"); if (fr) fr.innerHTML = frameSvg(disp.filter((c) => c.final === "reproduced" || c.final === "partial").length);
       $("#m-count").textContent = `当前纳入统计 ${disp.length} 篇`;
       const bl = meta.baselines || [];
       const mb = $("#m-base");
@@ -3220,46 +3336,50 @@
       ? `$env:ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"\n$env:ANTHROPIC_AUTH_TOKEN="<你的 DeepSeek API Key>"\n$env:ANTHROPIC_MODEL="deepseek-flash[1m]"`
       : `export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic\nexport ANTHROPIC_AUTH_TOKEN=<你的 DeepSeek API Key>\nexport ANTHROPIC_MODEL=deepseek-flash[1m]`;
     return [
-      { id: "workbuddy", g: "cn", name: "WorkBuddy", by: "腾讯", src: "https://cloud.tencent.com/document/product/1831/134525",
+      { id: "workbuddy", g: "gen", name: "WorkBuddy", by: "腾讯", src: "https://cloud.tencent.com/document/product/1831/134525",
         blocks: [["左侧栏「专家·技能·连接器」→「连接器」→ 右上角「自定义连接器」，按引导填入下面的 MCP 配置", json]],
         check: "保存后在连接器列表中确认 p2e 已启用，即可在对话中提出 IES134 问题。" },
-      { id: "codebuddy", g: "cn", name: "CodeBuddy", by: "腾讯云代码助手", src: "https://www.codebuddy.cn/docs/ide/User-guide/MCP",
-        blocks: [["IDE：输入框左下角「+」→「MCP」→「配置 MCP」，在打开的 mcp.json 中加入", srv({ type: "stdio" })],
-          ["命令行（CodeBuddy Code）", `codebuddy mcp add --scope user p2e -- ${bin}`]],
-        check: "IDE 在「我的 MCP」中查看连接状态；命令行用 codebuddy mcp list，或在会话中输入 /mcp。" },
-      { id: "trae", g: "cn", name: "TRAE", by: "字节跳动", src: "https://docs.trae.cn/ide/add-mcp-servers",
-        blocks: [["设置 → MCP → 添加 → 手动添加，粘贴后确认", srv({ env: { RUN_MCP_TIMEOUT_MS: "600000" } })]],
-        note: "RUN_MCP_TIMEOUT_MS 把单次工具调用的超时设为 10 分钟，计算类工具可能需要数分钟。",
-        check: "确认后 p2e 出现在 MCP 列表中，在智能体对话中即可调用。" },
-      { id: "lingma", g: "cn", name: "通义灵码", by: "阿里云", src: "https://help.aliyun.com/zh/lingma/user-guide/guide-for-using-mcp",
-        blocks: [["头像 → 个人设置 → MCP 服务 → 右上角「+」→ 手工添加：类型 STDIO，名称填 p2e，命令填下行，参数留空", bin],
-          ["或选择配置文件添加，粘贴", json]],
-        note: "在智能体模式下使用；插件需 2.5.0 及以上版本。",
-        check: "状态图标显示连接成功后，展开即可看到 p2e 的工具列表。" },
-      { id: "qwen", g: "cn", name: "Qwen Code", by: "通义千问", src: "https://qwenlm.github.io/qwen-code-docs/zh/users/features/mcp/",
-        blocks: [["命令行添加（默认用户级，写入 ~/.qwen/settings.json）", `qwen mcp add p2e ${bin}`], ["或写入 ~/.qwen/settings.json", json]],
-        check: "qwen mcp list 查看连接；已在运行的 Qwen Code 重启后，会话中输入 /mcp 查看工具。" },
-      { id: "kimi", g: "cn", name: "Kimi Code", by: "月之暗面", src: "https://www.kimi.com/code/docs/kimi-code-cli/customization/mcp.html",
-        blocks: [["写入 ~/.kimi-code/mcp.json（也可在会话中输入 /mcp-config 交互添加）", srv({ toolTimeoutMs: 600000 })]],
-        note: "toolTimeoutMs 把单次工具调用的超时设为 10 分钟。",
-        check: "新开会话后输入 /mcp 查看连接状态（配置修改对新会话生效）。" },
-      { id: "cherry", g: "cn", name: "Cherry Studio", by: "可选 DeepSeek、通义千问、Kimi、GLM 等模型", src: "https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/",
+      { id: "cherry", g: "gen", name: "Cherry Studio", by: "可选 DeepSeek、通义千问、Kimi、GLM 等模型", src: "https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/",
         blocks: [["设置 → MCP → MCP 服务器 → 添加：类型选 STDIO，命令填下行，参数留空", bin], ["或选择「从 JSON 导入」，粘贴", json],
           ["也可先在本机启动 HTTP 服务，类型选“可流式传输的 HTTP”，地址填 http://127.0.0.1:8765/mcp", `${bin} --transport http --port 8765`]],
         note: "HTTP 方式没有鉴权，只监听本机 127.0.0.1，不要对外开放。",
         check: "在智能体的「编辑 → MCP」中启用 p2e，对话时即可调用。" },
-      { id: "deepseek", g: "cn", name: "DeepSeek / GLM", by: "经支持 MCP 的客户端使用", src: "https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code",
+      { id: "tongyi", g: "gen", name: "通义千问", by: "经支持 MCP 的客户端使用", src: "https://help.aliyun.com/zh/model-studio/get-api-key",
+        lead: "通义千问负责理解问题并调用工具，MCP 服务由客户端连接。在 Cherry Studio 中选用通义千问模型，再添加 p2e 即可。",
+        blocks: [["1. Cherry Studio：设置 → 模型服务 → 阿里云百炼，填入自己的 API Key，添加所需的千问模型", "https://dashscope.aliyuncs.com/compatible-mode/v1"], ["2. 设置 → MCP → MCP 服务器 → 从 JSON 导入，粘贴", json]],
+        check: "新建对话，选择通义千问模型并启用 p2e，提问后可看到工具调用记录。" },
+      { id: "deepseek", g: "gen", name: "DeepSeek / GLM", by: "经支持 MCP 的客户端使用", src: "https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/claude_code",
         lead: "DeepSeek、智谱 GLM 等模型通过支持 MCP 的客户端调用 p2e：在 Cherry Studio 中选用这些模型（见上一页签），或让 Claude Code 改用它们的 Anthropic 兼容接口后添加 p2e。",
         blocks: [["1. Claude Code 改用 DeepSeek（按 DeepSeek 官方接入说明；智谱 GLM 把接口地址换为 https://open.bigmodel.cn/api/anthropic，令牌换为智谱 API Key）", dsEnv],
           ["2. 添加 p2e", `claude mcp add --scope user p2e -- ${bin}`]],
         check: "启动 claude 后输入 /mcp，p2e 显示已连接即可。" },
-      { id: "claude", g: "intl", name: "Claude Code",
+      { id: "codebuddy", g: "dev", name: "CodeBuddy", by: "腾讯云代码助手", src: "https://www.codebuddy.cn/docs/ide/User-guide/MCP",
+        blocks: [["IDE：输入框左下角「+」→「MCP」→「配置 MCP」，在打开的 mcp.json 中加入", srv({ type: "stdio" })],
+          ["命令行（CodeBuddy Code）", `codebuddy mcp add --scope user p2e -- ${bin}`]],
+        check: "IDE 在「我的 MCP」中查看连接状态；命令行用 codebuddy mcp list，或在会话中输入 /mcp。" },
+      { id: "trae", g: "dev", name: "TRAE", by: "字节跳动", src: "https://docs.trae.cn/ide/add-mcp-servers",
+        blocks: [["设置 → MCP → 添加 → 手动添加，粘贴后确认", srv({ env: { RUN_MCP_TIMEOUT_MS: "600000" } })]],
+        note: "RUN_MCP_TIMEOUT_MS 把单次工具调用的超时设为 10 分钟，计算类工具可能需要数分钟。",
+        check: "确认后 p2e 出现在 MCP 列表中，在智能体对话中即可调用。" },
+      { id: "lingma", g: "dev", name: "通义灵码", by: "阿里云，现名 Qoder CN", src: "https://help.aliyun.com/zh/lingma/guide-for-using-mcp",
+        blocks: [["JetBrains / VS Code 插件：头像 → 个人设置 → MCP 服务 → 右上角「+」→ 手工添加。类型 STDIO，名称填 p2e，命令填下行，参数留空", bin],
+          ["独立 IDE：在同一页面选择配置文件添加，粘贴（插件也可用此方式）", json]],
+        note: "在智能体模式下使用；插件需 2.5.0 及以上版本。",
+        check: "状态图标显示连接成功后，展开即可看到 p2e 的工具列表。" },
+      { id: "qwen", g: "dev", name: "Qwen Code", by: "通义千问", src: "https://qwenlm.github.io/qwen-code-docs/zh/users/features/mcp/",
+        blocks: [["命令行添加（默认用户级，写入 ~/.qwen/settings.json）", `qwen mcp add p2e ${bin}`], ["或写入 ~/.qwen/settings.json", json]],
+        check: "qwen mcp list 查看连接；已在运行的 Qwen Code 重启后，会话中输入 /mcp 查看工具。" },
+      { id: "kimi", g: "dev", name: "Kimi Code", by: "月之暗面", src: "https://www.kimi.com/code/docs/kimi-code-cli/customization/mcp.html",
+        blocks: [["写入 ~/.kimi-code/mcp.json（也可在会话中输入 /mcp-config 交互添加）", srv({ toolTimeoutMs: 600000 })]],
+        note: "toolTimeoutMs 把单次工具调用的超时设为 10 分钟。",
+        check: "新开会话后输入 /mcp 查看连接状态（配置修改对新会话生效）。" },
+      { id: "claude", g: "dev", name: "Claude Code",
         blocks: [["命令行添加（当前用户可用）", `claude mcp add --scope user p2e -- ${bin}`], ["或写入项目根目录的 .mcp.json", json]],
         check: "在会话中输入 /mcp 查看连接状态与工具列表。" },
-      { id: "cursor", g: "intl", name: "Cursor",
+      { id: "cursor", g: "dev", name: "Cursor",
         blocks: [["~/.cursor/mcp.json（全局）或项目内 .cursor/mcp.json", json]],
         check: "保存后在 Cursor 设置的 MCP 页面启用 p2e。" },
-      { id: "codex", g: "intl", name: "Codex",
+      { id: "codex", g: "dev", name: "Codex",
         blocks: [["~/.codex/config.toml", `[mcp_servers.p2e]\ncommand = ${JSON.stringify(bin)}\nargs = []\n# 计算类工具单次可能需要数分钟\ntool_timeout_sec = 600`]],
         check: "保存后重启 Codex，新会话即可调用。" },
     ];
@@ -3338,7 +3458,7 @@
         : `venv 安装时命令为 ${mcpBin(dir, "venv", os)}。`;
       $("#mcp-clients").innerHTML = `<div class="mcp-cl-top">
           <div class="mcp-cg"><span class="mcp-cg-l">安装方式</span><div class="dep-os mcp-route" role="tablist" aria-label="安装方式">${MCP_ROUTES.map(([id, name]) => `<button type="button" role="tab" data-r="${id}" class="${id === route ? "on" : ""}">${esc(name)}</button>`).join("")}</div></div>
-          ${grp("cn", "国产智能体")}${grp("intl", "其他智能体")}
+          ${grp("gen", "通用工具")}${grp("dev", "编程工具")}
         </div>
         <div class="mcp-cl">
           <div class="mcp-cl-h"><b>${esc(cur.name)}</b>${cur.by ? `<span class="faint">${esc(cur.by)}</span>` : ""}${cur.src ? `<a class="mcp-src" href="${esc(cur.src)}" target="_blank" rel="noopener noreferrer">官方说明${icon("ext", "sm")}</a>` : ""}</div>
@@ -3412,10 +3532,10 @@
       const busy = t.state === "running" || t.state === "queued";
       const again = j.mine && t.n === last && (t.state === "stopped" || t.state === "error") ? `<button class="btn sm" data-turn-retry="${t.n}">${icon("refresh", "sm")}重试本轮</button>` : "";
       return `<div class="turn">${chatUser(`第 ${t.n} 轮 · ${m[0]}`, m[1], `<div class="q-text">${esc(t.user || "")}</div>`, files)}
-        ${busy ? chatPhase("求解智能体", `第 ${t.n} 轮 · ${t.mode === "review" ? "组织审查" : "检索、计算"}`, t.started ? `已用时 ${dur(elapsed(t.started))}` : "排队中") : ""}
+        ${busy ? chatPhase("算法生成智能体", `第 ${t.n} 轮 · ${t.mode === "review" ? "组织审查" : "检索、计算"}`, t.started ? `已耗时 ${dur(elapsed(t.started))}` : "排队中") : ""}
         ${reviews ? `<div class="ev ev-box"><div class="sub-h">${icon("scale", "sm")}独立审查</div>${reviews}</div>` : ""}
         ${t.state === "done" && arr(a.fulltext_wanted).length ? `<div class="ev ev-box warn"><div class="sub-h">${icon("book", "sm")}请补充以下论文全文<span class="spacer"></span><span class="faint" style="font-weight:500">下载 PDF 后在下方对话框附上</span></div><div class="list">${a.fulltext_wanted.map((x) => `<div class="list-item" style="align-items:flex-start"><span class="ico">${icon("fileText")}</span><span class="grow"><div class="t">${esc(x.title || "")}</div>${refLine(x)}${x.why_zh ? `<div class="s ref">${esc(x.why_zh)}</div>` : ""}</span></div>`).join("")}</div>${bibBtns(base + `turns/T${t.n}/`, "题录文件")}</div>` : ""}
-        ${t.state === "done" && (t.answer_md || a.summary_zh) ? `${chatPhase("求解智能体", `第 ${t.n} 轮回答`, isNum(t.wall_s) ? `用时 ${dur(t.wall_s)}` : "")}<div class="ev ev-box ans turn-ans"><div class="md">${t.answer_md ? mdWithImgs(t.answer_md, base + `turns/T${t.n}/`) : esc(a.summary_zh)}</div></div>`
+        ${t.state === "done" && (t.answer_md || a.summary_zh) ? `${chatPhase("算法生成智能体", `第 ${t.n} 轮回答`, isNum(t.wall_s) ? `耗时 ${dur(t.wall_s)}` : "")}<div class="ev ev-box ans turn-ans"><div class="md">${t.answer_md ? mdWithImgs(t.answer_md, base + `turns/T${t.n}/`) : esc(a.summary_zh)}</div></div>`
           : t.state === "error" ? `<div class="ev ev-box err-box"><div class="sub-h">${icon("alert", "sm")}本轮出错</div><p>${esc(t.error || "")}</p>${again}</div>`
           : t.state === "stopped" ? `<div class="ev ev-box stop-box"><div class="sub-h">${icon("pause", "sm")}本轮已停止</div>${again ? `<p>可以重试本轮，或在下方修改后重新提问。</p>${again}` : ""}</div>`
           : chatTyping(`智能体正在${t.mode === "review" ? "组织审查" : "检索、计算"}…`)}</div>`;
@@ -3485,12 +3605,12 @@
   }
   // ---- case replay ------------------------------------------------------------------------
   // 工程检索路径 (where the methods come from); not the 复现信息层级 A/B/C of a reproduction
-  const PATHS = { 1: ["本地文献检索", "只检索已复现方法库与本地文献库", "db", "Local literature"], 2: ["本地＋联网检索", "本地检索后联网定位文献，补充全文后复现与仿真", "book", "Local + web search"], 3: ["多文献综合方案", "综合多篇文献的方法形成候选方案，经评审与仿真比较", "spark", "Multi-paper synthesis"] };
-  const AG_ICON = { "总控智能体": "target", "知识智能体": "db", "文献智能体": "search", "求解智能体": "spark" };
+  const PATHS = { 1: ["本地文献检索", "只检索已复现方法库与本地文献库", "db", "Local literature"], 2: ["本地＋联网检索", "本地检索后联网定位文献，补充全文后复现与仿真", "book", "Local + web search"], 3: ["多文献综合方案", "综合多篇文献的方法形成候选方案，经评审与仿真比较", "spark", "Multi-paper synthesis"], 4: ["检索、计算与校验", "检索方法，生成代码，计算目标系统并做四级评价", "shield", "Search, computation and verification"] };
   const ACT = { search_lib: ["检索方法库", "db"], read: ["阅读", "fileText"], list: ["浏览目录", "layers"], write: ["写出结果", "check"], run: ["运行代码", "play"], web_search: ["联网搜索", "search"], open_page: ["打开网页", "link"] };
   const fmtMin = (s) => (!isNum(s) ? "—" : s < 90 ? `${Math.round(s)} 秒` : s < 5400 ? `${Math.round(s / 60)} 分钟` : `${(s / 3600).toFixed(1)} 小时`);
   const CASE_NET = [["electric", "电网"], ["gas", "气网"], ["heat", "热网 / 冷网"], ["mef", "多能流耦合"]];
   const CASE_NET_OF = {
+    case_microgrid_powerflow_kimi: "electric", case_gas_dynamic_kimi: "gas", case_heat_powerflow_kimi: "heat", case_ies_powerflow_kimi: "mef",
     case_islanded_microgrid_droop_kimi: "electric", case_lv_four_wire_ds: "electric",
     case_gas_net_dynamic_kimi: "gas", case_h2_gas: "gas", case_gas_compressor: "gas",
     case_heat_ring_kimi: "heat", case_heat_net_flow_reversal_kimi: "heat",
@@ -3498,10 +3618,9 @@
   };
   const caseNet = (c) => CASE_NET_OF[c.id] || "mef";
   const CASE_SHOW_PER_NET = 2;
-  const caseDomestic = (c) => /_(kimi|ds)$/.test(String(c.id));
-  function orderCases(cs) {
-    const rank = (c) => CASE_NET.findIndex(([k]) => k === caseNet(c));
-    return cs.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || caseDomestic(b[0]) - caseDomestic(a[0]) || a[1] - b[1]).map((x) => x[0]);
+  function orderCases(cs) {  // the first case of every research object, then the second ones; within an object as listed in featured.json
+    const rank = (c) => CASE_NET.findIndex(([k]) => k === caseNet(c)), seen = {};
+    return cs.map((c) => [c, seen[caseNet(c)] = (seen[caseNet(c)] || 0) + 1]).sort((a, b) => a[1] - b[1] || rank(a[0]) - rank(b[0])).map((x) => x[0]);
   }
   // 仿真验证 (cases/engineering_sims): status, system, method vs baseline, metrics, checks, figures, conclusion
   const SIM_ST = { pass: ["仿真通过", "ok"], partial: ["部分通过", "partial"], fail: ["未通过", "failed"] };
@@ -3511,7 +3630,7 @@
     const s = c && c.sim, st = s && SIM_ST[s.status];
     if (!st) return "";
     const figs = arr(s.figures).filter((f) => f && f.url);
-    const rt = isNum(s.runtime_s) ? `<span class="faint sim-rt" data-tip="本机单次运行用时">${icon("clock", "sm")}运行约 ${s.runtime_s < 1 ? "1" : Math.round(s.runtime_s)} s</span>` : "";
+    const rt = isNum(s.runtime_s) ? `<span class="faint sim-rt" data-tip="本机单次运行耗时">${icon("clock", "sm")}运行约 ${s.runtime_s < 1 ? "1" : Math.round(s.runtime_s)} s</span>` : "";
     const row = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "");
     return `<section class="case-sim card fade-in" id="case-sim">
       <div class="section-title"><h2>仿真验证</h2>${badge(st[1], st[0])}<span class="spacer"></span>${rt}${pkgBtn(c.package, "下载仿真代码与数据", "资料包 sim/ 目录：仿真代码 sim.py、结果 results.json、结果图、依赖与说明，可在本地重跑")}</div>
@@ -3530,10 +3649,10 @@
     const p = PATHS[c.path] || ["", "", "spark"], k = c.counts || {};
     const net = (CASE_NET.find(([kk]) => kk === caseNet(c)) || ["", ""])[1];
     return `<a class="case-card card fade-in" href="#/case/${encodeURIComponent(c.id)}">
-      <div class="cc-top"><span class="cc-meta"><span>${esc(net)}</span>${net && p[0] ? " · " : ""}<span data-tip="工程检索路径：${esc(p[1])}">${esc(p[0])}</span></span>${c.sim && c.sim.status === "pass" ? `<span class="badge v-ok sim-tag" data-tip="本案例的方法已用独立编写的仿真代码验证">已仿真验证</span>` : ""}</div>
+      <div class="cc-top"><span class="cc-meta"><span>${esc(net)}</span>${net && p[0] ? " · " : ""}<span data-tip="工程检索路径：${esc(p[1])}">${esc(p[0])}</span></span>${c.sim && c.sim.status === "pass" ? `<span class="badge v-ok sim-tag" data-tip="本案例的方法已用独立编写的仿真代码验证">已仿真验证</span>` : c.evaluation && c.evaluation.pass ? `<span class="badge v-ok sim-tag" data-tip="合规校验智能体独立复算后，四级评价通过">四级评价通过</span>` : ""}</div>
       <h3>${esc(c.title)}</h3><p class="cc-q">${esc(c.tagline || c.problem || "")}</p>
       ${arr(c.highlights).length ? `<ul class="cc-hl">${c.highlights.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-      <div class="cc-foot"><span class="cc-go">${icon("play", "sm")}查看求解过程</span><span class="spacer"></span><span class="faint" data-tip="智能体实际用时；回放时压缩了思考与检索等待">实际 ${fmtMin(c.real_s)}</span></div></a>`;
+      <div class="cc-foot"><span class="cc-go">${icon("play", "sm")}查看求解过程</span><span class="spacer"></span><span class="faint" data-tip="智能体计算耗时；回放时压缩了思考与检索等待">耗时 ${fmtMin(c.real_s)}</span></div></a>`;
   }
   async function loadSolveCases(g) {
     const el = $("#solve-cases"); if (!el) return;
@@ -3560,16 +3679,16 @@
       case "user": return 1300; case "phase": return 650; case "say": return Math.min(1900, 650 + (e.text || "").length * 12);
       case "web_search": return 1000; case "open_page": return 500; case "ranking": return 1500; case "answer": return 2200; case "figure": return 1500;
       case "card": return 1200; case "upload_req": return 1500; case "upload": return 1200; case "review": return 1600; case "review_ext": return 1800;
-      case "list": case "write": return 220; default: return 380;
+      case "list": case "write": return 220; default: return EV7[e.kind] ? 1700 : 380;
     }
   }
   function evLine(e, base) {
-    const ag = e.agent ? `<span class="ev-ag">${icon(AG_ICON[e.agent] || (String(e.agent).startsWith("审查") ? "scale" : "bot"), "sm")}${esc(e.agent)}</span>` : "";
+    const ag = e.agent ? `<span class="ev-ag">${icon((AGENT7[String(e.agent).split("（")[0]] || ["bot"])[0], "sm")}${esc(e.agent)}</span>` : "";
     switch (e.kind) {
-      case "user": return chatUser(e.turn ? `第 ${e.turn} 轮追问 · 用户` : "工程问题", e.turn ? (TURN_MODE[e.mode] || TURN_MODE.ask)[1] : "msg", e.points ? pointsHtml(e.points, e.text) : `<div>${esc(e.text || "")}</div>`,
+      case "user": return chatUser(e.turn ? `第 ${e.turn} 轮追问 · 用户` : "工程问题", e.turn ? (TURN_MODE[e.mode] || TURN_MODE.ask)[1] : "msg", e.points ? pointsHtml(e.points, e.text) : askHtml(e.text),
         arr(e.files).length ? `<div class="rk-tags" style="margin-top:6px">${e.files.map((f) => pdfChip(f, (e.pdf || {})[f])).join("")}</div>` : "", ` data-i="${e.i}"`);
-      case "phase": return `<div class="ev ev-phase" data-i="${e.i}">${ag}<b>${esc(e.text)}</b>${isNum(e.real_s) ? `<span class="faint">实际用时 ${fmtMin(e.real_s)}</span>` : ""}</div>`;
-      case "say": return `<div class="ev ev-say" data-i="${e.i}">${esc(e.text)}</div>`;
+      case "phase": return `<div class="ev ev-phase" data-i="${e.i}">${stageOf(e.agent) ? `<span class="ev-st">${stageOf(e.agent)}</span>` : ""}${ag}<b>${esc(e.text)}</b>${e.real_s >= 1 ? `<span class="faint">耗时 ${fmtMin(e.real_s)}</span>` : ""}</div>`;
+      case "say": return `<div class="ev ev-say" data-i="${e.i}">${esc(e.text).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>")}</div>`;
       case "think": return "";
       case "web_search": return `<div class="ev ev-act clickable" data-i="${e.i}">${icon("search", "sm")}<span class="ev-k">联网搜索</span><span class="ev-q">${arr(e.queries).slice(0, 2).map(esc).join(" · ")}${arr(e.queries).length > 2 ? ` 等 ${e.queries.length} 条` : ""}</span><span class="faint">${arr(e.results).length ? `${e.results.length} 条结果` : ""}</span></div>`;
       case "card": return `<div class="ev ev-box" data-i="${e.i}"><div class="sub-h">${icon("target", "sm")}问题卡</div><b>${esc((e.data || {}).title_zh || "")}</b>${arr((e.data || {}).difficulties_zh).length ? `<ul class="tight">${e.data.difficulties_zh.slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -3580,13 +3699,13 @@
         ${arr(e.ranking).length ? `<ol class="tight ev-rank">${e.ranking.slice(0, 3).map((x) => `<li>${esc(x.title || x.ref || "")}</li>`).join("")}</ol>` : ""}
         ${arr(e.candidates).length ? `<div class="rk-tags">${e.candidates.slice(0, 14).map((c) => `<span class="chip" data-tip="${esc(c.idea_zh || "")}">${esc(c.id)} ${esc(c.name_zh || "")}</span>`).join("")}</div>` : ""}
         ${e.selected && e.selected.id ? `<p><b>选定方案：</b>${esc(e.selected.id)} — ${esc(e.selected.why_zh || "")}</p>` : ""}
-        ${arr(e.results).length ? `<div class="table-wrap"><table><tbody>${e.results.slice(0, 6).map((r) => `<tr><td>${esc(r.name_zh || "")}</td><td class="num">${esc(isNum(r.value) ? num(r.value) : r.value)} ${esc(r.unit || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        ${arr(e.results).length ? `<div class="table-wrap"><table><tbody>${e.results.slice(0, 6).map((r) => `<tr><td>${esc(r.name_zh || "")}</td><td class="num">${esc(isNum(r.value) ? num(r.value) : r.value)} ${esc(r.unit === "1" ? "" : r.unit || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
         <div class="faint" style="font-size:12px">点击查看完整回答</div></div>`;
       case "figure": return `<figure class="ev ev-fig clickable" data-i="${e.i}"><img loading="lazy" src="${esc(base + e.file)}" alt=""><figcaption>${esc(e.caption_zh || "")}</figcaption></figure>`;
       case "review": return `<div class="ev ev-box clickable" data-i="${e.i}"><div class="sub-h">${icon("scale", "sm")}${esc(e.agent)}</div><p>${esc(e.summary_zh || "")}</p><div class="rk-tags">${arr(e.verdicts).map((v) => { const x = VERD[v.verdict] || [v.verdict, "queued"]; return `<span class="chip ${x[1]}" data-tip="${esc(v.objection_zh || "")}">${esc(v.id)} ${x[0]}</span>`; }).join("")}</div></div>`;
       case "repro": return `<div class="ev ev-box clickable" data-i="${e.i}"><div class="sub-h">${icon("play", "sm")}提交正式复现：${esc(e.name || "")}</div><p class="faint" style="margin:4px 0 0">进入与批量复现相同的盲复现流水线（读论文定隐藏目标 → 盲复现 → 对照数值 → IES134 与类别基准比较），完成后计入论文库。</p></div>`;
       case "review_ext": return `<div class="ev ev-box clickable" data-i="${e.i}"><div class="sub-h">${icon("scale", "sm")}${esc(e.agent)}<span class="chip accent" style="margin-left:6px">跨模型审查</span></div><p class="clamp3">${esc((e.text || "").replace(/[#*`]/g, "").slice(0, 260))}</p></div>`;
-      default: { const a = ACT[e.kind] || ["操作", "bot"]; const what = e.kind === "read" || e.kind === "write" ? arr(e.files).slice(0, 3).join("、") || (e.code || "").split("\n")[0].slice(0, 80) : (e.code || "").split("\n")[0].slice(0, 90);
+      default: { if (EV7[e.kind]) return evBox(e); const a = ACT[e.kind] || ["操作", "bot"]; const what = e.kind === "read" || e.kind === "write" ? arr(e.files).slice(0, 3).join("、") || (e.code || "").split("\n")[0].slice(0, 80) : (e.code || "").split("\n")[0].slice(0, 90);
         return `<div class="ev ev-act clickable ${e.ok === false ? "bad" : ""}" data-i="${e.i}">${icon(a[1], "sm")}<span class="ev-k">${a[0]}</span><span class="ev-q mono">${esc(what)}</span>${e.ok === false ? '<span class="faint">失败，已改用其他方式</span>' : ""}</div>`; }
     }
   }
@@ -3602,15 +3721,21 @@
       case "review": return head(e.agent, "scale") + `<p>${esc(e.summary_zh || "")}</p>${arr(e.verdicts).map((v) => { const x = VERD[v.verdict] || [v.verdict, "queued"]; return `<div class="ws-r">${badge(x[1], esc(v.id) + " " + x[0])} ${esc(v.objection_zh || "")}</div>`; }).join("")}`;
       case "repro": return head("正式复现任务", "play") + `<p>${esc(e.name || "")}</p><p><a class="btn sm" href="#/paper/${encodeURIComponent(e.key || "")}">查看复现结果</a> <a class="btn sm ghost" href="#/jobs/${encodeURIComponent(e.job || "")}">查看任务进度</a></p>`;
       case "review_ext": return head(e.agent + " · 跨模型审查", "scale") + `<div class="md">${md(e.text || "")}</div>`;
-      case "user": return head(e.turn ? `第 ${e.turn} 轮追问` : "工程问题", "msg") + (e.points ? pointsHtml(e.points, e.text) : `<p>${esc(e.text || "")}</p>`);
-      case "card": return head("问题卡", "target") + `<pre class="ws-code">${esc(JSON.stringify(e.data || {}, null, 1))}</pre>`;
-      default: { const a = ACT[e.kind] || ["操作", "bot"]; return head(a[0], a[1]) + (arr(e.files).length ? `<div class="rk-tags" style="margin-bottom:8px">${e.files.map((f) => `<span class="chip outline mono">${esc(f)}</span>`).join("")}</div>` : "") + (e.code ? `<pre class="ws-code">${esc(e.code)}</pre>` : "") + (e.out ? `<div class="sub-h" style="margin-top:8px">输出</div><pre class="ws-code out">${esc(e.out)}</pre>` : ""); }
+      case "user": return head(e.turn ? `第 ${e.turn} 轮追问` : "工程问题", "msg") + (e.points ? pointsHtml(e.points, e.text) : askHtml(e.text));
+      case "card": { const o = e.data || {}, ob = o.objective || {}; const row = (k, v) => (v && v.length ? `<dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join("；") : v)}</dd>` : "");
+        return head("问题卡", "target") + `<p><b>${esc(o.title_zh || "")}</b></p><dl class="kv">${row("研究对象", ob.object_zh)}${row("问题难点", arr(o.difficulties_zh))}${row("必须满足", arr(o.must_have_zh || o.requirements_zh))}${row("输出结果", arr(ob.outputs_zh || o.outputs_zh))}${row("检索词", arr(o.keywords_en).join(", "))}</dl><details class="q-raw"><summary>完整记录</summary><pre class="ws-code">${esc(JSON.stringify(o, null, 1))}</pre></details>`; }
+      default: { if (EV7[e.kind]) return evFull(e, head); const a = ACT[e.kind] || ["操作", "bot"]; return head(a[0], a[1]) + (arr(e.files).length ? `<div class="rk-tags" style="margin-bottom:8px">${e.files.map((f) => `<span class="chip outline mono">${esc(f)}</span>`).join("")}</div>` : "") + (e.code ? `<pre class="ws-code">${esc(e.code)}</pre>` : "") + (e.out ? `<div class="sub-h" style="margin-top:8px">输出</div><pre class="ws-code out">${esc(e.out)}</pre>` : ""); }
     }
   }
-  // engineering question in three points (研究对象 / 场景需求 / 研究目标), the recorded wording kept under 原始提问
+  // engineering question in three points (研究对象 / 计算需求 / 研究目标), the recorded wording kept under 原始提问
+  // a question written as "研究对象：…" lines reads as a labelled list
+  const askHtml = (text) => {
+    const ls = String(text || "").split("\n").map((x) => x.trim()).filter(Boolean), m = ls.map((x) => /^([\u4e00-\u9fa5]{2,6})：(.+)$/.exec(x));
+    return ls.length > 1 && m.every(Boolean) ? `<ul class="q-points">${m.map((x) => `<li><b>${x[1]}</b>${esc(x[2])}</li>`).join("")}</ul>` : `<div>${esc(text || "")}</div>`;
+  };
   function pointsHtml(pt, raw) {
     const row = (k, t) => (pt[k] ? `<li><b>${t}</b>${esc(pt[k])}</li>` : "");
-    return `<ul class="q-points">${row("object", "研究对象")}${row("scene", "场景需求")}${row("goal", "研究目标")}</ul>${raw ? `<details class="q-raw"><summary>原始提问</summary><div>${esc(raw)}</div></details>` : ""}`;
+    return `<ul class="q-points">${row("object", "研究对象")}${row("scene", "计算需求")}${row("goal", "研究目标")}</ul>${raw ? `<details class="q-raw"><summary>原始提问</summary><div>${esc(raw)}</div></details>` : ""}`;
   }
   // a file the user handed in; PDFs open in the browser's viewer for every visitor
   const pdfChip = (name, url) => url
@@ -3626,6 +3751,7 @@
     const evs = (c.events || []).filter((e) => e.kind !== "think" && e.kind !== "list");  // directory listings are noise in a replay
     const pdfs = new Set(c.pdfs || []), pdfUrl = (rel) => (pdfs.has(rel) ? `/api/solve/${encodeURIComponent(c.job)}/upload/${rel.split("/").map(encodeURIComponent).join("/")}` : null);
     evs.forEach((e) => {
+      if (e.agent) e.agent = agentZh(e.agent, e.kind === "card" ? "analyze" : "");
       if (e.kind === "user" && arr(e.files).length) e.pdf = Object.fromEntries(e.files.map((f) => [f, pdfUrl(`turns/T${e.turn}_files/${f}`) || (e.turn ? null : pdfUrl(`raw/${f}`))]));
       if (e.kind === "upload") arr(e.items).forEach((x) => { x.pdf = pdfUrl(`supplied/${x.id}.pdf`) || pdfUrl(`fulltext_pdf/${x.id}.pdf`); });
     });
@@ -3638,8 +3764,9 @@
     view.innerHTML = `<div class="crumbs"><a href="#/">工作台</a>${icon("chevR")}<span>工程问题求解案例</span></div>
       <div class="case-head card fade-in"><div class="cc-top"><span class="path-tag p${esc(c.path)}">${icon(p[2], "sm")}${esc(p[0])}</span><span class="spacer"></span><span class="chip" data-tip="本案例调用的模型">${icon("cpu", "sm")}${esc(engineLabel(c.engine))}</span>${pkgBtn(c.package, "下载案例资料", PKG_TIP_CASE)}</div>
         <h1>${esc(c.title)}</h1>
-        <div class="cc-stats"><span>${icon("search", "sm")}联网检索式 ${k.queries || 0} 条</span><span>${icon("db", "sm")}方法库检索 ${k.search_lib || 0} 次</span><span>${icon("book", "sm")}阅读全文 ${k.papers_read || 0} 篇</span><span>${icon("play", "sm")}运行代码 ${k.run || 0} 次</span><span>${icon("msg", "sm")}追问 ${c.turns || 0} 轮</span><span class="spacer"></span><span class="faint" data-tip="默认速度回放，压缩了思考与检索等待，流程完整保留">实际用时 ${fmtMin(c.real_s)} · 回放约 ${fmtMin(total / 1000 / (evs.length > 250 ? 4 : 2))}</span></div>
-        ${c.note ? `<p class="faint" style="font-size:12px;margin:8px 0 0">${icon("info", "sm")} ${esc(c.note)}</p>` : ""}</div>
+        <div class="cc-stats">${[["search", "联网检索式", k.queries, "条"], ["db", "方法库检索", k.search_lib, "次"], ["book", "阅读全文", k.papers_read, "篇"], ["play", "运行代码", k.run, "次"], ["msg", "追问", c.turns, "轮"]].filter((x) => x[2]).map((x) => `<span>${icon(x[0], "sm")}${x[1]} ${x[2]} ${x[3]}</span>`).join("")}<span class="spacer"></span><span class="faint" data-tip="默认速度回放，压缩了思考与检索等待，流程完整保留">耗时 ${fmtMin(c.real_s)} · 回放约 ${fmtMin(total / 1000 / (evs.length > 250 ? 4 : 2))}</span></div>
+        ${[c.note, c.relabelled && "本回放录制时间较早，智能体名称按职责对应到现行的七个智能体，计算过程与结果未改动。"].filter(Boolean).map((t) => `<p class="faint" style="font-size:12px;margin:8px 0 0">${icon("info", "sm")} ${esc(t)}</p>`).join("")}</div>
+      ${stageStrip("case-stg card")}
       <div class="case-wrap"><div class="case-conv" id="case-conv"></div>
         <aside class="case-ws card"><div class="ws-tabs"><span class="on">当前操作</span><span class="faint" id="ws-agent"></span><span class="spacer"></span><button type="button" class="btn sm ghost" id="ws-zoom" data-tip="放大查看当前操作">${icon("search", "sm")}放大</button></div><div id="ws-body" class="ws-body"><p class="faint">点击左侧任一步骤查看详情</p></div></aside></div>
       ${caseSimSection(c)}
@@ -3672,7 +3799,7 @@
     };
     // the panel follows playback calmly: only major steps, each kept on screen for a readable dwell (scaled by the speed),
     // and none while the pointer is over it; a manual selection (click, pause, seek, 跳到结果) cancels any queued update
-    const MAJOR = new Set(["answer", "figure", "ranking", "web_search", "upload_req", "review", "review_ext", "repro", "card", "user"]);
+    const MAJOR = new Set(["answer", "figure", "ranking", "web_search", "upload_req", "review", "review_ext", "repro", "card", "user", ...Object.keys(EV7)]);
     const isMajor = (e) => MAJOR.has(e.kind) || (e.kind === "run" && !!e.out);
     let lastShow = 0, pendingEv = null, pendTimer = null, hoverWs = false;
     const cancelAuto = () => { clearTimeout(pendTimer); pendTimer = null; pendingEv = null; };
@@ -3745,6 +3872,8 @@
         shown = upto;
       }
       if (upto < evs.length && playing) conv.insertAdjacentHTML("beforeend", `<div class="ev ev-typing"><span class="typing"><i></i><i></i><i></i></span></div>`);
+      const cur = [...evs.slice(0, upto)].reverse().find((e) => e.agent), curA = cur ? String(cur.agent).split("（")[0] : "", seen = new Set(evs.slice(0, upto).map((e) => String(e.agent || "").split("（")[0]));
+      $$(".case-stg .stg-a").forEach((n) => { n.classList.toggle("on", n.dataset.ag === curA && upto < evs.length); n.classList.toggle("seen", seen.has(n.dataset.ag)); });
       $("#cb-pos").value = upto; $("#cb-n").textContent = `${upto} / ${evs.length}`;
       if (follow && stick) {
         const last = evs[upto - 1]; if (last && last.kind !== "say" && last.kind !== "phase") autoShow(last);
@@ -3758,7 +3887,7 @@
       if (nx.kind === "phase" && thinkFor !== pos) {  // pause and show "thinking" before a new major step starts
         thinkFor = pos;
         const typing = $(".ev-typing", conv); if (typing) typing.outerHTML = "";
-        const ag = nx.agent ? `<span class="ev-ag">${icon(AG_ICON[nx.agent] || "bot", "sm")}${esc(nx.agent)}</span>` : "";
+        const ag = nx.agent ? `<span class="ev-ag">${icon((AGENT7[String(nx.agent).split("（")[0]] || ["bot"])[0], "sm")}${esc(nx.agent)}</span>` : "";
         conv.insertAdjacentHTML("beforeend", `<div class="ev ev-typing ev-think">${ag}<span class="typing"><i></i><i></i><i></i></span><span class="faint">思考中…</span></div>`);
         followTail();
         timer = setTimeout(step, Math.max(900, THINK / (+$("#cb-speed").value || 1)));
@@ -3780,7 +3909,7 @@
         else { sel = null; ws.innerHTML = '<p class="faint">点击左侧任一步骤查看详情</p>'; $("#ws-agent").textContent = ""; }
       }, 150);
     });
-    $("#cb-end").addEventListener("click", () => { pos = evs.length; playing = false; cancelAuto(); sync(); render(pos, false); const a = [...evs].reverse().find((e) => e.kind === "answer"); if (a) show(a); });
+    $("#cb-end").addEventListener("click", () => { pos = evs.length; playing = false; cancelAuto(); sync(); render(pos, false); const a = [...evs].reverse().find((e) => e.kind === "report" || e.kind === "answer"); if (a) show(a); });
     step();
   }
 
@@ -3788,12 +3917,12 @@
   // =========================================================================================
   // 算法库: the open-source solvers and libraries the reproductions call, plus a few recommended for the gas / heat /
   // dynamic cases. used = papers of the 200-paper statistical set whose agent-written code calls the library directly
-  // (the 173 with a public package; studio/web/tools/count_algo_usage.py, rechecked 2026-12-07). inst = in the install-all line.
+  // (the 173 with a public package; studio/web/tools/count_algo_usage.py, rechecked 2026-12-12). inst = in the install-all line.
   // =========================================================================================
   const ALGO_CATS = [["all", "全部"], ["pf", "潮流与电网分析"], ["num", "数值计算与加速"], ["opt", "优化建模与求解器"], ["mes", "气网 / 热网 / 多能流"]];
   const ALGO_BASE = 173;  // reproduced 162 + partial 11 of the 200-paper statistical set (2026-12-07)
   const ALGOS = [
-    { id: "pandapower", name: "pandapower", cat: "pf", used: 20, inst: true, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
+    { id: "pandapower", name: "pandapower", cat: "pf", used: 23, inst: true, lic: "BSD-3", lang: "Python", by: "Fraunhofer IEE / 卡塞尔大学",
       desc: "电力系统建模与分析库：牛顿–拉夫逊、快速解耦、直流潮流，最优潮流、状态估计、短路计算与拓扑搜索。平台用它搭建与核对配电网、输电网算例。",
       pip: "pip install pandapower", conda: "conda install -c conda-forge pandapower", check: "python -c \"import pandapower.networks as pn, pandapower as pp; n=pn.case9(); pp.runpp(n); print(n.res_bus)\"",
       home: "https://www.pandapower.org", repo: "https://github.com/e2nIEE/pandapower", pypi: "https://pypi.org/project/pandapower/" },
@@ -3805,15 +3934,15 @@
       desc: "配电网仿真引擎 OpenDSS 的 Python 接口：三相不平衡潮流、时序仿真、谐波与分布式电源接入分析。",
       pip: "pip install opendssdirect.py", check: "python -c \"import opendssdirect as dss; print(dss.Basic.Version())\"",
       home: "https://dss-extensions.org", repo: "https://github.com/dss-extensions/OpenDSSDirect.py", pypi: "https://pypi.org/project/OpenDSSDirect.py/" },
-    { id: "networkx", name: "NetworkX", cat: "pf", used: 16, inst: true, lic: "BSD-3", lang: "Python", by: "NetworkX 社区",
+    { id: "networkx", name: "NetworkX", cat: "pf", used: 18, inst: true, lic: "BSD-3", lang: "Python", by: "NetworkX 社区",
       desc: "图与网络分析：判断辐射状 / 环状拓扑、生成树、前推回代的节点层次排序、管网回路识别。",
       pip: "pip install networkx", conda: "conda install -c conda-forge networkx", check: "python -c \"import networkx as nx; print(nx.is_tree(nx.path_graph(5)))\"",
       home: "https://networkx.org", repo: "https://github.com/networkx/networkx", pypi: "https://pypi.org/project/networkx/" },
-    { id: "scipy", name: "SciPy", cat: "num", used: 169, inst: true, lic: "BSD-3", lang: "Python", by: "SciPy 社区",
+    { id: "scipy", name: "SciPy", cat: "num", used: 172, inst: true, lic: "BSD-3", lang: "Python", by: "SciPy 社区",
       desc: "稀疏矩阵与稀疏 LU 分解、非线性方程组求解（root / fsolve）、常微分方程积分与优化。复现代码中的牛顿类迭代大多基于它。",
       pip: "pip install scipy", conda: "conda install -c conda-forge scipy", check: "python -c \"import scipy, scipy.sparse.linalg as sl; print(scipy.__version__)\"",
       home: "https://scipy.org", repo: "https://github.com/scipy/scipy", pypi: "https://pypi.org/project/scipy/" },
-    { id: "numba", name: "Numba", cat: "num", used: 33, inst: true, lic: "BSD-2", lang: "Python", by: "Anaconda",
+    { id: "numba", name: "Numba", cat: "num", used: 42, inst: true, lic: "BSD-2", lang: "Python", by: "Anaconda",
       desc: "Python 即时编译加速：雅可比矩阵组装、管网水力迭代等循环密集的计算可提速一到两个数量级，用于计算时间对比。",
       pip: "pip install numba", conda: "conda install numba", check: "python -c \"import numba; print(numba.__version__)\"",
       home: "https://numba.pydata.org", repo: "https://github.com/numba/numba", pypi: "https://pypi.org/project/numba/" },
@@ -3821,11 +3950,11 @@
       desc: "符号计算：推导潮流方程的解析雅可比、核对论文公式与灵敏度表达式。",
       pip: "pip install sympy", check: "python -c \"import sympy as sp; x=sp.symbols('x'); print(sp.diff(sp.sin(x)*x, x))\"",
       home: "https://www.sympy.org", repo: "https://github.com/sympy/sympy", pypi: "https://pypi.org/project/sympy/" },
-    { id: "cvxpy", name: "CVXPY", cat: "opt", used: 2, inst: true, lic: "Apache-2.0", lang: "Python", by: "斯坦福大学",
+    { id: "cvxpy", name: "CVXPY", cat: "opt", used: 4, inst: true, lic: "Apache-2.0", lang: "Python", by: "斯坦福大学",
       desc: "凸优化建模：二阶锥松弛最优潮流、半定松弛与鲁棒模型，可调用 Clarabel、SCS、HiGHS 等求解器。",
       pip: "pip install cvxpy", conda: "conda install -c conda-forge cvxpy", check: "python -c \"import cvxpy as cp; print(cp.installed_solvers())\"",
       home: "https://www.cvxpy.org", repo: "https://github.com/cvxpy/cvxpy", pypi: "https://pypi.org/project/cvxpy/" },
-    { id: "highs", name: "HiGHS", cat: "opt", used: 7, inst: true, lic: "MIT", lang: "C++ / Python", by: "爱丁堡大学",
+    { id: "highs", name: "HiGHS", cat: "opt", used: 8, inst: true, lic: "MIT", lang: "C++ / Python", by: "爱丁堡大学",
       desc: "高性能开源线性规划与混合整数规划求解器，用于机组组合、分段线性化后的能流优化等模型。",
       pip: "pip install highspy", check: "python -c \"import highspy; print(highspy.Highs().version())\"",
       home: "https://highs.dev", repo: "https://github.com/ERGO-Code/HiGHS", pypi: "https://pypi.org/project/highspy/" },
@@ -3866,10 +3995,10 @@
   // Same card for each way; the current page is marked 当前页, the other two link to their pages. current: "web" | "deploy" | "mcp".
   function usageModes(current) {
     const MODES = [
-      ["web", "#/", "net", "网页版", "在本站浏览论文库、复现结果与工程案例，填写自己的模型 API Key 后即可提交复现与求解任务。",
-        ["无需安装，打开即用", "使用自己的模型 API Key", "PDF 解析使用自己的 MinerU Key"], "进入工作台"],
-      ["deploy", "#/deploy", "term", "本地部署", "把整个平台装到自己的电脑或服务器上运行，任务与数据都留在本机。",
-        ["可用本机已登录的 Codex CLI", "可用本地 MinerU 解析 PDF", "可接入自己的文献库与算例"], "查看部署步骤"],
+      ["web", "#/", "net", "网页版", "在本站浏览论文库与工程案例，回放求解过程，下载代码、数据与图。",
+        ["无需安装，打开即用", "案例全过程可回放", "复现资料可下载"], "进入工作台"],
+      ["deploy", "#/deploy", "term", "本地部署", "把平台装到自己的电脑或服务器，计算在本机运行，任务与数据不离开本机。",
+        ["使用自己的模型 API Key 或 Codex CLI", "可用本地 MinerU 解析 PDF", "可接入自己的文献库与算例"], "查看部署步骤"],
       ["mcp", "#/mcp", "plug", "MCP 接入", "把方法库、类别基准与工程模型库（IES134）的算例和计算引擎接入自己的智能体。",
         ["一个服务包，pip / uv 安装", "无需网页与计算服务器", "结果带单位、适用性与核验"], "查看接入方法"],
     ];

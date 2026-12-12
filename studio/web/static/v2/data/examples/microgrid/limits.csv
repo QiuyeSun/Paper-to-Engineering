@@ -1,0 +1,3 @@
+quantity,min,max,unit,source
+frequency,49.5,50.5,Hz,given by the user
+bus_voltage,0.94,1.06,pu,given by the user

@@ -1,0 +1,6 @@
+quantity,min,max,unit,source
+bus_voltage,0.9,1.05,pu,given by the user
+gas_pressure_gauge,0.2,0.4,MPa,given by the user
+gas_velocity,,20,m/s,given by the user
+supply_temperature_at_load,60,,degC,given by the user
+water_velocity,,2,m/s,given by the user

@@ -180,3 +180,57 @@ class SolveModelTest(unittest.TestCase):
         cfg = {"models": {"available": [{"id": "gpt-6.1-sol", "provider": "codex"}, {"id": "kimi", "provider": "moonshot"}]}}
         self.assertEqual(runner.model_spec(cfg, "kimi")["provider"], "moonshot")
         self.assertIsNone(runner.model_spec(cfg, "nope"))
+
+
+class SevenApiTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.h = FakeHandler(self.root)
+        self.h.server.set_solve_keys = lambda *args: None
+
+    def submit(self, depth):
+        from unittest.mock import patch
+        fields = {"depth": depth, "problem": "孤岛微网无平衡节点潮流怎么算"}
+        with patch.object(solveapi, "multipart", return_value=(fields, [])):
+            return solveapi.create(self.h)["id"]
+
+    def test_depth(self):
+        for bad in ("partial", "", None, []):
+            with self.assertRaises(solveapi.SolveError) as e:
+                self.submit(bad)
+            self.assertEqual(e.exception.code, 400)
+        sid = self.submit("advise")
+        solveapi.retry(self.h, sid)
+        v = solveapi.view(self.h.store, sid)
+        self.assertEqual((v["depth"], len(v["steps"])), ("advise", 8))
+
+    def test_work_files_and_projection(self):
+        sid = self.submit("full")
+        out = runner.solve_dir(self.root, sid) / "out"
+        for rel in ("work/code/model/run.py", "work/verify/test.py", "work/figures/x.png", "work/verify/check.csv",
+                    "work/verify/read.md", "work/code/values.json", "work/case/data.json", "work/code/log.txt"):
+            path = out / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"data")
+            if rel.endswith(("data.json", "log.txt")):
+                continue
+            self.assertEqual(solveapi.solve_file(self.h.store, sid, rel)[1], b"data")
+        (out / "work/code/big.py").write_bytes(b"x" * (2 * 1048576 + 1))
+        try:
+            (out / "work/code/link.py").symlink_to(out / "work/case/data.json")
+        except OSError:
+            pass  # Windows without symlink privileges
+        for rel in ("work/code/../case/data.json", "work/code/link.py", "work/code/big.py", "work/code/log.txt",
+                    "work/case/data.json", "work/code/../../../job.json", "/work/code/model/run.py", "work\\code\\model\\run.py"):
+            with self.assertRaises(solveapi.SolveError):
+                solveapi.solve_file(self.h.store, sid, rel)
+        (out / "problem_card.json").write_text(json.dumps({"objective": {"object_zh": "电网", "secret": "leak"}}))
+        (out / "plan.json").write_text(json.dumps({"tasks": [{"name_zh": "sk-test1234567890123456", "api_key": "leak"}],
+                                                   "extra": "leak"}))
+        (out / "report.json").write_bytes(b" " * (2 * 1048576) + b"{}")
+        v = solveapi.view(self.h.store, sid)
+        self.assertEqual(v["problem_card"]["objective"], {"object_zh": "电网"})
+        self.assertEqual(v["plan"], {"tasks": [{"name_zh": "***"}]})
+        self.assertIsNone(v["report"])

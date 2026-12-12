@@ -52,6 +52,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 MAX_FILE = 5 * 1024 * 1024
+EXAMPLES = Path(__file__).resolve().parents[1] / "static/v2/data/examples"   # sample data of the quick questions
 SOFT_CAP = 30 * 1024 * 1024
 SOURCE_LABEL = "platform reproduction (not author code)"
 SOURCE_LABEL_CASE = "platform solve case (agent-written answer and code)"
@@ -98,6 +99,7 @@ R_IES_BASELINE_DATA = "IES134 基准方法的数据与结果文件"
 R_AUTHOR_MOD = "作者代码（修改版），许可未记录"
 R_THIRD_PARTY = "带第三方版权声明的文件，许可未记录"
 R_TRANSCRIPT = "作者提供数据的转录，许可未记录"
+R_USER = "用户附件，未随包分发"
 R_LOG = "运行日志，未随包分发"
 INTERMEDIATE_DIRS = {"runs", "outputs", "previous", "raw"}
 
@@ -2872,6 +2874,11 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
             info["answer_src"] = n
             break
     a = [f"# {title}：回答", ""]
+    full = (out_dir / "record.json").is_file()   # a case solved, computed and evaluated by all seven agents
+    if full and not main:
+        main = read(out_dir / "report.md")
+        info["answer_src"] = "report.md"
+    info["full"] = full
     if main:
         a += [main.strip(), ""]
     turns_dir = out_dir / "turns"
@@ -2916,6 +2923,10 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
                 except OSError:
                     pass
     seen_hash = {}
+    # attachments are shipped only when they are the sample data of the site; somebody's own files never are, nor a copy
+    mine = {sha256_file(p) for p in EXAMPLES.rglob("*") if p.is_file()} if EXAMPLES.is_dir() else set()
+    own = {sha256_file(p) for p in (job_dir / "input").rglob("*") if p.is_file() and not p.is_symlink()} - mine \
+        if (job_dir / "input").is_dir() else set()
 
     def staged_like(rel):
         """A folder laid out like a staged paper (a paper key holding work/code, rounds/ or ies134/method)."""
@@ -2940,6 +2951,9 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
         if h in staged_hashes or staged_like(src_rel):
             omit(dst, R_STAGED)
             return
+        if h in own:
+            omit(dst, R_USER)
+            return
         if dst.startswith("code/") and h in seen_hash:
             omit(dst, R_DUP + f"（{seen_hash[h]}）")
             return
@@ -2951,8 +2965,21 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
         seen_hash.setdefault(h, dst)
         files[dst] = data
 
+    if full:
+        up = sorted(p for p in (job_dir / "input/attachments").glob("*") if p.is_file())
+        info["samples"] = bool(up) and all(sha256_file(p) in mine for p in up)
+        if info["samples"]:
+            for p in up:
+                add(f"data/{p.name}", p, f"input/attachments/{p.name}")
+            if (out_dir / "work/case/case.json").is_file():
+                add("code/out/work/case/case.json", out_dir / "work/case/case.json", "out/work/case/case.json")
+        for n in ("work/results.json", "evaluation.json", "rerun.json"):
+            if (out_dir / n).is_file():
+                add("results/" + n.rsplit("/", 1)[-1], out_dir / n, "out/" + n)
     # figures: out/**/*.png|svg|csv
     for rel, p in walk(out_dir, case=True):
+        if full and rel.startswith("rounds/"):   # an earlier round that the evaluation sent back
+            continue
         if not rel.lower().endswith((".png", ".svg", ".csv")) or file_excluded(rel.rsplit("/", 1)[-1]):
             continue
         parts = rel.split("/")
@@ -2965,6 +2992,8 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
     for sub in ("work", "out"):
         for rel, p in walk(job_dir / sub, case=True, skip_dirs={"stage"} if sub == "work" else ()):
             if PurePosixPath(rel).suffix.lower() not in CODE_EXT or file_excluded(rel.rsplit("/", 1)[-1]):
+                continue
+            if full and rel.startswith("rounds/"):
                 continue
             add(f"code/{sub}/{rel}", p, f"{sub}/{rel}")
     for k in staged:
@@ -2981,7 +3010,8 @@ def collect_case(case: dict, job_dir: Path, points: dict, stage_meta=None):
             except Exception:
                 fl = [fl]
         for f in fl if isinstance(fl, list) else []:
-            att.append({"turn": e.get("turn"), "file": PurePosixPath(str(f)).name})
+            if not info.get("samples"):
+                att.append({"turn": e.get("turn"), "file": PurePosixPath(str(f)).name})
     info["attachments"] = att
     utext = "\n".join(str(e.get("text") or "") for e in users) + "\n" + str(case.get("problem") or "")
     info["datasets"] = sorted(set(m.group(0).strip() for m in DATASET_RX.finditer(utext)))
@@ -3050,6 +3080,8 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
           "- `answer.md`：回答全文（首轮与各轮追问的公开版）" if "answer.md" in files else "- 无公开回答",
           ("- `references.bib` / `references.ris`：回答引用的参考文献题录（可导入 Zotero / EndNote）"
            if "references.bib" in files or "references.ris" in files else "- 本案例没有单独的参考文献题录"),
+          *(["- `data/`：题目附带的算例数据"] if info.get("samples") else []),
+          *(["- `results/`：全部计算结果、四级评价和独立重跑记录"] if info.get("full") else []),
           f"- `figures/`：{len(figs)} 个图表与数据文件（按轮次分目录）" if figs else "- 无图表文件",
           f"- `code/`：{len(code)} 个本案例自己的仿真代码文件" if code
           else "- 求解时的工作代码在计算服务器上运行，未随包分发" + ("（图表与数据由该运行生成）" if figs else ""),
@@ -3082,7 +3114,12 @@ def case_readme(case: dict, info: dict, files: dict) -> str:
         L.append((f"在与包内结果相同的环境（{'、'.join(env[:6])}）下重跑，`results.json` 与包内一致（运行时间除外）；"
                   "依赖版本不同时，迭代次数与末位数值可能略有不同。" if env else
                   "重跑会重写 `results.json` 与 `figures/`。") + "系统数据与全部假设见 `sim/README.md`。")
-    if code:
+    if code and info.get("samples") and "code/out/work/code/run_case.py" in files:
+        L += ["", "## 运行代码", "", "```bash", "pip install -r requirements.txt", "cd code", "mkdir -p out/work/figures",
+              "python out/work/code/run_case.py", "```", "",
+              "Python >= 3.11。输入为 `code/out/work/case/case.json`（由 `data/` 整理），结果写入 `code/out/work/results.json` 和 "
+              "`code/out/work/figures/`，与 `results/results.json` 一致（运行时间和舍入误差除外）。"]
+    elif code:
         L += ["", "## 运行代码", "代码按求解时的工作目录布局保存，Python >= 3.11，`pip install -r requirements.txt`"
               "（只列 PyPI 上可安装的包）。部分脚本读取求解时的输入或平台工具包（未随包分发），单独运行时请按报错补齐路径。"]
     if info.get("attachments"):

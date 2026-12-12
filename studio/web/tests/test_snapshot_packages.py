@@ -78,10 +78,11 @@ def fake_api(packages_in_api):
              {"key": "BIGGBIGG", "final": "reproduced", "cls": {"primary": "heat"}, "show": True},
              {"key": "IESSIESS", "final": "reproduced", "cls": {"primary": "heat"}, "show": True},
              {"key": "NULLNULL", "final": "reproduced", "cls": {"primary": "heat"}, "show": True},
-             {"key": "GGGGHHHH", "final": "reproduced", "dup_of": "AAAABBBB"}]
+             {"key": "GGGGHHHH", "final": "reproduced", "dup_of": "AAAABBBB"},
+             {"key": "up_visitor1", "final": "reproduced", "visitor": True, "meta": {"title": "An unpublished manuscript"}}]
     routes = {"/api/health": {"papers": len(cards), "version": "t"}, "/api/overview": {"activity": []},
               "/api/v2/meta": {}, "/api/v2/papers": cards, "/api/v2/showcase": [{"key": "GGGGHHHH"}],
-              "/api/compare": {}, "/api/config": {"models": []}, "/api/cases": [{"id": "case_demo", "job": None}],
+              "/api/compare": [{"key": "AAAABBBB"}, {"key": "up_visitor1"}], "/api/config": {"models": []}, "/api/cases": [{"id": "case_demo", "job": None}],
               "/api/solve": [], "/api/cases/case_demo": {"id": "case_demo", "events": []}}
     for c in cards:
         d = {"key": c["key"], "figures": []}
@@ -212,6 +213,23 @@ class SnapshotPackageTest(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
             snap.zip.close()
+
+    def test_visitor_upload_is_not_published(self):
+        self.export(self.start(fake_api({})))
+        for p in (self.out / "snapshot").rglob("*"):
+            if p.is_file():
+                self.assertNotIn(b"up_visitor1", p.read_bytes(), p.name)
+                self.assertNotIn(b"unpublished manuscript", p.read_bytes(), p.name)
+
+    def test_withdrawn_paper_in_the_mcp_bundle(self):
+        (self.tmp / "curation_v2").mkdir()
+        (self.tmp / "curation_v2/withdrawn.json").write_text('{"GONEKEY1": "withdrawn"}')
+        self.assertEqual(ex.common_withdrawn(self.store), {"GONEKEY1"})
+        (self.store / "_mcp").mkdir(parents=True)
+        with zipfile.ZipFile(self.store / "_mcp" / ex.MCP_DOWNLOAD, "w") as z:
+            z.writestr("p2e-mcp/data/solver/library/methods/GONEKEY1.md", "x")
+        self.export(self.start(fake_api({})))
+        self.assertFalse(list((self.out / "snapshot").rglob("*p2e-mcp.zip")))
 
     def test_privacy_hit_inside_a_zip_fails_the_export(self):
         put_pkg(self.store, "paper", "AAAABBBB", {**CODE, "repro/REPORT.md": b"data in /Users/someone/x\n"})

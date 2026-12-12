@@ -1,0 +1,12 @@
+pipe,from,to,length_m,diameter_mm,roughness_mm,source
+1,1,2,420,150,0.05,given by the user
+2,2,3,380,125,0.05,given by the user
+3,3,4,450,100,0.05,given by the user
+4,4,5,400,80,0.05,given by the user
+5,5,6,360,80,0.05,given by the user
+6,6,2,500,100,0.05,given by the user
+7,3,7,320,80,0.05,given by the user
+8,4,8,300,80,0.05,given by the user
+9,2,9,350,100,0.05,given by the user
+10,6,10,280,80,0.05,given by the user
+11,5,11,340,65,0.05,given by the user

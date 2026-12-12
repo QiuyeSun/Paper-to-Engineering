@@ -1,0 +1,4 @@
+device,heat_node,bus,gas_node,mode,heat_output_kW,electric_efficiency,heat_efficiency,source
+CHP unit,1,18,9,heat balance of the network,,0.35,0.45,given by the user
+gas boiler,31,,10,fixed heat output,700,,0.92,given by the user
+electric boiler,32,25,,fixed heat output,300,,0.98,given by the user

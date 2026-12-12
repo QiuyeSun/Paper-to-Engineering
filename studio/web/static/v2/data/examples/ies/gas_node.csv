@@ -1,0 +1,12 @@
+node,load_Nm3_per_h,role,source
+1,0,"gate station, fixed 0.40 MPa gauge",given by the user
+2,60,load,given by the user
+3,90,load,given by the user
+4,120,load,given by the user
+5,80,load,given by the user
+6,110,load,given by the user
+7,70,load,given by the user
+8,100,load,given by the user
+9,0,CHP unit,given by the user
+10,0,gas boiler,given by the user
+11,85,load,given by the user

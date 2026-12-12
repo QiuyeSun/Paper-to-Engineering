@@ -1,0 +1,25 @@
+pipe,from,to,diameter_m,length_km,C2_(1e6m3/day)^2_per_bar2,source
+1,1,2,0.89,4.0,4.374166,standard test system
+2,1,2,0.89,4.0,4.374166,standard test system
+3,2,3,0.89,6.0,2.916112,standard test system
+4,2,3,0.89,6.0,2.916112,standard test system
+5,3,4,0.89,26.0,0.67295,standard test system
+6,5,6,0.5901,43.0,0.048349,standard test system
+7,7,6,0.5901,29.0,0.071689,standard test system
+8,4,7,0.5901,19.0,0.109421,standard test system
+9,4,14,0.89,55.0,0.318121,standard test system
+10,8,9,0.89,5.0,3.499334,standard test system
+11,8,9,0.3955,5.0,0.052099,standard test system
+12,9,10,0.89,20.0,0.8748312,standard test system
+13,9,10,0.3955,20.0,0.0130249,standard test system
+14,10,11,0.89,25.0,0.699865,standard test system
+15,10,11,0.3955,25.0,0.0104199,standard test system
+16,11,12,0.89,42.0,0.4165876,standard test system
+17,12,13,0.89,40.0,0.4374166,standard test system
+18,13,14,0.89,5.0,3.4993345,standard test system
+19,14,15,0.89,10.0,1.7496672,standard test system
+20,15,16,0.89,25.0,0.699865,standard test system
+21,11,17,0.3955,10.5,0.0248093,standard test system
+22,17,18,0.3155,26.0,0.00309595,standard test system
+23,18,19,0.3155,98.0,0.00082137,standard test system
+24,19,20,0.3155,6.0,0.0134158,standard test system

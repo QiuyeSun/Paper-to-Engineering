@@ -9,12 +9,17 @@ Inputs (all under the batch root; apart from the original abstracts, none of the
                                     copied verbatim from the reference library (shown as section 1 of the detail page)
   curation_v2/ies_changes.json      {"items": {key: {"changes": [..], "scope", "na_reason"}}} the conditions changed to
                                     run the method on IES134 (short, checked against the migration record)
+  curation_v2/home.json             [{"key", "id"}] the papers (and the figure of each) shown first on the home page
+  papers/<key>/refined/             figure-by-figure reproduction (tools/collect_refined.py): one reproduced chart per
+                                    original chart, its code, the agent process record and the four-level evaluation;
+                                    it replaces the figure pairs of the first reproduction
   papers/<key>/orig/<name>          copies of the paper's original figures that the curation paired with a
                                     reproduced figure (served by /files/<key>/orig/<name>)
 
 The v1 API and pages are untouched; v2 only adds fields.
 """
 import json
+import re
 import threading
 from pathlib import Path
 
@@ -32,6 +37,7 @@ TREE = [
     {"id": "other", "zh": "其他", "leaves": ["other"]},
 ]
 ATTEMPTED = ("reproduced", "partial", "failed")
+REFINED_FIG = re.compile(r"refined/figures/[\w.-]+\.png$")
 
 
 class V2Index:
@@ -74,9 +80,21 @@ class V2Index:
         """{key: reason_zh}: papers kept out of the display set although attempted (e.g. no scoreable target)."""
         return self._load(self.cur / "excluded.json") or {}
 
+    def withdrawn(self):
+        """{key: reason}: papers withdrawn by their publisher; they appear on no page and in no list."""
+        return self._load(self.cur / "withdrawn.json") or {}
+
+    def no_charts(self, key):
+        """The original paper gives its results in tables only: nothing to compare as a chart."""
+        return key in (self._load(self.cur / "no_charts.json") or {})
+
     def abstract(self, key):
         a = ((self._load(self.cur / "abstracts.json") or {}).get("abstracts") or {}).get(key) or {}
         return {"text": a["abstract"], "source": a.get("source")} if a.get("abstract") else None
+
+    def ref(self, key):
+        """Standard reference (GB/T 7714) built by tools/build_refs.py."""
+        return (((self._load(self.cur / "refs.json") or {}).get(key)) or {}).get("gbt")
 
     def ies_changes(self, key):
         return ((self._load(self.cur / "ies_changes.json") or {}).get("items") or {}).get(key)
@@ -114,6 +132,50 @@ class V2Index:
             return f"orig/{name}"
         return None
 
+    # ---- refined figures ----------------------------------------------------------------------
+    def refined(self, key):
+        """refined.json of a paper with its pairs checked against the files, or None."""
+        d = self.root / "papers" / key / "refined"
+        r = self._load(d / "refined.json")
+        if not isinstance(r, dict):
+            return None
+        pairs = [p for p in r.get("pairs") or [] if isinstance(p, dict) and REFINED_FIG.match(str(p.get("repro")))
+                 and (self.root / "papers" / key / p["repro"]).is_file() and self.orig_url(key, p.get("orig")) and self._computed(p)]
+        return dict(r, pairs=pairs) if pairs else None
+
+    @staticmethod
+    def _computed(pair):
+        """A chart whose every series is an input given in the paper shows no reproduced result, so it is not a pair."""
+        if pair.get("audit") not in ("simulation", "calibrated"):  # no verdict of the source audit: not shown either
+            return False
+        src = [s.get("source") for s in pair.get("series") or [] if isinstance(s, dict)]
+        return not src or any(x != "paper_input" for x in src)
+
+    def refined_notes(self, key):
+        """Where the inputs came from, what was calibrated or assumed, and what still differs (markdown)."""
+        f = self.root / "papers" / key / "refined/NOTES.md"
+        try:
+            return f.read_text(encoding="utf-8")[:20000]
+        except (OSError, ValueError):
+            return None
+
+    def refined_pairs(self, key):
+        def note(p):
+            return ("部分参数经标定。" if p.get("audit") == "calibrated" else "") + (p["note_zh"] if isinstance(p.get("note_zh"), str) else "") or None
+        return [{"repro": p["repro"], "title_zh": p.get("title_zh"), "orig": self.orig_url(key, p["orig"]), "orig_label": p.get("orig_label"),
+                 "orig_caption_zh": p.get("title_zh"), "match": "same", "kind": "result", "note_zh": note(p), "note_public_zh": note(p),
+                 "score": p.get("score"), "refined": True, "size": p.get("size"), "orig_size": p.get("orig_size")} for p in (self.refined(key) or {}).get("pairs") or []]
+
+    def process(self, key):
+        """Seven-agent record and four-level evaluation written with the refined figures (numbers from checks.json)."""
+        d = self.root / "papers" / key / "refined"
+        a, c = self._load(d / "analysis.json"), self._load(d / "checks.json")
+        if not self.refined(key) or not isinstance(a, dict) or not isinstance(c, dict):
+            return None
+        e = self._load(d / "env.json") or {}
+        return {**{k: a.get(k) for k in ("objective", "plan", "environment", "knowledge", "mapping", "evaluation", "migration")}, "checks": c,
+                "env": {k: e.get(k) for k in ("python", "os", "packages", "n_files", "syntax_errors", "missing", "checked")}}
+
     # ---- per card --------------------------------------------------------------------------
     VISITOR_ZH = "访客提交的任务：结果只在任务页和本论文页查看，不计入论文库统计、图表和精选案例"
 
@@ -144,7 +206,7 @@ class V2Index:
                      else self._fallback_cite(key)),
             "title_zh": cur.get("title_zh"),
             "one_line_zh": cur.get("one_line_zh"),
-            "n_pairs": sum(1 for f in figs if f.get("orig") and self.orig_url(key, f.get("orig"))
+            "n_pairs": 0 if self.no_charts(key) else len(self.refined_pairs(key)) or sum(1 for f in figs if f.get("orig") and self.orig_url(key, f.get("orig"))
                            and self._is_current(f.get("repro"), current)),
             "model": cur.get("model"),
             "dup_of": self.duplicates().get(key),
@@ -173,6 +235,11 @@ class V2Index:
                          "match": f.get("match") if o else "none", "note_zh": f.get("note_zh"),
                          "kind": f.get("kind") or "result", "title_public_zh": f.get("title_public_zh"),
                          "note_public_zh": f.get("note_public_zh")})
+        fine = self.refined_pairs(base or key) if not base else []  # a model variant keeps its own figures
+        figs = fine + [f for f in figs if f["kind"] == "input"] if fine else figs
+        bare = self.no_charts(base or key)
+        if bare:
+            figs = [f for f in figs if f["kind"] == "input"]
         topo = cur.get("topology") or None
         if topo:
             o = self.orig_url(key, topo.get("img"))
@@ -180,9 +247,10 @@ class V2Index:
         tz = {t.get("id"): {k: t.get(k) for k in ("name_zh", "cond_zh", "unit", "meaning_zh")} for t in (cur.get("targets") or []) if t.get("id")}
         return {
             "abstract": self.abstract(key) or (self.abstract(base) if base else None),  # a model variant: same paper
+            "reference": self.ref(key) or (self.ref(base) if base else None),
             "ies_changes": self.ies_changes(key),
             "targets_zh": tz,
-            "figure_pairs": figs,
+            "figure_pairs": figs, "no_charts": bare, "refined": bool(fine), "refined_notes": self.refined_notes(key) if fine else None, "process": self.process(key) if fine else None,
             "topology": topo,
             "ies_scenarios": cur.get("ies_scenarios") or {},
             "ies_topology_changed": cur.get("ies_topology_changed"),
@@ -196,6 +264,16 @@ class V2Index:
                       if f.get("note_zh") and self._is_current(f.get("repro"), current)},
         }
 
+    def _refined_item(self, c, pairs):
+        want = next((x.get("id") for x in self._load(self.cur / "home.json") or [] if isinstance(x, dict) and x.get("key") == c["key"]), None)
+        p = next((x for x in pairs if want and Path(x["repro"]).stem == want), None) or max(pairs, key=lambda x: x.get("score") or 0)
+        cls, b, m = c.get("cls") or {}, c.get("best") or {}, c.get("meta") or {}
+        return {"key": c["key"], "title": m.get("title"), "title_zh": c.get("title_zh"), "label": m.get("label"), "venue": m.get("venue"), "year": m.get("year"),
+                "leaf": cls.get("primary"), "leaf_zh": cls.get("primary_zh"), "carriers": cls.get("carriers") or [], "final": c.get("final"), "tier": b.get("tier"),
+                "score": b.get("score"), "n_ok": b.get("n_ok"), "n": b.get("n"), "wos": (c.get("wos") or {}).get("cites"), "cite": c.get("cite"),
+                "match": p.get("score"), "blurb_zh": None, "repro": p["repro"], "orig": p["orig"], "orig_label": p.get("orig_label"),
+                "repro_title_zh": p.get("title_zh"), "n_close": len(pairs), "refined": True}
+
     # ---- showcase: reproduced papers whose figures closely match the originals -----------
     def showcase(self, cards, min_match=6, current=None):
         leaf_order = [l for t in TREE for l in t["leaves"]]
@@ -203,6 +281,10 @@ class V2Index:
         items = []
         for c in cards:
             if not c.get("show") or c.get("final") not in ("reproduced", "partial"):
+                continue
+            fine = self.refined_pairs(c["key"])
+            if fine:
+                items.append(self._refined_item(c, fine))
                 continue
             sc = self._load(self.cur / "showcase" / f"{c['key']}.json") or {}
             best = dict(sc.get("best") or {})
@@ -232,8 +314,13 @@ class V2Index:
                 "orig_label": fig.get("orig_label"), "repro_title_zh": fig.get("title_zh"),
                 "n_close": sum(1 for x in sc.get("pairs") or [] if (x.get("score") or 0) >= 7),
             })
-        key = lambda x: (-(x["match"] or 0), x["final"] != "reproduced", tier_rank.get(x["tier"], 3), -(x["wos"] or 0))
+        first = {x.get("key"): i for i, x in enumerate(self._load(self.cur / "home.json") or []) if isinstance(x, dict)}
+        key = lambda x: (first.get(x["key"], 999), not x.get("refined"), -(x["match"] or 0), x["final"] != "reproduced", tier_rank.get(x["tier"], 3), -(x["wos"] or 0))
         items.sort(key=key)
+        if first:  # a curated home page: its order, then every other paper by match
+            for x in items:
+                x["featured"] = x["key"] in first
+            return items
         featured, seen = [], set()
         for leaf in leaf_order:  # one key case per class first
             top = next((x for x in items if x["leaf"] == leaf and x["final"] == "reproduced" and (x["match"] or 0) >= 7), None)

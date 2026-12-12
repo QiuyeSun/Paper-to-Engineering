@@ -1,0 +1,6 @@
+bus,S_rated_kVA,f0_Hz,kp_Hz_per_kW,V0_pu,kq_pu_per_kvar,source
+34,1500,50.25,0.00037037,1.03,5.556e-05,given by the user
+35,1000,50.25,0.00055556,1.03,8.333e-05,given by the user
+36,1000,50.25,0.00055556,1.03,8.333e-05,given by the user
+37,800,50.25,0.00069444,1.03,0.00010417,given by the user
+38,700,50.25,0.00079365,1.03,0.00011905,given by the user

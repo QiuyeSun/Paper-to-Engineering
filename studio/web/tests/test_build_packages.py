@@ -1128,6 +1128,39 @@ class CasePackageTests(unittest.TestCase):
         self.assertIn("`ABCD1234`", readme)
 
 
+    def test_seven_agent_case_runs_from_the_package(self):
+        J = self.tmp / "solve" / "JOB7"
+        sample = sorted(p for p in pc.EXAMPLES.rglob("heat_pipe.csv"))[0]
+        w(J / "input" / "attachments" / "heat_pipe.csv", sample.read_bytes())
+        w(J / "out" / "record.json", "{}")
+        w(J / "out" / "report.md", "# 报告\n结论。\n")
+        w(J / "out" / "evaluation.json", "{}")
+        w(J / "out" / "work" / "results.json", "{}")
+        w(J / "out" / "work" / "case" / "case.json", "{}")
+        w(J / "out" / "work" / "code" / "run_case.py", "print(1)\n")
+        w(J / "out" / "rounds" / "r0" / "code" / "run_case.py", "print(0)\n")
+        w(J / "out" / "rounds" / "r0" / "old.png", PNG)
+        case = {"id": "case_seven", "job": "JOB7", "title": "案例", "problem": "问题",
+                "events": [{"kind": "user", "turn": 0, "text": "问题", "files": ["heat_pipe.csv"]}]}
+        out = self.tmp / "case_seven.zip"
+
+        def names():
+            res = pc.build_case(case, J, {}, out, "Apache License\n", versions_fn=lambda mods: {})
+            self.assertEqual(res["problems"], [])
+            with zipfile.ZipFile(out) as z:
+                return {n.split("/", 1)[1] for n in z.namelist()}, z.read("case_seven_case/README.md").decode()
+        have, readme = names()
+        self.assertLessEqual({"data/heat_pipe.csv", "code/out/work/case/case.json", "code/out/work/code/run_case.py", "answer.md",
+                              "results/results.json", "results/evaluation.json"}, have)
+        self.assertFalse([n for n in have if "rounds" in n])
+        self.assertIn("python out/work/code/run_case.py", readme)
+        # a user's own file is never shipped, nor the case built from it
+        w(J / "input" / "attachments" / "heat_pipe.csv", "pipe,from\n1,2\n")
+        w(J / "out" / "work" / "code" / "data" / "copy.csv", "pipe,from\n1,2\n")
+        have, readme = names()
+        self.assertFalse([n for n in have if n.startswith("data/") or n.endswith(("case.json", "copy.csv"))])
+        self.assertIn("未随包分发", readme)
+
     def test_case_readme_lists_only_what_ships(self):
         """No code and no figures: the README headline and the English line do not promise simulation code, and work/
         files the answer names get a note in answer.md."""

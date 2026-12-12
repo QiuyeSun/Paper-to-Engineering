@@ -8,7 +8,8 @@ Run (from the repository root):
     studio/mcp/.venv/bin/python studio/mcp/p2e_mcp.py --transport http    # streamable HTTP on 127.0.0.1:8765
 Distributed as the p2e-mcp bundle (studio/mcp/tools/build_mcp_bundle.py): `p2e-mcp` / `python -m p2e_mcp`.
 """
-__version__ = "0.4.1"
+__version__ = "0.4.2"
+# 0.4.2 (2026-12-12): method library without a paper withdrawn by its publisher.
 # 0.4.1 (2026-12-03): Windows fixes (numpy/scipy preload, UTF-8 child I/O), README for domestic agents.
 
 import os as _os

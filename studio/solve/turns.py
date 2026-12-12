@@ -30,9 +30,9 @@ import common  # noqa: E402
 import jobrunner  # noqa: E402
 import uploads  # noqa: E402
 
-from studio.solve import biblio, runner  # noqa: E402
+from studio.solve import biblio, contracts, runner  # noqa: E402
 
-MODES = {"ask": "追问 / 计算", "explore": "生成候选方案", "review": "对抗评审并选定方案"}
+MODES = {"ask": "追问", "compute": "计算", "explore": "生成候选方案", "review": "对抗评审并选定方案"}
 LENSES = [("numerics", "数值与收敛性"), ("physics", "物理模型与工程可行性"), ("evidence", "证据与可复现性")]
 PAPER_HOSTS = ("ef", "gpu-host")
 MAX_METHODS = 8
@@ -177,12 +177,16 @@ def prep_turn_files(job, n):
     return notes
 
 
+def turn_agent(mode):
+    return runner.AGENTS["plan" if mode == "ask" else "build"]
+
+
 def prompt_for(job, n, mode, extra=""):
-    host = job.sc["host"]
-    py = (sys.executable.replace("\\", "/") if job.sc.get("mode") == "local"
-          else (job.sc.get("host_python") or {}).get(host, "python3"))
+    py = runner.solve_python(job)
     p = (HERE / "prompts" / "followup.md").read_text(encoding="utf-8")
     p = p.replace("{N}", str(n)).replace("{PYTHON}", py).replace("{MODE}", mode).replace("{MODE_ZH}", MODES[mode])
+    p = p.replace("{TIME}", str(job.sc.get("turn_timeout_min", 120))).replace("{AGENT}", turn_agent(mode))
+    p = p.replace("{STAGE}", "统筹" if mode == "ask" else "执行")
     if mode == "explore":
         p += "\n\nMODE explore: produce at least 10 genuinely different candidate schemes (not parameter variants) in answer.json \"candidates\" " \
              "(id C1.., name_zh, idea_zh, builds_on [library keys / full texts], novelty_zh, expected_gain_zh, risk_zh, cost_zh, quick_check " \
@@ -197,7 +201,33 @@ def prompt_for(job, n, mode, extra=""):
 
 def review_prompt(job, n, lens, lens_zh):
     p = (HERE / "prompts" / "review.md").read_text(encoding="utf-8")
+    p = p.replace("{PYTHON}", runner.solve_python(job)).replace("{TIME}", str(job.sc.get("turn_timeout_min", 120)))
     return p.replace("{N}", str(n)).replace("{LENS}", lens).replace("{LENS_ZH}", lens_zh)
+
+
+def turn_agent_step(job, step, prompt, log, rel, agent, effort, tmo):
+    out = job.dir / rel
+    cost = dict(tokens=0, wall_s=0)
+    for attempt in range(2):
+        out.unlink(missing_ok=True)
+        try:
+            r = runner.run_agent(job, step, web=True, prompt=prompt, logname=log, outrel=rel, agent=agent,
+                                 effort=effort, timeout_min=tmo)
+        finally:
+            runner.scrub_outputs(job)
+        for key in cost:
+            cost[key] += r.get(key) or 0
+        data = common.jload(out)
+        try:
+            contracts.check(data, contracts.SCHEMAS[step], step)
+            if step == "followup":
+                contracts.require(out.with_suffix(".md"))
+            return data, cost
+        except ValueError as exc:
+            error = job.scrub(exc)
+            prompt += f"\nValidation error: {error}. Correct the output and write it again."
+            job.log(f"{agent}输出无效（第 {attempt + 1} 次）：{error}", "warn")
+    raise runner.StepError(f"{agent}未产出有效结果：{error}", "点击「重试本轮」")
 
 
 # ---- driver -------------------------------------------------------------------------------------
@@ -207,7 +237,8 @@ def run_turn(root, sid, n, cfg):
     if not t:
         return 2
     mode = t.get("mode") or "ask"
-    set_turn(job, n, state="running", started=common.now(), error=None)
+    agent = turn_agent(mode)
+    set_turn(job, n, agent=agent, state="running", started=common.now(), error=None)
     job.mutate(lambda j: (j.update(state="turn_running", pid=__import__("os").getpid()), j.pop("user_stopped", None)))
     job.log(f"第 {n} 轮追问开始（{MODES[mode]}）")
     tmo = int(job.sc.get("turn_timeout_min", 120))
@@ -219,7 +250,7 @@ def run_turn(root, sid, n, cfg):
         runner.push(job)
         staged = stage_tools(job)
         if staged:
-            job.log(f"已为求解智能体准备 IES134 工具包和 {len(staged)} 个已复现方法的代码：{', '.join(staged)}")
+            job.log(f"已为{agent}准备 IES134 工具包和 {len(staged)} 个已复现方法的代码：{', '.join(staged)}")
         outdir = f"out/turns/T{n}"
         (job.dir / outdir).mkdir(parents=True, exist_ok=True)
         extra = ""
@@ -228,12 +259,11 @@ def run_turn(root, sid, n, cfg):
 
             def one(lens, lz):
                 try:
-                    runner.run_agent(job, "review", web=True, prompt=review_prompt(job, n, lens, lz), logname=f"T{n}_review_{lens}",
-                                     outrel=f"{outdir}/review_{lens}.json", agent=f"审查智能体（{lz}）", effort="high", timeout_min=tmo)
-                    res[lens] = common.jload(job.dir / outdir / f"review_{lens}.json")
+                    res[lens], _ = turn_agent_step(job, "review", review_prompt(job, n, lens, lz), f"T{n}_review_{lens}",
+                                                   f"{outdir}/review_{lens}.json", f"合规校验智能体（{lz}）", "high", tmo)
                 except runner.StepError as e:
                     res[lens] = {"error": e.msg}
-            job.log(f"{len(LENSES)} 个审查智能体独立评审候选方案：" + "、".join(z for _, z in LENSES))
+            job.log(f"{len(LENSES)} 个合规校验智能体独立评审候选方案：" + "、".join(z for _, z in LENSES))
             ths = [threading.Thread(target=one, args=lz) for lz in LENSES]
             for th in ths:
                 th.start()
@@ -245,22 +275,12 @@ def run_turn(root, sid, n, cfg):
                      + (f" and other models' reviews in input/turns/T{n}_reviews/ ({', '.join(p.name for p in ext)})" if ext else ""))
             for lens, z in LENSES:
                 r = res.get(lens) or {}
-                job.log(f"审查智能体（{z}）：" + (r.get("error") or r.get("summary_zh") or "已完成"))
+                job.log(f"合规校验智能体（{z}）：" + (r.get("error") or r.get("summary_zh") or "已完成"))
             runner.push(job)
-        job.log(f"求解智能体开始第 {n} 轮：{MODES[mode]}")
+        job.log(f"{agent}开始第 {n} 轮：{MODES[mode]}")
         out = job.dir / outdir / "answer.json"
-        r = None
-        for attempt in (1, 2):
-            out.unlink(missing_ok=True)
-            r = runner.run_agent(job, "followup", web=True, prompt=prompt_for(job, n, mode, extra), logname=f"T{n}",
-                                 outrel=f"{outdir}/answer.json", agent="求解智能体", effort="high" if mode != "ask" else "medium",
-                                 timeout_min=tmo)
-            if isinstance(common.jload(out), dict):
-                break
-            job.log(f"求解智能体没有写出 {outdir}/answer.json（第 {attempt} 次）", "warn")
-        a = common.jload(out)
-        if not isinstance(a, dict):
-            raise runner.StepError("求解智能体未产出本轮回答", "点击「重试本轮」")
+        a, r = turn_agent_step(job, "followup", prompt_for(job, n, mode, extra), f"T{n}", f"{outdir}/answer.json",
+                               agent, "high" if mode != "ask" else "medium", tmo)
         reqs = [x for x in a.get("fulltext_wanted") or [] if isinstance(x, dict) and (x.get("doi") or x.get("title"))]
         if reqs:  # papers the engineer is asked to supply next: full record + BibTeX / RIS next to the answer
             try:
@@ -275,12 +295,12 @@ def run_turn(root, sid, n, cfg):
         job.log(f"第 {n} 轮完成：{(a.get('summary_zh') or '')[:120]}")
         return 0
     except runner.StepError as e:
-        set_turn(job, n, state="error", finished=common.now(), error=e.msg)
+        set_turn(job, n, state="error", finished=common.now(), error=job.scrub(e.msg))
         job.mutate(lambda j: j.update(state="done"))
         job.log(f"第 {n} 轮出错：{e.msg}", "error")
         return 1
     except Exception as e:  # noqa: BLE001
-        msg = f"{type(e).__name__}: {str(e)[:300]}"
+        msg = job.scrub(f"{type(e).__name__}: {str(e)[:300]}")
         set_turn(job, n, state="error", finished=common.now(), error=msg)
         job.mutate(lambda j: j.update(state="done"))
         job.log(f"第 {n} 轮出错：{msg}", "error")

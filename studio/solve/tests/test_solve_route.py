@@ -203,6 +203,9 @@ class RunnerWiringTest(unittest.TestCase):
 
     def make(self, sid, scope="auto"):
         runner.create(self.root, sid, "测试问题描述足够长", [], {"scope": scope}, self.cfg)
+        # These routing fixtures supply the original six-step job and its four agent outputs.
+        names = ("intake", "analyze", "retrieve", "online", "fulltext", "synthesize")
+        runner.locked_mutate(self.root, sid, lambda j: j.update(steps=[s for s in j["steps"] if s["name"] in names]))
         return runner.solve_dir(self.root, sid)
 
     def fake(self, outputs):

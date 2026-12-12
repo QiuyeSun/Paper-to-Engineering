@@ -9,8 +9,10 @@ served: /files only exposes figures and agent-written reports under a fixed allo
 from __future__ import annotations
 
 import argparse
+import collections
 import email.parser
 import email.policy
+import gzip
 import json
 import math
 import mimetypes
@@ -81,6 +83,37 @@ FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline';
 # them reads a parameter (the home page pages the showcase list in the browser), so every query string maps to the
 # one warmed entry and the cache holds at most one body per view.
 CACHED_VIEWS = {("overview",): (), ("v2", "papers"): (), ("v2", "showcase"): (), ("compare",): ()}
+PACKED = re.compile(r"/api/(v2/|overview$|compare$)|/v2/|/static/|/$")  # public data and page files: sent compressed
+_packed = collections.OrderedDict()  # the last compressed bodies, so a large view is compressed once per refresh
+_packed_lock = threading.Lock()
+
+
+def takes_gzip(accept):
+    """Accept-Encoding of a request -> may the body be sent as gzip?"""
+    q = {}
+    for t in (accept or "").lower().split(","):
+        name, *params = [x.strip() for x in t.split(";")]
+        try:
+            q[name] = float(next((x.split("=", 1)[1] for x in params if x.replace(" ", "").startswith("q=")), 1))
+        except ValueError:
+            q[name] = 0
+    return q.get("gzip", q.get("*", 0)) > 0
+
+
+def pack(body):
+    k = body
+    with _packed_lock:
+        if k in _packed:
+            _packed.move_to_end(k)
+            return _packed[k]
+    z = gzip.compress(body, 5, mtime=0)
+    with _packed_lock:
+        _packed[k] = z
+        while len(_packed) > 40:
+            _packed.popitem(last=False)
+    return z
+
+
 LOOPBACK = {"127.0.0.1", "localhost", "::1", "[::1]"}
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
         ".csv": "text/csv; charset=utf-8", ".json": "application/json; charset=utf-8",
@@ -167,9 +200,9 @@ class Store:
     def keys(self):
         if not self.papers_dir.is_dir():
             return []
-        out = []
+        out, gone = [], self.v2.withdrawn()
         for d in sorted(self.papers_dir.iterdir()):
-            if not d.is_dir() or not common.safe_key(d.name):
+            if not d.is_dir() or not common.safe_key(d.name) or d.name in gone:
                 continue
             if (d / "src" / "meta.json").exists() or (d / "status.json").exists() or (d / "summary.json").exists():
                 out.append(d.name)
@@ -190,6 +223,8 @@ class Store:
     def pdir(self, key):
         if not common.safe_key(key):
             raise ApiError(404, "未找到该论文")
+        if key in self.v2.withdrawn():
+            raise ApiError(404, "该论文已被出版社撤稿，不再展示")
         d = self.papers_dir / key
         if not d.is_dir():
             raise ApiError(404, "未找到该论文")
@@ -823,7 +858,7 @@ def paper_code(zpath, f=None):
             parts = n.split("/")
             if i.is_dir() or "/kit/" in n or "/method/" in n or "code" not in parts[1:-1] or Path(n).suffix.lower() not in CODE_SHOW:
                 continue
-            names.append({"path": "/".join(parts[1:]), "size": i.file_size, "stage": "ies134" if parts[1:2] == ["ies134"] else "repro"})
+            names.append({"path": "/".join(parts[1:]), "size": i.file_size, "stage": {"ies134": "ies134", "refined": "refined"}.get(parts[1], "repro")})
         if not f:
             return {"files": names}
         hit = next((i for i in z.infolist() if "/".join(i.filename.split("/")[1:]) == f and any(x["path"] == f for x in names)), None)
@@ -850,7 +885,14 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- responses -------------------------------------------------------------------------
     def _send(self, code, body: bytes, ctype, cache="no-cache", extra=None):
+        packed = False
+        if code == 200 and re.match(r"text/|application/(json|javascript)|image/svg", ctype) and PACKED.match(urllib.parse.urlsplit(self.path).path):
+            extra = dict(extra or {}, Vary="Accept-Encoding")
+            if len(body) > 1400 and takes_gzip(self.headers.get("Accept-Encoding")):
+                body, packed = pack(body), True
         self.send_response(code)
+        if packed:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
@@ -1483,6 +1525,7 @@ class Handler(BaseHTTPRequestHandler):
             (len(rp) == 3 and rp[0] == "rounds" and rp[2] in ("REPORT.md", "ASSUMPTIONS.md")) or
             (len(rp) >= 3 and rp[0] == "ies134" and rp[1] == "figures") or
             (len(rp) == 2 and rp[0] == "ies134" and ext == ".md") or
+            (len(rp) == 3 and rp[0] == "refined" and rp[1] == "figures") or
             (len(rp) == 2 and rp[0] == "orig" and ext in (".png", ".jpg", ".jpeg")))  # v2: paired original figures
         if not allowed or "src" in rp or not target.is_file():
             raise ApiError(404, "文件不存在")
@@ -1492,7 +1535,12 @@ class Handler(BaseHTTPRequestHandler):
             cur = cur / part
             if cur.is_symlink():
                 raise ApiError(404, "文件不存在")
-        data = target.read_bytes()
+        if rp[0] == "refined" and "refined/figures/" + target.stem not in {p["repro"].rsplit(".", 1)[0] for p in (self.store.v2.refined(key) or {}).get("pairs") or []}:
+            raise ApiError(404, "文件不存在")  # only the charts on the display list
+        try:
+            data = target.read_bytes()
+        except OSError:  # replaced by a new collection at this moment
+            raise ApiError(404, "文件不存在")
         self._send(200, data, FILE_MIME.get(ext, "application/octet-stream"), "public, max-age=120",
                    extra={"Content-Security-Policy": FILE_CSP})
 
@@ -1540,19 +1588,12 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
 
     def serve_solve_file(self, sid, rel):
-        """Figures / csv / markdown that solve agents wrote under out/ (follow-up turns, solution)."""
-        if not solveapi.SID_RE.fullmatch(sid or "") or "\x00" in rel or rel.startswith("/") or "\\" in rel:
-            raise ApiError(404, "文件不存在")
-        base = (Path(self.store.root) / "solve" / sid / "out").resolve()
         try:
-            target = (base / rel).resolve()
-            target.relative_to(base)
-        except Exception:
-            raise ApiError(404, "文件不存在")
+            target, data = solveapi.solve_file(self.store, sid, rel)
+        except solveapi.SolveError as e:
+            raise ApiError(e.code, e.msg)
         ext = target.suffix.lower()
-        if ext not in (".png", ".jpg", ".jpeg", ".svg", ".csv", ".md", ".json", ".bib", ".ris") or not target.is_file():
-            raise ApiError(404, "文件不存在")
-        self._send(200, target.read_bytes(), FILE_MIME.get(ext) or MIME.get(ext) or "text/plain; charset=utf-8", "public, max-age=60",
+        self._send(200, data, FILE_MIME.get(ext) or MIME.get(ext) or "text/plain; charset=utf-8", "public, max-age=60",
                    extra={"Content-Security-Policy": FILE_CSP})
 
     def serve_static(self, raw_path):

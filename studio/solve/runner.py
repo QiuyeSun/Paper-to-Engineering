@@ -2,20 +2,8 @@
 
     python -m studio.solve.runner --root BATCH_ROOT --job SOLVE_ID [--config CFG] [--from-step STEP]
 
-A user describes a practical power-flow / energy-flow problem (optionally with attachments).  Agents, each one Codex
-call on the compute server, work in sequence (multi-agent framework, idea 1 of the 2026 writing plan):
-
-  intake      (local)  attachments -> input/attachments/*.md|data, input/problem.md
-  analyze     ORCHESTRATOR  -> out/problem_card.json
-  retrieve    KNOWLEDGE     reproduced library + literature pool + WoS pool -> out/local_candidates.json
-  online      PAPER         open scholarly web (OpenAlex / Crossref / arXiv / Semantic Scholar, web search) ->
-                            out/online_candidates.json, out/online.bib          (skipped when the library solves it)
-  fulltext    (local)  the full texts the agents asked for: user uploads (API), or -- with solve.simulate_uploads in
-                       the config, for testing while nobody can upload -- a SIMULATED upload from the local store
-                       (Zotero PDF / MinerU text), clearly logged as simulated.  PDFs are never shown to the agents
-                       before they ask for them.
-  synthesize  SOLVER        reads everything + full texts -> out/solution.json, out/solution.md (ranking, plan,
-                            combined / new method, verification and baseline)
+New jobs run 统筹 → 执行 → 校验, or stop after the recommendation (advise).
+Saved step lists govern retries and legacy jobs. A failed evaluation schedules up to two repair rounds.
 
 Branches (studio/solve/route.py; every decision and the rules it checked are recorded in job.json "route" and
 out/route.json): after analyze the scope gate may STOP the job (outside the platform's scope, or physically
@@ -31,6 +19,7 @@ State: BATCH_ROOT/solve/<id>/job.json.  The job dir is mirrored to <solve.root>/
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -38,6 +27,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -51,17 +41,15 @@ sys.path.insert(0, str(HERE))
 import biblio  # noqa: E402
 import route  # noqa: E402
 
-STEPS = [("intake", "整理问题与附件"), ("analyze", "问题分析"), ("retrieve", "本地方法库检索"),
-         ("online", "联网检索文献"), ("fulltext", "获取论文全文"), ("synthesize", "精读论文并给出方案")]
-AGENTS = {"analyze": "总控智能体", "retrieve": "知识智能体", "online": "文献智能体", "synthesize": "求解智能体"}
-OUTPUTS = {"analyze": "out/problem_card.json", "retrieve": "out/local_candidates.json",
-           "online": "out/online_candidates.json", "synthesize": "out/solution.json"}
+from studio.solve import contracts  # noqa: E402
+from studio.solve.contracts import AGENTS, DEPTHS, OUTPUTS, STAGES, STEPS  # noqa: E402
+
 EFFORT = {"analyze": "low", "retrieve": "medium", "online": "medium", "synthesize": "medium"}
 SCOPES = ("auto", "local", "online", "novel")
 SCOPE_ZH = {"auto": "自动（本地优先，必要时联网）", "local": "仅本地方法库", "online": "本地 + 联网检索", "novel": "寻找新思路（组合/改进）"}
 MAX_FULLTEXT = 6
 DEFAULTS = {"mode": "ssh", "host": "ef", "root": "~/ai4r-solve", "codex": "~/.local/bin/codex", "model": None,
-            "effort": None, "timeout_min": 40, "simulate_uploads": False, "max_parallel": 4}
+            "effort": None, "timeout_min": 60, "simulate_uploads": False, "max_parallel": 4}
 
 
 class StepError(Exception):
@@ -128,6 +116,9 @@ def locked_mutate(root, sid, fn):
 
 # ---- creation ----------------------------------------------------------------------------------
 def create(root, sid, problem, files, opts, cfg):
+    depth = opts.get("depth", "full")
+    if depth not in DEPTHS:
+        raise ValueError("invalid depth")
     d = solve_dir(root, sid)
     d.mkdir(parents=True, exist_ok=False)
     (d / "input" / "raw").mkdir(parents=True)
@@ -146,7 +137,9 @@ def create(root, sid, problem, files, opts, cfg):
            "agent_base_url": opts.get("agent_base_url"), "agent_model": opts.get("agent_model"),
            "agent_key_hint": opts.get("agent_key_hint"), "mineru_key_hint": opts.get("mineru_key_hint"), "server_parse": opts.get("server_parse", True) is not False,
            "simulate_uploads": bool(sc.get("simulate_uploads")), "test_id": opts.get("test_id"), "host": opts.get("host"),
-           "steps": [{"name": n, "label": l, "agent": AGENTS.get(n), "state": "pending"} for n, l in STEPS],
+           "depth": depth, "loops": [],
+           "steps": [{"name": n, "label": l, "agent": a, "stage": stage, "state": "pending"}
+                     for n, l, a, stage in (STEPS[:8] if depth == "advise" else STEPS)],
            "log": [], "fulltext": [], "route": {}, "pid": None, "owner": opts.get("owner")}
     save(root, job)
     return job
@@ -184,6 +177,7 @@ class SolveJob:
         return locked_mutate(self.root, self.id, fn)
 
     def log(self, text, level="info"):
+        text = self.scrub(text)
         print(f"[{common.now()}] {text}", flush=True)
         self.mutate(lambda j: j["log"].append({"t": common.now(), "text": str(text), "level": level}))
 
@@ -233,19 +227,37 @@ def push(job: SolveJob):
     if sc["mode"] == "local":
         return
     host = sc["host"]
-    rc, _, err = jobrunner.sh(["rsync", "-a", *common.RSYNC_SAFE, "--exclude", "job.json", "--exclude", "input/raw/",
+    rc, _, err = jobrunner.sh(["rsync", "-ac", *common.RSYNC_SAFE, "--exclude", ".k", "--exclude", "job.json", "--exclude", "input/raw/",
                                "--exclude", "runner.log", str(job.dir) + "/", f"{host}:{rroot(sc)}/jobs/{job.id}/"], 600)
     if rc != 0:
         raise StepError(f"上传任务目录失败：{err.strip()[-200:]}", "检查网络后重试")
 
 
-def pull(job: SolveJob):
+def pull(job: SolveJob, mirror=False):
+    delete = ["--delete"] if mirror else []
     sc = job.sc
     if sc["mode"] == "local":
         return
     host = sc["host"]
-    jobrunner.sh(["rsync", "-a", *common.RSYNC_SAFE, f"{host}:{rroot(sc)}/jobs/{job.id}/out/", str(job.dir / "out") + "/"], 600)
-    jobrunner.sh(["rsync", "-a", *common.RSYNC_SAFE, f"{host}:{rroot(sc)}/jobs/{job.id}/logs/", str(job.dir / "logs") + "/"], 600)
+    rc, _, err = jobrunner.sh(["rsync", "-ac", *delete, *common.RSYNC_SAFE,
+                               f"{host}:{rroot(sc)}/jobs/{job.id}/out/", str(job.dir / "out") + "/"], 600)
+    if rc:
+        raise StepError(f"同步结果失败：{err[-200:]}")
+    jobrunner.sh(["rsync", "-a", *common.RSYNC_SAFE, "--exclude", ".k", f"{host}:{rroot(sc)}/jobs/{job.id}/logs/", str(job.dir / "logs") + "/"], 600)
+
+
+SCRUB_SCRIPT = """import os,sys
+from pathlib import Path
+key = os.environ.get('K','').encode()
+for p in [*map(Path,sys.argv[1:]), *Path('out').rglob('*')]:
+    try:
+        if key and not p.is_symlink() and p.is_file():
+            data = p.read_bytes()
+            if key in data:
+                p.write_bytes(data.replace(key,b'***'))
+    except OSError:
+        pass
+"""
 
 
 def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, outrel=None, agent=None, effort=None,
@@ -255,7 +267,7 @@ def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, ou
     sc = job.sc
     agent = agent or AGENTS.get(step, step)
     outrel = outrel or OUTPUTS[step]
-    prompt = prompt if prompt is not None else (HERE / "prompts" / f"{step}.md").read_text(encoding="utf-8")
+    prompt = prompt if prompt is not None else step_prompt(job, step)
     j = job.get()
     if step == "online" and j.get("quick_online"):
         prompt += ("\n\nQUICK CHECK: the local library already covers this problem (see out/local_candidates.json). Run only 3-5 queries, "
@@ -291,18 +303,16 @@ def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, ou
         if api:
             # the visitor's OpenAI key in a throw-away CODEX_HOME (only the server's config.toml is copied, never its
             # login); the key file is read and deleted first, the home removed and the key scrubbed from the logs after
-            scrub = ("import os,sys\nk=os.environ.get('K','')\nfor f in sys.argv[1:]:\n try:\n  t=open(f,errors='ignore').read()\n"
-                     "  if k and k in t: open(f,'w').write(t.replace(k,'***'))\n except OSError:\n  pass\n")
             inner = (f'echo $$ > {logrel}/pid; K="$(cat {logrel}/.k 2>/dev/null)"; : > {logrel}/.k; /bin/rm -f -- {logrel}/.k; '
                      f'unset OPENAI_API_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN; CH="$(mktemp -d)"; '
                      f'[ -f "$HOME/.codex/config.toml" ] && cp "$HOME/.codex/config.toml" "$CH/"; '
                      f'CODEX_HOME="$CH" CODEX_API_KEY="$K" {quoted} "$(cat {logrel}/prompt.md)" > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc.tmp; '
-                     f'/bin/rm -rf -- "${{CH:?}}"; K="$K" {helper_python(sc)} -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
+                     f'/bin/rm -rf -- "${{CH:?}}"; K="$K" {helper_python(sc)} -c {shlex.quote(SCRUB_SCRIPT)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
                      f'mv {logrel}/rc.tmp {logrel}/rc')
         else:
             inner = (f'echo $$ > {logrel}/pid; {quoted} "$(cat {logrel}/prompt.md)" > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc')
     keyed = bool(mdl and mdl.get("provider") != "codex")
-    timeout = int(timeout_min or sc.get("timeout_min", 40)) * 60
+    timeout = int(timeout_min or sc.get("timeout_min", 60)) * 60
     t0 = time.time()
     if sc["mode"] == "local":
         wd = job.dir
@@ -346,7 +356,7 @@ def run_agent(job: SolveJob, step: str, web=False, prompt=None, logname=None, ou
                 jobrunner.ssh(host, f"cd {common.rq(rd)} && p=$(cat {logrel}/pid 2>/dev/null); [ -n \"$p\" ] && kill -TERM -- -$p; sleep 2; [ -n \"$p\" ] && kill -KILL -- -$p 2>/dev/null; true", 30)
                 pull(job)
                 raise StepError(f"{agent}超时（{timeout // 60} 分钟）", "点击「从此步重试」")
-        pull(job)
+        pull(job, mirror=step == "verify")
     wall = round(time.time() - t0, 1)
     tokens = codex_tokens(job.dir / logrel / "codex.jsonl")
     return {"wall_s": wall, "tokens": tokens, "last": _read(job.dir / logrel / "last.txt")[:400]}
@@ -412,28 +422,195 @@ def claude_inner(job, logrel, mdl, effort, web):
         args += ["--disallowedTools", "WebSearch", "WebFetch"]
     last = ("import json,sys\nr=''\nfor l in open(sys.argv[1],errors='ignore'):\n try:\n  e=json.loads(l)\n except Exception:\n  continue\n"
             " if e.get('type')=='result': r=e.get('result') or r\nopen(sys.argv[2],'w').write(r)\n")
-    scrub = ("import os,sys\nk=os.environ.get('K','')\nfor f in sys.argv[1:]:\n try:\n  t=open(f,errors='ignore').read()\n"
-             "  if k and k in t: open(f,'w').write(t.replace(k,'***'))\n except OSError:\n  pass\n")
     unset = "unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL OPENAI_API_KEY"
     py = helper_python(getattr(job, "sc", None) or {})
     return (f'echo $$ > {logrel}/pid; K="$(cat {logrel}/.k 2>/dev/null)"; : > {logrel}/.k; /bin/rm -f -- {logrel}/.k; {unset}; '
             f'export PATH=$HOME/.local/bin:$HOME/.npm-global/bin:$PATH; '
             f'env {" ".join(env)} {" ".join(args)} < /dev/null > {logrel}/codex.jsonl 2> {logrel}/codex.stderr; echo $? > {logrel}/rc.tmp; '
             f'{py} -c {shlex.quote(last)} {logrel}/codex.jsonl {logrel}/last.txt; '
-            f'K="$K" {py} -c {shlex.quote(scrub)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
+            f'K="$K" {py} -c {shlex.quote(SCRUB_SCRIPT)} {logrel}/codex.jsonl {logrel}/codex.stderr {logrel}/last.txt; '
             f'mv {logrel}/rc.tmp {logrel}/rc')
 
 
-def agent_step(job: SolveJob, step: str, web=False):
-    out = job.dir / OUTPUTS[step]
+def solve_python(job):
+    if job.sc["mode"] == "local":
+        return Path(sys.executable).as_posix()
+    return (job.sc.get("host_python") or {}).get(job.sc["host"], "python3")
+
+
+def host_run(job, action):
+    """Run the same isolated helper with the interpreter the agents use on the solve host."""
+    sc, host = job.sc, job.sc["host"]
+    source = (HERE / "host.py").read_text(encoding="utf-8")
+    timeout = 630 if action == "rerun" else 180
+    t0 = time.monotonic()
+    try:
+        if sc["mode"] == "local":
+            p = subprocess.run([solve_python(job), "-I", "-", action], cwd=job.dir, input=source,
+                               capture_output=True, encoding="utf-8", timeout=timeout, check=True)
+            raw = p.stdout
+        else:
+            push(job)
+            rd = common.rq(f"{rroot(sc)}/jobs/{job.id}")
+            env = (sc.get("host_env") or {}).get(host, "true")
+            cmd = f"cd {rd} && {env} && {common.rq(solve_python(job))} -I - {action}"
+            rc, raw, _ = jobrunner.sh(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, cmd], timeout, input_=source)
+            if rc:
+                raise ValueError("host execution failed")
+        data = json.loads(raw.strip().splitlines()[-1])
+        if action == "rerun":
+            contracts.check(data, contracts.SCHEMAS["rerun"], action)
+        elif not isinstance(data, dict) or not all(k in data for k in contracts.probe):
+            raise ValueError("incomplete host probe")
+        return data
+    except (ValueError, IndexError, OSError, subprocess.SubprocessError, StepError) as e:
+        if action == "probe":
+            raise StepError("计算服务器环境探测失败", "检查 Python 环境与服务器连接") from e
+        return {"ok": False, "max_rel_diff": None, "wall_s": round(time.monotonic() - t0, 2)}
+
+
+def step_prompt(job, step, n=0):
+    template = "replan" if step == "plan" and n else step
+    p = (HERE / "prompts" / f"{template}.md").read_text(encoding="utf-8")
+    p = p.replace("{PYTHON}", solve_python(job)).replace("{TIME}", str(job.sc["timeout_min"])).replace("{K}", str(n))
+    if step == "plan" and not n:
+        p += "\nAvailable steps and owners: " + ", ".join(f"{s['name']}={AGENTS[s['name']]}" for s in job.get()["steps"] if s["name"] in AGENTS)
+    if n and step in contracts.REPAIRS:
+        p += f"\nRepair round {n}: read out/plan_r{n}.json and out/evaluation.json first. Apply the requested changes."
+    return p
+
+
+def scrub_outputs(job):
+    keys = [k.encode() for k in (job.agent_key, job.operator_key, job.mineru_key) if k]
+    if not keys:
+        return
+    for p in (job.dir / "out").rglob("*"):
+        if p.is_symlink() or not p.is_file():
+            continue
+        data = p.read_bytes()
+        if any(k in data for k in keys):
+            for k in keys:
+                data = data.replace(k, b"***")
+            p.write_bytes(data)
+
+
+def agent_step(job: SolveJob, step: str, web=False, n=0):
+    replan = step == "plan" and n
+    rel = f"out/plan_r{n}.json" if replan else OUTPUTS[step]
+    out = job.dir / rel
+    out.parent.mkdir(exist_ok=True)
+    logname = f"{step}_r{n}" if n else step
+    prompt = step_prompt(job, step, n)
+    cost = {"tokens": 0, "wall_s": 0}
     for attempt in (1, 2):
         out.unlink(missing_ok=True)
-        r = run_agent(job, step, web=web)
+        log = logname if attempt == 1 else logname + "_retry"
+        (job.dir / "logs" / log).mkdir(parents=True, exist_ok=True)
+        try:
+            r = run_agent(job, step, web=web, prompt=prompt, logname=log, agent=AGENTS[step], outrel=rel)
+        finally:
+            scrub_outputs(job)
+        for key in cost:
+            cost[key] += r.get(key) or 0
         data = common.jload(out)
-        if isinstance(data, dict) and data:
-            return data, r
-        job.log(f"{AGENTS[step]}没有写出有效的 {OUTPUTS[step]}（第 {attempt} 次）{'，重试一次' if attempt == 1 else ''}", "warn")
-    raise StepError(f"{AGENTS[step]}未产出有效结果", "点击「从此步重试」")
+        try:
+            contracts.validate("replan" if replan else step, data, out.parent)
+            if step == "plan":
+                available = {s["name"] for s in job.get()["steps"]}
+                proposed = data["rerun"] if replan else [t["step"] for t in data["tasks"]]
+                if not set(proposed) <= available:
+                    raise ValueError("plan includes unavailable steps")
+            if replan:
+                common.jdump(out, data)
+            return data, cost
+        except (ValueError, OSError, OverflowError) as exc:
+            error = job.scrub(f"{rel}: {exc}")[:500]
+            if out.is_file() and not out.is_symlink():  # a rejected file is kept with the log, never shown as a result
+                out.replace(job.dir / "logs" / log / "rejected.json")
+            job.log(f"{AGENTS[step]}输出无效（第 {attempt} 次）：{error}", "warn")
+            prompt += f"\nValidation error: {error}. Correct the output and write it again."
+    account(job, step, n, cost)
+    raise StepError(f"{AGENTS[step]}未产出有效结果：{error}", "点击「从此步重试」")
+
+
+def account(job, step, n, cost):
+    def update(j):
+        st = next(s for s in j["steps"] if s["name"] == step)
+        st.setdefault("runs", []).append(dict(n=n, **cost))
+        for k in ("tokens", "wall_s"):
+            st[k] = round((st.get(k) or 0) + cost[k], 3)
+    job.mutate(update)
+
+
+PROTECTED = ("problem_card.json", "work/case", "work/code", "work/results.json")
+
+
+def hashes(out, paths):
+    rows = []
+    for rel in paths:
+        path = out / rel
+        for p in sorted(path.rglob("*")) if path.is_dir() else [path]:
+            if p.is_symlink():
+                raise StepError("受保护目录中不能使用符号链接")
+            if p.is_file():
+                h = hashlib.sha256()
+                with p.open("rb") as f:
+                    for block in iter(lambda: f.read(1024 * 1024), b""):
+                        h.update(block)
+                rows.append({"path": p.relative_to(out).as_posix(), "sha256": h.hexdigest()})
+    return rows
+
+
+def verify(job, n):
+    out = job.dir / "out"
+    rerun = host_run(job, "rerun")
+    common.jdump(out / "rerun.json", rerun)
+    before = hashes(out, PROTECTED)
+    with tempfile.TemporaryDirectory() as td:
+        for rel in PROTECTED:
+            src, dst = out / rel, Path(td) / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            (shutil.copytree if src.is_dir() else shutil.copy2)(src, dst)
+        try:
+            data, cost = agent_step(job, "verify", n=n)
+        finally:
+            try:
+                intact = hashes(out, PROTECTED) == before
+            except (OSError, StepError):
+                intact = False
+            if not intact:
+                (out / "work").mkdir(exist_ok=True, parents=True)
+                for rel in PROTECTED:
+                    src, dst = Path(td) / rel, out / rel
+                    if dst.is_symlink() or dst.is_file():
+                        dst.unlink()
+                    elif dst.exists():
+                        shutil.rmtree(dst)
+                    (shutil.copytree if src.is_dir() else shutil.copy2)(src, dst)
+                job.log("校验期间受保护数据发生变化，已恢复原件，本轮未通过", "warn")
+    levels = [[sum(c["pass"] for c in x["checks"]), len(x["checks"])] for x in data["levels"]]
+    converged = (job.out("out/migration.json") or {}).get("converged") is True
+    checks = [c for x in data["levels"] for c in x["checks"]]
+    passed = intact and rerun["ok"] and converged and data["pass"] and all(contracts.settled(c) for c in checks)
+    found = sum(c.get("finding") is True for c in checks)
+    claimed = data["pass"]
+    data.update({"pass": passed, "protected_ok": intact, "rerun_ok": rerun["ok"]})
+    failures = ([] if intact else ["受保护数据发生变化"]) + ([] if rerun["ok"] else ["复算失败"]) + ([] if converged else ["计算未收敛"])
+    if claimed and not failures and not passed:   # the agent's sentence would contradict its own checks
+        failures = [f"{sum(not contracts.settled(c) for c in checks)} 项检查未满足"]
+    if failures:
+        data["conclusion_zh"] = "未通过：" + "、".join(failures)
+    common.jdump(out / "rerun.json", rerun)
+    common.jdump(out / "evaluation.json", data)
+    return data, cost, {"pass": passed, "levels": levels, **({"findings": found} if found else {})}
+
+
+def record(job, report):
+    out, j = job.dir / "out", job.get()
+    rec = dict(code=[x for x in hashes(out, ["work/code"]) if "__pycache__" not in x["path"]], inputs=hashes(out, ["problem_card.json", "work/case"]),
+               environment=job.out("out/env_probe.json"), key_results=report["key_results"],
+               engine=j.get("agent_model") or j.get("model") or "codex", finished=common.now())
+    common.jdump(out / "record.json", rec)
 
 
 # ---- steps -------------------------------------------------------------------------------------
@@ -576,7 +753,7 @@ def check_route(job: SolveJob, name):
 
 def finish_stopped(job: SolveJob, name, stop):
     """Stop the job with a stated reason: the remaining steps are skipped, the job ends as done with job["stopped"]."""
-    names = [n for n, _ in STEPS]
+    names = [s["name"] for s in job.get()["steps"]]
     later = names[names.index(name) + 1:]
     why = stop.get("reason_zh") or route.STOP_ZH.get(stop.get("code"), "")
     for n in later:
@@ -703,19 +880,58 @@ def need_online(job: SolveJob):
 
 
 # ---- driver ------------------------------------------------------------------------------------
+def advance(job, name, n, data, evaluation, detail):
+    """Checkpoint both the completed step and the remaining repair sequence under one lock."""
+    if evaluation and not evaluation["pass"] and n < 2:
+        out = job.dir / "out"
+        for key in ("evaluation", "rerun", "mapping", "algorithm", "migration"):
+            shutil.copy2(out / f"{key}.json", out / f"{key}_r{n}.json")
+        kept = out / "rounds" / f"r{n}"  # the repair writes over code, data and figures: keep what this round computed
+        shutil.rmtree(kept, ignore_errors=True)
+        for rel in ("figures", "code", "case"):
+            if (out / "work" / rel).is_dir():
+                shutil.copytree(out / "work" / rel, kept / rel, ignore=shutil.ignore_patterns("__pycache__"))
+        if (out / "work/results.json").is_file():
+            shutil.copy2(out / "work/results.json", kept / "results.json")
+
+    def finish(j):
+        st = next(s for s in j["steps"] if s["name"] == name)
+        st.update(state="done", finished=common.now(), detail=detail)
+        if n and name == "plan":
+            j["loops"].append({**{k: data[k] for k in contracts.repair}, "n": n, "pass": False})
+            j["cycle"]["todo"] = data["rerun"] + ["verify"]
+        elif evaluation:
+            j["evaluation"] = evaluation
+            if n:
+                j["loops"][-1]["pass"] = evaluation["pass"]
+            if not evaluation["pass"] and n < 2:
+                j["cycle"] = {"n": n + 1, "todo": ["plan"]}
+            else:
+                j.pop("cycle", None)
+        elif n:
+            j["cycle"]["todo"].pop(0)
+    job.mutate(finish)
+
+
 def run(root, sid, cfg, from_step=None):
     job = SolveJob(root, sid, cfg)
-    names = [n for n, _ in STEPS]
+    j = job.get()
+    steps = {s["name"]: s for s in j["steps"]}
+    names = list(steps)
     start = names.index(from_step) if from_step in names else 0
+    if j.get("cycle"):
+        start = names.index("verify") + 1
+    queue = [s for s in names[start:] if from_step or steps[s].get("state") not in ("done", "skipped")]
     job.mutate(lambda j: (j.update(state="running", pid=os.getpid(), error=None), j.pop("stopped", None), j.pop("user_stopped", None)))
     if start == 0:
         job.log("开始：方法检索与求解")
-    for name in names[start:]:
-        j = job.get()
-        st = next(s for s in j["steps"] if s["name"] == name)
-        if st.get("state") == "done" and from_step is None:
-            continue
-        job.step(name, state="running", started=common.now(), detail=None)
+    while queue or job.get().get("cycle"):
+        cycle = job.get().get("cycle")
+        n = cycle["n"] if cycle else 0
+        name = cycle["todo"][0] if cycle else queue.pop(0)
+        label = steps[name]["label"] + (f"（第 {n} 轮调整）" if n else "")
+        job.step(name, state="running", started=common.now(), finished=None, detail=None)
+        data = evaluation = None
         try:
             if name == "intake":
                 detail = step_intake(job)
@@ -727,42 +943,54 @@ def run(root, sid, cfg, from_step=None):
                     job.log(f"需要用户上传 {len(waiting)} 篇论文的 PDF（或选择「跳过，仅依据摘要继续」）")
                     return 0
             elif name == "online" and not need_online(job):
-                job.step(name, state="skipped", finished=common.now(), detail="本地方法库已能解决，未联网检索")
-                job.log("本地方法库已能解决该问题，跳过联网检索")
+                job.step(name, state="skipped", finished=common.now(), detail="仅检索本地方法库")
+                job.log("按检索范围跳过联网检索")
                 continue
             else:
                 if name == "analyze":
                     lib = sync_library(job)
                     job.log(f"方法库已同步到计算服务器（{lib}）")
-                job.log(f"{AGENTS[name]}开始：{dict(STEPS)[name]}")
-                if name in ("retrieve", "online"):  # new search results: the full-text plan is made again
+                if name == "environment":
+                    common.jdump(job.dir / "out/env_probe.json", host_run(job, "probe"))
+                job.log(f"{AGENTS[name]}开始：{label}")
+                if name in ("retrieve", "online"):
                     drop_route(job, "fulltext")
                 if name == "online" and job.get().get("quick_online"):
                     job.log("本地方法库已能解决；联网做快速核查（其他行业方法、明显更优的方法）")
-                data, r = agent_step(job, name, web=(name == "online"))
+                if name == "verify":
+                    data, cost, evaluation = verify(job, n)
+                elif n:
+                    data, cost = agent_step(job, name, n=n)
+                else:
+                    data, cost = agent_step(job, name, web=(name == "online"))
+                account(job, name, n, cost)
+                if name == "report":
+                    record(job, data)
                 detail = summarize(name, data)
-                job.step(name, wall_s=r["wall_s"], tokens=r["tokens"])
-            job.step(name, state="done", finished=common.now(), detail=detail)
-            job.log(f"完成：{dict(STEPS)[name]}——{detail}")
-            if name in ("analyze", "retrieve"):
-                stop = check_route(job, name)
-                if stop:
-                    finish_stopped(job, name, stop)
-                    return 0
-        except StepError as e:
-            job.step(name, state="error", finished=common.now(), detail=e.msg, hint=e.hint)
-            job.mutate(lambda jj: jj.update(state="error", error={"step": name, "msg": e.msg, "hint": e.hint}))
-            job.log(f"出错（{dict(STEPS)[name]}）：{e.msg}", "error")
-            return 1
+            job.log(f"完成：{label}——{detail}")
+            # the branch decision comes before the checkpoint: an interruption between them repeats the step, never skips the gate
+            stop = check_route(job, name) if name in ("analyze", "retrieve") else None
+            advance(job, name, n, data, evaluation, detail)
+            if stop:
+                finish_stopped(job, name, stop)
+                return 0
         except Exception as e:  # noqa: BLE001
-            msg = f"{type(e).__name__}: {str(e)[:300]}"
-            job.step(name, state="error", finished=common.now(), detail=msg)
-            job.mutate(lambda jj: jj.update(state="error", error={"step": name, "msg": msg, "hint": "点击「从此步重试」"}))
-            job.log(f"出错（{dict(STEPS)[name]}）：{msg}", "error")
+            msg = job.scrub(e.msg if isinstance(e, StepError) else f"{type(e).__name__}: {str(e)[:300]}")
+            hint = job.scrub(getattr(e, "hint", "点击「从此步重试」"))
+            job.step(name, state="error", finished=common.now(), detail=msg, hint=hint)
+            job.mutate(lambda jj: jj.update(state="error", error={"step": name, "msg": msg, "hint": hint}))
+            job.log(f"出错（{label}）：{msg}", "error")
             return 1
-    job.mutate(lambda j: j.update(state="done", finished=common.now()))
-    job.log("完成：已给出方法排名与解决方案")
+    j = job.mutate(lambda j: j.update(state="done", finished=common.now()))
+    if j.get("evaluation"):
+        job.log("完成：四级评价" + verdict_zh(j["evaluation"]["pass"], j["evaluation"].get("findings")))
+    else:
+        job.log("完成：已给出方法排名与解决方案")
     return 0
+
+
+def verdict_zh(ok, findings=0):
+    return ("通过" if ok else "未通过") + (f"，发现 {findings} 项运行越限" if findings else "")
 
 
 def summarize(step, d):
@@ -778,7 +1006,9 @@ def summarize(step, d):
         t = {"existing_method": "已有方法可解决", "transferred_method": "迁移已有方法", "combined_method": "组合多篇论文的方法",
              "new_method": "提出新方法"}.get(d.get("answer_type"), d.get("answer_type"))
         return f"{t}；置信度 {d.get('confidence', '—')}"
-    return ""
+    if step == "verify":
+        return verdict_zh(d["pass"], sum(c.get("finding") is True for x in d["levels"] for c in x["checks"]))
+    return d.get("action_zh") or d.get("summary_zh") or d.get("method_zh") or "已完成"
 
 
 def main():
@@ -786,7 +1016,7 @@ def main():
     ap.add_argument("--root", required=True)
     ap.add_argument("--job", required=True)
     ap.add_argument("--config", default=None)
-    ap.add_argument("--from-step", default=None, choices=[n for n, _ in STEPS])
+    ap.add_argument("--from-step", default=None, choices=[s[0] for s in STEPS])
     a = ap.parse_args()
     cfg = common.load_config(a.config)
     sys.exit(run(a.root, a.job, cfg, a.from_step))

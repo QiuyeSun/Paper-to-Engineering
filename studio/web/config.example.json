@@ -106,7 +106,7 @@
   "host": "compute-host",
   "root": "~/ai4r-solve",
   "codex": "codex",
-  "timeout_min": 40,
+  "timeout_min": 60,
   "simulate_uploads": false,
   "turn_timeout_min": 150,
   "host_python": {

@@ -40,13 +40,15 @@ def test_sections_in_install_order():
         assert bad not in blk, bad
 
 
-def test_domestic_clients_first():
+def test_general_tools_before_programming_tools():
     blk = mcp_block()
-    ids = re.findall(r'\{ id: "(\w+)", g: "(cn|intl)"', blk)
-    assert [i for i, _ in ids][:4] == ["workbuddy", "codebuddy", "trae", "lingma"]
+    ids = re.findall(r'\{ id: "(\w+)", g: "(gen|dev)"', blk)
+    assert [i for i, _ in ids][:4] == ["workbuddy", "cherry", "tongyi", "deepseek"]
     groups = [g for _, g in ids]
-    assert groups == sorted(groups, key=lambda g: g != "cn")             # every domestic tab before the others
-    assert {"qwen", "kimi", "cherry", "deepseek", "claude", "cursor", "codex"} <= {i for i, _ in ids}
+    assert groups == sorted(groups, key=lambda g: g != "gen")            # every general tool before the programming tools
+    names = dict(re.findall(r'\{ id: "(\w+)", g: "\w+", name: "([^"]+)"', blk))
+    assert names["tongyi"] == "通义千问" and names["lingma"] == "通义灵码"  # two products, listed separately
+    assert {"codebuddy", "trae", "qwen", "kimi", "claude", "cursor", "codex"} <= {i for i, _ in ids}
 
 
 NODE = shutil.which("node")

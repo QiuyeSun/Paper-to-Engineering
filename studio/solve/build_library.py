@@ -253,7 +253,7 @@ def build(root: Path, zdb: Path, storage: Path, cache: Path):
     return {"methods": len(methods), "literature": len(lit), "wos_pool": len(wos_pool), "fulltext": len(fulltext)}
 
 
-README = """# 方法库（供求解智能体检索）
+README = """# 方法库（供算法生成智能体检索）
 
 两层：
 1. `methods.jsonl`（{n_methods} 条，其中复现成功 {n_rep} 条）——本平台**已经尝试复现**的潮流/能流论文。每条含：`key`、`tier`

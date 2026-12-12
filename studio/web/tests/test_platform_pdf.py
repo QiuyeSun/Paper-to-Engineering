@@ -47,6 +47,20 @@ class QuotaTest(unittest.TestCase):
             kf.write_text("short")
             self.assertIsNone(common.platform_key(pk, "kimi", internal=True))
 
+    def test_retry_after_a_restart_gets_the_platform_key_again(self):
+        import types
+        from studio.web import solveapi as sa
+        with tempfile.TemporaryDirectory() as td:
+            kf = Path(td) / "k"
+            kf.write_text("platform-test-value")
+            cfg = {"platform_keys": {"kimi": str(kf)}, "platform_quota": {"per_day": 5}}
+            for internal, want in ((True, "platform-test-value"), (False, None)):
+                held = {}
+                srv = types.SimpleNamespace(solve_agent_key=held.get, set_solve_keys=lambda sid, agent_key=None: held.update({sid: agent_key}))
+                h = types.SimpleNamespace(server=srv, store=types.SimpleNamespace(root=td, cfg=cfg), is_internal=lambda: internal)
+                sa._platform_charge(h, {"id": "s1", "model": "kimi", "agent_key_hint": "平台提供"}, "solve_retry")
+                self.assertEqual(held.get("s1"), want)
+
     def test_env_key_is_removed_from_environment(self):
         self.assertFalse(any(k.startswith("AI4R_PLATFORM_KEY_") for k in os.environ))
 

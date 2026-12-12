@@ -1,0 +1,3 @@
+case,node1_kW,node31_kW,node32_kW,supply_temperature_degC,return_temperature_at_load_degC,ambient_temperature_degC,source
+A,balance,700,300,70,30,10,given by the user
+B,balance,1300,650,70,30,10,given by the user

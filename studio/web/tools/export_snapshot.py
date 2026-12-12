@@ -75,11 +75,12 @@ UA = "ai4r-snapshot-exporter/1.0"
 READONLY_MSG = "只读演示版，不支持提交"
 
 # solve-job sub-directories that hold fetched web pages / paper texts: never exported
-SOLVE_DENY = re.compile(r"^(search_evidence|paper_search|search_cache|fulltext|input|work|library|kit)/", re.I)
+SOLVE_DENY = re.compile(r"^(?:(?:search_evidence|paper_search|search_cache|fulltext|input|library|kit)/|work/(?!figures/[\w.-]+$)|"
+                        r"rounds/(?!r\d/figures/[\w.-]+$))", re.I)
 SOLVE_EXT = re.compile(r"\.(png|jpe?g|svg|csv|md|json|bib|ris)$", re.I)
 FILES_EXT = re.compile(r"\.(png|jpe?g|svg|csv|json|md)$", re.I)
 # a paper-relative path the /files route serves (mirrors server.serve_file's whitelist)
-FILES_OK = re.compile(r"^(rounds/[^/]+/figures/.+|rounds/[^/]+/(REPORT|ASSUMPTIONS)\.md|ies134/figures/.+|ies134/[^/]+\.md|"
+FILES_OK = re.compile(r"^(rounds/[^/]+/figures/.+|rounds/[^/]+/(REPORT|ASSUMPTIONS)\.md|ies134/figures/.+|ies134/[^/]+\.md|refined/figures/[^/]+\.png|"
                       r"orig/[^/]+\.(png|jpe?g))$", re.I)
 KEY_RE = re.compile(r"\b[A-Z0-9]{8}\b")
 
@@ -697,6 +698,14 @@ class _McpDeny:
 MCP_DENY = _McpDeny()
 
 
+def common_withdrawn(store):
+    """Keys of papers withdrawn by their publisher (curation_v2/withdrawn.json next to the package store)."""
+    try:
+        return set(json.loads((Path(store).parent / "curation_v2" / "withdrawn.json").read_text(encoding="utf-8")))
+    except (OSError, TypeError, ValueError):
+        return set()
+
+
 def offer_mcp_bundle(snap: Snapshot, store, fx: Fetcher, secrets, max_bytes, allow_ies134=True):
     """-> the value exported as /api/mcp/bundle (the record dict, or None when no bundle is included)."""
     st, body, ct = fx.get(MCP_API)
@@ -736,6 +745,14 @@ def offer_mcp_bundle(snap: Snapshot, store, fx: Fetcher, secrets, max_bytes, all
             return skip(f"{mb(len(data))} MB > --max-mcp-mb {mb(max_bytes)}")
     else:
         return None   # no bundle built
+    gone = common_withdrawn(store)
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            old = sorted(k for k in gone if any(k in n for n in z.namelist()))
+    except zipfile.BadZipFile:
+        return skip("the bundle is not a zip file")
+    if old:
+        return skip(f"holds withdrawn papers {', '.join(old)}: rebuild it (build_mcp_bundle.py)")
     sha = hashlib.sha256(data).hexdigest()
     want = str(meta.get("sha256") or api.get("sha256") or "").lower()
     if want and want != sha:
@@ -886,11 +903,13 @@ def main(argv=None):
     snap.put_json("/api/overview", overview)
     meta = fx.json("/api/v2/meta")
     snap.put_json("/api/v2/meta", meta)
-    cards = fx.json("/api/v2/papers")
+    everything = fx.json("/api/v2/papers")
+    cards = [c for c in everything if not c.get("visitor")]   # a visitor's own upload is never published
+    hidden = {c["key"] for c in everything} - {c["key"] for c in cards}
     snap.put_json("/api/v2/papers", cards)
     showcase = fx.json("/api/v2/showcase")
     snap.put_json("/api/v2/showcase", showcase)
-    compare = fx.json("/api/compare")
+    compare = [r for r in fx.json("/api/compare") if r.get("key") not in hidden]
     snap.put_json("/api/compare", compare)
     cfg = fx.json("/api/config")
     cfg.update(compute_host=None, mineru_host=None, compute_mode="snapshot", mineru_mode="snapshot", mineru_fallback=False,
@@ -946,7 +965,7 @@ def main(argv=None):
         for e in cd.get("events") or []:
             if e.get("kind") == "figure" and e.get("file"):
                 solve_files.append((job, e["file"], f"case {cid} figure", False))
-            if e.get("kind") == "answer" and e.get("md"):
+            if e.get("kind") in ("answer", "report") and e.get("md"):
                 md_queue.append((job, e["md"]))
             if e.get("bib"):
                 d0 = e.get("bib_dir") or ""
@@ -966,6 +985,12 @@ def main(argv=None):
                 r = norm_rel(tb, link)
                 if r:
                     solve_files.append((job, r, "turn answer link", True))
+        for f in (sv.get("migration") or {}).get("figures") or []:
+            solve_files.append((job, "work/figures/" + f["file"], "migration figure", False))
+        for link in md_links(sv.get("report_md") or ""):
+            r = norm_rel("", link)
+            if r:
+                solve_files.append((job, r, "report link", True))
         for link in md_links(sv.get("solution_md") or ""):
             r = norm_rel("", link)
             if r:

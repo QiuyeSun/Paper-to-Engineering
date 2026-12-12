@@ -2,7 +2,7 @@
 
 GET  /api/solve                      latest solve jobs
 GET  /api/solve/<id>                 state, steps, log, and the agents' outputs (problem card, candidates, solution)
-POST /api/solve                      multipart: problem (text), scope (auto|local|online|novel), files (optional)
+POST /api/solve                      multipart: problem (text), scope (auto|local|online|novel), depth (full|advise), files (optional)
 POST /api/solve/<id>/upload/<F#>     multipart: the PDF / Markdown the agents asked for (item F1, F2, ...)
 POST /api/solve/<id>/continue        JSON {"skip": bool}: resume after uploads (skip = go on with abstracts only)
 POST /api/solve/<id>/retry           resume from the failed step
@@ -20,6 +20,7 @@ import datetime
 import email.parser
 import email.policy
 import json
+import math
 import os
 import re
 import secrets
@@ -29,7 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))
-from studio.solve import runner, turns  # noqa: E402
+from studio.solve import contracts, mathml, runner, turns  # noqa: E402
 
 try:
     from . import common, jobrunner, uploads  # type: ignore
@@ -90,7 +91,7 @@ def jdir(store, sid):
     if not SID_RE.fullmatch(sid or ""):
         raise SolveError(404, "未找到该任务")
     d = Path(store.root) / "solve" / sid
-    if not (d / "job.json").is_file():
+    if d.is_symlink() or (d / "job.json").is_symlink() or not (d / "job.json").is_file():
         raise SolveError(404, "未找到该任务")
     return d
 
@@ -127,10 +128,69 @@ def _enrich(store, items, key_field):
     return items
 
 
+WORK_EXT = {".py", ".json", ".csv", ".png", ".md"}
+WORK_LIMIT = 2 * 1048576
+SECRET, public_fields = contracts.SECRET, contracts.public_fields
+
+
+def output_path(d, rel):
+    parts = rel.split("/")
+    if any(not part or part.startswith(".") or any(c in part for c in "\\:\0") for part in parts):
+        return None
+    try:
+        base = d / "out"
+        if d.is_symlink() or base.is_symlink():
+            return None
+        p = base
+        for part in parts:
+            p = p / part
+            if p.is_symlink():
+                return None
+        p.resolve().relative_to(base.resolve())
+        if p.is_file() and p.stat().st_nlink == 1:
+            return p
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return None
+
+
+def solve_file(store, sid, rel):
+    """Return the allowed output path and content for the solve file route."""
+    d = jdir(store, sid)
+    p = output_path(d, rel)
+    if not p:
+        raise SolveError(404, "文件不存在")
+    ext = p.suffix.lower()
+    if rel.split("/")[0].rstrip(". ").lower() == "rounds":  # figures of a round that was repaired later
+        if not re.fullmatch(r"rounds/r\d/figures/[\w.-]+\.(?:png|svg)", rel) or p.stat().st_size > WORK_LIMIT:
+            raise SolveError(404, "文件不存在")
+    elif rel.split("/")[0].rstrip(". ").lower() == "work":
+        if not rel.startswith(("work/code/", "work/figures/", "work/verify/")) or ext not in WORK_EXT or p.stat().st_size > WORK_LIMIT:
+            raise SolveError(404, "文件不存在")
+    elif ext not in (".png", ".jpg", ".jpeg", ".svg", ".csv", ".md", ".json", ".bib", ".ris"):
+        raise SolveError(404, "文件不存在")
+    return p, p.read_bytes()
+
+
+def artifact(d, key, rel=None):
+    path = output_path(d, rel or f"{key}.json")
+    if not path or path.stat().st_size > WORK_LIMIT:
+        return None
+    return contracts.public(common.jload(path), key)
+
+
+def output_text(d, rel, size=60000):
+    path = output_path(d, rel)
+    if path:
+        with path.open(encoding="utf-8", errors="replace") as f:
+            return SECRET.sub("***", f.read(size))
+    return None
+
+
 def view(store, sid, alive=None):
     d = jdir(store, sid)
     j = common.jload(d / "job.json") or {}
-    out = {k: j.get(k) for k in ("id", "kind", "created", "updated", "finished", "state", "problem", "scope", "scope_zh",
+    out = {k: j.get(k) for k in ("id", "kind", "created", "updated", "finished", "state", "problem", "scope", "scope_zh", "depth",
                                  "files", "steps", "fulltext", "error", "simulate_uploads", "test_id", "repro_jobs")}
     out["log"] = (j.get("log") or [])[-80:]
     out["alive"] = alive
@@ -139,11 +199,18 @@ def view(store, sid, alive=None):
     spec = runner.model_spec(store.cfg, j.get("model") or "") or {}
     out["model_label"] = (j.get("agent_model") or spec.get("label") or j.get("model") or None) if j.get("model") else None
     out["agent_key_hint"] = j.get("agent_key_hint")
-    out["result_url"] = f"/api/solve/{sid}/result.zip" if (d / "out" / "solution.md").is_file() else None
-    card = common.jload(d / "out" / "problem_card.json")
-    loc = common.jload(d / "out" / "local_candidates.json")
-    onl = common.jload(d / "out" / "online_candidates.json")
-    sol = common.jload(d / "out" / "solution.json")
+    out["result_url"] = f"/api/solve/{sid}/result.zip" if output_path(d, "solution.md") else None
+    card = artifact(d, "analyze", "problem_card.json")
+    loc = artifact(d, "retrieve", "local_candidates.json")
+    onl = artifact(d, "online", "online_candidates.json")
+    sol = artifact(d, "synthesize", "solution.json")
+    for key in ("plan", "environment", "mapping", "build", "migrate", "verify", "report"):
+        rel = contracts.OUTPUTS[key].removeprefix("out/")
+        out[Path(rel).stem] = artifact(d, key, rel)
+    if out.get("algorithm"):
+        mathml.add(out["algorithm"].get("equations") or [])
+    out.update(loops=public_fields(j.get("loops", [])[:2], contracts.SCHEMAS["loops"]),
+               record=artifact(d, "record"), rerun=artifact(d, "rerun"), report_md=output_text(d, "report.md"))
     if loc:
         _enrich(store, loc.get("candidates"), "key")
     if sol:
@@ -153,22 +220,15 @@ def view(store, sid, alive=None):
     for t in j.get("turns") or []:
         x = dict(t)
         td = d / "out" / "turns" / f"T{t.get('n')}"
-        x["answer"] = common.jload(td / "answer.json")
-        try:
-            x["answer_md"] = (td / "answer.md").read_text(encoding="utf-8")[:40000]
-        except OSError:
-            x["answer_md"] = None
-        x["reviews"] = {p.stem.replace("review_", ""): common.jload(p) for p in sorted(td.glob("review_*.json"))} or None
+        rel = f"turns/T{t.get('n')}"
+        x["answer"] = artifact(d, "followup", f"{rel}/answer.json")
+        x["answer_md"] = output_text(d, f"{rel}/answer.md", 40000)
+        x["reviews"] = {p.stem.removeprefix("review_"): artifact(d, "review", f"{rel}/{p.name}")
+                        for p in sorted(td.glob("review_*.json"))[:10]} or None
         tl.append(x)
     out["turns"] = tl
-    try:
-        out["solution_md"] = (d / "out" / "solution.md").read_text(encoding="utf-8")[:60000]
-    except OSError:
-        out["solution_md"] = None
-    try:
-        out["bib"] = (d / "out" / "online.bib").read_text(encoding="utf-8")[:60000]
-    except OSError:
-        out["bib"] = None
+    out["solution_md"] = output_text(d, "solution.md")
+    out["bib"] = output_text(d, "online.bib")
     return out
 
 
@@ -183,7 +243,7 @@ def result_zip(store, sid):
     import zipfile
     d = jdir(store, sid)
     base = (d / "out").resolve()
-    if not (base / "solution.md").is_file():
+    if not output_path(d, "solution.md"):
         raise SolveError(404, "该任务尚未给出结果")
     j = common.jload(d / "job.json") or {}
     buf, total = io.BytesIO(), 0
@@ -581,7 +641,7 @@ def cases(store):
     for cid in feat:
         c = common.jload(cdir / f"{cid}.json") if SID_RE.fullmatch(str(cid)) else None
         if c:
-            row = {k: c.get(k) for k in ("id", "job", "title", "path", "path_zh", "problem", "engine", "answer_type", "real_s", "counts", "turns", "tagline", "highlights")}
+            row = {k: c.get(k) for k in ("id", "job", "title", "path", "path_zh", "problem", "engine", "answer_type", "real_s", "counts", "turns", "tagline", "highlights", "evaluation")}
             row["engine"] = engine_label(row.get("engine"))
             row["title"] = _case_titles().get(str(cid)) or row.get("title")
             pts = _problem_points().get(str(cid))
@@ -601,6 +661,7 @@ def case(store, cid):
     c = common.jload(cdir / f"{cid}.json")
     if not isinstance(c, dict) or str(c.get("id")) != cid or not c.get("job"):
         raise SolveError(404, "未找到该案例")
+    c = common.public_paths(c)
     pts = _problem_points().get(cid)
     if isinstance(pts, dict):
         c["problem_points"] = pts
@@ -633,8 +694,8 @@ def listing(store, owner=None, internal=True):
     jobs.sort(key=lambda x: (_created_ts(x[1]), str(x[1]["id"])), reverse=True)  # newest first, then cap
     rows = []
     for d, j in jobs[:60]:
-        card = common.jload(d / "out" / "problem_card.json") or {}
-        sol = common.jload(d / "out" / "solution.json") or {}
+        card = artifact(d, "analyze", "problem_card.json") or {}
+        sol = artifact(d, "synthesize", "solution.json") or {}
         rows.append({"id": j["id"], "created": j.get("created"), "state": j.get("state"), "title": card.get("title_zh"),
                      "problem": (j.get("problem") or "")[:160], "answer_type": sol.get("answer_type"), "test_id": j.get("test_id")})
     return rows
@@ -692,9 +753,17 @@ def create(h):
         raise SolveError(400, "请描述要解决的潮流问题（可附上资料）")
     opts = {"scope": fields.get("scope") or "auto", "effort": fields.get("effort") or None, "test_id": fields.get("test_id") or None,
             "owner": h.owner(create=True) if hasattr(h, "owner") else None}
+    opts["depth"] = fields.get("depth", "full")
+    if opts["depth"] not in runner.DEPTHS:
+        raise SolveError(400, "求解深度须为 full 或 advise")
     if opts["effort"] and opts["effort"] not in jobrunner.EFFORTS:
         raise SolveError(400, "推理强度无效")
     keys = model_opts(h, fields, opts)
+    for key in keys.values():
+        problem = problem.replace(key, "***")
+        for field in ("test_id", "agent_model", "agent_base_url"):
+            if key in str(opts.get(field) or ""):
+                raise SolveError(400, "请勿在任务参数中填写密钥")
     if opts.get("platform_key"):
         why = common.platform_quota_take(s.root, s.cfg, "solve")
         if why:
@@ -785,7 +854,18 @@ def _platform_charge(h, j, what):
     why = common.platform_quota_take(h.store.root, h.store.cfg, what)
     if why:
         raise SolveError(429, why)
+    _platform_rekey(h, j)
     return True
+
+
+def _platform_rekey(h, j):
+    """Keys live in server memory only: after a restart a job on the platform key gets that key again (own machine)."""
+    srv = h.server
+    if not hasattr(srv, "set_solve_keys") or srv.solve_agent_key(j.get("id")):
+        return
+    key = common.platform_key(h.store.cfg, j.get("model"), hasattr(h, "is_internal") and h.is_internal())
+    if key:
+        srv.set_solve_keys(j["id"], agent_key=key)
 
 
 def cont(h, sid, skip=False):
@@ -805,7 +885,7 @@ def retry(h, sid):
         j = runner.load(h.store.root, sid)
         if j.get("state") in ("running", "queued") and h.server.solve_alive(j):
             raise SolveError(409, "任务仍在运行")
-        step = next((st["name"] for st in j.get("steps") or [] if st.get("state") in ("error", "stopped", "running", "pending", "waiting")), None)
+        step = ((j.get("cycle") or {}).get("todo") or [None])[0] or next((st["name"] for st in j.get("steps") or [] if st.get("state") in ("error", "stopped", "running", "pending", "waiting")), None)
         if not step:
             last = (j.get("turns") or [None])[-1]
             if isinstance(last, dict) and last.get("state") in ("stopped", "error"):

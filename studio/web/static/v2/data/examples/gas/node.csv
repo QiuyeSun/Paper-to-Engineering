@@ -1,0 +1,21 @@
+node,demand_1e6m3_per_day,p_min_bar,p_max_bar,source
+1,0.0,0.0,77.0,standard test system
+2,0.0,0.0,77.0,standard test system
+3,2.7208,30.0,80.0,standard test system
+4,0.0,0.0,80.0,standard test system
+5,0.0,0.0,77.0,standard test system
+6,2.8014,30.0,80.0,standard test system
+7,3.65,30.0,80.0,standard test system
+8,0.0,50.0,66.2,standard test system
+9,0.0,0.0,66.2,standard test system
+10,4.42,30.0,66.2,standard test system
+11,0.0,0.0,66.2,standard test system
+12,1.472,0.0,66.2,standard test system
+13,0.0,0.0,66.2,standard test system
+14,0.0,0.0,66.2,standard test system
+15,4.756,0.0,66.2,standard test system
+16,10.84,50.0,66.2,standard test system
+17,0.0,0.0,66.2,standard test system
+18,0.0,0.0,77.0,standard test system
+19,0.154,0.0,66.2,standard test system
+20,1.0,25.0,66.2,standard test system

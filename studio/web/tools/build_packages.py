@@ -112,10 +112,15 @@ def paper_meta(batch: Path, key: str):
                                   "agent_model", "agent_label")}
 
 
+def withdrawn(batch: Path):
+    """Papers withdrawn by their publisher: no package."""
+    return pc.jload(Path(batch) / "curation_v2" / "withdrawn.json", {}) or {}
+
+
 def all_paper_keys(batch: Path):
-    keys = []
+    keys, gone = [], withdrawn(batch)
     for d in sorted((batch / "papers").iterdir()):
-        if not d.is_dir() or d.name.startswith("up_"):   # visitor uploads are not library papers
+        if not d.is_dir() or d.name in gone or d.name.startswith("up_"):   # visitor uploads are not library papers
             continue
         st = pc.jload(d / "status.json", {}) or {}
         if st and final_state(st) in FINAL_OK:
@@ -293,7 +298,7 @@ def main(argv=None):
     secrets = config_secrets()
     report = {"built": iso_fix(now_iso()), "papers": [], "cases": [], "errors": []}
 
-    keys = [k.strip() for k in a.papers.split(",") if k.strip()] if a.papers else (all_paper_keys(batch) if a.all_papers else [])
+    keys = [k.strip() for k in a.papers.split(",") if k.strip() and k.strip() not in withdrawn(batch)] if a.papers else (all_paper_keys(batch) if a.all_papers else [])
     if keys:
         bad = [k for k in keys if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,80}", k) or ".." in k]
         if bad:

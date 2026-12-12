@@ -5,6 +5,7 @@ import copy
 import datetime as dt
 import json
 import os
+import re
 import shlex
 import threading
 from pathlib import Path
@@ -84,6 +85,21 @@ def public_text(s: str) -> str:
     for pat, rep in _REGION_SUBS:
         s = _re.sub(pat, rep, s)
     return s
+
+
+JOB_DIR = re.compile(r"(?<![\w.:/%-])/(?:Users|home)/[\w.-]+/ai4r-solve/jobs/\w+(/(?=[\w.*]))?")
+HOME_DIR = re.compile(r"(?<![\w.:/%-])/(?:Users|home)/[\w.-]+")
+
+
+def public_paths(obj):
+    """obj for a public replay: the job folder is the current folder and a home folder is ~ (no account names)."""
+    if isinstance(obj, str):
+        return HOME_DIR.sub("~", JOB_DIR.sub(lambda m: "" if m[1] else ".", obj)) if "/home/" in obj or "/Users/" in obj else obj
+    if isinstance(obj, dict):
+        return {k: public_paths(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [public_paths(v) for v in obj]
+    return obj
 
 
 def public_wording(obj):
